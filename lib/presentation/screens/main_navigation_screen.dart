@@ -11,6 +11,7 @@ import 'package:ayo_sekolah/presentation/screens/compare_advisor_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/home_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/profile_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/tracking_sandbox_screen.dart';
+import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/interactive_tutorial_overlay.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:material_ui/material_ui.dart';
@@ -291,8 +292,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             child: MediaQuery.removePadding(
               context: context,
               removeTop: !isOnline,
-              child: IndexedStack(
+              child: FluidIndexedStack(
                 index: _selectedIndex,
+                duration: const Duration(milliseconds: 200),
                 children: pages,
               ),
             ),

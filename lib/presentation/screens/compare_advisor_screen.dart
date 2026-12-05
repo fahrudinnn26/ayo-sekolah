@@ -4,6 +4,7 @@ import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
 import 'package:ayo_sekolah/core/utils/smart_pathway_advisor.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
+import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/interactive_tutorial_overlay.dart';
 import 'package:ayo_sekolah/presentation/widgets/premium_icon_badge.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
@@ -287,46 +288,68 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
           ),
           const SizedBox(height: 10),
 
-          if (comparedSchools.isEmpty)
-            _CompareEmptyStateCard(
-              onPickSchool: () => _showSchoolPickerSheet(provider: provider),
-              onBackToHome: widget.onBackToHome,
-            )
-          else if (comparedSchools.length == 1)
-            _SingleSchoolCompareRow(
-              school: comparedSchools.first,
-              distanceMeters: provider.getDistanceMeters(comparedSchools.first),
-              onReplaceFirst: () => _showSchoolPickerSheet(
-                provider: provider,
-                replacingSchool: comparedSchools.first,
-              ),
-              onRemoveFirst: () => provider.removeSchoolFromCompare(
-                comparedSchools.first.idSchool,
-              ),
-              onPickSecondSchool: () =>
-                  _showSchoolPickerSheet(provider: provider),
-            )
-          else
-            _SideBySideComparisonSection(
-              schoolA: comparedSchools[0],
-              schoolB: comparedSchools[1],
-              distanceA: provider.getDistanceMeters(comparedSchools[0]),
-              distanceB: provider.getDistanceMeters(comparedSchools[1]),
-              onReplaceA: () => _showSchoolPickerSheet(
-                provider: provider,
-                replacingSchool: comparedSchools[0],
-              ),
-              onRemoveA: () => provider.removeSchoolFromCompare(
-                comparedSchools[0].idSchool,
-              ),
-              onReplaceB: () => _showSchoolPickerSheet(
-                provider: provider,
-                replacingSchool: comparedSchools[1],
-              ),
-              onRemoveB: () => provider.removeSchoolFromCompare(
-                comparedSchools[1].idSchool,
-              ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              switchInCurve: Curves.easeOutCubic,
+              layoutBuilder: (Widget? current, List<Widget> previous) =>
+                  current ?? const SizedBox.shrink(),
+              child: comparedSchools.isEmpty
+                  ? _CompareEmptyStateCard(
+                      key: const ValueKey<String>('compare_empty'),
+                      onPickSchool: () =>
+                          _showSchoolPickerSheet(provider: provider),
+                      onBackToHome: widget.onBackToHome,
+                    )
+                  : comparedSchools.length == 1
+                      ? _SingleSchoolCompareRow(
+                          key: ValueKey<String>(
+                            'compare_single_${comparedSchools.first.idSchool}',
+                          ),
+                          school: comparedSchools.first,
+                          distanceMeters: provider.getDistanceMeters(
+                            comparedSchools.first,
+                          ),
+                          onReplaceFirst: () => _showSchoolPickerSheet(
+                            provider: provider,
+                            replacingSchool: comparedSchools.first,
+                          ),
+                          onRemoveFirst: () => provider.removeSchoolFromCompare(
+                            comparedSchools.first.idSchool,
+                          ),
+                          onPickSecondSchool: () =>
+                              _showSchoolPickerSheet(provider: provider),
+                        )
+                      : _SideBySideComparisonSection(
+                          key: ValueKey<String>(
+                            'compare_pair_${comparedSchools[0].idSchool}_${comparedSchools[1].idSchool}',
+                          ),
+                          schoolA: comparedSchools[0],
+                          schoolB: comparedSchools[1],
+                          distanceA:
+                              provider.getDistanceMeters(comparedSchools[0]),
+                          distanceB:
+                              provider.getDistanceMeters(comparedSchools[1]),
+                          onReplaceA: () => _showSchoolPickerSheet(
+                            provider: provider,
+                            replacingSchool: comparedSchools[0],
+                          ),
+                          onRemoveA: () => provider.removeSchoolFromCompare(
+                            comparedSchools[0].idSchool,
+                          ),
+                          onReplaceB: () => _showSchoolPickerSheet(
+                            provider: provider,
+                            replacingSchool: comparedSchools[1],
+                          ),
+                          onRemoveB: () => provider.removeSchoolFromCompare(
+                            comparedSchools[1].idSchool,
+                          ),
+                        ),
             ),
+          ),
 
           const SizedBox(height: 22),
 
@@ -391,41 +414,58 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
           ),
           const SizedBox(height: 12),
 
-          if (advisorTargets.isEmpty)
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Text(
-                  'Memuat data sekolah...',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-            )
-          else
-            ...advisorTargets.map((SchoolModel school) {
-              final RekomendasiJalurResult result = provider.evaluatePathway(
-                school: school,
-                rataRataRapor: _rataRataRapor,
-                memilikiDokumenAfirmasi: _memilikiDokumenAfirmasi,
-                memilikiSuratMutasi: _memilikiSuratMutasi,
-              );
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _AdvisorRecommendationCard(
-                  school: school,
-                  result: result,
-                  onStartSandbox: widget.onStartSandboxSimulation != null
-                      ? () => widget.onStartSandboxSimulation!(
-                            school,
-                            initialJalur: result.jalurTerbaik,
-                            initialRapor: _rataRataRapor,
-                          )
-                      : null,
-                ),
-              );
-            }),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: advisorTargets.isEmpty
+                ? Card(
+                    margin: EdgeInsets.zero,
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Text(
+                        'Memuat data sekolah...',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: advisorTargets.asMap().entries.map((
+                      MapEntry<int, SchoolModel> entry,
+                    ) {
+                      final SchoolModel school = entry.value;
+                      final RekomendasiJalurResult result =
+                          provider.evaluatePathway(
+                        school: school,
+                        rataRataRapor: _rataRataRapor,
+                        memilikiDokumenAfirmasi: _memilikiDokumenAfirmasi,
+                        memilikiSuratMutasi: _memilikiSuratMutasi,
+                      );
+                      return Padding(
+                        key: ValueKey<String>('advisor_${school.idSchool}'),
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: StaggeredFadeSlide(
+                          index: entry.key,
+                          verticalOffset: 10,
+                          child: _AdvisorRecommendationCard(
+                            school: school,
+                            result: result,
+                            onStartSandbox:
+                                widget.onStartSandboxSimulation != null
+                                    ? () => widget.onStartSandboxSimulation!(
+                                          school,
+                                          initialJalur: result.jalurTerbaik,
+                                          initialRapor: _rataRataRapor,
+                                        )
+                                    : null,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+          ),
         ],
       ),
     );
@@ -503,6 +543,7 @@ class _CountPill extends StatelessWidget {
 
 class _CompareEmptyStateCard extends StatelessWidget {
   const _CompareEmptyStateCard({
+    super.key,
     required this.onPickSchool,
     this.onBackToHome,
   });
@@ -574,6 +615,7 @@ class _CompareEmptyStateCard extends StatelessWidget {
 
 class _SingleSchoolCompareRow extends StatelessWidget {
   const _SingleSchoolCompareRow({
+    super.key,
     required this.school,
     required this.distanceMeters,
     required this.onReplaceFirst,
@@ -667,6 +709,7 @@ enum _ComparisonWinner { left, right, tie }
 
 class _SideBySideComparisonSection extends StatelessWidget {
   const _SideBySideComparisonSection({
+    super.key,
     required this.schoolA,
     required this.schoolB,
     required this.distanceA,

@@ -1,5 +1,6 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/presentation/widgets/app_logo_widget.dart';
+import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/premium_icon_badge.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -112,27 +113,37 @@ class _DeveloperAboutScreenState extends State<DeveloperAboutScreen> {
           // ===================================================================
           // 1. HERO CARD IDENTITAS APLIKASI
           // ===================================================================
-          _AppIdentityHeroCard(isDark: isDark),
+          StaggeredFadeSlide(
+            index: 0,
+            verticalOffset: 12,
+            child: _AppIdentityHeroCard(isDark: isDark),
+          ),
           const SizedBox(height: 22),
 
           // ===================================================================
           // 2. KARTU PROFIL PENGEMBANG
           // ===================================================================
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text(
-              'Profil Pengembang',
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.1,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Container(
-            key: const Key('developer_about_profile_card'),
+          StaggeredFadeSlide(
+            index: 1,
+            verticalOffset: 12,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    'Profil Pengembang',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.1,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  key: const Key('developer_about_profile_card'),
             decoration: BoxDecoration(
               color: theme.cardColor,
               borderRadius: BorderRadius.circular(AppTheme.radiusXl),
@@ -288,77 +299,81 @@ class _DeveloperAboutScreenState extends State<DeveloperAboutScreen> {
                 // Tautan Profil GitHub Interaktif
                 Padding(
                   padding: const EdgeInsets.all(14),
-                  child: Material(
-                    color: AppTheme.adaptiveSubtleSurface(context),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(color: colorScheme.outlineVariant),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      key: const Key('developer_about_github_button'),
-                      onTap: _isLaunchingGithub ? null : _openGithubProfile,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minHeight: AppTheme.minTouchTargetSize,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
+                  child: TactileScaleTap(
+                    enabled: !_isLaunchingGithub,
+                    child: Material(
+                      color: AppTheme.adaptiveSubtleSurface(context),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        side: BorderSide(color: colorScheme.outlineVariant),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        key: const Key('developer_about_github_button'),
+                        onTap: _isLaunchingGithub ? null : _openGithubProfile,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: AppTheme.minTouchTargetSize,
                           ),
-                          child: Row(
-                            children: <Widget>[
-                              const PremiumIconBadge.slate(
-                                icon: Icons.code_rounded,
-                                size: 38,
-                                borderRadius: 11,
-                                iconSize: 19,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      'GitHub',
-                                      style:
-                                          theme.textTheme.labelSmall?.copyWith(
-                                        color: colorScheme.onSurfaceVariant,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 1),
-                                    Text(
-                                      kDeveloperGithubLabel,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style:
-                                          theme.textTheme.titleSmall?.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                        color: colorScheme.primary,
-                                      ),
-                                    ),
-                                  ],
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            child: Row(
+                              children: <Widget>[
+                                const PremiumIconBadge.slate(
+                                  icon: Icons.code_rounded,
+                                  size: 38,
+                                  borderRadius: 11,
+                                  iconSize: 19,
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              if (_isLaunchingGithub)
-                                SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        'GitHub',
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color: colorScheme.onSurfaceVariant,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 1),
+                                      Text(
+                                        kDeveloperGithubLabel,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.titleSmall
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          color: colorScheme.primary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                if (_isLaunchingGithub)
+                                  SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: colorScheme.primary,
+                                    ),
+                                  )
+                                else
+                                  Icon(
+                                    Icons.open_in_new_rounded,
+                                    size: 18,
                                     color: colorScheme.primary,
                                   ),
-                                )
-                              else
-                                Icon(
-                                  Icons.open_in_new_rounded,
-                                  size: 18,
-                                  color: colorScheme.primary,
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -368,71 +383,83 @@ class _DeveloperAboutScreenState extends State<DeveloperAboutScreen> {
               ],
             ),
           ),
+              ],
+            ),
+          ),
 
           const SizedBox(height: 22),
 
           // ===================================================================
           // 3. KARTU TEKNOLOGI & SUMBER DATA
           // ===================================================================
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text(
-              'Teknologi & Sumber Data',
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.1,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Container(
-            key: const Key('developer_about_tech_card'),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: theme.cardColor,
-              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-              border: Border.all(color: colorScheme.outlineVariant),
-              boxShadow: AppTheme.adaptiveCardShadow(context),
-            ),
+          StaggeredFadeSlide(
+            index: 2,
+            verticalOffset: 12,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                const Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: <Widget>[
-                    _TechChip(
-                      label: 'Flutter',
-                      icon: Icons.flutter_dash_rounded,
-                      accentColor: Color(0xFF0284C7),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    'Teknologi & Sumber Data',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.1,
+                      color: colorScheme.onSurfaceVariant,
                     ),
-                    _TechChip(
-                      label: 'Firebase',
-                      icon: Icons.local_fire_department_rounded,
-                      accentColor: Color(0xFFD97706),
-                    ),
-                    _TechChip(
-                      label: 'Cloudinary',
-                      icon: Icons.photo_library_rounded,
-                      accentColor: Color(0xFF4F46E5),
-                    ),
-                    _TechChip(
-                      label: 'OpenStreetMap',
-                      icon: Icons.map_rounded,
-                      accentColor: Color(0xFF059669),
-                    ),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  'Referensi lokasi dan profil sekolah berasal dari data '
-                  'Dapodik Kemendikdasmen, OpenStreetMap, serta pembaruan '
-                  'Operator Sekolah.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    height: 1.45,
+                const SizedBox(height: 8),
+                Container(
+                  key: const Key('developer_about_tech_card'),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: theme.cardColor,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                    border: Border.all(color: colorScheme.outlineVariant),
+                    boxShadow: AppTheme.adaptiveCardShadow(context),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: <Widget>[
+                          _TechChip(
+                            label: 'Flutter',
+                            icon: Icons.flutter_dash_rounded,
+                            accentColor: Color(0xFF0284C7),
+                          ),
+                          _TechChip(
+                            label: 'Firebase',
+                            icon: Icons.local_fire_department_rounded,
+                            accentColor: Color(0xFFD97706),
+                          ),
+                          _TechChip(
+                            label: 'Cloudinary',
+                            icon: Icons.photo_library_rounded,
+                            accentColor: Color(0xFF4F46E5),
+                          ),
+                          _TechChip(
+                            label: 'OpenStreetMap',
+                            icon: Icons.map_rounded,
+                            accentColor: Color(0xFF059669),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Referensi lokasi dan profil sekolah berasal dari data '
+                        'Dapodik Kemendikdasmen, OpenStreetMap, serta pembaruan '
+                        'Operator Sekolah.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

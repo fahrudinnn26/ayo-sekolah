@@ -9,6 +9,7 @@ import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/school_detail_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/app_logo_widget.dart';
 import 'package:ayo_sekolah/presentation/widgets/app_page_route.dart';
+import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_card.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_card_skeleton.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_map_preview_sheet.dart';
@@ -1062,18 +1063,32 @@ class HomeScreenState extends State<HomeScreen> {
                         Row(
                           children: <Widget>[
                             Expanded(
-                              child: Text(
-                                '${schools.length} sekolah ditemukan',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelLarge
-                                    ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface,
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 180),
+                                layoutBuilder: (
+                                  Widget? current,
+                                  List<Widget> previous,
+                                ) =>
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: current ?? const SizedBox.shrink(),
                                     ),
+                                child: Text(
+                                  '${schools.length} sekolah ditemukan',
+                                  key: ValueKey<String>(
+                                    '${schools.length}_${provider.selectedKabupaten}_${provider.selectedJenjang}',
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelLarge
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface,
+                                      ),
+                                ),
                               ),
                             ),
                             Icon(
@@ -1094,53 +1109,114 @@ class HomeScreenState extends State<HomeScreen> {
                         ),
                         const SizedBox(height: 10),
 
-                        // 3. Daftar Kartu Sekolah
-                        if (provider.isLoadingSchools &&
-                            provider.allSchools.isEmpty)
-                          const SchoolCardSkeletonList()
-                        else if (provider.errorMessage != null &&
-                            provider.allSchools.isEmpty)
-                          _ErrorSchoolsView(
-                            message: provider.errorMessage!,
-                            onRetry: () => provider.loadSchools(),
-                          )
-                        else if (schools.isEmpty)
-                          _EmptySchoolsView(
-                            hasActiveFilters: hasActiveFilters,
-                            searchQuery: provider.searchQuery,
-                            selectedJenjang: provider.selectedJenjang,
-                            selectedKabupaten: provider.selectedKabupaten,
-                            onResetFilters: () => _handleResetFilters(provider),
-                          )
-                        else ...<Widget>[
-                          ...schools.map((SchoolModel school) {
-                            final double jarakMeter =
-                                provider.getDistanceMeters(school);
-                            return SchoolCard(
-                              key: ValueKey<String>(school.idSchool),
-                              school: school,
-                              heroTag: schoolHeroTag(
-                                school.idSchool,
-                                _heroContext,
-                              ),
-                              jarakMeter: jarakMeter,
-                              onTap: () =>
-                                  _openSchoolDetail(school, withHero: true),
-                            );
-                          }),
-                          const Padding(
-                            key: Key('home_pilot_data_caption'),
-                            padding: EdgeInsets.only(top: 6, bottom: 4),
-                            child: Text(
-                              '15 Kab/Kota Lampung • Data diperbarui Operator Sekolah',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: AppTheme.textHint,
-                              ),
-                            ),
+                        // 3. Daftar Kartu Sekolah (transisi halus saat filter berubah)
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          alignment: Alignment.topCenter,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            switchInCurve: Curves.easeOutCubic,
+                            layoutBuilder: (
+                              Widget? current,
+                              List<Widget> previous,
+                            ) =>
+                                current ?? const SizedBox.shrink(),
+                            child: provider.isLoadingSchools &&
+                                    provider.allSchools.isEmpty
+                                ? const SchoolCardSkeletonList(
+                                    key: ValueKey<String>('home_state_loading'),
+                                  )
+                                : provider.errorMessage != null &&
+                                        provider.allSchools.isEmpty
+                                    ? _ErrorSchoolsView(
+                                        key: const ValueKey<String>(
+                                          'home_state_error',
+                                        ),
+                                        message: provider.errorMessage!,
+                                        onRetry: () => provider.loadSchools(),
+                                      )
+                                    : schools.isEmpty
+                                        ? _EmptySchoolsView(
+                                            key: const ValueKey<String>(
+                                              'home_state_empty',
+                                            ),
+                                            hasActiveFilters: hasActiveFilters,
+                                            searchQuery: provider.searchQuery,
+                                            selectedJenjang:
+                                                provider.selectedJenjang,
+                                            selectedKabupaten:
+                                                provider.selectedKabupaten,
+                                            onResetFilters: () =>
+                                                _handleResetFilters(provider),
+                                          )
+                                        : Column(
+                                            key: ValueKey<String>(
+                                              'home_state_list_${provider.selectedKabupaten}_${provider.selectedJenjang}',
+                                            ),
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            children: <Widget>[
+                                              ...schools
+                                                  .asMap()
+                                                  .entries
+                                                  .map((
+                                                MapEntry<int, SchoolModel>
+                                                    entry,
+                                              ) {
+                                                final int index = entry.key;
+                                                final SchoolModel school =
+                                                    entry.value;
+                                                final double jarakMeter =
+                                                    provider.getDistanceMeters(
+                                                  school,
+                                                );
+                                                return StaggeredFadeSlide(
+                                                  key: ValueKey<String>(
+                                                    'stagger_${school.idSchool}',
+                                                  ),
+                                                  index: index,
+                                                  child: TactileScaleTap(
+                                                    child: SchoolCard(
+                                                      key: ValueKey<String>(
+                                                        school.idSchool,
+                                                      ),
+                                                      school: school,
+                                                      heroTag: schoolHeroTag(
+                                                        school.idSchool,
+                                                        _heroContext,
+                                                      ),
+                                                      jarakMeter: jarakMeter,
+                                                      onTap: () =>
+                                                          _openSchoolDetail(
+                                                        school,
+                                                        withHero: true,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                              }),
+                                              const Padding(
+                                                key: Key(
+                                                  'home_pilot_data_caption',
+                                                ),
+                                                padding: EdgeInsets.only(
+                                                  top: 6,
+                                                  bottom: 4,
+                                                ),
+                                                child: Text(
+                                                  '15 Kab/Kota Lampung • Data diperbarui Operator Sekolah',
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    color: AppTheme.textHint,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                           ),
-                        ],
+                        ),
                       ],
                     ),
                   ),
@@ -1148,13 +1224,19 @@ class HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // 4. Banner Ringkas Komparasi (muncul saat 1–2 sekolah dipilih)
-          if (provider.comparedCount > 0)
-            _CompareBottomBanner(
-              comparedSchools: provider.comparedSchools,
-              onClear: provider.clearComparedSchools,
-              onOpenCompare: widget.onNavigateToCompare,
-            ),
+          // 4. Banner Ringkas Komparasi (muncul halus saat 1–2 sekolah dipilih)
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.bottomCenter,
+            child: provider.comparedCount > 0
+                ? _CompareBottomBanner(
+                    comparedSchools: provider.comparedSchools,
+                    onClear: provider.clearComparedSchools,
+                    onOpenCompare: widget.onNavigateToCompare,
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
       ),
     );
@@ -1727,6 +1809,7 @@ class _LoadingSchoolsView extends StatelessWidget {
 
 class _ErrorSchoolsView extends StatelessWidget {
   const _ErrorSchoolsView({
+    super.key,
     required this.message,
     required this.onRetry,
   });
@@ -1776,6 +1859,7 @@ class _ErrorSchoolsView extends StatelessWidget {
 
 class _EmptySchoolsView extends StatelessWidget {
   const _EmptySchoolsView({
+    super.key,
     required this.hasActiveFilters,
     required this.searchQuery,
     required this.selectedJenjang,

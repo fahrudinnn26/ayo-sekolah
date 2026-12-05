@@ -8,6 +8,7 @@ import 'package:ayo_sekolah/presentation/screens/developer_about_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/onboarding_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/app_logo_widget.dart';
 import 'package:ayo_sekolah/presentation/widgets/app_page_route.dart';
+import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:ayo_sekolah/presentation/widgets/premium_icon_badge.dart';
 import 'package:ayo_sekolah/presentation/widgets/profile_photo_helper.dart';
@@ -516,132 +517,145 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 // =============================================================
                 // 1. GRUP TAMPILAN & PETA
                 // =============================================================
-                const _SettingsGroupLabel(
-                  key: Key('settings_section_appearance'),
-                  title: 'Tampilan & Peta',
-                ),
-                const SizedBox(height: 8),
-                _SettingsGroupCard(
-                  children: <Widget>[
-                    // Tema Aplikasi (Segmented Control Modern)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              const PremiumIconBadge.emerald(
-                                icon: Icons.palette_rounded,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      'Tema Aplikasi',
-                                      style:
-                                          theme.textTheme.titleSmall?.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 14.5,
-                                      ),
-                                    ),
-                                    Text(
-                                      settings.themeModeLabel,
-                                      key: const Key(
-                                        'settings_active_theme_label',
-                                      ),
-                                      style: theme.textTheme.bodySmall?.copyWith(
-                                        color: colorScheme.primary,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          _ThemeSegmentedControl(
-                            activeMode: settings.themeMode,
-                            onSelected: (ThemeMode mode) {
-                              HapticFeedback.selectionClick();
-                              settings.setThemeMode(mode);
-                            },
-                          ),
-                        ],
+                StaggeredFadeSlide(
+                  index: 0,
+                  verticalOffset: 12,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      const _SettingsGroupLabel(
+                        key: Key('settings_section_appearance'),
+                        title: 'Tampilan & Peta',
                       ),
-                    ),
-                    const Divider(indent: 14, endIndent: 14),
-
-                    // Tampilan Peta Default
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                      const SizedBox(height: 8),
+                      _SettingsGroupCard(
                         children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              const PremiumIconBadge.sky(
-                                icon: Icons.map_rounded,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                          // Tema Aplikasi (Segmented Control Modern)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                Row(
                                   children: <Widget>[
-                                    Text(
-                                      'Tampilan Peta Default',
-                                      style:
-                                          theme.textTheme.titleSmall?.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 14.5,
-                                      ),
+                                    const PremiumIconBadge.emerald(
+                                      icon: Icons.palette_rounded,
                                     ),
-                                    Text(
-                                      settings.defaultMapLayer.label,
-                                      key: const Key(
-                                        'settings_active_map_layer_label',
-                                      ),
-                                      style: theme.textTheme.bodySmall?.copyWith(
-                                        color: colorScheme.primary,
-                                        fontWeight: FontWeight.w600,
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
+                                            'Tema Aplikasi',
+                                            style: theme.textTheme.titleSmall
+                                                ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 14.5,
+                                            ),
+                                          ),
+                                          Text(
+                                            settings.themeModeLabel,
+                                            key: const Key(
+                                              'settings_active_theme_label',
+                                            ),
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                              color: colorScheme.primary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          ...MapLayerType.values.asMap().entries.map(
-                            (MapEntry<int, MapLayerType> entry) {
-                              final MapLayerType layer = entry.value;
-                              final bool isSelected =
-                                  settings.defaultMapLayer == layer;
-                              return Padding(
-                                padding: EdgeInsets.only(
-                                  top: entry.key == 0 ? 0 : 8,
-                                ),
-                                child: _MapLayerOptionTile(
-                                  key: Key(
-                                    'settings_map_layer_${layer.storageKey}',
-                                  ),
-                                  layer: layer,
-                                  isSelected: isSelected,
-                                  onTap: () {
+                                const SizedBox(height: 12),
+                                _ThemeSegmentedControl(
+                                  activeMode: settings.themeMode,
+                                  onSelected: (ThemeMode mode) {
                                     HapticFeedback.selectionClick();
-                                    settings.setDefaultMapLayer(layer);
+                                    settings.setThemeMode(mode);
                                   },
                                 ),
-                              );
-                            },
+                              ],
+                            ),
+                          ),
+                          const Divider(indent: 14, endIndent: 14),
+
+                          // Tampilan Peta Default
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                Row(
+                                  children: <Widget>[
+                                    const PremiumIconBadge.sky(
+                                      icon: Icons.map_rounded,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
+                                            'Tampilan Peta Default',
+                                            style: theme.textTheme.titleSmall
+                                                ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 14.5,
+                                            ),
+                                          ),
+                                          Text(
+                                            settings.defaultMapLayer.label,
+                                            key: const Key(
+                                              'settings_active_map_layer_label',
+                                            ),
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                              color: colorScheme.primary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                ...MapLayerType.values.asMap().entries.map(
+                                  (MapEntry<int, MapLayerType> entry) {
+                                    final MapLayerType layer = entry.value;
+                                    final bool isSelected =
+                                        settings.defaultMapLayer == layer;
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        top: entry.key == 0 ? 0 : 8,
+                                      ),
+                                      child: _MapLayerOptionTile(
+                                        key: Key(
+                                          'settings_map_layer_${layer.storageKey}',
+                                        ),
+                                        layer: layer,
+                                        isSelected: isSelected,
+                                        onTap: () {
+                                          HapticFeedback.selectionClick();
+                                          settings.setDefaultMapLayer(layer);
+                                        },
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
 
                 // =============================================================
@@ -649,49 +663,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 // =============================================================
                 if (isRegisteredUser) ...<Widget>[
                   const SizedBox(height: 22),
-                  const _SettingsGroupLabel(
-                    key: Key('settings_section_account'),
-                    title: 'Akun',
-                  ),
-                  const SizedBox(height: 8),
-                  _SettingsGroupCard(
-                    children: <Widget>[
-                      _SettingsMenuTile(
-                        tileKey: const Key('settings_change_photo_tile'),
-                        enabled: !isAuthBusy,
-                        badge: const PremiumIconBadge.sky(
-                          icon: Icons.photo_camera_rounded,
+                  StaggeredFadeSlide(
+                    index: 1,
+                    verticalOffset: 12,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        const _SettingsGroupLabel(
+                          key: Key('settings_section_account'),
+                          title: 'Akun',
                         ),
-                        title: 'Ganti Foto Profil',
-                        subtitle: currentUser.hasPhoto
-                            ? 'Ubah atau hapus foto profil'
-                            : 'Pasang foto dari galeri atau kamera',
-                        onTap: () => showChangeProfilePhotoSheet(context),
-                      ),
-                      const Divider(indent: 66, endIndent: 14),
-                      _SettingsMenuTile(
-                        tileKey: const Key('settings_edit_name_tile'),
-                        subtitleKey: const Key('settings_current_name_subtitle'),
-                        enabled: !isAuthBusy,
-                        badge: const PremiumIconBadge.indigo(
-                          icon: Icons.badge_rounded,
+                        const SizedBox(height: 8),
+                        _SettingsGroupCard(
+                          children: <Widget>[
+                            _SettingsMenuTile(
+                              tileKey: const Key('settings_change_photo_tile'),
+                              enabled: !isAuthBusy,
+                              badge: const PremiumIconBadge.sky(
+                                icon: Icons.photo_camera_rounded,
+                              ),
+                              title: 'Ganti Foto Profil',
+                              subtitle: currentUser.hasPhoto
+                                  ? 'Ubah atau hapus foto profil'
+                                  : 'Pasang foto dari galeri atau kamera',
+                              onTap: () => showChangeProfilePhotoSheet(context),
+                            ),
+                            const Divider(indent: 66, endIndent: 14),
+                            _SettingsMenuTile(
+                              tileKey: const Key('settings_edit_name_tile'),
+                              subtitleKey:
+                                  const Key('settings_current_name_subtitle'),
+                              enabled: !isAuthBusy,
+                              badge: const PremiumIconBadge.indigo(
+                                icon: Icons.badge_rounded,
+                              ),
+                              title: 'Ubah Nama Profil',
+                              subtitle: currentUser.nama,
+                              onTap: () => _handleEditDisplayName(currentUser),
+                            ),
+                            const Divider(indent: 66, endIndent: 14),
+                            _SettingsMenuTile(
+                              tileKey:
+                                  const Key('settings_reset_password_tile'),
+                              enabled: !isAuthBusy,
+                              badge: const PremiumIconBadge.amber(
+                                icon: Icons.lock_reset_rounded,
+                              ),
+                              title: 'Reset Kata Sandi',
+                              subtitle: 'Kirim tautan ke ${currentUser.email}',
+                              onTap: () => _handleResetPassword(currentUser),
+                            ),
+                          ],
                         ),
-                        title: 'Ubah Nama Profil',
-                        subtitle: currentUser.nama,
-                        onTap: () => _handleEditDisplayName(currentUser),
-                      ),
-                      const Divider(indent: 66, endIndent: 14),
-                      _SettingsMenuTile(
-                        tileKey: const Key('settings_reset_password_tile'),
-                        enabled: !isAuthBusy,
-                        badge: const PremiumIconBadge.amber(
-                          icon: Icons.lock_reset_rounded,
-                        ),
-                        title: 'Reset Kata Sandi',
-                        subtitle: 'Kirim tautan ke ${currentUser.email}',
-                        onTap: () => _handleResetPassword(currentUser),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
 
@@ -699,97 +724,116 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 // 3. GRUP PENYIMPANAN
                 // =============================================================
                 const SizedBox(height: 22),
-                const _SettingsGroupLabel(
-                  key: Key('settings_section_storage'),
-                  title: 'Penyimpanan',
-                ),
-                const SizedBox(height: 8),
-                _SettingsGroupCard(
-                  children: <Widget>[
-                    _SettingsMenuTile(
-                      tileKey: const Key('settings_clear_cache_tile'),
-                      enabled: !_isClearingCache,
-                      badge: const PremiumIconBadge.teal(
-                        icon: Icons.cleaning_services_rounded,
+                StaggeredFadeSlide(
+                  index: isRegisteredUser ? 2 : 1,
+                  verticalOffset: 12,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      const _SettingsGroupLabel(
+                        key: Key('settings_section_storage'),
+                        title: 'Penyimpanan',
                       ),
-                      title: 'Bersihkan Cache Foto',
-                      subtitle: 'Hapus salinan foto sementara',
-                      trailing: _isClearingCache
-                          ? SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: colorScheme.primary,
-                              ),
-                            )
-                          : null,
-                      onTap: _handleClearImageCache,
-                    ),
-                  ],
+                      const SizedBox(height: 8),
+                      _SettingsGroupCard(
+                        children: <Widget>[
+                          _SettingsMenuTile(
+                            tileKey: const Key('settings_clear_cache_tile'),
+                            enabled: !_isClearingCache,
+                            badge: const PremiumIconBadge.teal(
+                              icon: Icons.cleaning_services_rounded,
+                            ),
+                            title: 'Bersihkan Cache Foto',
+                            subtitle: 'Hapus salinan foto sementara',
+                            trailing: _isClearingCache
+                                ? SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: colorScheme.primary,
+                                    ),
+                                  )
+                                : null,
+                            onTap: _handleClearImageCache,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
 
                 // =============================================================
                 // 4. GRUP BANTUAN & INFORMASI
                 // =============================================================
                 const SizedBox(height: 22),
-                const _SettingsGroupLabel(
-                  key: Key('settings_section_info'),
-                  title: 'Bantuan & Informasi',
-                ),
-                const SizedBox(height: 8),
-                _SettingsGroupCard(
-                  children: <Widget>[
-                    _SettingsMenuTile(
-                      tileKey: const Key('settings_faq_tile'),
-                      badge: const PremiumIconBadge.blue(
-                        icon: Icons.help_rounded,
+                StaggeredFadeSlide(
+                  index: isRegisteredUser ? 3 : 2,
+                  verticalOffset: 12,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      const _SettingsGroupLabel(
+                        key: Key('settings_section_info'),
+                        title: 'Bantuan & Informasi',
                       ),
-                      title: 'Pusat Bantuan (FAQ)',
-                      subtitle: 'Sekolah terdekat, peluang & simulasi',
-                      onTap: _showFaqSheet,
-                    ),
-                    const Divider(indent: 66, endIndent: 14),
-                    _SettingsMenuTile(
-                      tileKey: const Key('settings_replay_tutorial_tile'),
-                      badge: const PremiumIconBadge.teal(
-                        icon: Icons.tour_rounded,
+                      const SizedBox(height: 8),
+                      _SettingsGroupCard(
+                        children: <Widget>[
+                          _SettingsMenuTile(
+                            tileKey: const Key('settings_faq_tile'),
+                            badge: const PremiumIconBadge.blue(
+                              icon: Icons.help_rounded,
+                            ),
+                            title: 'Pusat Bantuan (FAQ)',
+                            subtitle: 'Sekolah terdekat, peluang & simulasi',
+                            onTap: _showFaqSheet,
+                          ),
+                          const Divider(indent: 66, endIndent: 14),
+                          _SettingsMenuTile(
+                            tileKey: const Key('settings_replay_tutorial_tile'),
+                            badge: const PremiumIconBadge.teal(
+                              icon: Icons.tour_rounded,
+                            ),
+                            title: 'Ulangi Tutorial Aplikasi',
+                            subtitle: 'Putar ulang tur sorot 4 fitur utama',
+                            onTap: _handleReplayTutorial,
+                          ),
+                          const Divider(indent: 66, endIndent: 14),
+                          _SettingsMenuTile(
+                            tileKey: const Key('settings_onboarding_tile'),
+                            badge: const PremiumIconBadge.indigo(
+                              icon: Icons.slideshow_rounded,
+                            ),
+                            title: 'Lihat Panduan Awal',
+                            subtitle: 'Putar ulang 3 slide pengenalan',
+                            onTap: _openOnboardingReplay,
+                          ),
+                          const Divider(indent: 66, endIndent: 14),
+                          _SettingsMenuTile(
+                            tileKey: const Key('settings_disclaimer_tile'),
+                            badge: const PremiumIconBadge.orange(
+                              icon: Icons.gavel_rounded,
+                            ),
+                            title: 'Disclaimer Simulasi',
+                            subtitle: 'Ketentuan latihan & daftar resmi',
+                            onTap: _showDisclaimerDialog,
+                          ),
+                          const Divider(indent: 66, endIndent: 14),
+                          _SettingsMenuTile(
+                            tileKey:
+                                const Key('settings_developer_about_tile'),
+                            badge: const PremiumIconBadge.violet(
+                              icon: Icons.code_rounded,
+                            ),
+                            title: 'Tentang Pengembang',
+                            subtitle: 'Profil pembuat & info aplikasi',
+                            onTap: _openDeveloperAbout,
+                          ),
+                        ],
                       ),
-                      title: 'Ulangi Tutorial Aplikasi',
-                      subtitle: 'Putar ulang tur sorot 4 fitur utama',
-                      onTap: _handleReplayTutorial,
-                    ),
-                    const Divider(indent: 66, endIndent: 14),
-                    _SettingsMenuTile(
-                      tileKey: const Key('settings_onboarding_tile'),
-                      badge: const PremiumIconBadge.indigo(
-                        icon: Icons.slideshow_rounded,
-                      ),
-                      title: 'Lihat Panduan Awal',
-                      subtitle: 'Putar ulang 3 slide pengenalan',
-                      onTap: _openOnboardingReplay,
-                    ),
-                    const Divider(indent: 66, endIndent: 14),
-                    _SettingsMenuTile(
-                      tileKey: const Key('settings_disclaimer_tile'),
-                      badge: const PremiumIconBadge.orange(
-                        icon: Icons.gavel_rounded,
-                      ),
-                      title: 'Disclaimer Simulasi',
-                      subtitle: 'Ketentuan latihan & daftar resmi',
-                      onTap: _showDisclaimerDialog,
-                    ),
-                    const Divider(indent: 66, endIndent: 14),
-                    _SettingsMenuTile(
-                      tileKey: const Key('settings_developer_about_tile'),
-                      badge: const PremiumIconBadge.violet(
-                        icon: Icons.code_rounded,
-                      ),
-                      title: 'Tentang Pengembang',
-                      subtitle: 'Profil pembuat & info aplikasi',
-                      onTap: _openDeveloperAbout,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
 
                 // =============================================================

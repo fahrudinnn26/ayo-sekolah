@@ -11,6 +11,7 @@ import 'package:ayo_sekolah/presentation/screens/settings_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/app_page_route.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/cloud_status_badge.dart';
+import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/premium_icon_badge.dart';
 import 'package:ayo_sekolah/presentation/widgets/profile_photo_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/user_avatar_widget.dart';
@@ -286,13 +287,17 @@ class ProfileScreen extends StatelessWidget {
           // ===================================================================
           // 1. KARTU HEADER PROFIL MODERN
           // ===================================================================
-          _ProfileHeaderCard(
-            user: user,
-            roleStyle: roleStyle,
-            bookmarkCount: bookmarkedSchools.length,
-            isCloudConnected: schoolProvider.isCloudConnected,
-            projectId: schoolProvider.firebaseProjectId,
-            onAvatarTap: () => showChangeProfilePhotoSheet(context),
+          StaggeredFadeSlide(
+            index: 0,
+            verticalOffset: 12,
+            child: _ProfileHeaderCard(
+              user: user,
+              roleStyle: roleStyle,
+              bookmarkCount: bookmarkedSchools.length,
+              isCloudConnected: schoolProvider.isCloudConnected,
+              projectId: schoolProvider.firebaseProjectId,
+              onAvatarTap: () => showChangeProfilePhotoSheet(context),
+            ),
           ),
 
           // Ajakan masuk khusus Tamu
@@ -456,58 +461,62 @@ class ProfileScreen extends StatelessWidget {
             ),
           ],
 
-          _GroupedSurfaceCard(
-            children: <Widget>[
-              ListTile(
-                key: const Key('profile_settings_menu_tile'),
-                onTap: () => _openSettings(context),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 6,
+          StaggeredFadeSlide(
+            index: 1,
+            verticalOffset: 12,
+            child: _GroupedSurfaceCard(
+              children: <Widget>[
+                ListTile(
+                  key: const Key('profile_settings_menu_tile'),
+                  onTap: () => _openSettings(context),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  leading: const PremiumIconBadge.emerald(
+                    icon: Icons.settings_rounded,
+                  ),
+                  title: const Text(
+                    'Pengaturan Aplikasi',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+                  ),
+                  subtitle: const Text(
+                    'Tema, peta, akun',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
-                leading: const PremiumIconBadge.emerald(
-                  icon: Icons.settings_rounded,
+                const Divider(indent: 66, endIndent: 14),
+                ListTile(
+                  key: const Key('profile_replay_tutorial_tile'),
+                  onTap: () => _handleReplayTutorial(context),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  leading: const PremiumIconBadge.teal(
+                    icon: Icons.tour_rounded,
+                  ),
+                  title: const Text(
+                    'Ulangi Tutorial Aplikasi',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+                  ),
+                  subtitle: const Text(
+                    'Tur singkat 4 fitur utama',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
-                title: const Text(
-                  'Pengaturan Aplikasi',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
-                ),
-                subtitle: const Text(
-                  'Tema, peta, akun',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: Icon(
-                  Icons.chevron_right_rounded,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const Divider(indent: 66, endIndent: 14),
-              ListTile(
-                key: const Key('profile_replay_tutorial_tile'),
-                onTap: () => _handleReplayTutorial(context),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 6,
-                ),
-                leading: const PremiumIconBadge.teal(
-                  icon: Icons.tour_rounded,
-                ),
-                title: const Text(
-                  'Ulangi Tutorial Aplikasi',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
-                ),
-                subtitle: const Text(
-                  'Tur singkat 4 fitur utama',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: Icon(
-                  Icons.chevron_right_rounded,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
 
           const SizedBox(height: 24),
@@ -541,135 +550,147 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 8),
 
           if (user.isGuest)
-            _GroupedSurfaceCard(
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 22,
-                  ),
-                  child: Column(
-                    children: <Widget>[
-                      const PremiumIconBadge.slate(
-                        icon: Icons.bookmark_border_rounded,
-                        size: 46,
-                        borderRadius: 14,
-                        iconSize: 23,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Belum aktif di Mode Tamu',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+            StaggeredFadeSlide(
+              index: 2,
+              verticalOffset: 12,
+              child: _GroupedSurfaceCard(
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 22,
+                    ),
+                    child: Column(
+                      children: <Widget>[
+                        const PremiumIconBadge.slate(
+                          icon: Icons.bookmark_border_rounded,
+                          size: 46,
+                          borderRadius: 14,
+                          iconSize: 23,
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Masuk akun untuk menyimpan sekolah favorit Anda.',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            )
-          else if (bookmarkedSchools.isEmpty)
-            _GroupedSurfaceCard(
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 24,
-                  ),
-                  child: Column(
-                    children: <Widget>[
-                      const PremiumIconBadge.sky(
-                        icon: Icons.bookmark_add_rounded,
-                        size: 48,
-                        borderRadius: 14,
-                        iconSize: 24,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Belum Ada Sekolah Disimpan',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+                        const SizedBox(height: 12),
+                        Text(
+                          'Belum aktif di Mode Tamu',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Ketuk ikon simpan pada sekolah yang Anda minati di Beranda.',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      if (onBackToHome != null) ...<Widget>[
-                        const SizedBox(height: 14),
-                        OutlinedButton.icon(
-                          onPressed: onBackToHome,
-                          icon: const Icon(Icons.explore_outlined, size: 18),
-                          label: const Text('Cari Sekolah'),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Masuk akun untuk menyimpan sekolah favorit Anda.',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall,
                         ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
+            )
+          else if (bookmarkedSchools.isEmpty)
+            StaggeredFadeSlide(
+              index: 2,
+              verticalOffset: 12,
+              child: _GroupedSurfaceCard(
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 24,
+                    ),
+                    child: Column(
+                      children: <Widget>[
+                        const PremiumIconBadge.sky(
+                          icon: Icons.bookmark_add_rounded,
+                          size: 48,
+                          borderRadius: 14,
+                          iconSize: 24,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Belum Ada Sekolah Disimpan',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Ketuk ikon simpan pada sekolah yang Anda minati di Beranda.',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        if (onBackToHome != null) ...<Widget>[
+                          const SizedBox(height: 14),
+                          OutlinedButton.icon(
+                            onPressed: onBackToHome,
+                            icon: const Icon(Icons.explore_outlined, size: 18),
+                            label: const Text('Cari Sekolah'),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             )
           else
-            _GroupedSurfaceCard(
-              children: List<Widget>.generate(
-                bookmarkedSchools.length * 2 - 1,
-                (int idx) {
-                  if (idx.isOdd) {
-                    return const Divider(indent: 68, endIndent: 16);
-                  }
-                  final SchoolModel school = bookmarkedSchools[idx ~/ 2];
-                  final double distanceMeters =
-                      schoolProvider.getDistanceMeters(school);
-                  final String distanceText =
-                      HaversineCalculator.formatJarak(distanceMeters);
+            StaggeredFadeSlide(
+              index: 2,
+              verticalOffset: 12,
+              child: _GroupedSurfaceCard(
+                children: List<Widget>.generate(
+                  bookmarkedSchools.length * 2 - 1,
+                  (int idx) {
+                    if (idx.isOdd) {
+                      return const Divider(indent: 68, endIndent: 16);
+                    }
+                    final SchoolModel school = bookmarkedSchools[idx ~/ 2];
+                    final double distanceMeters =
+                        schoolProvider.getDistanceMeters(school);
+                    final String distanceText =
+                        HaversineCalculator.formatJarak(distanceMeters);
 
-                  return ListTile(
-                    key: Key('profile_bookmark_card_${school.idSchool}'),
-                    onTap: () => _openSchoolDetail(context, school),
-                    contentPadding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-                    leading: PremiumIconBadge(
-                      icon: Icons.school_rounded,
-                      label: school.jenjang,
-                      gradientColors: _jenjangGradient(school.jenjang),
-                      size: 40,
-                      borderRadius: 11.5,
-                    ),
-                    title: Text(
-                      school.namaSekolah,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                    return ListTile(
+                      key: Key('profile_bookmark_card_${school.idSchool}'),
+                      onTap: () => _openSchoolDetail(context, school),
+                      contentPadding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+                      leading: PremiumIconBadge(
+                        icon: Icons.school_rounded,
+                        label: school.jenjang,
+                        gradientColors: _jenjangGradient(school.jenjang),
+                        size: 40,
+                        borderRadius: 11.5,
                       ),
-                    ),
-                    subtitle: Text(
-                      'Akreditasi ${school.akreditasi} • $distanceText • '
-                      'Kuota ${school.totalKuota}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    trailing: IconButton(
-                      key: Key('profile_unbookmark_${school.idSchool}'),
-                      tooltip: 'Hapus dari daftar simpan',
-                      onPressed: () =>
-                          handleToggleSchoolBookmark(context, school),
-                      icon: Icon(
-                        Icons.bookmark_rounded,
-                        color: colorScheme.primary,
+                      title: Text(
+                        school.namaSekolah,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                  );
-                },
+                      subtitle: Text(
+                        'Akreditasi ${school.akreditasi} • $distanceText • '
+                        'Kuota ${school.totalKuota}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      trailing: IconButton(
+                        key: Key('profile_unbookmark_${school.idSchool}'),
+                        tooltip: 'Hapus dari daftar simpan',
+                        onPressed: () =>
+                            handleToggleSchoolBookmark(context, school),
+                        icon: Icon(
+                          Icons.bookmark_rounded,
+                          color: colorScheme.primary,
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
 
@@ -678,66 +699,77 @@ class ProfileScreen extends StatelessWidget {
           // ===================================================================
           // 4. TOMBOL KELUAR AKUN / MASUK AKUN
           // ===================================================================
-          if (user.isGuest)
-            OutlinedButton.icon(
-              key: const Key('profile_logout_button'),
-              onPressed: authProvider.isLoading
-                  ? null
-                  : () => _confirmLogout(context, user),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: colorScheme.primary,
-                side: BorderSide(
-                  color: colorScheme.primary.withValues(alpha: 0.65),
-                  width: 1.25,
-                ),
-                minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              icon: const Icon(Icons.login_rounded, size: 19),
-              label: const Text('Keluar dari Mode Tamu'),
-            )
-          else
-            Container(
-              decoration: BoxDecoration(
-                color: theme.cardColor,
-                borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                border: Border.all(color: errorColor.withValues(alpha: 0.30)),
-                boxShadow: AppTheme.adaptiveCardShadow(context),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Material(
-                type: MaterialType.transparency,
-                child: ListTile(
-                  key: const Key('profile_logout_button'),
-                  enabled: !authProvider.isLoading,
-                  onTap: () => _confirmLogout(context, user),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 4,
-                  ),
-                  leading: const PremiumIconBadge.rose(
-                    icon: Icons.logout_rounded,
-                    size: 38,
-                    borderRadius: 11,
-                    iconSize: 19,
-                  ),
-                  title: Text(
-                    'Keluar Akun',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14.5,
-                      color: errorColor,
+          StaggeredFadeSlide(
+            index: 3,
+            verticalOffset: 12,
+            child: user.isGuest
+                ? TactileScaleTap(
+                    enabled: !authProvider.isLoading,
+                    child: OutlinedButton.icon(
+                      key: const Key('profile_logout_button'),
+                      onPressed: authProvider.isLoading
+                          ? null
+                          : () => _confirmLogout(context, user),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: colorScheme.primary,
+                        side: BorderSide(
+                          color: colorScheme.primary.withValues(alpha: 0.65),
+                          width: 1.25,
+                        ),
+                        minimumSize: const Size.fromHeight(50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      icon: const Icon(Icons.login_rounded, size: 19),
+                      label: const Text('Keluar dari Mode Tamu'),
+                    ),
+                  )
+                : TactileScaleTap(
+                    enabled: !authProvider.isLoading,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: theme.cardColor,
+                        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                        border: Border.all(
+                          color: errorColor.withValues(alpha: 0.30),
+                        ),
+                        boxShadow: AppTheme.adaptiveCardShadow(context),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: ListTile(
+                          key: const Key('profile_logout_button'),
+                          enabled: !authProvider.isLoading,
+                          onTap: () => _confirmLogout(context, user),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 4,
+                          ),
+                          leading: const PremiumIconBadge.rose(
+                            icon: Icons.logout_rounded,
+                            size: 38,
+                            borderRadius: 11,
+                            iconSize: 19,
+                          ),
+                          title: Text(
+                            'Keluar Akun',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14.5,
+                              color: errorColor,
+                            ),
+                          ),
+                          trailing: Icon(
+                            Icons.chevron_right_rounded,
+                            color: errorColor.withValues(alpha: 0.75),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                  trailing: Icon(
-                    Icons.chevron_right_rounded,
-                    color: errorColor.withValues(alpha: 0.75),
-                  ),
-                ),
-              ),
-            ),
+          ),
 
           const SizedBox(height: 18),
           Text(
