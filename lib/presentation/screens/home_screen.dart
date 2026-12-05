@@ -7,7 +7,6 @@ import 'package:ayo_sekolah/data/services/external_launcher_service.dart';
 import 'package:ayo_sekolah/data/services/location_service.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/school_detail_screen.dart';
-import 'package:ayo_sekolah/presentation/widgets/cloud_status_badge.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_card.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_map_preview_sheet.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_map_widget.dart';
@@ -21,12 +20,10 @@ enum HomeViewMode { list, map }
 
 /// Layar 1 — Beranda & Radar Sekolah se-Provinsi Lampung.
 ///
-/// Menampilkan status lokasi aktif (GPS dengan deteksi kabupaten terdekat atau
-/// titik manual 15 Kabupaten/Kota Lampung & 7 Kecamatan Bandar Lampung),
-/// pencarian sekolah, filter **Wilayah (15 Kab/Kota)** hemat kuota Firestore,
-/// filter jenjang (`Semua`, `SD`, `SMP`, `SMA`, `SMK`), toggle tampilan
-/// **Daftar | Peta** interaktif radar zonasi beserta preview bottom sheet,
-/// serta banner ringkas komparasi.
+/// Menggunakan *compact location bar* dengan indikator status GPS & Cloud yang
+/// ringkas, baris pencarian terintegrasi toggle **Daftar | Peta**, serta strip
+/// filter Wilayah (15 Kab/Kota) & Jenjang agar daftar sekolah tampil tinggi
+/// dan lega tanpa kepadatan teks berlebih.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -40,7 +37,7 @@ class HomeScreen extends StatefulWidget {
   /// Callback untuk langsung berpindah ke tab Komparasi.
   final VoidCallback? onNavigateToCompare;
 
-  /// Callback saat pengguna menekan "Simulasi Daftar di Sekolah Ini" di detail.
+  /// Callback saat pengguna menekan "Simulasi Daftar" di halaman detail.
   final ValueChanged<SchoolModel>? onStartSandboxSimulation;
 
   /// Mode tampilan awal (default [HomeViewMode.list]).
@@ -193,12 +190,10 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_viewMode == mode) return;
     setState(() {
       _viewMode = mode;
-      if (mode == HomeViewMode.list) {
-        _isMapReady = false;
-        _pendingCameraCenter = null;
-        _pendingCameraZoom = null;
-      } else {
-        _isMapReady = false;
+      _isMapReady = false;
+      _pendingCameraCenter = null;
+      _pendingCameraZoom = null;
+      if (mode == HomeViewMode.map) {
         _lastSyncedKabupaten = provider.selectedKabupaten;
         _lastSyncedLocation = provider.currentLocation;
       }
@@ -229,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final String snackMessage = result.isSuccess &&
             provider.detectedGpsKabupaten != null
-        ? 'GPS aktif • Wilayah terdekat: ${provider.detectedGpsKabupaten}.'
+        ? 'GPS aktif • ${provider.detectedGpsKabupaten}'
         : result.pesan;
 
     messenger.hideCurrentSnackBar();
@@ -270,9 +265,6 @@ class _HomeScreenState extends State<HomeScreen> {
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (BuildContext sheetContext) {
         final ThemeData theme = Theme.of(sheetContext);
 
@@ -297,21 +289,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                      padding: const EdgeInsets.fromLTRB(20, 2, 20, 12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            'Filter Wilayah Lampung',
+                            'Pilih Wilayah Lampung',
                             style: theme.textTheme.titleLarge,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Pilih Kabupaten/Kota untuk menampilkan sekolah '
-                            'di wilayah tersebut dengan query hemat kuota.',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 10),
                           TextField(
                             key: const Key('region_filter_search_field'),
                             onChanged: (String value) {
@@ -330,7 +316,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Expanded(
                       child: ListView.separated(
                         controller: scrollController,
-                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        padding: const EdgeInsets.symmetric(vertical: 6),
                         itemCount: filteredOptions.length,
                         separatorBuilder: (BuildContext context, int index) =>
                             const Divider(indent: 16, endIndent: 16),
@@ -349,7 +335,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             key: Key('region_filter_option_$option'),
                             selected: isSelected,
                             selectedTileColor: AppTheme.primaryContainer
-                                .withValues(alpha: 0.45),
+                                .withValues(alpha: 0.42),
                             leading: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
@@ -357,11 +343,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ? AppTheme.primaryBlue
                                     : (isAll
                                         ? AppTheme.secondaryContainer
-                                        : AppTheme.surfaceBackground),
+                                        : AppTheme.surfaceMuted),
                                 borderRadius: BorderRadius.circular(10),
-                                border: isSelected || isAll
-                                    ? null
-                                    : Border.all(color: AppTheme.dividerColor),
                               ),
                               child: Icon(
                                 isAll
@@ -392,7 +375,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   Container(
                                     margin: const EdgeInsets.only(left: 6),
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
+                                      horizontal: 7,
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
@@ -400,9 +383,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                       borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: const Text(
-                                      'Terdekat GPS',
+                                      'Terdekat',
                                       style: TextStyle(
-                                        fontSize: 10,
+                                        fontSize: 10.5,
                                         fontWeight: FontWeight.w700,
                                         color: AppTheme.statusAman,
                                       ),
@@ -412,8 +395,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             subtitle: Text(
                               isAll
-                                  ? 'Tampilkan seluruh 15 Kabupaten/Kota se-Provinsi Lampung'
-                                  : 'Pusat wilayah: ${region?.ibukota ?? '-'}',
+                                  ? '15 Kabupaten/Kota'
+                                  : (region?.ibukota ?? '-'),
                             ),
                             trailing: isSelected
                                 ? const Icon(
@@ -439,10 +422,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Membuka pemilih **Lokasi Acuan Manual** mencakup:
-  /// - Deteksi GPS perangkat (+ info kabupaten terdekat otomatis)
-  /// - 7 Kecamatan detail di Kota Bandar Lampung
-  /// - 15 Kabupaten/Kota di Provinsi Lampung
+  /// Membuka pemilih **Lokasi Acuan Manual** (GPS, 7 Kecamatan Bandar Lampung,
+  /// & 15 Kabupaten/Kota Provinsi Lampung).
   Future<void> _showLocationPickerSheet(SchoolProvider provider) async {
     final List<MapEntry<String, KoordinatLokasi>> kecamatanEntries =
         PpdbConstants.koordinatFallbackKecamatan.entries.toList();
@@ -453,9 +434,6 @@ class _HomeScreenState extends State<HomeScreen> {
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (BuildContext sheetContext) {
         final ThemeData theme = Theme.of(sheetContext);
 
@@ -470,7 +448,7 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                  padding: const EdgeInsets.fromLTRB(20, 2, 20, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
@@ -478,10 +456,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         'Pilih Lokasi Manual',
                         style: theme.textTheme.titleLarge,
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
-                        'Pilih titik acuan jarak zonasi dari 15 Kabupaten/Kota '
-                        'Provinsi Lampung atau 7 Kecamatan di Kota Bandar Lampung.',
+                        'Titik acuan hitung jarak zonasi',
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
@@ -491,7 +468,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Expanded(
                   child: ListView(
                     controller: scrollController,
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
                     children: <Widget>[
                       ListTile(
                         leading: Container(
@@ -507,14 +484,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         title: const Text(
-                          'Deteksi Lokasi GPS Perangkat',
+                          'Deteksi GPS Perangkat',
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                         subtitle: Text(
                           provider.isUsingGps &&
                                   provider.detectedGpsKabupaten != null
-                              ? 'Aktif • Terdekat: ${provider.detectedGpsKabupaten}'
-                              : 'Gunakan titik GPS terkini & deteksi kabupaten terdekat',
+                              ? 'Aktif • ${provider.detectedGpsKabupaten}'
+                              : 'Gunakan koordinat terkini',
                         ),
                         trailing: provider.isUsingGps
                             ? const Icon(
@@ -528,7 +505,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                       ),
                       const _SheetSectionHeader(
-                        title: 'Kecamatan — Kota Bandar Lampung (7 Titik)',
+                        title: 'Bandar Lampung (7 Kecamatan)',
                       ),
                       ...kecamatanEntries.map(
                         (MapEntry<String, KoordinatLokasi> entry) {
@@ -540,17 +517,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           return ListTile(
                             selected: isSelected,
                             selectedTileColor: AppTheme.primaryContainer
-                                .withValues(alpha: 0.45),
+                                .withValues(alpha: 0.42),
                             leading: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? AppTheme.primaryBlue
-                                    : AppTheme.surfaceBackground,
+                                    : AppTheme.surfaceMuted,
                                 borderRadius: BorderRadius.circular(10),
-                                border: isSelected
-                                    ? null
-                                    : Border.all(color: AppTheme.dividerColor),
                               ),
                               child: Icon(
                                 Icons.place_outlined,
@@ -570,7 +544,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             subtitle: Text(
-                              'Bandar Lampung • ${coord.latitude.toStringAsFixed(4)}, '
+                              '${coord.latitude.toStringAsFixed(4)}, '
                               '${coord.longitude.toStringAsFixed(4)}',
                             ),
                             trailing: isSelected
@@ -583,14 +557,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               provider.setFallbackKecamatan(kecamatan);
                               Navigator.of(sheetContext).pop();
                               _showLocationChangedSnackBar(
-                                'Titik lokasi diubah ke Kecamatan $kecamatan.',
+                                'Lokasi diubah ke Kec. $kecamatan.',
                               );
                             },
                           );
                         },
                       ),
                       const _SheetSectionHeader(
-                        title: '15 Kabupaten / Kota — Provinsi Lampung',
+                        title: '15 Kabupaten / Kota Lampung',
                       ),
                       ...lampungRegions.map((LampungRegion region) {
                         final bool isSelected = !provider.isUsingGps &&
@@ -601,17 +575,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           key: Key('manual_location_${region.nama}'),
                           selected: isSelected,
                           selectedTileColor:
-                              AppTheme.primaryContainer.withValues(alpha: 0.45),
+                              AppTheme.primaryContainer.withValues(alpha: 0.42),
                           leading: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? AppTheme.primaryBlue
-                                  : AppTheme.surfaceBackground,
+                                  : AppTheme.surfaceMuted,
                               borderRadius: BorderRadius.circular(10),
-                              border: isSelected
-                                  ? null
-                                  : Border.all(color: AppTheme.dividerColor),
                             ),
                             child: Icon(
                               Icons.location_city_rounded,
@@ -630,11 +601,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: AppTheme.textPrimary,
                             ),
                           ),
-                          subtitle: Text(
-                            'Pusat: ${region.ibukota} • '
-                            '${region.latitude.toStringAsFixed(4)}, '
-                            '${region.longitude.toStringAsFixed(4)}',
-                          ),
+                          subtitle: Text(region.ibukota),
                           trailing: isSelected
                               ? const Icon(
                                   Icons.check_circle_rounded,
@@ -645,7 +612,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             provider.setFallbackKabupaten(region.nama);
                             Navigator.of(sheetContext).pop();
                             _showLocationChangedSnackBar(
-                              'Titik lokasi diubah ke ${region.nama}.',
+                              'Lokasi diubah ke ${region.nama}.',
                             );
                           },
                         );
@@ -674,44 +641,123 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildJenjangFilterRow(
+  /// Panel kontrol terpadu & ringkas (Compact Location Bar + Baris Pencarian &
+  /// Toggle Daftar|Peta + Strip Filter Wilayah & Jenjang).
+  Widget _buildUnifiedControlPanel(
     SchoolProvider provider, {
-    double height = 48,
-    bool compact = false,
+    required bool isMapMode,
   }) {
-    return SizedBox(
-      height: height,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: SchoolProvider.daftarFilterJenjang.length,
-        separatorBuilder: (BuildContext context, int index) =>
-            const SizedBox(width: 8),
-        itemBuilder: (BuildContext context, int index) {
-          final String jenjang = SchoolProvider.daftarFilterJenjang[index];
-          final bool isSelected = provider.selectedJenjang == jenjang;
-
-          return ChoiceChip(
-            label: Text(jenjang),
-            selected: isSelected,
-            showCheckmark: false,
-            visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
-            materialTapTargetSize: compact
-                ? MaterialTapTargetSize.shrinkWrap
-                : MaterialTapTargetSize.padded,
-            backgroundColor: AppTheme.surfaceCard,
-            selectedColor: AppTheme.primaryBlue,
-            side: BorderSide(
-              color: isSelected ? AppTheme.primaryBlue : AppTheme.borderColor,
-            ),
-            labelStyle: TextStyle(
-              fontSize: compact ? 12.5 : 13,
-              fontWeight: FontWeight.w600,
-              color: isSelected ? Colors.white : AppTheme.textPrimary,
-            ),
-            onSelected: (_) => provider.setJenjangFilter(jenjang),
-          );
-        },
+    final List<Widget> filterChips = <Widget>[
+      _RegionFilterChip(
+        selectedKabupaten: provider.selectedKabupaten,
+        isFiltered: provider.isKabupatenFiltered,
+        onTap: () => _showKabupatenFilterSheet(provider),
+        onClear: () =>
+            provider.selectKabupaten(SchoolProvider.filterSemuaLampung),
       ),
+      Container(
+        width: 1,
+        height: 22,
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        color: AppTheme.dividerColor,
+      ),
+      ...SchoolProvider.daftarFilterJenjang.map((String jenjang) {
+        final bool isSelected = provider.selectedJenjang == jenjang;
+        return ChoiceChip(
+          label: Text(jenjang),
+          selected: isSelected,
+          showCheckmark: false,
+          materialTapTargetSize: MaterialTapTargetSize.padded,
+          backgroundColor: AppTheme.surfaceCard,
+          selectedColor: AppTheme.primaryBlue,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          side: BorderSide(
+            color: isSelected ? AppTheme.primaryBlue : AppTheme.dividerColor,
+          ),
+          labelStyle: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: isSelected ? Colors.white : AppTheme.textPrimary,
+          ),
+          onSelected: (_) => provider.setJenjangFilter(jenjang),
+        );
+      }),
+    ];
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        // 1. Compact Location Bar (ikon lokasi, nama lokasi, dot GPS & Cloud, refresh GPS)
+        _CompactLocationBar(
+          provider: provider,
+          onSelectLocation: () => _showLocationPickerSheet(provider),
+          onRefreshGps: () => _handleRefreshGps(provider),
+        ),
+        SizedBox(height: isMapMode ? 8 : 10),
+
+        // 2. Baris Pencarian + Toggle Daftar | Peta
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            Expanded(
+              child: TextField(
+                controller: _searchController,
+                textInputAction: TextInputAction.search,
+                onChanged: provider.setSearchQuery,
+                style: const TextStyle(fontSize: 13.5),
+                decoration: InputDecoration(
+                  hintText: 'Cari sekolah / NPSN...',
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 13,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    size: 20,
+                    color: AppTheme.primaryBlue,
+                  ),
+                  prefixIconConstraints: const BoxConstraints(
+                    minWidth: 40,
+                    minHeight: AppTheme.minTouchTargetSize,
+                  ),
+                  suffixIcon: provider.searchQuery.isNotEmpty
+                      ? IconButton(
+                          onPressed: () {
+                            _searchController.clear();
+                            provider.setSearchQuery('');
+                          },
+                          tooltip: 'Hapus pencarian',
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                        )
+                      : null,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            _ViewModeToggle(
+              selectedMode: _viewMode,
+              onChanged: (HomeViewMode mode) => _setViewMode(mode, provider),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+
+        // 3. Strip Horizontal Filter Wilayah (15 Kab/Kota) + Jenjang
+        SizedBox(
+          height: AppTheme.minTouchTargetSize,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: filterChips.length,
+            separatorBuilder: (BuildContext context, int index) =>
+                const SizedBox(width: 6),
+            itemBuilder: (BuildContext context, int index) {
+              return Center(child: filterChips[index]);
+            },
+          ),
+        ),
+      ],
     );
   }
 
@@ -726,179 +772,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       children: <Widget>[
         Container(
-          color: AppTheme.surfaceCard,
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              // Baris 1: Toggle Daftar | Peta + Lokasi aktif ringkas
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: InkWell(
-                      onTap: () => _showLocationPickerSheet(provider),
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.surfaceBackground,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppTheme.dividerColor),
-                        ),
-                        child: Row(
-                          children: <Widget>[
-                            Icon(
-                              provider.isUsingGps
-                                  ? Icons.gps_fixed_rounded
-                                  : Icons.place_rounded,
-                              size: 15,
-                              color: provider.isUsingGps
-                                  ? AppTheme.statusAman
-                                  : AppTheme.primaryBlue,
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                provider.activeLocationTitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.textPrimary,
-                                ),
-                              ),
-                            ),
-                            const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              size: 16,
-                              color: AppTheme.textSecondary,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Tooltip(
-                    message: 'Refresh GPS',
-                    child: InkWell(
-                      onTap: provider.isLoadingLocation
-                          ? null
-                          : () => _handleRefreshGps(provider),
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: AppTheme.secondaryContainer,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        alignment: Alignment.center,
-                        child: provider.isLoadingLocation
-                            ? const SizedBox(
-                                width: 15,
-                                height: 15,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppTheme.secondaryDark,
-                                ),
-                              )
-                            : const Icon(
-                                Icons.my_location_rounded,
-                                size: 17,
-                                color: AppTheme.secondaryDark,
-                              ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  _ViewModeToggle(
-                    selectedMode: _viewMode,
-                    compact: true,
-                    onChanged: (HomeViewMode mode) =>
-                        _setViewMode(mode, provider),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              // Baris 2: Pencarian + Filter Wilayah ringkas
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    flex: 11,
-                    child: SizedBox(
-                      height: 38,
-                      child: TextField(
-                        controller: _searchController,
-                        textInputAction: TextInputAction.search,
-                        onChanged: provider.setSearchQuery,
-                        style: const TextStyle(fontSize: 13),
-                        decoration: InputDecoration(
-                          hintText: 'Cari sekolah / NPSN...',
-                          hintStyle: const TextStyle(fontSize: 12.5),
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 8,
-                          ),
-                          prefixIcon: const Icon(
-                            Icons.search_rounded,
-                            size: 18,
-                            color: AppTheme.primaryBlue,
-                          ),
-                          prefixIconConstraints: const BoxConstraints(
-                            minWidth: 34,
-                            minHeight: 34,
-                          ),
-                          suffixIcon: provider.searchQuery.isNotEmpty
-                              ? IconButton(
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    provider.setSearchQuery('');
-                                  },
-                                  tooltip: 'Hapus pencarian',
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(
-                                    minWidth: 30,
-                                    minHeight: 30,
-                                  ),
-                                  icon: const Icon(
-                                    Icons.close_rounded,
-                                    size: 16,
-                                  ),
-                                )
-                              : null,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    flex: 9,
-                    child: _RegionFilterSelector(
-                      selectedKabupaten: provider.selectedKabupaten,
-                      isFiltered: provider.isKabupatenFiltered,
-                      compact: true,
-                      onTap: () => _showKabupatenFilterSheet(provider),
-                      onClear: () => provider
-                          .selectKabupaten(SchoolProvider.filterSemuaLampung),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              // Baris 3: Filter chip jenjang ringkas
-              _buildJenjangFilterRow(
-                provider,
-                height: 36,
-                compact: true,
-              ),
-            ],
-          ),
+          color: AppTheme.surfaceBackground,
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+          child: _buildUnifiedControlPanel(provider, isMapMode: true),
         ),
         const Divider(height: 1),
         Expanded(
@@ -940,11 +816,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Container(
                         key: const Key('home_map_school_count_badge'),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
+                          horizontal: 10,
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: AppTheme.primaryBlue.withValues(alpha: 0.92),
+                          color: AppTheme.primaryBlue.withValues(alpha: 0.94),
                           borderRadius: BorderRadius.circular(999),
                           boxShadow: const <BoxShadow>[
                             BoxShadow(
@@ -957,7 +833,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Text(
                           '${schools.length} sekolah',
                           style: const TextStyle(
-                            fontSize: 11,
+                            fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
                           ),
@@ -980,7 +856,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
-                              vertical: 8,
+                              vertical: 6,
                             ),
                             child: Row(
                               children: <Widget>[
@@ -992,9 +868,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 const SizedBox(width: 8),
                                 const Expanded(
                                   child: Text(
-                                    'Tidak ada sekolah pada filter aktif.',
+                                    'Tidak ada sekolah cocok.',
                                     style: TextStyle(
-                                      fontSize: 12,
+                                      fontSize: 12.5,
                                       fontWeight: FontWeight.w500,
                                       color: AppTheme.textPrimary,
                                     ),
@@ -1005,7 +881,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     onPressed: () =>
                                         _handleResetFilters(provider),
                                     style: TextButton.styleFrom(
-                                      minimumSize: const Size(0, 32),
+                                      minimumSize: const Size(0, 36),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 10,
                                       ),
@@ -1069,60 +945,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     onRefresh: () => _handleRefreshList(provider),
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
                       children: <Widget>[
-                        // 1. Header Lokasi Aktif (GPS / Lokasi Manual Provinsi & Kecamatan)
-                        _ActiveLocationCard(
-                          provider: provider,
-                          onSelectLocation: () =>
-                              _showLocationPickerSheet(provider),
-                          onRefreshGps: () => _handleRefreshGps(provider),
-                        ),
-                        const SizedBox(height: 14),
-
-                        // 2. Search Bar Nama Sekolah / Wilayah / NPSN
-                        TextField(
-                          controller: _searchController,
-                          textInputAction: TextInputAction.search,
-                          onChanged: provider.setSearchQuery,
-                          decoration: InputDecoration(
-                            hintText:
-                                'Cari nama sekolah, kabupaten, atau NPSN...',
-                            prefixIcon: const Icon(
-                              Icons.search_rounded,
-                              color: AppTheme.primaryBlue,
-                            ),
-                            suffixIcon: provider.searchQuery.isNotEmpty
-                                ? IconButton(
-                                    onPressed: () {
-                                      _searchController.clear();
-                                      provider.setSearchQuery('');
-                                    },
-                                    tooltip: 'Hapus pencarian',
-                                    icon: const Icon(Icons.close_rounded),
-                                  )
-                                : null,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-
-                        // 3. Pemilih Wilayah (15 Kabupaten/Kota Lampung)
-                        _RegionFilterSelector(
-                          selectedKabupaten: provider.selectedKabupaten,
-                          isFiltered: provider.isKabupatenFiltered,
-                          onTap: () => _showKabupatenFilterSheet(provider),
-                          onClear: () => provider.selectKabupaten(
-                            SchoolProvider.filterSemuaLampung,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-
-                        // 4. Deretan Filter Chip Jenjang
-                        _buildJenjangFilterRow(provider),
-                        const SizedBox(height: 10),
+                        // 1. Panel Kontrol Terpadu (Location Bar + Search/Toggle + Chips)
+                        _buildUnifiedControlPanel(provider, isMapMode: false),
 
                         if (provider.isLoadingSchools &&
                             provider.allSchools.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: 6),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(999),
                             child: const LinearProgressIndicator(
@@ -1131,69 +961,42 @@ class _HomeScreenState extends State<HomeScreen> {
                               backgroundColor: AppTheme.primaryContainer,
                             ),
                           ),
-                          const SizedBox(height: 10),
                         ],
+                        const SizedBox(height: 8),
 
-                        // 5. Bar Ringkasan Jumlah, Urutan, & Toggle Daftar | Peta
+                        // 2. Baris Ringkas Jumlah Hasil & Urutan
                         Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: <Widget>[
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Text(
-                                    '${schools.length} sekolah ditemukan',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleSmall
-                                        ?.copyWith(color: AppTheme.textPrimary),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      const Icon(
-                                        Icons.near_me_outlined,
-                                        size: 13,
-                                        color: AppTheme.secondaryGreen,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Flexible(
-                                        child: Text(
-                                          'Urut: Terdekat',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                fontSize: 11.5,
-                                                color: AppTheme.secondaryDark,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                              child: Text(
+                                '${schools.length} sekolah ditemukan',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelLarge
+                                    ?.copyWith(color: AppTheme.textPrimary),
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            _ViewModeToggle(
-                              selectedMode: _viewMode,
-                              compact: true,
-                              onChanged: (HomeViewMode mode) =>
-                                  _setViewMode(mode, provider),
+                            const Icon(
+                              Icons.near_me_outlined,
+                              size: 13,
+                              color: AppTheme.secondaryGreen,
+                            ),
+                            const SizedBox(width: 4),
+                            const Text(
+                              'Terdekat',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.secondaryDark,
+                              ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
 
-                        // 6. Konten Daftar Sekolah (Loading / Error / Empty / Data)
+                        // 3. Daftar Kartu Sekolah
                         if (provider.isLoadingSchools &&
                             provider.allSchools.isEmpty)
                           const _LoadingSchoolsView()
@@ -1224,29 +1027,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           }),
                           const Padding(
                             key: Key('home_pilot_data_caption'),
-                            padding: EdgeInsets.only(top: 12, bottom: 4),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: <Widget>[
-                                Icon(
-                                  Icons.info_outline_rounded,
-                                  size: 14,
-                                  color: AppTheme.textSecondary,
-                                ),
-                                SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    'Cakupan 15 Kab/Kota Provinsi Lampung • '
-                                    'Data dapat diperbarui real-time oleh Operator Sekolah',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: AppTheme.textSecondary,
-                                      height: 1.35,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            padding: EdgeInsets.only(top: 6, bottom: 4),
+                            child: Text(
+                              '15 Kab/Kota Lampung • Data diperbarui Operator Sekolah',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppTheme.textHint,
+                              ),
                             ),
                           ),
                         ],
@@ -1255,7 +1043,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
           ),
 
-          // 7. Banner Ringkas Komparasi (muncul jika 1 atau 2 sekolah dipilih)
+          // 4. Banner Ringkas Komparasi (muncul saat 1–2 sekolah dipilih)
           if (provider.comparedCount > 0)
             _CompareBottomBanner(
               comparedSchools: provider.comparedSchools,
@@ -1268,43 +1056,273 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+/// Compact Location Bar ramping di bagian atas Beranda.
+///
+/// Menampilkan ikon lokasi, nama lokasi/kabupaten aktif, titik indikator
+/// status GPS & Cloud yang ringkas, ketuk untuk ganti wilayah/lokasi, serta
+/// tombol ikon **Refresh GPS** dengan target sentuh minimal 48dp.
+class _CompactLocationBar extends StatelessWidget {
+  const _CompactLocationBar({
+    required this.provider,
+    required this.onSelectLocation,
+    required this.onRefreshGps,
+  });
+
+  final SchoolProvider provider;
+  final VoidCallback onSelectLocation;
+  final VoidCallback onRefreshGps;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isGps = provider.isUsingGps;
+    final bool isCloud = provider.isCloudConnected;
+    final Color gpsDotColor =
+        isGps ? AppTheme.statusAman : AppTheme.statusWaspada;
+    final Color cloudDotColor =
+        isCloud ? AppTheme.statusAman : AppTheme.textHint;
+    final String cloudTooltip = isCloud
+        ? 'Cloud Terhubung${(provider.firebaseProjectId ?? '').isNotEmpty ? ' (${provider.firebaseProjectId})' : ''}'
+        : 'Mode Lokal (fallback penyimpanan sementara)';
+
+    return Container(
+      key: const Key('home_compact_location_bar'),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceCard,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppTheme.dividerColor),
+        boxShadow: AppTheme.softCardShadow,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Row(
+          children: <Widget>[
+          Expanded(
+            child: Tooltip(
+              message: 'Pilih Lokasi Manual',
+              child: InkWell(
+                key: const Key('home_pick_location_button'),
+                onTap: onSelectLocation,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: AppTheme.minTouchTargetSize,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 6, 8, 6),
+                    child: Row(
+                      children: <Widget>[
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: isGps
+                                ? AppTheme.secondaryContainer
+                                : AppTheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(
+                            isGps
+                                ? Icons.gps_fixed_rounded
+                                : Icons.place_rounded,
+                            size: 17,
+                            color: isGps
+                                ? AppTheme.secondaryDark
+                                : AppTheme.primaryBlue,
+                          ),
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Row(
+                                children: <Widget>[
+                                  Flexible(
+                                    child: Text(
+                                      provider.activeLocationTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppTheme.textPrimary,
+                                        height: 1.2,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  const Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    size: 16,
+                                    color: AppTheme.textSecondary,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              Row(
+                                children: <Widget>[
+                                  _StatusDotLabel(
+                                    dotColor: gpsDotColor,
+                                    label: isGps ? 'GPS Aktif' : 'Manual',
+                                    textColor: gpsDotColor,
+                                  ),
+                                  const Padding(
+                                    padding:
+                                        EdgeInsets.symmetric(horizontal: 6),
+                                    child: Text(
+                                      '•',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: AppTheme.borderColor,
+                                      ),
+                                    ),
+                                  ),
+                                  Flexible(
+                                    child: Semantics(
+                                      label:
+                                          'Status koneksi database: ${isCloud ? 'Cloud Terhubung' : 'Mode Lokal'}',
+                                      child: Tooltip(
+                                        key: const Key(
+                                          'home_cloud_status_badge',
+                                        ),
+                                        message: cloudTooltip,
+                                        child: _StatusDotLabel(
+                                          dotColor: cloudDotColor,
+                                          label: isCloud
+                                              ? 'Cloud'
+                                              : 'Mode Lokal',
+                                          textColor: isCloud
+                                              ? AppTheme.statusAman
+                                              : AppTheme.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Container(
+            width: 1,
+            height: 28,
+            color: AppTheme.dividerColor,
+          ),
+          IconButton(
+            key: const Key('home_refresh_gps_button'),
+            onPressed: provider.isLoadingLocation ? null : onRefreshGps,
+            tooltip: 'Refresh GPS',
+            style: IconButton.styleFrom(
+              minimumSize: const Size(
+                AppTheme.minTouchTargetSize,
+                AppTheme.minTouchTargetSize,
+              ),
+              shape: const RoundedRectangleBorder(),
+            ),
+            icon: provider.isLoadingLocation
+                ? const SizedBox(
+                    width: 17,
+                    height: 17,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppTheme.secondaryGreen,
+                    ),
+                  )
+                : const Icon(
+                    Icons.my_location_rounded,
+                    size: 19,
+                    color: AppTheme.secondaryDark,
+                  ),
+          ),
+        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusDotLabel extends StatelessWidget {
+  const _StatusDotLabel({
+    required this.dotColor,
+    required this.label,
+    required this.textColor,
+  });
+
+  final Color dotColor;
+  final String label;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(
+            color: dotColor,
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: textColor,
+              height: 1.15,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _ViewModeToggle extends StatelessWidget {
   const _ViewModeToggle({
     required this.selectedMode,
     required this.onChanged,
-    this.compact = false,
   });
 
   final HomeViewMode selectedMode;
   final ValueChanged<HomeViewMode> onChanged;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     return SegmentedButton<HomeViewMode>(
       key: const Key('home_view_mode_toggle'),
       showSelectedIcon: false,
-      expandedInsets: compact ? null : EdgeInsets.zero,
       style: ButtonStyle(
-        visualDensity:
-            compact ? VisualDensity.compact : const VisualDensity(vertical: -1),
+        visualDensity: VisualDensity.compact,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        minimumSize: WidgetStatePropertyAll<Size>(
-          Size(0, compact ? 36 : 44),
+        minimumSize: const WidgetStatePropertyAll<Size>(
+          Size(0, AppTheme.minTouchTargetSize),
         ),
-        padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-          EdgeInsets.symmetric(
-            horizontal: compact ? 8 : 14,
-            vertical: compact ? 4 : 10,
-          ),
+        padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+          EdgeInsets.symmetric(horizontal: 9, vertical: 0),
         ),
         shape: WidgetStatePropertyAll<OutlinedBorder>(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
           ),
         ),
         side: const WidgetStatePropertyAll<BorderSide>(
-          BorderSide(color: AppTheme.borderColor),
+          BorderSide(color: AppTheme.dividerColor, width: 1.15),
         ),
         backgroundColor: WidgetStateProperty.resolveWith<Color>(
           (Set<WidgetState> states) {
@@ -1322,26 +1340,26 @@ class _ViewModeToggle extends StatelessWidget {
             return AppTheme.textPrimary;
           },
         ),
-        textStyle: WidgetStatePropertyAll<TextStyle>(
+        textStyle: const WidgetStatePropertyAll<TextStyle>(
           TextStyle(
-            fontSize: compact ? 12 : 13,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
         ),
       ),
-      segments: <ButtonSegment<HomeViewMode>>[
+      segments: const <ButtonSegment<HomeViewMode>>[
         ButtonSegment<HomeViewMode>(
           value: HomeViewMode.list,
-          icon: Icon(Icons.view_list_rounded, size: compact ? 16 : 18),
-          label: const Text(
+          icon: Icon(Icons.view_agenda_outlined, size: 15),
+          label: Text(
             'Daftar',
             key: Key('home_view_mode_list'),
           ),
         ),
         ButtonSegment<HomeViewMode>(
           value: HomeViewMode.map,
-          icon: Icon(Icons.map_rounded, size: compact ? 16 : 18),
-          label: const Text(
+          icon: Icon(Icons.map_outlined, size: 15),
+          label: Text(
             'Peta',
             key: Key('home_view_mode_map'),
           ),
@@ -1357,108 +1375,90 @@ class _ViewModeToggle extends StatelessWidget {
   }
 }
 
-class _RegionFilterSelector extends StatelessWidget {
-  const _RegionFilterSelector({
+class _RegionFilterChip extends StatelessWidget {
+  const _RegionFilterChip({
     required this.selectedKabupaten,
     required this.isFiltered,
     required this.onTap,
     required this.onClear,
-    this.compact = false,
   });
 
   final String selectedKabupaten;
   final bool isFiltered;
   final VoidCallback onTap;
   final VoidCallback onClear;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final String displayLabel = isFiltered
         ? LampungRegions.shortLabel(selectedKabupaten)
-        : (compact ? 'Semua Lampung' : 'Semua Lampung (15 Kab/Kota)');
+        : 'Semua Wilayah';
 
-    return Material(
-      color: isFiltered ? AppTheme.primaryContainer : AppTheme.surfaceCard,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: isFiltered ? AppTheme.primaryBlue : AppTheme.borderColor,
-          width: isFiltered ? 1.4 : 1,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const Key('home_region_filter_button'),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: compact ? 38 : AppTheme.minTouchTargetSize,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 196),
+      child: Material(
+        color: isFiltered ? AppTheme.primaryContainer : AppTheme.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(999),
+          side: BorderSide(
+            color: isFiltered ? AppTheme.primaryBlue : AppTheme.dividerColor,
+            width: isFiltered ? 1.3 : 1,
           ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const Key('home_region_filter_button'),
+          onTap: onTap,
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: compact ? 8 : 12,
-              vertical: compact ? 4 : 8,
-            ),
+            padding: EdgeInsets.fromLTRB(11, 7, isFiltered ? 4 : 8, 7),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Icon(
                   isFiltered
                       ? Icons.location_city_rounded
                       : Icons.public_rounded,
-                  size: compact ? 16 : 18,
+                  size: 15,
                   color:
                       isFiltered ? AppTheme.primaryDark : AppTheme.primaryBlue,
                 ),
-                SizedBox(width: compact ? 5 : 8),
-                if (!compact) ...<Widget>[
-                  Text(
-                    'Wilayah:',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: isFiltered
-                          ? AppTheme.primaryDark
-                          : AppTheme.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                Expanded(
+                const SizedBox(width: 5),
+                Flexible(
                   child: Text(
                     displayLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: compact ? 12 : 13,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
                       color: isFiltered
                           ? AppTheme.primaryDark
                           : AppTheme.textPrimary,
                     ),
                   ),
                 ),
+                const SizedBox(width: 2),
                 if (isFiltered)
-                  IconButton(
-                    key: const Key('home_region_filter_clear'),
-                    onPressed: onClear,
-                    tooltip: 'Tampilkan Semua Lampung',
-                    padding: EdgeInsets.zero,
-                    constraints: BoxConstraints(
-                      minWidth: compact ? 24 : 32,
-                      minHeight: compact ? 24 : 32,
-                    ),
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(
-                      Icons.close_rounded,
-                      size: compact ? 16 : 18,
-                      color: AppTheme.primaryDark,
+                  Tooltip(
+                    message: 'Tampilkan Semua Lampung',
+                    child: GestureDetector(
+                      key: const Key('home_region_filter_clear'),
+                      onTap: onClear,
+                      behavior: HitTestBehavior.opaque,
+                      child: const Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 15,
+                          color: AppTheme.primaryDark,
+                        ),
+                      ),
                     ),
                   )
                 else
-                  Icon(
+                  const Icon(
                     Icons.keyboard_arrow_down_rounded,
-                    size: compact ? 17 : 20,
+                    size: 16,
                     color: AppTheme.textSecondary,
                   ),
               ],
@@ -1491,178 +1491,6 @@ class _SheetSectionHeader extends StatelessWidget {
   }
 }
 
-class _ActiveLocationCard extends StatelessWidget {
-  const _ActiveLocationCard({
-    required this.provider,
-    required this.onSelectLocation,
-    required this.onRefreshGps,
-  });
-
-  final SchoolProvider provider;
-  final VoidCallback onSelectLocation;
-  final VoidCallback onRefreshGps;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final bool isGps = provider.isUsingGps;
-    final Color statusFg =
-        isGps ? AppTheme.statusAman : AppTheme.statusWaspada;
-    final Color statusBg =
-        isGps ? AppTheme.statusAmanBackground : AppTheme.statusWaspadaBackground;
-
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: isGps
-                        ? AppTheme.secondaryContainer
-                        : AppTheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    isGps
-                        ? Icons.gps_fixed_rounded
-                        : Icons.location_city_rounded,
-                    color: isGps ? AppTheme.secondaryDark : AppTheme.primaryBlue,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: <Widget>[
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: statusBg,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              isGps ? 'GPS Aktif' : 'Lokasi Manual',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: statusFg,
-                              ),
-                            ),
-                          ),
-                          CloudStatusBadge(
-                            key: const Key('home_cloud_status_badge'),
-                            isCloudConnected: provider.isCloudConnected,
-                            projectId: provider.firebaseProjectId,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        provider.activeLocationTitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Titik acuan: '
-                        '${provider.currentLocation.latitude.toStringAsFixed(4)}, '
-                        '${provider.currentLocation.longitude.toStringAsFixed(4)}',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const Key('home_pick_location_button'),
-                    onPressed: onSelectLocation,
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(
-                        AppTheme.minTouchTargetSize,
-                        AppTheme.minTouchTargetSize,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                    ),
-                    icon: const Icon(Icons.map_outlined, size: 18),
-                    label: const Text(
-                      'Pilih Lokasi',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed:
-                        provider.isLoadingLocation ? null : onRefreshGps,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppTheme.secondaryGreen,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(
-                        AppTheme.minTouchTargetSize,
-                        AppTheme.minTouchTargetSize,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                    ),
-                    icon: provider.isLoadingLocation
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Icon(Icons.my_location_rounded, size: 18),
-                    label: Text(
-                      provider.isLoadingLocation
-                          ? 'Mendeteksi...'
-                          : 'Refresh GPS',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _CompareBottomBanner extends StatelessWidget {
   const _CompareBottomBanner({
     required this.comparedSchools,
@@ -1681,8 +1509,8 @@ class _CompareBottomBanner extends StatelessWidget {
     final String selectedNames =
         comparedSchools.map((SchoolModel s) => s.namaSekolah).join(' vs ');
     final String subtitle = count == SchoolProvider.maxCompareSchools
-        ? '2 sekolah siap dibandingkan di Smart Advisor'
-        : 'Pilih 1 sekolah lagi atau langsung buka Komparasi';
+        ? 'Siap dibandingkan'
+        : 'Tambah 1 sekolah lagi';
 
     return Container(
       decoration: const BoxDecoration(
@@ -1690,15 +1518,9 @@ class _CompareBottomBanner extends StatelessWidget {
         border: Border(
           top: BorderSide(color: AppTheme.primaryBlue, width: 1.5),
         ),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Color(0x140F172A),
-            blurRadius: 10,
-            offset: Offset(0, -2),
-          ),
-        ],
+        boxShadow: AppTheme.stickyBarShadow,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
         children: <Widget>[
           Container(
@@ -1775,9 +1597,9 @@ class _LoadingSchoolsView extends StatelessWidget {
       child: Column(
         children: <Widget>[
           const CircularProgressIndicator(color: AppTheme.primaryBlue),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Text(
-            'Memuat daftar sekolah Provinsi Lampung...',
+            'Memuat daftar sekolah...',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: AppTheme.textSecondary,
                 ),
@@ -1809,12 +1631,12 @@ class _ErrorSchoolsView extends StatelessWidget {
           children: <Widget>[
             const Icon(
               Icons.cloud_off_rounded,
-              size: 48,
+              size: 44,
               color: AppTheme.statusBerisiko,
             ),
             const SizedBox(height: 12),
             Text(
-              'Gagal Memuat Data Sekolah',
+              'Gagal Memuat Sekolah',
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
@@ -1858,29 +1680,17 @@ class _EmptySchoolsView extends StatelessWidget {
     final String trimmedQuery = searchQuery.trim();
     final bool hasKabFilter =
         selectedKabupaten != SchoolProvider.filterSemuaLampung;
-    final String regionSuffix = hasKabFilter ? ' di $selectedKabupaten' : '';
+    final String regionSuffix = hasKabFilter
+        ? ' di ${LampungRegions.shortLabel(selectedKabupaten)}'
+        : '';
 
-    String detailMessage;
-    if (trimmedQuery.isNotEmpty &&
-        selectedJenjang != SchoolProvider.filterSemua) {
-      detailMessage =
-          'Tidak ditemukan sekolah jenjang $selectedJenjang$regionSuffix yang '
-          'cocok dengan "$trimmedQuery". Coba kata kunci lain atau ubah filter.';
-    } else if (trimmedQuery.isNotEmpty) {
-      detailMessage =
-          'Tidak ditemukan sekolah$regionSuffix yang cocok dengan '
-          '"$trimmedQuery". Pastikan ejaan sudah sesuai atau reset pencarian.';
-    } else if (selectedJenjang != SchoolProvider.filterSemua) {
-      detailMessage =
-          'Belum ada data sekolah untuk jenjang $selectedJenjang$regionSuffix '
-          'saat ini.';
-    } else if (hasKabFilter) {
-      detailMessage =
-          'Belum ada data sekolah yang terdaftar di $selectedKabupaten saat ini.';
-    } else {
-      detailMessage =
-          'Belum ada data sekolah yang tersedia. Tarik ke bawah untuk memuat ulang.';
-    }
+    final String detailMessage = trimmedQuery.isNotEmpty
+        ? 'Tidak ada hasil untuk "$trimmedQuery"$regionSuffix.'
+        : (selectedJenjang != SchoolProvider.filterSemua
+            ? 'Belum ada sekolah $selectedJenjang$regionSuffix.'
+            : (hasKabFilter
+                ? 'Belum ada data sekolah$regionSuffix.'
+                : 'Tarik ke bawah untuk memuat ulang.'));
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 16),
@@ -1896,32 +1706,28 @@ class _EmptySchoolsView extends StatelessWidget {
               ),
               child: const Icon(
                 Icons.search_off_rounded,
-                size: 36,
+                size: 32,
                 color: AppTheme.primaryBlue,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             Text(
               'Sekolah Tidak Ditemukan',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
               detailMessage,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
+              style: theme.textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
             if (hasActiveFilters) ...<Widget>[
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               OutlinedButton.icon(
                 onPressed: onResetFilters,
-                icon: const Icon(Icons.restart_alt_rounded),
-                label: const Text('Reset Pencarian & Filter'),
+                icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                label: const Text('Reset Filter'),
               ),
             ],
           ],

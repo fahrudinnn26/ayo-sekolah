@@ -8,10 +8,10 @@ import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// Kartu informasi sekolah Material Design 3 modern dengan banner foto gedung
-/// (`fotoUtama`), lencana mengambang (Jenjang, Akreditasi, Kabupaten/Kota),
-/// tombol bookmark di pojok kanan atas foto, status zonasi (`ZonasiBadge`),
-/// ringkasan kuota/passing grade, serta tombol toggle "Bandingkan".
+/// Kartu informasi sekolah modern & ringkas dengan foto gedung tajam di atas,
+/// lencana mengambang (Jenjang, Akreditasi, Kabupaten/Kota), tombol bookmark,
+/// alamat singkat + `ZonasiBadge`, metrik `Kuota` & `Passing Grade`, serta
+/// tombol kompak **Bandingkan**.
 class SchoolCard extends StatelessWidget {
   const SchoolCard({
     super.key,
@@ -24,7 +24,7 @@ class SchoolCard extends StatelessWidget {
   final double jarakMeter;
   final VoidCallback onTap;
 
-  static const double photoBannerHeight = 140.0;
+  static const double photoBannerHeight = 148.0;
 
   Color _jenjangBackgroundColor(String jenjang) {
     switch (jenjang.toUpperCase()) {
@@ -53,10 +53,7 @@ class SchoolCard extends StatelessWidget {
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       const SnackBar(
-        content: Text(
-          'Maksimal 2 sekolah dapat dibandingkan sekaligus. '
-          'Hapus salah satu pilihan terlebih dahulu.',
-        ),
+        content: Text('Maksimal 2 sekolah dapat dibandingkan sekaligus.'),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -78,16 +75,19 @@ class SchoolCard extends StatelessWidget {
     final Color jenjangColor = _jenjangBackgroundColor(school.jenjang);
     final String regionBadge = LampungRegions.shortLabel(school.kabupaten);
     final String locationLine = school.kecamatan.trim().isNotEmpty
-        ? 'Kec. ${school.kecamatan} • ${school.status}'
+        ? 'Kec. ${school.kecamatan}'
         : school.alamatPosko;
 
     return Card(
+      margin: const EdgeInsets.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
+      elevation: isCompared ? 1.5 : 0.8,
+      shadowColor: AppTheme.cardShadowColor,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
         side: BorderSide(
           color: isCompared ? AppTheme.primaryBlue : AppTheme.dividerColor,
-          width: isCompared ? 1.5 : 1,
+          width: isCompared ? 1.6 : 1,
         ),
       ),
       child: InkWell(
@@ -95,7 +95,7 @@ class SchoolCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // 1. Banner Foto Gedung Sekolah + Lencana Mengambang + Bookmark
+            // 1. Foto Gedung + Gradient Halus + Lencana Ringkas + Bookmark
             SizedBox(
               height: photoBannerHeight,
               width: double.infinity,
@@ -109,26 +109,25 @@ class SchoolCard extends StatelessWidget {
                     fit: BoxFit.cover,
                     showFallbackLabel: false,
                   ),
-                  // Gradient halus atas & bawah agar badge selalu terbaca jelas
                   DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: <Color>[
-                          Colors.black.withValues(alpha: 0.42),
+                          Colors.black.withValues(alpha: 0.22),
                           Colors.transparent,
-                          Colors.black.withValues(alpha: 0.56),
+                          Colors.black.withValues(alpha: 0.62),
                         ],
-                        stops: const <double>[0.0, 0.45, 1.0],
+                        stops: const <double>[0.0, 0.48, 1.0],
                       ),
                     ),
                   ),
-                  // Pojok kiri atas: Badge Jenjang & Akreditasi
+                  // Kiri atas: Jenjang & Akreditasi
                   Positioned(
                     top: 10,
                     left: 12,
-                    right: 60,
+                    right: 58,
                     child: Wrap(
                       spacing: 6,
                       runSpacing: 6,
@@ -142,14 +141,13 @@ class SchoolCard extends StatelessWidget {
                         _FloatingPill(
                           label: 'Akreditasi ${school.akreditasi}',
                           icon: Icons.verified_rounded,
-                          backgroundColor:
-                              Colors.white.withValues(alpha: 0.94),
+                          backgroundColor: Colors.white.withValues(alpha: 0.94),
                           foregroundColor: AppTheme.primaryDark,
                         ),
                       ],
                     ),
                   ),
-                  // Pojok kanan atas: Tombol Bookmark (touch target >= 48dp)
+                  // Kanan atas: Bookmark (touch target >= 48dp)
                   Positioned(
                     top: 4,
                     right: 4,
@@ -161,14 +159,14 @@ class SchoolCard extends StatelessWidget {
                           ? 'Hapus dari bookmark'
                           : 'Simpan ke Sekolah Impian',
                       icon: Container(
-                        width: 36,
-                        height: 36,
+                        width: 34,
+                        height: 34,
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.92),
                           shape: BoxShape.circle,
                           boxShadow: const <BoxShadow>[
                             BoxShadow(
-                              color: Color(0x260F172A),
+                              color: Color(0x240F172A),
                               blurRadius: 6,
                               offset: Offset(0, 2),
                             ),
@@ -179,7 +177,7 @@ class SchoolCard extends StatelessWidget {
                           isBookmarked
                               ? Icons.bookmark_rounded
                               : Icons.bookmark_border_rounded,
-                          size: 20,
+                          size: 19,
                           color: isBookmarked
                               ? AppTheme.primaryBlue
                               : AppTheme.textPrimary,
@@ -187,7 +185,7 @@ class SchoolCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // Pojok kiri bawah: Badge Kabupaten/Kota (+ penanda foto verified)
+                  // Bawah foto: Kabupaten/Kota (+ penanda terverifikasi)
                   Positioned(
                     left: 12,
                     right: 12,
@@ -199,17 +197,17 @@ class SchoolCard extends StatelessWidget {
                             label: regionBadge,
                             icon: Icons.location_on_rounded,
                             backgroundColor:
-                                const Color(0xFF0F172A).withValues(alpha: 0.72),
+                                const Color(0xFF0F172A).withValues(alpha: 0.68),
                             foregroundColor: Colors.white,
                           ),
                         ),
                         if (isPhotoVerified) ...<Widget>[
-                          const Spacer(),
+                          const SizedBox(width: 8),
                           _FloatingPill(
                             label: 'Terverifikasi',
-                            icon: Icons.cloud_done_rounded,
+                            icon: Icons.verified_user_rounded,
                             backgroundColor:
-                                AppTheme.statusAman.withValues(alpha: 0.9),
+                                AppTheme.statusAman.withValues(alpha: 0.92),
                             foregroundColor: Colors.white,
                           ),
                         ],
@@ -220,9 +218,9 @@ class SchoolCard extends StatelessWidget {
               ),
             ),
 
-            // 2. Ringkasan Profil Sekolah yang Bersih & Lega
+            // 2. Badan Kartu Ringkas & Visual
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -233,14 +231,18 @@ class SchoolCard extends StatelessWidget {
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: AppTheme.textPrimary,
+                      height: 1.25,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
+
+                  // 1 baris singkat alamat/kecamatan + ZonasiBadge jarak
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
                       const Icon(
                         Icons.place_outlined,
-                        size: 15,
+                        size: 14,
                         color: AppTheme.textSecondary,
                       ),
                       const SizedBox(width: 4),
@@ -249,61 +251,57 @@ class SchoolCard extends StatelessWidget {
                           locationLine,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppTheme.textSecondary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        flex: 0,
+                        child: ZonasiBadge(
+                          jarakMeter: jarakMeter,
+                          compact: true,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 10),
-
-                  // Badge indikator jarak & status zonasi
-                  ZonasiBadge(jarakMeter: jarakMeter),
-                  const SizedBox(height: 12),
-                  const Divider(),
+                  const Divider(height: 1),
                   const SizedBox(height: 10),
 
-                  // Baris bawah: Total Kuota & Tombol Toggle Bandingkan
+                  // 1 baris metrik ringkas (Kuota & Passing Grade) + tombol Bandingkan
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
                           children: <Widget>[
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                const Icon(
-                                  Icons.groups_2_outlined,
-                                  size: 16,
-                                  color: AppTheme.primaryBlue,
-                                ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    'Total Kuota: ${school.totalKuota} kursi',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      color: AppTheme.textPrimary,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            Expanded(
+                              child: _CompactMetricItem(
+                                label: 'Kuota',
+                                value: '${school.totalKuota}',
+                                unit: 'kursi',
+                              ),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              school.passingGrade > 0
-                                  ? 'Passing Grade: ${school.passingGrade.toStringAsFixed(1)}'
-                                  : 'Seleksi utama via Zonasi & Afirmasi',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall,
+                            Container(
+                              width: 1,
+                              height: 26,
+                              margin: const EdgeInsets.symmetric(horizontal: 10),
+                              color: AppTheme.dividerColor,
+                            ),
+                            Expanded(
+                              child: _CompactMetricItem(
+                                label: 'Passing Grade',
+                                value: school.passingGrade > 0
+                                    ? school.passingGrade.toStringAsFixed(1)
+                                    : '—',
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       _CompareToggleButton(
                         isCompared: isCompared,
                         isLimitReached: isCompareFull && !isCompared,
@@ -317,6 +315,72 @@ class SchoolCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CompactMetricItem extends StatelessWidget {
+  const _CompactMetricItem({
+    required this.label,
+    required this.value,
+    this.unit,
+  });
+
+  final String label;
+  final String value;
+  final String? unit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
+            color: AppTheme.textSecondary,
+            height: 1.2,
+          ),
+        ),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.textPrimary,
+                  letterSpacing: -0.2,
+                  height: 1.15,
+                ),
+              ),
+              if (unit != null) ...<Widget>[
+                const SizedBox(width: 3),
+                Text(
+                  unit!,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -360,7 +424,7 @@ class _FloatingPill extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: fontWeight,
                 color: foregroundColor,
-                height: 1.2,
+                height: 1.15,
               ),
             ),
           ),
@@ -393,9 +457,13 @@ class _CompareToggleButton extends StatelessWidget {
             AppTheme.minTouchTargetSize,
             AppTheme.minTouchTargetSize,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          textStyle: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        icon: const Icon(Icons.check_rounded, size: 18),
+        icon: const Icon(Icons.check_rounded, size: 16),
         label: const Text('Dipilih'),
       );
     }
@@ -407,15 +475,19 @@ class _CompareToggleButton extends StatelessWidget {
             isLimitReached ? AppTheme.textSecondary : AppTheme.primaryBlue,
         side: BorderSide(
           color: isLimitReached ? AppTheme.borderColor : AppTheme.primaryBlue,
-          width: 1.25,
+          width: 1.2,
         ),
         minimumSize: const Size(
           AppTheme.minTouchTargetSize,
           AppTheme.minTouchTargetSize,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        textStyle: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
       ),
-      icon: const Icon(Icons.compare_arrows_rounded, size: 18),
+      icon: const Icon(Icons.compare_arrows_rounded, size: 16),
       label: const Text('Bandingkan'),
     );
   }
