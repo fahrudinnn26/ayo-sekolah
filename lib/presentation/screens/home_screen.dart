@@ -1,27 +1,40 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
 import 'package:ayo_sekolah/core/constants/ppdb_constants.dart';
+import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
+import 'package:ayo_sekolah/data/services/external_launcher_service.dart';
 import 'package:ayo_sekolah/data/services/location_service.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/school_detail_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/cloud_status_badge.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_card.dart';
+import 'package:ayo_sekolah/presentation/widgets/school_map_preview_sheet.dart';
+import 'package:ayo_sekolah/presentation/widgets/zonasi_map_widget.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
+/// Mode tampilan halaman Beranda: daftar kartu sekolah atau peta radar zonasi.
+enum HomeViewMode { list, map }
 
 /// Layar 1 — Beranda & Radar Sekolah se-Provinsi Lampung.
 ///
 /// Menampilkan status lokasi aktif (GPS dengan deteksi kabupaten terdekat atau
 /// titik manual 15 Kabupaten/Kota Lampung & 7 Kecamatan Bandar Lampung),
 /// pencarian sekolah, filter **Wilayah (15 Kab/Kota)** hemat kuota Firestore,
-/// filter jenjang (`Semua`, `SD`, `SMP`, `SMA`, `SMK`), daftar kartu sekolah
-/// terurut otomatis dari jarak terdekat, serta banner ringkas komparasi.
+/// filter jenjang (`Semua`, `SD`, `SMP`, `SMA`, `SMK`), toggle tampilan
+/// **Daftar | Peta** interaktif radar zonasi beserta preview bottom sheet,
+/// serta banner ringkas komparasi.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     this.onNavigateToCompare,
     this.onStartSandboxSimulation,
+    this.initialViewMode = HomeViewMode.list,
+    this.enableNetworkTiles = true,
+    this.launcherService = const ExternalLauncherService(),
   });
 
   /// Callback untuk langsung berpindah ke tab Komparasi.
@@ -30,17 +43,176 @@ class HomeScreen extends StatefulWidget {
   /// Callback saat pengguna menekan "Simulasi Daftar di Sekolah Ini" di detail.
   final ValueChanged<SchoolModel>? onStartSandboxSimulation;
 
+  /// Mode tampilan awal (default [HomeViewMode.list]).
+  final HomeViewMode initialViewMode;
+
+  /// Mengaktifkan pemuatan ubin peta jaringan pada [ZonasiMapWidget].
+  ///
+  /// Setel ke `false` pada `flutter test` agar bebas request HTTP nyata.
+  final bool enableNetworkTiles;
+
+  /// Layanan peluncur tautan eksternal untuk rute Google Maps dari preview peta.
+  final ExternalLauncherService launcherService;
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final MapController _mapController = MapController();
+
+  late HomeViewMode _viewMode = widget.initialViewMode;
+  bool _isMapReady = false;
+  String? _lastSyncedKabupaten;
+  KoordinatLokasi? _lastSyncedLocation;
+  LatLng? _pendingCameraCenter;
+  double? _pendingCameraZoom;
 
   @override
   void dispose() {
     _searchController.dispose();
+    _mapController.dispose();
     super.dispose();
+  }
+
+  ({LatLng center, double zoom}) _resolveMapCameraTarget(
+    SchoolProvider provider,
+    List<SchoolModel> schools,
+  ) {
+    if (provider.isKabupatenFiltered) {
+      if (schools.length == 1) {
+        return (
+          center: LatLng(schools.first.latitude, schools.first.longitude),
+          zoom: 13.0,
+        );
+      }
+      if (schools.length > 1) {
+        double sumLat = 0;
+        double sumLng = 0;
+        for (final SchoolModel school in schools) {
+          sumLat += school.latitude;
+          sumLng += school.longitude;
+        }
+        final double centerLat = sumLat / schools.length;
+        final double centerLng = sumLng / schools.length;
+        double maxDistMeter = 0;
+        for (final SchoolModel school in schools) {
+          final double dist = HaversineCalculator.hitungJarakMeter(
+            startLat: centerLat,
+            startLng: centerLng,
+            endLat: school.latitude,
+            endLng: school.longitude,
+          );
+          if (dist > maxDistMeter) maxDistMeter = dist;
+        }
+        final double zoom = maxDistMeter <= 6000
+            ? 12.8
+            : (maxDistMeter <= 15000 ? 12.0 : 11.2);
+        return (center: LatLng(centerLat, centerLng), zoom: zoom);
+      }
+
+      final KoordinatLokasi regionCoord =
+          LampungRegions.getKoordinat(provider.selectedKabupaten);
+      return (
+        center: LatLng(regionCoord.latitude, regionCoord.longitude),
+        zoom: 11.8,
+      );
+    }
+
+    return (
+      center: LatLng(
+        provider.currentLocation.latitude,
+        provider.currentLocation.longitude,
+      ),
+      zoom: 13.4,
+    );
+  }
+
+  void _moveMapCamera(LatLng center, double zoom) {
+    if (_isMapReady && mounted && _viewMode == HomeViewMode.map) {
+      _pendingCameraCenter = null;
+      _pendingCameraZoom = null;
+      _mapController.move(center, zoom);
+    } else {
+      _pendingCameraCenter = center;
+      _pendingCameraZoom = zoom;
+    }
+  }
+
+  void _handleMapReady() {
+    _isMapReady = true;
+    final LatLng? pendingCenter = _pendingCameraCenter;
+    final double? pendingZoom = _pendingCameraZoom;
+    if (pendingCenter != null && pendingZoom != null) {
+      _pendingCameraCenter = null;
+      _pendingCameraZoom = null;
+      _mapController.move(pendingCenter, pendingZoom);
+    }
+  }
+
+  void _syncMapCameraIfNeeded(
+    SchoolProvider provider,
+    List<SchoolModel> schools,
+  ) {
+    if (_viewMode != HomeViewMode.map) return;
+
+    final bool kabupatenChanged =
+        _lastSyncedKabupaten != provider.selectedKabupaten;
+    final bool locationChanged =
+        _lastSyncedLocation != provider.currentLocation;
+
+    if (kabupatenChanged && !provider.isLoadingSchools) {
+      _lastSyncedKabupaten = provider.selectedKabupaten;
+      _lastSyncedLocation = provider.currentLocation;
+      final ({LatLng center, double zoom}) target =
+          _resolveMapCameraTarget(provider, schools);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _viewMode != HomeViewMode.map) return;
+        _moveMapCamera(target.center, target.zoom);
+      });
+      return;
+    }
+
+    if (locationChanged) {
+      _lastSyncedLocation = provider.currentLocation;
+      if (!provider.isKabupatenFiltered) {
+        final LatLng userTarget = LatLng(
+          provider.currentLocation.latitude,
+          provider.currentLocation.longitude,
+        );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _viewMode != HomeViewMode.map) return;
+          _moveMapCamera(userTarget, 13.4);
+        });
+      }
+    }
+  }
+
+  void _setViewMode(HomeViewMode mode, SchoolProvider provider) {
+    if (_viewMode == mode) return;
+    setState(() {
+      _viewMode = mode;
+      if (mode == HomeViewMode.list) {
+        _isMapReady = false;
+        _pendingCameraCenter = null;
+        _pendingCameraZoom = null;
+      } else {
+        _isMapReady = false;
+        _lastSyncedKabupaten = provider.selectedKabupaten;
+        _lastSyncedLocation = provider.currentLocation;
+      }
+    });
+  }
+
+  void _handleMapSchoolSelected(SchoolProvider provider, SchoolModel school) {
+    showSchoolMapPreviewSheet(
+      context,
+      school: school,
+      jarakMeter: provider.getDistanceMeters(school),
+      launcherService: widget.launcherService,
+      onOpenDetail: () => _openSchoolDetail(school),
+    );
   }
 
   Future<void> _handleRefreshList(SchoolProvider provider) async {
@@ -500,6 +672,361 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildJenjangFilterRow(
+    SchoolProvider provider, {
+    double height = 48,
+    bool compact = false,
+  }) {
+    return SizedBox(
+      height: height,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: SchoolProvider.daftarFilterJenjang.length,
+        separatorBuilder: (BuildContext context, int index) =>
+            const SizedBox(width: 8),
+        itemBuilder: (BuildContext context, int index) {
+          final String jenjang = SchoolProvider.daftarFilterJenjang[index];
+          final bool isSelected = provider.selectedJenjang == jenjang;
+
+          return ChoiceChip(
+            label: Text(jenjang),
+            selected: isSelected,
+            showCheckmark: false,
+            visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
+            materialTapTargetSize: compact
+                ? MaterialTapTargetSize.shrinkWrap
+                : MaterialTapTargetSize.padded,
+            backgroundColor: AppTheme.surfaceCard,
+            selectedColor: AppTheme.primaryBlue,
+            side: BorderSide(
+              color: isSelected ? AppTheme.primaryBlue : AppTheme.borderColor,
+            ),
+            labelStyle: TextStyle(
+              fontSize: compact ? 12.5 : 13,
+              fontWeight: FontWeight.w600,
+              color: isSelected ? Colors.white : AppTheme.textPrimary,
+            ),
+            onSelected: (_) => provider.setJenjangFilter(jenjang),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildMapModeBody(
+    SchoolProvider provider,
+    List<SchoolModel> schools,
+    bool hasActiveFilters,
+  ) {
+    final ({LatLng center, double zoom}) initialTarget =
+        _resolveMapCameraTarget(provider, schools);
+
+    return Column(
+      children: <Widget>[
+        Container(
+          color: AppTheme.surfaceCard,
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              // Baris 1: Toggle Daftar | Peta + Lokasi aktif ringkas
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => _showLocationPickerSheet(provider),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.surfaceBackground,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppTheme.dividerColor),
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Icon(
+                              provider.isUsingGps
+                                  ? Icons.gps_fixed_rounded
+                                  : Icons.place_rounded,
+                              size: 15,
+                              color: provider.isUsingGps
+                                  ? AppTheme.statusAman
+                                  : AppTheme.primaryBlue,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                provider.activeLocationTitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.textPrimary,
+                                ),
+                              ),
+                            ),
+                            const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              size: 16,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Tooltip(
+                    message: 'Refresh GPS',
+                    child: InkWell(
+                      onTap: provider.isLoadingLocation
+                          ? null
+                          : () => _handleRefreshGps(provider),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: AppTheme.secondaryContainer,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        alignment: Alignment.center,
+                        child: provider.isLoadingLocation
+                            ? const SizedBox(
+                                width: 15,
+                                height: 15,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppTheme.secondaryDark,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.my_location_rounded,
+                                size: 17,
+                                color: AppTheme.secondaryDark,
+                              ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  _ViewModeToggle(
+                    selectedMode: _viewMode,
+                    compact: true,
+                    onChanged: (HomeViewMode mode) =>
+                        _setViewMode(mode, provider),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              // Baris 2: Pencarian + Filter Wilayah ringkas
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    flex: 11,
+                    child: SizedBox(
+                      height: 38,
+                      child: TextField(
+                        controller: _searchController,
+                        textInputAction: TextInputAction.search,
+                        onChanged: provider.setSearchQuery,
+                        style: const TextStyle(fontSize: 13),
+                        decoration: InputDecoration(
+                          hintText: 'Cari sekolah / NPSN...',
+                          hintStyle: const TextStyle(fontSize: 12.5),
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.search_rounded,
+                            size: 18,
+                            color: AppTheme.primaryBlue,
+                          ),
+                          prefixIconConstraints: const BoxConstraints(
+                            minWidth: 34,
+                            minHeight: 34,
+                          ),
+                          suffixIcon: provider.searchQuery.isNotEmpty
+                              ? IconButton(
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    provider.setSearchQuery('');
+                                  },
+                                  tooltip: 'Hapus pencarian',
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(
+                                    minWidth: 30,
+                                    minHeight: 30,
+                                  ),
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    size: 16,
+                                  ),
+                                )
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    flex: 9,
+                    child: _RegionFilterSelector(
+                      selectedKabupaten: provider.selectedKabupaten,
+                      isFiltered: provider.isKabupatenFiltered,
+                      compact: true,
+                      onTap: () => _showKabupatenFilterSheet(provider),
+                      onClear: () => provider
+                          .selectKabupaten(SchoolProvider.filterSemuaLampung),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              // Baris 3: Filter chip jenjang ringkas
+              _buildJenjangFilterRow(
+                provider,
+                height: 36,
+                compact: true,
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        Expanded(
+          child: provider.isLoadingSchools && provider.allSchools.isEmpty
+              ? const Center(child: _LoadingSchoolsView())
+              : Stack(
+                  children: <Widget>[
+                    Positioned.fill(
+                      child: ZonasiMapWidget(
+                        key: const Key('home_zonasi_map'),
+                        mapController: _mapController,
+                        userLat: provider.currentLocation.latitude,
+                        userLng: provider.currentLocation.longitude,
+                        schools: schools,
+                        initialCenterLat: initialTarget.center.latitude,
+                        initialCenterLng: initialTarget.center.longitude,
+                        initialZoom: initialTarget.zoom,
+                        enableNetworkTiles: widget.enableNetworkTiles,
+                        onMapReady: _handleMapReady,
+                        onSchoolSelected: (SchoolModel school) =>
+                            _handleMapSchoolSelected(provider, school),
+                      ),
+                    ),
+                    if (provider.isLoadingSchools &&
+                        provider.allSchools.isNotEmpty)
+                      const Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        child: LinearProgressIndicator(
+                          minHeight: 3,
+                          color: AppTheme.primaryBlue,
+                          backgroundColor: AppTheme.primaryContainer,
+                        ),
+                      ),
+                    Positioned(
+                      top: 10,
+                      right: 10,
+                      child: Container(
+                        key: const Key('home_map_school_count_badge'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryBlue.withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.circular(999),
+                          boxShadow: const <BoxShadow>[
+                            BoxShadow(
+                              color: Color(0x260F172A),
+                              blurRadius: 6,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Text(
+                          '${schools.length} sekolah',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (schools.isEmpty)
+                      Positioned(
+                        left: 12,
+                        right: 64,
+                        bottom: 12,
+                        child: Material(
+                          color: Colors.white.withValues(alpha: 0.96),
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side:
+                                const BorderSide(color: AppTheme.dividerColor),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            child: Row(
+                              children: <Widget>[
+                                const Icon(
+                                  Icons.search_off_rounded,
+                                  size: 18,
+                                  color: AppTheme.textSecondary,
+                                ),
+                                const SizedBox(width: 8),
+                                const Expanded(
+                                  child: Text(
+                                    'Tidak ada sekolah pada filter aktif.',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppTheme.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                                if (hasActiveFilters)
+                                  TextButton(
+                                    onPressed: () =>
+                                        _handleResetFilters(provider),
+                                    style: TextButton.styleFrom(
+                                      minimumSize: const Size(0, 32),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                      ),
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    child: const Text(
+                                      'Reset',
+                                      style: TextStyle(fontSize: 12),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final SchoolProvider provider = context.watch<SchoolProvider>();
@@ -507,6 +1034,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final bool hasActiveFilters = provider.searchQuery.trim().isNotEmpty ||
         provider.selectedJenjang != SchoolProvider.filterSemua ||
         provider.isKabupatenFiltered;
+
+    _syncMapCameraIfNeeded(provider, schools);
 
     return Scaffold(
       appBar: AppBar(
@@ -531,197 +1060,178 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Column(
         children: <Widget>[
           Expanded(
-            child: RefreshIndicator(
-              color: AppTheme.primaryBlue,
-              onRefresh: () => _handleRefreshList(provider),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-                children: <Widget>[
-                  // 1. Header Lokasi Aktif (GPS / Lokasi Manual Provinsi & Kecamatan)
-                  _ActiveLocationCard(
-                    provider: provider,
-                    onSelectLocation: () => _showLocationPickerSheet(provider),
-                    onRefreshGps: () => _handleRefreshGps(provider),
-                  ),
-                  const SizedBox(height: 14),
-
-                  // 2. Search Bar Nama Sekolah / Wilayah / NPSN
-                  TextField(
-                    controller: _searchController,
-                    textInputAction: TextInputAction.search,
-                    onChanged: provider.setSearchQuery,
-                    decoration: InputDecoration(
-                      hintText: 'Cari nama sekolah, kabupaten, atau NPSN...',
-                      prefixIcon: const Icon(
-                        Icons.search_rounded,
-                        color: AppTheme.primaryBlue,
-                      ),
-                      suffixIcon: provider.searchQuery.isNotEmpty
-                          ? IconButton(
-                              onPressed: () {
-                                _searchController.clear();
-                                provider.setSearchQuery('');
-                              },
-                              tooltip: 'Hapus pencarian',
-                              icon: const Icon(Icons.close_rounded),
-                            )
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-
-                  // 3. Pemilih Wilayah (15 Kabupaten/Kota Lampung)
-                  _RegionFilterSelector(
-                    selectedKabupaten: provider.selectedKabupaten,
-                    isFiltered: provider.isKabupatenFiltered,
-                    onTap: () => _showKabupatenFilterSheet(provider),
-                    onClear: () => provider
-                        .selectKabupaten(SchoolProvider.filterSemuaLampung),
-                  ),
-                  const SizedBox(height: 8),
-
-                  // 4. Deretan Filter Chip Jenjang
-                  SizedBox(
-                    height: 48,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: SchoolProvider.daftarFilterJenjang.length,
-                      separatorBuilder: (BuildContext context, int index) =>
-                          const SizedBox(width: 8),
-                      itemBuilder: (BuildContext context, int index) {
-                        final String jenjang =
-                            SchoolProvider.daftarFilterJenjang[index];
-                        final bool isSelected =
-                            provider.selectedJenjang == jenjang;
-
-                        return ChoiceChip(
-                          label: Text(jenjang),
-                          selected: isSelected,
-                          showCheckmark: false,
-                          materialTapTargetSize: MaterialTapTargetSize.padded,
-                          backgroundColor: AppTheme.surfaceCard,
-                          selectedColor: AppTheme.primaryBlue,
-                          side: BorderSide(
-                            color: isSelected
-                                ? AppTheme.primaryBlue
-                                : AppTheme.borderColor,
-                          ),
-                          labelStyle: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: isSelected
-                                ? Colors.white
-                                : AppTheme.textPrimary,
-                          ),
-                          onSelected: (_) => provider.setJenjangFilter(jenjang),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  if (provider.isLoadingSchools &&
-                      provider.allSchools.isNotEmpty) ...<Widget>[
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: const LinearProgressIndicator(
-                        minHeight: 3,
-                        color: AppTheme.primaryBlue,
-                        backgroundColor: AppTheme.primaryContainer,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-
-                  // 5. Bar Ringkasan Jumlah & Urutan
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          '${schools.length} sekolah ditemukan',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleSmall
-                              ?.copyWith(color: AppTheme.textPrimary),
+            child: _viewMode == HomeViewMode.map
+                ? _buildMapModeBody(provider, schools, hasActiveFilters)
+                : RefreshIndicator(
+                    color: AppTheme.primaryBlue,
+                    onRefresh: () => _handleRefreshList(provider),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+                      children: <Widget>[
+                        // 1. Header Lokasi Aktif (GPS / Lokasi Manual Provinsi & Kecamatan)
+                        _ActiveLocationCard(
+                          provider: provider,
+                          onSelectLocation: () =>
+                              _showLocationPickerSheet(provider),
+                          onRefreshGps: () => _handleRefreshGps(provider),
                         ),
-                      ),
-                      const Icon(
-                        Icons.near_me_outlined,
-                        size: 15,
-                        color: AppTheme.secondaryGreen,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Urut: Terdekat',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppTheme.secondaryDark,
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
+                        const SizedBox(height: 14),
 
-                  // 6. Konten Daftar Sekolah (Loading / Error / Empty / Data)
-                  if (provider.isLoadingSchools && provider.allSchools.isEmpty)
-                    const _LoadingSchoolsView()
-                  else if (provider.errorMessage != null &&
-                      provider.allSchools.isEmpty)
-                    _ErrorSchoolsView(
-                      message: provider.errorMessage!,
-                      onRetry: () => provider.loadSchools(),
-                    )
-                  else if (schools.isEmpty)
-                    _EmptySchoolsView(
-                      hasActiveFilters: hasActiveFilters,
-                      searchQuery: provider.searchQuery,
-                      selectedJenjang: provider.selectedJenjang,
-                      selectedKabupaten: provider.selectedKabupaten,
-                      onResetFilters: () => _handleResetFilters(provider),
-                    )
-                  else ...<Widget>[
-                    ...schools.map((SchoolModel school) {
-                      final double jarakMeter =
-                          provider.getDistanceMeters(school);
-                      return SchoolCard(
-                        key: ValueKey<String>(school.idSchool),
-                        school: school,
-                        jarakMeter: jarakMeter,
-                        onTap: () => _openSchoolDetail(school),
-                      );
-                    }),
-                    const Padding(
-                      key: Key('home_pilot_data_caption'),
-                      padding: EdgeInsets.only(top: 12, bottom: 4),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          Icon(
-                            Icons.info_outline_rounded,
-                            size: 14,
-                            color: AppTheme.textSecondary,
+                        // 2. Search Bar Nama Sekolah / Wilayah / NPSN
+                        TextField(
+                          controller: _searchController,
+                          textInputAction: TextInputAction.search,
+                          onChanged: provider.setSearchQuery,
+                          decoration: InputDecoration(
+                            hintText:
+                                'Cari nama sekolah, kabupaten, atau NPSN...',
+                            prefixIcon: const Icon(
+                              Icons.search_rounded,
+                              color: AppTheme.primaryBlue,
+                            ),
+                            suffixIcon: provider.searchQuery.isNotEmpty
+                                ? IconButton(
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      provider.setSearchQuery('');
+                                    },
+                                    tooltip: 'Hapus pencarian',
+                                    icon: const Icon(Icons.close_rounded),
+                                  )
+                                : null,
                           ),
-                          SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              'Cakupan 15 Kab/Kota Provinsi Lampung • '
-                              'Data dapat diperbarui real-time oleh Operator Sekolah',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: AppTheme.textSecondary,
-                                height: 1.35,
+                        ),
+                        const SizedBox(height: 10),
+
+                        // 3. Pemilih Wilayah (15 Kabupaten/Kota Lampung)
+                        _RegionFilterSelector(
+                          selectedKabupaten: provider.selectedKabupaten,
+                          isFiltered: provider.isKabupatenFiltered,
+                          onTap: () => _showKabupatenFilterSheet(provider),
+                          onClear: () => provider.selectKabupaten(
+                            SchoolProvider.filterSemuaLampung,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+
+                        // 4. Deretan Filter Chip Jenjang
+                        _buildJenjangFilterRow(provider),
+                        const SizedBox(height: 10),
+
+                        // 4b. Toggle Tampilan Daftar | Peta
+                        _ViewModeToggle(
+                          selectedMode: _viewMode,
+                          onChanged: (HomeViewMode mode) =>
+                              _setViewMode(mode, provider),
+                        ),
+                        const SizedBox(height: 12),
+
+                        if (provider.isLoadingSchools &&
+                            provider.allSchools.isNotEmpty) ...<Widget>[
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(999),
+                            child: const LinearProgressIndicator(
+                              minHeight: 3,
+                              color: AppTheme.primaryBlue,
+                              backgroundColor: AppTheme.primaryContainer,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+
+                        // 5. Bar Ringkasan Jumlah & Urutan
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                '${schools.length} sekolah ditemukan',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(color: AppTheme.textPrimary),
                               ),
+                            ),
+                            const Icon(
+                              Icons.near_me_outlined,
+                              size: 15,
+                              color: AppTheme.secondaryGreen,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Urut: Terdekat',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    color: AppTheme.secondaryDark,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+
+                        // 6. Konten Daftar Sekolah (Loading / Error / Empty / Data)
+                        if (provider.isLoadingSchools &&
+                            provider.allSchools.isEmpty)
+                          const _LoadingSchoolsView()
+                        else if (provider.errorMessage != null &&
+                            provider.allSchools.isEmpty)
+                          _ErrorSchoolsView(
+                            message: provider.errorMessage!,
+                            onRetry: () => provider.loadSchools(),
+                          )
+                        else if (schools.isEmpty)
+                          _EmptySchoolsView(
+                            hasActiveFilters: hasActiveFilters,
+                            searchQuery: provider.searchQuery,
+                            selectedJenjang: provider.selectedJenjang,
+                            selectedKabupaten: provider.selectedKabupaten,
+                            onResetFilters: () => _handleResetFilters(provider),
+                          )
+                        else ...<Widget>[
+                          ...schools.map((SchoolModel school) {
+                            final double jarakMeter =
+                                provider.getDistanceMeters(school);
+                            return SchoolCard(
+                              key: ValueKey<String>(school.idSchool),
+                              school: school,
+                              jarakMeter: jarakMeter,
+                              onTap: () => _openSchoolDetail(school),
+                            );
+                          }),
+                          const Padding(
+                            key: Key('home_pilot_data_caption'),
+                            padding: EdgeInsets.only(top: 12, bottom: 4),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: <Widget>[
+                                Icon(
+                                  Icons.info_outline_rounded,
+                                  size: 14,
+                                  color: AppTheme.textSecondary,
+                                ),
+                                SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    'Cakupan 15 Kab/Kota Provinsi Lampung • '
+                                    'Data dapat diperbarui real-time oleh Operator Sekolah',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: AppTheme.textSecondary,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
-                      ),
+                      ],
                     ),
-                  ],
-                ],
-              ),
-            ),
+                  ),
           ),
 
           // 7. Banner Ringkas Komparasi (muncul jika 1 atau 2 sekolah dipilih)
@@ -737,24 +1247,115 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+class _ViewModeToggle extends StatelessWidget {
+  const _ViewModeToggle({
+    required this.selectedMode,
+    required this.onChanged,
+    this.compact = false,
+  });
+
+  final HomeViewMode selectedMode;
+  final ValueChanged<HomeViewMode> onChanged;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return SegmentedButton<HomeViewMode>(
+      key: const Key('home_view_mode_toggle'),
+      showSelectedIcon: false,
+      expandedInsets: compact ? null : EdgeInsets.zero,
+      style: ButtonStyle(
+        visualDensity:
+            compact ? VisualDensity.compact : const VisualDensity(vertical: -1),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: WidgetStatePropertyAll<Size>(
+          Size(0, compact ? 36 : 44),
+        ),
+        padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
+          EdgeInsets.symmetric(
+            horizontal: compact ? 8 : 14,
+            vertical: compact ? 4 : 10,
+          ),
+        ),
+        shape: WidgetStatePropertyAll<OutlinedBorder>(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        side: const WidgetStatePropertyAll<BorderSide>(
+          BorderSide(color: AppTheme.borderColor),
+        ),
+        backgroundColor: WidgetStateProperty.resolveWith<Color>(
+          (Set<WidgetState> states) {
+            if (states.contains(WidgetState.selected)) {
+              return AppTheme.primaryBlue;
+            }
+            return AppTheme.surfaceCard;
+          },
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith<Color>(
+          (Set<WidgetState> states) {
+            if (states.contains(WidgetState.selected)) {
+              return Colors.white;
+            }
+            return AppTheme.textPrimary;
+          },
+        ),
+        textStyle: WidgetStatePropertyAll<TextStyle>(
+          TextStyle(
+            fontSize: compact ? 12 : 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      segments: <ButtonSegment<HomeViewMode>>[
+        ButtonSegment<HomeViewMode>(
+          value: HomeViewMode.list,
+          icon: Icon(Icons.view_list_rounded, size: compact ? 16 : 18),
+          label: const Text(
+            'Daftar',
+            key: Key('home_view_mode_list'),
+          ),
+        ),
+        ButtonSegment<HomeViewMode>(
+          value: HomeViewMode.map,
+          icon: Icon(Icons.map_rounded, size: compact ? 16 : 18),
+          label: const Text(
+            'Peta',
+            key: Key('home_view_mode_map'),
+          ),
+        ),
+      ],
+      selected: <HomeViewMode>{selectedMode},
+      onSelectionChanged: (Set<HomeViewMode> selection) {
+        if (selection.isNotEmpty) {
+          onChanged(selection.first);
+        }
+      },
+    );
+  }
+}
+
 class _RegionFilterSelector extends StatelessWidget {
   const _RegionFilterSelector({
     required this.selectedKabupaten,
     required this.isFiltered,
     required this.onTap,
     required this.onClear,
+    this.compact = false,
   });
 
   final String selectedKabupaten;
   final bool isFiltered;
   final VoidCallback onTap;
   final VoidCallback onClear;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final String displayLabel = isFiltered
         ? LampungRegions.shortLabel(selectedKabupaten)
-        : 'Semua Lampung (15 Kab/Kota)';
+        : (compact ? 'Semua Lampung' : 'Semua Lampung (15 Kab/Kota)');
 
     return Material(
       color: isFiltered ? AppTheme.primaryContainer : AppTheme.surfaceCard,
@@ -770,40 +1371,45 @@ class _RegionFilterSelector extends StatelessWidget {
         key: const Key('home_region_filter_button'),
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: AppTheme.minTouchTargetSize,
+          constraints: BoxConstraints(
+            minHeight: compact ? 38 : AppTheme.minTouchTargetSize,
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 8 : 12,
+              vertical: compact ? 4 : 8,
+            ),
             child: Row(
               children: <Widget>[
                 Icon(
                   isFiltered
                       ? Icons.location_city_rounded
                       : Icons.public_rounded,
-                  size: 18,
+                  size: compact ? 16 : 18,
                   color:
                       isFiltered ? AppTheme.primaryDark : AppTheme.primaryBlue,
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  'Wilayah:',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: isFiltered
-                        ? AppTheme.primaryDark
-                        : AppTheme.textSecondary,
+                SizedBox(width: compact ? 5 : 8),
+                if (!compact) ...<Widget>[
+                  Text(
+                    'Wilayah:',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: isFiltered
+                          ? AppTheme.primaryDark
+                          : AppTheme.textSecondary,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 6),
+                  const SizedBox(width: 6),
+                ],
                 Expanded(
                   child: Text(
                     displayLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: compact ? 12 : 13,
                       fontWeight: FontWeight.w700,
                       color: isFiltered
                           ? AppTheme.primaryDark
@@ -817,21 +1423,21 @@ class _RegionFilterSelector extends StatelessWidget {
                     onPressed: onClear,
                     tooltip: 'Tampilkan Semua Lampung',
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 32,
-                      minHeight: 32,
+                    constraints: BoxConstraints(
+                      minWidth: compact ? 24 : 32,
+                      minHeight: compact ? 24 : 32,
                     ),
                     visualDensity: VisualDensity.compact,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close_rounded,
-                      size: 18,
+                      size: compact ? 16 : 18,
                       color: AppTheme.primaryDark,
                     ),
                   )
                 else
-                  const Icon(
+                  Icon(
                     Icons.keyboard_arrow_down_rounded,
-                    size: 20,
+                    size: compact ? 17 : 20,
                     color: AppTheme.textSecondary,
                   ),
               ],
