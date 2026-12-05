@@ -1,3 +1,4 @@
+import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
 import 'package:ayo_sekolah/core/constants/ppdb_constants.dart';
 import 'package:ayo_sekolah/data/models/registration_draft_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
@@ -17,6 +18,12 @@ class FirestoreService {
 
   static const String schoolsCollection = 'schools';
   static const String registrationsCollection = 'ppdb_registrations';
+
+  /// Batas pembacaan dokumen per query kabupaten agar hemat kuota Firestore.
+  static const int kabupatenQueryLimit = 50;
+
+  /// Batas pembacaan dokumen untuk tampilan seluruh Provinsi Lampung.
+  static const int allLampungQueryLimit = 100;
 
   final FirebaseFirestore? _injectedFirestore;
 
@@ -217,26 +224,106 @@ class FirestoreService {
   /// [syncLampungSchoolsV2].
   Future<void> seedSampleSchoolsIfEmpty() => syncLampungSchoolsV2();
 
-  /// Mengambil seluruh daftar sekolah dari koleksi `schools`.
-  /// Jika [autoSeed] bernilai `true`, [syncLampungSchoolsV2] dijalankan
-  /// terlebih dahulu secara aman.
-  Future<List<SchoolModel>> getSchools({bool autoSeed = true}) async {
-    if (autoSeed) {
-      await syncLampungSchoolsV2();
-    }
+  /// Mengambil daftar sekolah secara hemat kuota Firestore berdasarkan filter
+  /// opsional [kabupaten].
+  ///
+  /// - Jika [kabupaten] dipilih (bukan `null`, bukan kosong, dan bukan
+  ///   `'Semua Lampung'`), query menggunakan
+  ///   `.where('kabupaten', isEqualTo: kabupaten).limit(50)` **tanpa**
+  ///   `.orderBy(...)` agar bebas error Composite Index.
+  /// - Jika `'Semua Lampung'` / `null`, query menggunakan `.limit(100)`.
+  /// - Sorting jarak tetap dilakukan di sisi Dart oleh `SchoolProvider`.
+  /// - Jika offline, terjadi error jaringan, atau koleksi belum tersinkronisasi,
+  ///   otomatis melakukan fallback aman ke [lampungSchoolsData].
+  Future<List<SchoolModel>> fetchSchools({
+    String? kabupaten,
+    bool autoSeed = true,
+  }) async {
+    final String trimmedKabupaten = kabupaten?.trim() ?? '';
+    final bool filterByKabupaten = trimmedKabupaten.isNotEmpty &&
+        trimmedKabupaten.toLowerCase() !=
+            LampungRegions.semuaLampung.toLowerCase();
 
     final FirebaseFirestore? db = _db;
     if (db == null) {
-      return List<SchoolModel>.unmodifiable(_localSchools);
+      if (autoSeed) {
+        _syncLampungSchoolsLocal();
+      }
+      final Iterable<SchoolModel> source =
+          _localSchools.isNotEmpty ? _localSchools : lampungSchoolsData;
+      return _filterLocalSchools(
+        source,
+        kabupaten: filterByKabupaten ? trimmedKabupaten : null,
+      );
     }
 
-    final QuerySnapshot<Map<String, dynamic>> snapshot =
-        await db.collection(schoolsCollection).limit(100).get();
+    try {
+      if (autoSeed) {
+        try {
+          await syncLampungSchoolsV2();
+        } catch (syncError) {
+          debugPrint(
+            'Sinkronisasi v2 dilewati saat fetchSchools (kemungkinan offline): '
+            '$syncError',
+          );
+        }
+      }
 
-    return snapshot.docs
-        .map((QueryDocumentSnapshot<Map<String, dynamic>> doc) =>
-            SchoolModel.fromFirestore(doc))
-        .toList();
+      final CollectionReference<Map<String, dynamic>> colRef =
+          db.collection(schoolsCollection);
+      final QuerySnapshot<Map<String, dynamic>> snapshot = filterByKabupaten
+          ? await colRef
+              .where('kabupaten', isEqualTo: trimmedKabupaten)
+              .limit(kabupatenQueryLimit)
+              .get()
+          : await colRef.limit(allLampungQueryLimit).get();
+
+      if (snapshot.docs.isEmpty) {
+        return _filterLocalSchools(
+          lampungSchoolsData,
+          kabupaten: filterByKabupaten ? trimmedKabupaten : null,
+        );
+      }
+
+      final List<SchoolModel> cloudSchools = snapshot.docs
+          .map((QueryDocumentSnapshot<Map<String, dynamic>> doc) =>
+              SchoolModel.fromFirestore(doc))
+          .toList();
+      return List<SchoolModel>.unmodifiable(cloudSchools);
+    } catch (error) {
+      debugPrint(
+        'Gagal membaca koleksi "$schoolsCollection" dari Firestore, '
+        'menggunakan fallback lampungSchoolsData: $error',
+      );
+      return _filterLocalSchools(
+        lampungSchoolsData,
+        kabupaten: filterByKabupaten ? trimmedKabupaten : null,
+      );
+    }
+  }
+
+  List<SchoolModel> _filterLocalSchools(
+    Iterable<SchoolModel> source, {
+    String? kabupaten,
+  }) {
+    if (kabupaten == null || kabupaten.isEmpty) {
+      return List<SchoolModel>.unmodifiable(
+        source.take(allLampungQueryLimit),
+      );
+    }
+    final String normalizedTarget = kabupaten.toLowerCase();
+    final Iterable<SchoolModel> matched = source.where(
+      (SchoolModel school) =>
+          school.kabupaten.trim().toLowerCase() == normalizedTarget,
+    );
+    return List<SchoolModel>.unmodifiable(matched.take(kabupatenQueryLimit));
+  }
+
+  /// Mengambil seluruh daftar sekolah dari koleksi `schools`.
+  /// Dipertahankan untuk kompatibilitas mundur dan kini mendelegasikan ke
+  /// [fetchSchools].
+  Future<List<SchoolModel>> getSchools({bool autoSeed = true}) {
+    return fetchSchools(autoSeed: autoSeed);
   }
 
   /// Mengambil satu sekolah berdasarkan [idSchool], atau `null` jika tidak ada.

@@ -1,14 +1,17 @@
+import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
 import 'package:ayo_sekolah/core/constants/ppdb_constants.dart';
 import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
 import 'package:ayo_sekolah/core/utils/smart_pathway_advisor.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
+import 'package:ayo_sekolah/data/seed/lampung_schools_data.dart';
 import 'package:ayo_sekolah/data/services/firestore_service.dart';
 import 'package:ayo_sekolah/data/services/location_service.dart';
 import 'package:flutter/foundation.dart';
 
-/// State provider untuk mengelola daftar sekolah, filter jenjang, pencarian,
-/// lokasi pengguna (GPS atau fallback kecamatan), pengurutan jarak terdekat,
-/// serta komparasi maksimal 2 sekolah.
+/// State provider untuk mengelola daftar sekolah se-Provinsi Lampung, filter
+/// 15 Kabupaten/Kota & jenjang, pencarian, lokasi pengguna (GPS dengan deteksi
+/// kabupaten terdekat atau titik manual Kab/Kota & Kecamatan Bandar Lampung),
+/// pengurutan jarak terdekat di sisi Dart, serta komparasi maksimal 2 sekolah.
 class SchoolProvider extends ChangeNotifier {
   SchoolProvider({
     FirestoreService? firestoreService,
@@ -16,12 +19,21 @@ class SchoolProvider extends ChangeNotifier {
   })  : _firestoreService = firestoreService ?? FirestoreService(),
         _locationService = locationService ?? const LocationService(),
         _selectedFallbackKecamatan = PpdbConstants.defaultKecamatanFallback,
+        _selectedManualKecamatan = PpdbConstants.defaultKecamatanFallback,
+        _selectedManualKabupaten = LampungRegions.defaultKabupaten,
         _currentLocation = PpdbConstants.getKoordinatFallback(
           PpdbConstants.defaultKecamatanFallback,
-        );
+        ) {
+    for (final SchoolModel school in lampungSchoolsData) {
+      _schoolCacheById[school.idSchool] = school;
+    }
+  }
 
   /// Nilai filter untuk menampilkan seluruh jenjang sekolah.
   static const String filterSemua = 'Semua';
+
+  /// Nilai filter untuk menampilkan sekolah dari seluruh Provinsi Lampung.
+  static const String filterSemuaLampung = LampungRegions.semuaLampung;
 
   /// Batas maksimal jumlah sekolah yang dapat dipilih untuk dikomparasi.
   static const int maxCompareSchools = 2;
@@ -37,12 +49,17 @@ class SchoolProvider extends ChangeNotifier {
 
   final List<SchoolModel> _schools = <SchoolModel>[];
   final List<SchoolModel> _comparedSchools = <SchoolModel>[];
+  final Map<String, SchoolModel> _schoolCacheById = <String, SchoolModel>{};
 
+  String _selectedKabupaten = filterSemuaLampung;
   String _selectedJenjang = filterSemua;
   String _searchQuery = '';
 
   KoordinatLokasi _currentLocation;
   String _selectedFallbackKecamatan;
+  String? _selectedManualKecamatan;
+  String _selectedManualKabupaten;
+  String? _detectedGpsKabupaten;
   bool _isUsingGps = false;
   LocationStatus? _lastLocationStatus;
   String? _locationMessage;
@@ -50,15 +67,36 @@ class SchoolProvider extends ChangeNotifier {
   bool _isLoadingSchools = false;
   bool _isLoadingLocation = false;
   String? _errorMessage;
+  int _loadRequestId = 0;
 
-  /// Seluruh daftar sekolah yang sudah terurut dari jarak terdekat.
+  /// Seluruh daftar sekolah pada wilayah aktif yang sudah terurut dari jarak
+  /// terdekat.
   List<SchoolModel> get allSchools => List<SchoolModel>.unmodifiable(_schools);
 
-  /// Daftar sekolah hasil filter jenjang dan pencarian nama, terurut dari
-  /// jarak terdekat terhadap [currentLocation].
+  /// Daftar opsi filter wilayah (`Semua Lampung` + 15 Kabupaten/Kota Lampung).
+  List<String> get availableKabupaten => LampungRegions.daftarFilterWilayah;
+
+  /// Filter kabupaten/kota aktif (default `'Semua Lampung'`).
+  String get selectedKabupaten => _selectedKabupaten;
+
+  /// Bernilai `true` apabila pengguna sedang memfilter satu kabupaten/kota.
+  bool get isKabupatenFiltered => _selectedKabupaten != filterSemuaLampung;
+
+  /// Label wilayah dinamis untuk subjudul header `HomeScreen`.
+  String get activeHeaderRegionLabel => isKabupatenFiltered
+      ? _selectedKabupaten
+      : LampungRegions.namaProvinsi;
+
+  /// Daftar sekolah hasil filter kabupaten, jenjang, dan pencarian nama/wilayah,
+  /// terurut dari jarak terdekat terhadap [currentLocation].
   List<SchoolModel> get filteredSchools {
     final String normalizedQuery = _searchQuery.trim().toLowerCase();
     final List<SchoolModel> filtered = _schools.where((SchoolModel school) {
+      final bool matchesKabupaten = !isKabupatenFiltered ||
+          school.kabupaten.trim().toLowerCase() ==
+              _selectedKabupaten.toLowerCase();
+      if (!matchesKabupaten) return false;
+
       final bool matchesJenjang = _selectedJenjang == filterSemua ||
           school.jenjang.toUpperCase() == _selectedJenjang.toUpperCase();
       if (!matchesJenjang) return false;
@@ -66,6 +104,9 @@ class SchoolProvider extends ChangeNotifier {
       if (normalizedQuery.isEmpty) return true;
       return school.namaSekolah.toLowerCase().contains(normalizedQuery) ||
           school.alamatPosko.toLowerCase().contains(normalizedQuery) ||
+          school.kabupaten.toLowerCase().contains(normalizedQuery) ||
+          school.kecamatan.toLowerCase().contains(normalizedQuery) ||
+          school.npsn.toLowerCase().contains(normalizedQuery) ||
           school.jenjang.toLowerCase().contains(normalizedQuery);
     }).toList();
 
@@ -78,19 +119,67 @@ class SchoolProvider extends ChangeNotifier {
   /// Kata kunci pencarian nama sekolah aktif.
   String get searchQuery => _searchQuery;
 
-  /// Koordinat lokasi pengguna saat ini (hasil GPS atau fallback kecamatan).
+  /// Koordinat lokasi pengguna saat ini (hasil GPS atau fallback manual).
   KoordinatLokasi get currentLocation => _currentLocation;
 
-  /// Nama kecamatan fallback yang sedang dipilih.
+  /// Nama kecamatan fallback Bandar Lampung terakhir yang dipilih.
   String get selectedFallbackKecamatan => _selectedFallbackKecamatan;
+
+  /// Nama kecamatan Bandar Lampung aktif bila pengguna memilih titik kecamatan,
+  /// atau `null` bila pengguna memilih titik pusat Kabupaten/Kota.
+  String? get selectedManualKecamatan => _selectedManualKecamatan;
+
+  /// Nama Kabupaten/Kota manual yang sedang dipilih sebagai titik acuan.
+  String get selectedManualKabupaten => _selectedManualKabupaten;
+
+  /// Kabupaten/Kota terdekat yang terdeteksi otomatis saat GPS aktif.
+  String? get detectedGpsKabupaten => _detectedGpsKabupaten;
+
+  /// Kabupaten/Kota terdekat dari [currentLocation] berdasarkan Haversine.
+  String get nearestKabupatenFromCurrentLocation =>
+      LampungRegions.findNearestKabupaten(
+        _currentLocation.latitude,
+        _currentLocation.longitude,
+      );
 
   /// Bernilai `true` jika lokasi aktif berasal dari GPS perangkat.
   bool get isUsingGps => _isUsingGps;
 
-  /// Label ringkas sumber lokasi aktif untuk ditampilkan pada UI.
-  String get locationLabel => _isUsingGps
-      ? 'GPS Perangkat'
-      : 'Kecamatan $_selectedFallbackKecamatan (Fallback)';
+  /// Bernilai `true` jika titik manual saat ini berupa detail Kecamatan di
+  /// Kota Bandar Lampung.
+  bool get isUsingKecamatanFallback =>
+      !_isUsingGps && _selectedManualKecamatan != null;
+
+  /// Judul lokasi aktif ringkas untuk kartu lokasi di `HomeScreen`.
+  String get activeLocationTitle {
+    if (_isUsingGps) {
+      return _detectedGpsKabupaten != null
+          ? 'GPS • $_detectedGpsKabupaten'
+          : 'Lokasi GPS Perangkat';
+    }
+    if (_selectedManualKecamatan != null) {
+      return 'Kec. $_selectedManualKecamatan, Bandar Lampung';
+    }
+    final LampungRegion? region =
+        LampungRegions.findByName(_selectedManualKabupaten);
+    if (region != null) {
+      return '${region.nama} (${region.ibukota})';
+    }
+    return _selectedManualKabupaten;
+  }
+
+  /// Label ringkas sumber lokasi aktif untuk ditampilkan pada UI detail.
+  String get locationLabel {
+    if (_isUsingGps) {
+      return _detectedGpsKabupaten != null
+          ? 'GPS Perangkat ($_detectedGpsKabupaten)'
+          : 'GPS Perangkat';
+    }
+    if (_selectedManualKecamatan != null) {
+      return 'Kecamatan $_selectedManualKecamatan, Bandar Lampung (Manual)';
+    }
+    return '$_selectedManualKabupaten (Manual)';
+  }
 
   /// Status terakhir percobaan pengambilan GPS.
   LocationStatus? get lastLocationStatus => _lastLocationStatus;
@@ -136,16 +225,17 @@ class SchoolProvider extends ChangeNotifier {
     );
   }
 
-  /// Mencari sekolah berdasarkan [idSchool] pada daftar yang sudah dimuat.
+  /// Mencari sekolah berdasarkan [idSchool] pada daftar aktif atau cache lintas
+  /// kabupaten agar bookmark & komparasi tetap utuh saat berpindah wilayah.
   SchoolModel? getSchoolById(String idSchool) {
     for (final SchoolModel school in _schools) {
       if (school.idSchool == idSchool) return school;
     }
-    return null;
+    return _schoolCacheById[idSchool];
   }
 
   /// Menginisialisasi data sekolah dan mendeteksi lokasi GPS (dengan fallback
-  /// otomatis ke kecamatan apabila GPS nonaktif atau izin ditolak).
+  /// otomatis ke titik manual apabila GPS nonaktif atau izin ditolak).
   Future<void> initialize() async {
     await Future.wait<void>(<Future<void>>[
       loadSchools(),
@@ -153,48 +243,84 @@ class SchoolProvider extends ChangeNotifier {
     ]);
   }
 
-  /// Memuat daftar sekolah dari [FirestoreService] (auto-seed bila kosong)
-  /// dan langsung mengurutkannya dari jarak terdekat.
+  /// Memuat daftar sekolah dari [FirestoreService.fetchSchools] sesuai
+  /// [selectedKabupaten] (hemat kuota Firestore) dan mengurutkannya dari jarak
+  /// terdekat di sisi Dart.
   Future<void> loadSchools({bool autoSeed = true}) async {
+    final int requestId = ++_loadRequestId;
+    final String targetKabupaten = _selectedKabupaten;
+
     _isLoadingSchools = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final List<SchoolModel> loaded =
-          await _firestoreService.getSchools(autoSeed: autoSeed);
+      final List<SchoolModel> loaded = await _firestoreService.fetchSchools(
+        kabupaten: targetKabupaten,
+        autoSeed: autoSeed,
+      );
+      if (requestId != _loadRequestId) return;
+
       _schools
         ..clear()
         ..addAll(loaded);
+      for (final SchoolModel school in loaded) {
+        _schoolCacheById[school.idSchool] = school;
+      }
       _sortSchoolsByDistance();
       _syncComparedSchools();
     } catch (error) {
+      if (requestId != _loadRequestId) return;
       _errorMessage = 'Gagal memuat data sekolah: $error';
     } finally {
-      _isLoadingSchools = false;
-      notifyListeners();
+      if (requestId == _loadRequestId) {
+        _isLoadingSchools = false;
+        notifyListeners();
+      }
     }
   }
 
-  /// Mencoba mengambil lokasi GPS perangkat. Jika gagal/ditolak/GPS nonaktif,
-  /// otomatis menggunakan koordinat fallback [_selectedFallbackKecamatan]
-  /// tanpa crash dan memperbarui urutan jarak sekolah.
+  /// Memilih filter wilayah [kabupaten] (`'Semua Lampung'` atau salah satu dari
+  /// 15 Kabupaten/Kota di Provinsi Lampung) dan memuat sekolah sesuai wilayah.
+  Future<void> selectKabupaten(String kabupaten) async {
+    final String normalized = LampungRegions.daftarFilterWilayah.firstWhere(
+      (String option) =>
+          option.toLowerCase() == kabupaten.trim().toLowerCase(),
+      orElse: () => filterSemuaLampung,
+    );
+    if (_selectedKabupaten == normalized && _schools.isNotEmpty) return;
+
+    _selectedKabupaten = normalized;
+    await loadSchools();
+  }
+
+  /// Mencoba mengambil lokasi GPS perangkat. Jika berhasil, otomatis mendeteksi
+  /// Kabupaten/Kota terdekat di Provinsi Lampung menggunakan
+  /// [LampungRegions.findNearestKabupaten]. Jika gagal/ditolak/nonaktif,
+  /// otomatis menggunakan titik manual yang sedang dipilih.
   Future<LocationResult> detectUserLocation() async {
     _isLoadingLocation = true;
     notifyListeners();
 
     final LocationResult result = await _locationService.getCurrentLocation();
     _lastLocationStatus = result.status;
-    _locationMessage = result.pesan;
 
     if (result.isSuccess && result.koordinat != null) {
       _currentLocation = result.koordinat!;
       _isUsingGps = true;
-    } else {
-      _currentLocation = PpdbConstants.getKoordinatFallback(
-        _selectedFallbackKecamatan,
+      _detectedGpsKabupaten = LampungRegions.findNearestKabupaten(
+        _currentLocation.latitude,
+        _currentLocation.longitude,
       );
+      _locationMessage =
+          'Lokasi GPS terdeteksi di sekitar $_detectedGpsKabupaten.';
+    } else {
+      _detectedGpsKabupaten = null;
+      _currentLocation = _selectedManualKecamatan != null
+          ? PpdbConstants.getKoordinatFallback(_selectedManualKecamatan!)
+          : LampungRegions.getKoordinat(_selectedManualKabupaten);
       _isUsingGps = false;
+      _locationMessage = result.pesan;
     }
 
     _sortSchoolsByDistance();
@@ -203,8 +329,27 @@ class SchoolProvider extends ChangeNotifier {
     return result;
   }
 
+  /// Mengatur lokasi acuan manual menggunakan titik koordinat pusat salah satu
+  /// dari **15 Kabupaten/Kota di Provinsi Lampung** dan mengurutkan ulang jarak.
+  void setFallbackKabupaten(String kabupaten) {
+    final LampungRegion resolved =
+        LampungRegions.findByName(kabupaten) ?? LampungRegions.regions.first;
+
+    _selectedManualKabupaten = resolved.nama;
+    _selectedManualKecamatan = null;
+    _detectedGpsKabupaten = null;
+    _currentLocation = resolved.koordinat;
+    _isUsingGps = false;
+    _locationMessage =
+        'Menggunakan titik acuan ${resolved.nama} (${resolved.ibukota}).';
+
+    _sortSchoolsByDistance();
+    notifyListeners();
+  }
+
   /// Mengatur lokasi pengguna menggunakan titik koordinat fallback kecamatan
-  /// dari [PpdbConstants.koordinatFallbackKecamatan] dan mengurutkan ulang sekolah.
+  /// di Kota Bandar Lampung dari [PpdbConstants.koordinatFallbackKecamatan]
+  /// dan mengurutkan ulang sekolah.
   void setFallbackKecamatan(String kecamatan) {
     final String resolvedKecamatan =
         PpdbConstants.koordinatFallbackKecamatan.containsKey(kecamatan)
@@ -212,10 +357,13 @@ class SchoolProvider extends ChangeNotifier {
             : PpdbConstants.defaultKecamatanFallback;
 
     _selectedFallbackKecamatan = resolvedKecamatan;
+    _selectedManualKecamatan = resolvedKecamatan;
+    _selectedManualKabupaten = LampungRegions.defaultKabupaten;
+    _detectedGpsKabupaten = null;
     _currentLocation = PpdbConstants.getKoordinatFallback(resolvedKecamatan);
     _isUsingGps = false;
     _locationMessage =
-        'Menggunakan koordinat fallback Kecamatan $resolvedKecamatan.';
+        'Menggunakan titik acuan Kecamatan $resolvedKecamatan, Bandar Lampung.';
 
     _sortSchoolsByDistance();
     notifyListeners();
@@ -229,6 +377,12 @@ class SchoolProvider extends ChangeNotifier {
   }) {
     _currentLocation = koordinat;
     _isUsingGps = isGps;
+    _detectedGpsKabupaten = isGps
+        ? LampungRegions.findNearestKabupaten(
+            koordinat.latitude,
+            koordinat.longitude,
+          )
+        : null;
     if (message != null) {
       _locationMessage = message;
     }
@@ -247,19 +401,29 @@ class SchoolProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Mengubah kata kunci pencarian nama sekolah.
+  /// Mengubah kata kunci pencarian nama/wilayah sekolah.
   void setSearchQuery(String query) {
     if (_searchQuery == query) return;
     _searchQuery = query;
     notifyListeners();
   }
 
-  /// Mengatur ulang filter jenjang dan pencarian ke kondisi awal.
-  void resetFilters() {
-    if (_selectedJenjang == filterSemua && _searchQuery.isEmpty) return;
+  /// Mengatur ulang filter wilayah, jenjang, dan pencarian ke kondisi awal.
+  Future<void> resetFilters() async {
+    final bool kabupatenChanged = _selectedKabupaten != filterSemuaLampung;
+    final bool localFilterChanged =
+        _selectedJenjang != filterSemua || _searchQuery.isNotEmpty;
+
+    if (!kabupatenChanged && !localFilterChanged) return;
+
     _selectedJenjang = filterSemua;
     _searchQuery = '';
-    notifyListeners();
+    if (kabupatenChanged) {
+      _selectedKabupaten = filterSemuaLampung;
+      await loadSchools();
+    } else {
+      notifyListeners();
+    }
   }
 
   /// Menambahkan atau menghapus [school] dari daftar komparasi (maksimal 2).
@@ -279,6 +443,7 @@ class SchoolProvider extends ChangeNotifier {
       return false;
     }
 
+    _schoolCacheById[school.idSchool] = school;
     _comparedSchools.add(school);
     notifyListeners();
     return true;
@@ -288,6 +453,7 @@ class SchoolProvider extends ChangeNotifier {
   bool addSchoolToCompare(SchoolModel school) {
     if (isSchoolCompared(school.idSchool)) return true;
     if (_comparedSchools.length >= maxCompareSchools) return false;
+    _schoolCacheById[school.idSchool] = school;
     _comparedSchools.add(school);
     notifyListeners();
     return true;
@@ -307,6 +473,7 @@ class SchoolProvider extends ChangeNotifier {
       return addSchoolToCompare(newSchool);
     }
 
+    _schoolCacheById[newSchool.idSchool] = newSchool;
     _comparedSchools[index] = newSchool;
     notifyListeners();
     return true;
@@ -387,9 +554,7 @@ class SchoolProvider extends ChangeNotifier {
     final List<SchoolModel> synced = <SchoolModel>[];
     for (final SchoolModel selected in _comparedSchools) {
       final SchoolModel? latest = getSchoolById(selected.idSchool);
-      if (latest != null) {
-        synced.add(latest);
-      }
+      synced.add(latest ?? selected);
     }
     _comparedSchools
       ..clear()
