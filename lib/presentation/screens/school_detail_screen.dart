@@ -22,10 +22,11 @@ import 'package:provider/provider.dart';
 
 /// Layar 2 — Detail Profil Sekolah.
 ///
-/// Menampilkan profil lengkap sekolah (nama, jenjang, status, akreditasi,
-/// jarak Haversine & `ZonasiBadge`, passing grade, alamat posko verifikasi),
-/// rincian kuota per jalur PPDB, daftar fasilitas, serta tombol aksi utama
-/// (Chat WA Panitia, Portal Resmi PPDB, dan Simulasi Daftar).
+/// Menampilkan *hero header* foto gedung sekolah (ketuk ke [PhotoGalleryViewer]),
+/// identitas & `ZonasiBadge`, **Strip 3 Metrik Cepat** (`Jarak`, `Passing Grade`,
+/// `Total Kuota`), **3 Tab Ringkas** (*Ringkasan & Peta*, *Kuota Jalur*,
+/// *Dokumentasi & Fasilitas*), serta **Sticky Bottom Action Bar**
+/// (`Simulasi Daftar`, `Chat WA` aman, dan `Portal PPDB`).
 class SchoolDetailScreen extends StatefulWidget {
   const SchoolDetailScreen({
     super.key,
@@ -53,6 +54,7 @@ class SchoolDetailScreen extends StatefulWidget {
 }
 
 class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
+  int _selectedTabIndex = 0;
   bool _isLaunchingWa = false;
   bool _isLaunchingPortal = false;
   bool _isLaunchingDirections = false;
@@ -71,7 +73,7 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
     if (!_readIsOnline(context)) {
       await showOfflineWarning(
         context,
-        actionName: 'Arahkan via Google Maps',
+        actionName: 'Rute Google Maps',
       );
       return;
     }
@@ -87,6 +89,15 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
     if (!mounted) return;
     setState(() => _isLaunchingDirections = false);
 
+    if (!result.success) {
+      _showSnackBar(result.message, isError: true);
+    }
+  }
+
+  Future<void> _handleOpenWebsite() async {
+    final ExternalLaunchResult result = await widget.launcherService
+        .openSchoolWebsiteOrPortal(widget.school);
+    if (!mounted) return;
     if (!result.success) {
       _showSnackBar(result.message, isError: true);
     }
@@ -165,15 +176,11 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
               children: <Widget>[
                 Text(
                   hasVerifiedWa
-                      ? 'Aplikasi menerapkan pengiriman aman tanpa nomor tujuan '
-                          'otomatis selama tahap simulasi. WhatsApp akan dibuka '
-                          'agar Anda dapat memilih kontak uji coba sendiri '
-                          'dengan aman.'
+                      ? 'Pengiriman aman tanpa nomor tujuan otomatis. '
+                          'WhatsApp dibuka agar Anda dapat memilih kontak sendiri.'
                       : 'Nomor WhatsApp resmi panitia ${widget.school.namaSekolah} '
-                          'belum terverifikasi oleh operator. Agar tidak salah '
-                          'kirim ke orang lain, Anda dapat menyalin pesan, '
-                          'membuka WhatsApp untuk memilih kontak sendiri, atau '
-                          'membuka situs/portal resmi sekolah.',
+                          'belum terverifikasi. Pilih salin pesan, buka WhatsApp '
+                          'manual, atau kunjungi situs resmi.',
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 12),
@@ -245,17 +252,12 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
     if (action == 'copy') {
       await Clipboard.setData(ClipboardData(text: templateMessage));
       if (!mounted) return;
-      _showSnackBar('Template pesan WhatsApp berhasil disalin ke clipboard.');
+      _showSnackBar('Template pesan WhatsApp berhasil disalin.');
       return;
     }
 
     if (action == 'open_portal') {
-      final ExternalLaunchResult result = await widget.launcherService
-          .openSchoolWebsiteOrPortal(widget.school);
-      if (!mounted) return;
-      if (!result.success) {
-        _showSnackBar(result.message, isError: true);
-      }
+      await _handleOpenWebsite();
       return;
     }
 
@@ -306,7 +308,7 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
     if (!mounted || savedDraft == null) return;
 
     _showSnackBar(
-      'Draf simulasi untuk ${savedDraft.namaSekolah} berhasil disimpan di PPDB Sandbox.',
+      'Draf simulasi ${savedDraft.namaSekolah} tersimpan di PPDB Sandbox.',
     );
   }
 
@@ -316,8 +318,7 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
 
     if (!changed) {
       _showSnackBar(
-        'Maksimal 2 sekolah dapat dibandingkan sekaligus. '
-        'Hapus salah satu pilihan terlebih dahulu.',
+        'Maksimal 2 sekolah dapat dibandingkan sekaligus.',
         isError: true,
       );
       return;
@@ -325,8 +326,8 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
 
     _showSnackBar(
       wasCompared
-          ? '${widget.school.namaSekolah} dihapus dari daftar komparasi.'
-          : '${widget.school.namaSekolah} ditambahkan ke daftar komparasi '
+          ? '${widget.school.namaSekolah} dihapus dari komparasi.'
+          : '${widget.school.namaSekolah} ditambahkan ke komparasi '
               '(${provider.comparedCount}/${SchoolProvider.maxCompareSchools}).',
     );
   }
@@ -366,6 +367,21 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
     );
   }
 
+  Color _jenjangColor(String jenjang) {
+    switch (jenjang.toUpperCase()) {
+      case 'SD':
+        return const Color(0xFF0284C7);
+      case 'SMP':
+        return AppTheme.primaryBlue;
+      case 'SMA':
+        return AppTheme.secondaryGreen;
+      case 'SMK':
+        return const Color(0xFF6D28D9);
+      default:
+        return AppTheme.primaryBlue;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -382,402 +398,403 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
         PhotoGalleryViewer.buildSchoolGallery(school);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Detail Profil Sekolah'),
-        actions: <Widget>[
-          IconButton(
-            key: const Key('school_detail_bookmark_button'),
-            onPressed: () => handleToggleSchoolBookmark(context, school),
-            tooltip: isBookmarked
-                ? 'Hapus dari bookmark'
-                : 'Simpan ke Sekolah Impian',
-            icon: Icon(
-              isBookmarked
-                  ? Icons.bookmark_rounded
-                  : Icons.bookmark_border_rounded,
+      key: const Key('school_detail_screen'),
+      backgroundColor: AppTheme.surfaceBackground,
+      bottomNavigationBar: _StickyDetailActionBar(
+        isLaunchingWa: _isLaunchingWa,
+        isLaunchingPortal: _isLaunchingPortal,
+        onSimulate: _handleStartSandboxSimulation,
+        onOpenWhatsApp: _handleOpenWhatsApp,
+        onOpenPortal: _handleOpenPortal,
+      ),
+      body: CustomScrollView(
+        slivers: <Widget>[
+          // 1. Hero Header Foto Gedung + Tombol Kembali, Bookmark, & Komparasi
+          SliverAppBar(
+            expandedHeight: 236,
+            pinned: true,
+            stretch: true,
+            backgroundColor: AppTheme.primaryBlue,
+            leadingWidth: 56,
+            leading: Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: Center(
+                child: _HeroCircleIconButton(
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  icon: Icons.arrow_back_rounded,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+            ),
+            actions: <Widget>[
+              _HeroCircleIconButton(
+                key: const Key('school_detail_bookmark_button'),
+                tooltip: isBookmarked
+                    ? 'Hapus dari bookmark'
+                    : 'Simpan ke Sekolah Impian',
+                icon: isBookmarked
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_border_rounded,
+                iconColor:
+                    isBookmarked ? AppTheme.primaryBlue : AppTheme.textPrimary,
+                onPressed: () => handleToggleSchoolBookmark(context, school),
+              ),
+              _HeroCircleIconButton(
+                key: const Key('school_detail_compare_button'),
+                tooltip: isCompared
+                    ? 'Hapus dari daftar komparasi'
+                    : 'Tambahkan ke komparasi',
+                icon: isCompared
+                    ? Icons.compare_arrows_rounded
+                    : Icons.add_chart_rounded,
+                iconColor:
+                    isCompared ? AppTheme.secondaryGreen : AppTheme.textPrimary,
+                onPressed: () => _handleToggleCompare(schoolProvider),
+              ),
+              const SizedBox(width: 6),
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              background: _SchoolHeroPhotoHeader(
+                school: school,
+                isPhotoVerified: isPhotoVerified,
+                photoCount: galleryPhotos.length,
+                onTap: galleryPhotos.isNotEmpty
+                    ? () => _openGalleryViewer(galleryPhotos, initialIndex: 0)
+                    : null,
+              ),
             ),
           ),
-          IconButton(
-            onPressed: () => _handleToggleCompare(schoolProvider),
-            tooltip: isCompared
-                ? 'Hapus dari daftar komparasi'
-                : 'Tambahkan ke komparasi',
-            icon: Icon(
-              isCompared
-                  ? Icons.compare_arrows_rounded
-                  : Icons.add_chart_rounded,
+
+          // 2. Identitas Sekolah, Strip 3 Metrik Cepat, & 3 Segmented Tab
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  // Lencana Jenjang / Status / Akreditasi / Kabupaten
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: <Widget>[
+                      _InfoPill(
+                        label: school.jenjang,
+                        backgroundColor: _jenjangColor(school.jenjang),
+                        foregroundColor: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      _InfoPill(
+                        label: school.status,
+                        backgroundColor: AppTheme.secondaryContainer,
+                        foregroundColor: AppTheme.secondaryDark,
+                      ),
+                      _InfoPill(
+                        label: 'Akreditasi ${school.akreditasi}',
+                        icon: Icons.verified_rounded,
+                        backgroundColor: AppTheme.statusInfoBackground,
+                        foregroundColor: AppTheme.statusInfo,
+                      ),
+                      _InfoPill(
+                        label: LampungRegions.shortLabel(school.kabupaten),
+                        icon: Icons.location_city_rounded,
+                        backgroundColor: AppTheme.surfaceMuted,
+                        foregroundColor: AppTheme.textSecondary,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+
+                  // Judul Sekolah
+                  Text(
+                    school.namaSekolah,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                      height: 1.22,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+
+                  // ZonasiBadge + acuan lokasi singkat
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      ZonasiBadge(jarakMeter: distanceMeters),
+                      if (school.kecamatan.trim().isNotEmpty)
+                        Text(
+                          'Kec. ${school.kecamatan}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Strip 3 Metrik Cepat (Jarak | Passing Grade | Total Kuota)
+                  _QuickMetricsStrip(
+                    key: const Key('school_detail_metrics_strip'),
+                    distanceText: formattedDistance,
+                    passingGradeText: school.passingGrade > 0
+                        ? school.passingGrade.toStringAsFixed(1)
+                        : '—',
+                    totalKuotaText: '${school.totalKuota}',
+                  ),
+                  const SizedBox(height: 16),
+
+                  // 3 Segmented Tab Ringkas
+                  _DetailSegmentedTabBar(
+                    selectedIndex: _selectedTabIndex,
+                    onChanged: (int index) {
+                      if (_selectedTabIndex == index) return;
+                      setState(() => _selectedTabIndex = index);
+                    },
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Konten Tab Aktif
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    switchInCurve: Curves.easeOut,
+                    switchOutCurve: Curves.easeIn,
+                    child: _selectedTabIndex == 0
+                        ? _OverviewAndMapTab(
+                            key: const Key('detail_tab_content_ringkasan'),
+                            school: school,
+                            userLat: schoolProvider.currentLocation.latitude,
+                            userLng: schoolProvider.currentLocation.longitude,
+                            locationLabel: schoolProvider.locationLabel,
+                            distanceMeters: distanceMeters,
+                            formattedDistance: formattedDistance,
+                            enableNetworkTiles: widget.enableNetworkTiles,
+                            isLaunchingDirections: _isLaunchingDirections,
+                            onOpenWebsite: _handleOpenWebsite,
+                            onExpandMap: () => _openFullScreenMap(
+                              schoolProvider,
+                              distanceMeters,
+                            ),
+                            onOpenDirections: _handleOpenDirections,
+                          )
+                        : (_selectedTabIndex == 1
+                            ? _QuotaAllocationTab(
+                                key: const Key('detail_tab_content_kuota'),
+                                school: school,
+                              )
+                            : _DocumentationAndFacilitiesTab(
+                                key: const Key(
+                                  'detail_tab_content_dokumentasi',
+                                ),
+                                school: school,
+                                onTapFacility: (FacilityDocModel doc) {
+                                  final int index =
+                                      PhotoGalleryViewer.resolveInitialIndex(
+                                    galleryPhotos,
+                                    doc,
+                                  );
+                                  _openGalleryViewer(
+                                    galleryPhotos,
+                                    initialIndex: index,
+                                  );
+                                },
+                              )),
+                  ),
+                  const SizedBox(height: 16),
+
+                  const Text(
+                    '15 Kab/Kota Lampung • Data diperbarui Operator Sekolah',
+                    key: Key('detail_pilot_data_caption'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppTheme.textHint,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            // 0. Hero Image Foto Utama Sekolah (ketuk untuk full-screen gallery)
-            _SchoolHeroPhotoBanner(
-              school: school,
-              isPhotoVerified: isPhotoVerified,
-              photoCount: galleryPhotos.length,
-              onTap: galleryPhotos.isNotEmpty
-                  ? () => _openGalleryViewer(galleryPhotos, initialIndex: 0)
-                  : null,
-            ),
-            const SizedBox(height: 12),
-
-            // 1. Kartu Header Profil Utama
-            _ProfileHeaderCard(
-              school: school,
-              distanceMeters: distanceMeters,
-              formattedDistance: formattedDistance,
-              locationLabel: schoolProvider.locationLabel,
-            ),
-            const SizedBox(height: 12),
-
-            // 2. Ringkasan Passing Grade & Total Kuota
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Expanded(
-                    child: _HighlightMetricCard(
-                      icon: Icons.school_outlined,
-                      iconColor: AppTheme.tertiaryAccent,
-                      iconBackground: const Color(0xFFDBEAFE),
-                      label: 'Passing Grade',
-                      value: school.passingGrade > 0
-                          ? school.passingGrade.toStringAsFixed(1)
-                          : 'Tidak Berlaku',
-                      caption: school.passingGrade > 0
-                          ? 'Acuan rata-rata nilai rapor'
-                          : 'Jenjang ${school.jenjang} tanpa passing grade',
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _HighlightMetricCard(
-                      icon: Icons.groups_2_outlined,
-                      iconColor: AppTheme.primaryBlue,
-                      iconBackground: AppTheme.primaryContainer,
-                      label: 'Total Daya Tampung',
-                      value: '${school.totalKuota} Kursi',
-                      caption: 'Akumulasi seluruh jalur PPDB',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // 3. Alamat Posko Verifikasi & Kartu Lokasi + Mini-Map Sekolah
-            _SectionTitle(
-              title: 'Lokasi & Peta Sekolah',
-              subtitle:
-                  'Alamat posko verifikasi PPDB, pratinjau peta, & navigasi rute',
-              theme: theme,
-            ),
-            const SizedBox(height: 8),
-            _SchoolLocationMapCard(
-              key: const Key('school_detail_location_map_card'),
-              school: school,
-              userLat: schoolProvider.currentLocation.latitude,
-              userLng: schoolProvider.currentLocation.longitude,
-              distanceMeters: distanceMeters,
-              formattedDistance: formattedDistance,
-              enableNetworkTiles: widget.enableNetworkTiles,
-              isLaunchingDirections: _isLaunchingDirections,
-              onExpandMap: () =>
-                  _openFullScreenMap(schoolProvider, distanceMeters),
-              onOpenDirections: _handleOpenDirections,
-            ),
-            const SizedBox(height: 20),
-
-            // 4. Rincian Alokasi Kuota per Jalur (Grid 2x2 responsif)
-            _SectionTitle(
-              title: 'Alokasi Kuota per Jalur',
-              subtitle:
-                  'Distribusi kursi penerimaan untuk jalur Zonasi, Prestasi, Afirmasi, & Mutasi',
-              theme: theme,
-            ),
-            const SizedBox(height: 8),
-            _QuotaAllocationGrid(school: school),
-            const SizedBox(height: 20),
-
-            // 5. Galeri Dokumentasi Foto & Fasilitas Sekolah (horizontal carousel)
-            _SectionTitle(
-              title: 'Dokumentasi Foto & Fasilitas Sekolah',
-              subtitle:
-                  'Ketuk foto untuk membuka tampilan layar penuh & perbesar',
-              theme: theme,
-            ),
-            const SizedBox(height: 8),
-            _FacilityGalleryCarousel(
-              key: const Key('school_detail_gallery_section'),
-              facilities: school.galeriFasilitas,
-              onTapFacility: (FacilityDocModel doc) {
-                final int index = PhotoGalleryViewer.resolveInitialIndex(
-                  galleryPhotos,
-                  doc,
-                );
-                _openGalleryViewer(galleryPhotos, initialIndex: index);
-              },
-            ),
-            const SizedBox(height: 20),
-
-            // 6. Daftar Fasilitas Sekolah (Wrap / Chip — kompatibel matriks komparasi)
-            _SectionTitle(
-              title: 'Fasilitas Sekolah',
-              subtitle: 'Sarana penunjang kegiatan belajar dan ekstrakurikuler',
-              theme: theme,
-            ),
-            const SizedBox(height: 8),
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: school.fasilitas.isEmpty
-                    ? Text(
-                        'Informasi fasilitas sekolah belum tersedia.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppTheme.textSecondary,
-                        ),
-                      )
-                    : Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: school.fasilitas.map((String facility) {
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.surfaceBackground,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppTheme.dividerColor),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                const Icon(
-                                  Icons.check_circle_outline_rounded,
-                                  size: 16,
-                                  color: AppTheme.secondaryGreen,
-                                ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    facility,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: AppTheme.textPrimary,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                      ),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // 6. Tombol Aksi Utama (tinggi minimal >= 48dp)
-            _SectionTitle(
-              title: 'Layanan & Aksi Cepat',
-              subtitle:
-                  'Hubungi panitia, kunjungi portal resmi, atau mulai simulasi pendaftaran',
-              theme: theme,
-            ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: _handleStartSandboxSimulation,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.primaryBlue,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(52),
-              ),
-              icon: const Icon(Icons.assignment_turned_in_rounded),
-              label: const Text('Simulasi Daftar di Sekolah Ini'),
-            ),
-            const SizedBox(height: 10),
-            FilledButton.icon(
-              onPressed: _isLaunchingWa ? null : _handleOpenWhatsApp,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.secondaryGreen,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(52),
-              ),
-              icon: _isLaunchingWa
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Icon(Icons.chat_rounded),
-              label: const Text('Chat WA Panitia'),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: _isLaunchingPortal ? null : _handleOpenPortal,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.primaryBlue,
-                minimumSize: const Size.fromHeight(52),
-              ),
-              icon: _isLaunchingPortal
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: AppTheme.primaryBlue,
-                      ),
-                    )
-                  : const Icon(Icons.open_in_new_rounded),
-              label: const Text('Buka Portal Resmi PPDB'),
-            ),
-            const SizedBox(height: 16),
-            const Row(
-              key: Key('detail_pilot_data_caption'),
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Icon(
-                  Icons.info_outline_rounded,
-                  size: 14,
-                  color: AppTheme.textSecondary,
-                ),
-                SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    'Cakupan 15 Kab/Kota Provinsi Lampung • '
-                    'Data dapat diperbarui real-time oleh Operator Sekolah',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: AppTheme.textSecondary,
-                      height: 1.35,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
 
-class _ProfileHeaderCard extends StatelessWidget {
-  const _ProfileHeaderCard({
-    required this.school,
-    required this.distanceMeters,
-    required this.formattedDistance,
-    required this.locationLabel,
+class _HeroCircleIconButton extends StatelessWidget {
+  const _HeroCircleIconButton({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+    this.iconColor = AppTheme.textPrimary,
   });
 
-  final SchoolModel school;
-  final double distanceMeters;
-  final String formattedDistance;
-  final String locationLabel;
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+  final Color iconColor;
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        minimumSize: const Size(
+          AppTheme.minTouchTargetSize,
+          AppTheme.minTouchTargetSize,
+        ),
+      ),
+      icon: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.92),
+          shape: BoxShape.circle,
+          boxShadow: const <BoxShadow>[
+            BoxShadow(
+              color: Color(0x280F172A),
+              blurRadius: 8,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        alignment: Alignment.center,
+        child: Icon(icon, size: 20, color: iconColor),
+      ),
+    );
+  }
+}
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+class _SchoolHeroPhotoHeader extends StatelessWidget {
+  const _SchoolHeroPhotoHeader({
+    required this.school,
+    required this.isPhotoVerified,
+    required this.photoCount,
+    this.onTap,
+  });
+
+  final SchoolModel school;
+  final bool isPhotoVerified;
+  final int photoCount;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppTheme.primaryDark,
+      child: InkWell(
+        key: const Key('school_detail_hero_photo'),
+        onTap: onTap,
+        child: Stack(
+          fit: StackFit.expand,
           children: <Widget>[
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: <Widget>[
-                _InfoTag(
-                  label: school.jenjang,
-                  backgroundColor: AppTheme.primaryContainer,
-                  foregroundColor: AppTheme.primaryDark,
-                  fontWeight: FontWeight.w700,
-                ),
-                _InfoTag(
-                  label: school.status,
-                  backgroundColor: AppTheme.secondaryContainer,
-                  foregroundColor: AppTheme.secondaryDark,
-                ),
-                _InfoTag(
-                  label: 'Akreditasi ${school.akreditasi}',
-                  icon: Icons.verified_rounded,
-                  backgroundColor: AppTheme.statusInfoBackground,
-                  foregroundColor: AppTheme.statusInfo,
-                ),
-                _InfoTag(
-                  label: LampungRegions.shortLabel(school.kabupaten),
-                  icon: Icons.location_city_rounded,
-                  backgroundColor: AppTheme.surfaceBackground,
-                  foregroundColor: AppTheme.textSecondary,
-                ),
-                if (school.npsn.trim().isNotEmpty)
-                  _InfoTag(
-                    label: 'NPSN ${school.npsn}',
-                    backgroundColor: AppTheme.surfaceBackground,
-                    foregroundColor: AppTheme.textSecondary,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              school.namaSekolah,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 12),
-            ZonasiBadge(jarakMeter: distanceMeters),
-            const SizedBox(height: 12),
-            Container(
+            SchoolPhotoView(
+              imageUrl: school.fotoUtama,
               width: double.infinity,
-              padding: const EdgeInsets.all(12),
+              height: double.infinity,
+              fit: BoxFit.cover,
+              fallbackLabel: school.namaSekolah,
+            ),
+            DecoratedBox(
               decoration: BoxDecoration(
-                color: AppTheme.surfaceBackground,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.dividerColor),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[
+                    Colors.black.withValues(alpha: 0.34),
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.62),
+                  ],
+                  stops: const <double>[0.0, 0.45, 1.0],
+                ),
               ),
+            ),
+            Positioned(
+              left: 14,
+              right: 14,
+              bottom: 12,
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const Icon(
-                    Icons.straighten_rounded,
-                    size: 18,
-                    color: AppTheme.primaryBlue,
-                  ),
-                  const SizedBox(width: 8),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          'Jarak Garis Lurus (Haversine): $formattedDistance '
-                          '(${distanceMeters.round()} meter)',
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: AppTheme.textPrimary,
-                          ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        key: const Key('school_detail_photo_status_badge'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Titik acuan aktif: $locationLabel',
-                          style: theme.textTheme.bodySmall,
+                        decoration: BoxDecoration(
+                          color: isPhotoVerified
+                              ? AppTheme.statusAman.withValues(alpha: 0.92)
+                              : const Color(0xFF0F172A).withValues(alpha: 0.72),
+                          borderRadius: BorderRadius.circular(999),
                         ),
-                      ],
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(
+                              isPhotoVerified
+                                  ? Icons.verified_rounded
+                                  : Icons.photo_camera_outlined,
+                              size: 13,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                isPhotoVerified
+                                    ? 'Foto Cloudinary Terverifikasi'
+                                    : 'Dokumentasi Visual Awal',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
+                  if (photoCount > 0) ...<Widget>[
+                    const SizedBox(width: 8),
+                    Container(
+                      key: const Key('school_detail_photo_count_badge'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.94),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          const Icon(
+                            Icons.photo_library_outlined,
+                            size: 13,
+                            color: AppTheme.primaryDark,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '$photoCount foto',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.primaryDark,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -788,8 +805,8 @@ class _ProfileHeaderCard extends StatelessWidget {
   }
 }
 
-class _InfoTag extends StatelessWidget {
-  const _InfoTag({
+class _InfoPill extends StatelessWidget {
+  const _InfoPill({
     required this.label,
     required this.backgroundColor,
     required this.foregroundColor,
@@ -806,7 +823,7 @@ class _InfoTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(8),
@@ -815,15 +832,16 @@ class _InfoTag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           if (icon != null) ...<Widget>[
-            Icon(icon, size: 14, color: foregroundColor),
+            Icon(icon, size: 13, color: foregroundColor),
             const SizedBox(width: 4),
           ],
           Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 11.5,
               fontWeight: fontWeight,
               color: foregroundColor,
+              height: 1.2,
             ),
           ),
         ],
@@ -832,56 +850,54 @@ class _InfoTag extends StatelessWidget {
   }
 }
 
-class _HighlightMetricCard extends StatelessWidget {
-  const _HighlightMetricCard({
-    required this.icon,
-    required this.iconColor,
-    required this.iconBackground,
-    required this.label,
-    required this.value,
-    required this.caption,
+/// Strip 3 metrik cepat sejajar: **Jarak**, **Passing Grade**, & **Total Kuota**.
+class _QuickMetricsStrip extends StatelessWidget {
+  const _QuickMetricsStrip({
+    super.key,
+    required this.distanceText,
+    required this.passingGradeText,
+    required this.totalKuotaText,
   });
 
-  final IconData icon;
-  final Color iconColor;
-  final Color iconBackground;
-  final String label;
-  final String value;
-  final String caption;
+  final String distanceText;
+  final String passingGradeText;
+  final String totalKuotaText;
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceCard,
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(color: AppTheme.dividerColor),
+        boxShadow: AppTheme.softCardShadow,
+      ),
+      child: IntrinsicHeight(
+        child: Row(
           children: <Widget>[
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: iconBackground,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, size: 20, color: iconColor),
-            ),
-            const SizedBox(height: 10),
-            Text(label, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary,
+            Expanded(
+              child: _MetricColumn(
+                value: distanceText,
+                label: 'Jarak',
+                valueColor: AppTheme.primaryBlue,
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              caption,
-              style: theme.textTheme.labelSmall,
+            const VerticalDivider(width: 1, thickness: 1),
+            Expanded(
+              child: _MetricColumn(
+                value: passingGradeText,
+                label: 'Passing Grade',
+                valueColor: AppTheme.tertiaryAccent,
+              ),
+            ),
+            const VerticalDivider(width: 1, thickness: 1),
+            Expanded(
+              child: _MetricColumn(
+                value: totalKuotaText,
+                label: 'Total Kuota',
+                valueColor: AppTheme.secondaryDark,
+              ),
             ),
           ],
         ),
@@ -890,8 +906,533 @@ class _HighlightMetricCard extends StatelessWidget {
   }
 }
 
-class _QuotaAllocationGrid extends StatelessWidget {
-  const _QuotaAllocationGrid({required this.school});
+class _MetricColumn extends StatelessWidget {
+  const _MetricColumn({
+    required this.value,
+    required this.label,
+    required this.valueColor,
+  });
+
+  final String value;
+  final String label;
+  final Color valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: valueColor,
+                letterSpacing: -0.4,
+                height: 1.15,
+              ),
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 3 Segmented Tab ringkas untuk konten halaman Detail Profil Sekolah.
+class _DetailSegmentedTabBar extends StatelessWidget {
+  const _DetailSegmentedTabBar({
+    required this.selectedIndex,
+    required this.onChanged,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onChanged;
+
+  static const List<({Key key, String label})> _tabs =
+      <({Key key, String label})>[
+    (key: Key('detail_tab_ringkasan'), label: 'Ringkasan & Peta'),
+    (key: Key('detail_tab_kuota'), label: 'Kuota Jalur'),
+    (key: Key('detail_tab_dokumentasi'), label: 'Dokumentasi & Fasilitas'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('school_detail_tab_bar'),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceMuted,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppTheme.dividerColor),
+      ),
+      child: Row(
+        children: List<Widget>.generate(_tabs.length, (int index) {
+          final ({Key key, String label}) tab = _tabs[index];
+          final bool isSelected = selectedIndex == index;
+
+          return Expanded(
+            child: Semantics(
+              selected: isSelected,
+              button: true,
+              label: tab.label,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOut,
+                decoration: BoxDecoration(
+                  color: isSelected ? AppTheme.surfaceCard : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: isSelected
+                      ? const <BoxShadow>[
+                          BoxShadow(
+                            color: Color(0x140F172A),
+                            blurRadius: 6,
+                            offset: Offset(0, 1),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  borderRadius: BorderRadius.circular(10),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    key: tab.key,
+                    onTap: () => onChanged(index),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: AppTheme.minTouchTargetSize,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 6,
+                        ),
+                        child: Center(
+                          child: Text(
+                            tab.label,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              height: 1.18,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w600,
+                              color: isSelected
+                                  ? AppTheme.primaryBlue
+                                  : AppTheme.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+/// Tab 1 — **Ringkasan & Peta**: alamat posko, NPSN/Website resmi, mini-map,
+/// serta tombol **Perbesar Peta** & **Rute Google Maps**.
+class _OverviewAndMapTab extends StatelessWidget {
+  const _OverviewAndMapTab({
+    super.key,
+    required this.school,
+    required this.userLat,
+    required this.userLng,
+    required this.locationLabel,
+    required this.distanceMeters,
+    required this.formattedDistance,
+    required this.enableNetworkTiles,
+    required this.isLaunchingDirections,
+    required this.onOpenWebsite,
+    required this.onExpandMap,
+    required this.onOpenDirections,
+  });
+
+  final SchoolModel school;
+  final double userLat;
+  final double userLng;
+  final String locationLabel;
+  final double distanceMeters;
+  final String formattedDistance;
+  final bool enableNetworkTiles;
+  final bool isLaunchingDirections;
+  final VoidCallback onOpenWebsite;
+  final VoidCallback onExpandMap;
+  final VoidCallback onOpenDirections;
+
+  String _formatCleanUrl(String raw) {
+    return raw
+        .trim()
+        .replaceFirst(RegExp(r'^https?://'), '')
+        .replaceFirst(RegExp(r'/$'), '');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final StatusZonasi status =
+        HaversineCalculator.tentukanStatusZonasi(distanceMeters);
+    final Color statusColor = ZonasiBadge.foregroundColorFor(status);
+    final bool hasNpsn = school.npsn.trim().isNotEmpty;
+    final bool hasWebsite = school.websiteResmi.trim().isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        // Kartu Ringkas Identitas & Alamat Posko
+        Card(
+          margin: EdgeInsets.zero,
+          child: Column(
+            children: <Widget>[
+              _InfoRowTile(
+                icon: Icons.location_on_outlined,
+                iconColor: AppTheme.primaryBlue,
+                label: 'Alamat Posko Verifikasi',
+                value: school.alamatPosko,
+                subtitle: 'Acuan: $locationLabel',
+              ),
+              if (hasNpsn) ...<Widget>[
+                const Divider(indent: 52, endIndent: 16),
+                _InfoRowTile(
+                  icon: Icons.badge_outlined,
+                  iconColor: AppTheme.secondaryDark,
+                  label: 'NPSN',
+                  value: school.npsn,
+                ),
+              ],
+              if (hasWebsite) ...<Widget>[
+                const Divider(indent: 52, endIndent: 16),
+                _InfoRowTile(
+                  icon: Icons.language_rounded,
+                  iconColor: AppTheme.tertiaryAccent,
+                  label: 'Website Resmi',
+                  value: _formatCleanUrl(school.websiteResmi),
+                  trailing: const Icon(
+                    Icons.open_in_new_rounded,
+                    size: 16,
+                    color: AppTheme.primaryBlue,
+                  ),
+                  onTap: onOpenWebsite,
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // Kartu Mini-Map Lokasi + Tombol Perbesar Peta & Rute Google Maps
+        Card(
+          key: const Key('school_detail_location_map_card'),
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Container(
+                  key: const Key('school_detail_mini_map'),
+                  height: 175,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.dividerColor),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      ZonasiMapWidget(
+                        userLat: userLat,
+                        userLng: userLng,
+                        schools: <SchoolModel>[school],
+                        initialCenterLat: school.latitude,
+                        initialCenterLng: school.longitude,
+                        initialZoom: 15.0,
+                        enableNetworkTiles: enableNetworkTiles,
+                        showZonasiCircles: true,
+                        showUserMarker: true,
+                        showLegend: false,
+                        showControls: false,
+                        showAttribution: false,
+                        interactive: false,
+                        highlightedSchoolId: school.idSchool,
+                        onTapMap: onExpandMap,
+                        onSchoolSelected: (_) => onExpandMap(),
+                      ),
+                      Positioned.fill(
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: onExpandMap,
+                            splashColor:
+                                AppTheme.primaryBlue.withValues(alpha: 0.1),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 10,
+                        bottom: 10,
+                        child: IgnorePointer(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.94),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: statusColor.withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Icon(
+                                  Icons.near_me_rounded,
+                                  size: 12,
+                                  color: statusColor,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  formattedDistance,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: statusColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: 10,
+                        bottom: 10,
+                        child: IgnorePointer(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF0F172A)
+                                  .withValues(alpha: 0.65),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              '${school.latitude.toStringAsFixed(4)}, '
+                              '${school.longitude.toStringAsFixed(4)}',
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        key: const Key('school_detail_expand_map_button'),
+                        onPressed: onExpandMap,
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          minimumSize: const Size(
+                            AppTheme.minTouchTargetSize,
+                            AppTheme.minTouchTargetSize,
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        icon: const Icon(Icons.open_in_full_rounded, size: 16),
+                        label: const Text(
+                          'Perbesar Peta',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton.icon(
+                        key: const Key('school_detail_directions_button'),
+                        onPressed:
+                            isLaunchingDirections ? null : onOpenDirections,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppTheme.secondaryGreen,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          minimumSize: const Size(
+                            AppTheme.minTouchTargetSize,
+                            AppTheme.minTouchTargetSize,
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        icon: isLaunchingDirections
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(Icons.directions_rounded, size: 17),
+                        label: const Text(
+                          'Rute Google Maps',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _InfoRowTile extends StatelessWidget {
+  const _InfoRowTile({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.value,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final String value;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Widget content = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 17, color: iconColor),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: onTap != null
+                        ? AppTheme.primaryBlue
+                        : AppTheme.textPrimary,
+                  ),
+                ),
+                if (subtitle != null) ...<Widget>[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (trailing != null) ...<Widget>[
+            const SizedBox(width: 8),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: trailing!,
+            ),
+          ],
+        ],
+      ),
+    );
+
+    if (onTap == null) return content;
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: AppTheme.minTouchTargetSize,
+        ),
+        child: content,
+      ),
+    );
+  }
+}
+
+/// Tab 2 — **Kuota Jalur**: Grid 2x2 bersih untuk 4 jalur PPDB.
+class _QuotaAllocationTab extends StatelessWidget {
+  const _QuotaAllocationTab({
+    super.key,
+    required this.school,
+  });
 
   final SchoolModel school;
 
@@ -901,6 +1442,7 @@ class _QuotaAllocationGrid extends StatelessWidget {
     final int totalKuota = school.totalKuota;
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         IntrinsicHeight(
           child: Row(
@@ -942,6 +1484,43 @@ class _QuotaAllocationGrid extends StatelessWidget {
                   jalur: jalurList[3],
                   kuota: school.kuota[jalurList[3]] ?? 0,
                   totalKuota: totalKuota,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceMuted,
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            border: Border.all(color: AppTheme.dividerColor),
+          ),
+          child: Row(
+            children: <Widget>[
+              const Icon(
+                Icons.groups_2_outlined,
+                size: 18,
+                color: AppTheme.primaryBlue,
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'Total Daya Tampung',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+              ),
+              Text(
+                '$totalKuota kursi',
+                style: const TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.textPrimary,
                 ),
               ),
             ],
@@ -995,7 +1574,6 @@ class _QuotaJalurCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
     final Color accent = _accentForJalur(jalur);
     final double ratio =
         totalKuota > 0 ? (kuota / totalKuota).clamp(0.0, 1.0) : 0.0;
@@ -1015,11 +1593,11 @@ class _QuotaJalurCard extends StatelessWidget {
                   padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
                     color: accent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(9),
                   ),
                   child: Icon(
                     _iconForJalur(jalur),
-                    size: 18,
+                    size: 16,
                     color: accent,
                   ),
                 ),
@@ -1029,34 +1607,80 @@ class _QuotaJalurCard extends StatelessWidget {
                     jalur,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary,
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              isAvailable ? '$kuota kursi' : 'Tidak dibuka',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: isAvailable
-                    ? AppTheme.textPrimary
-                    : AppTheme.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              isAvailable ? '$percentage% dari total kuota' : '0% kuota',
-              style: theme.textTheme.bodySmall,
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: <Widget>[
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: isAvailable
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: <Widget>[
+                              Text(
+                                '$kuota',
+                                style: const TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppTheme.textPrimary,
+                                  letterSpacing: -0.4,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Text(
+                                'kursi',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+                            ],
+                          )
+                        : const Text(
+                            'Tidak dibuka',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.textHint,
+                            ),
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '$percentage%',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: isAvailable ? accent : AppTheme.textHint,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 10),
             ClipRRect(
               borderRadius: BorderRadius.circular(999),
               child: LinearProgressIndicator(
                 value: ratio,
-                minHeight: 6,
-                backgroundColor: AppTheme.dividerColor,
-                valueColor: AlwaysStoppedAnimation<Color>(accent),
+                minHeight: 7,
+                backgroundColor: AppTheme.surfaceMuted,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  isAvailable ? accent : AppTheme.borderColor,
+                ),
               ),
             ),
           ],
@@ -1066,513 +1690,365 @@ class _QuotaJalurCard extends StatelessWidget {
   }
 }
 
-class _SchoolHeroPhotoBanner extends StatelessWidget {
-  const _SchoolHeroPhotoBanner({
-    required this.school,
-    required this.isPhotoVerified,
-    required this.photoCount,
-    this.onTap,
-  });
-
-  final SchoolModel school;
-  final bool isPhotoVerified;
-  final int photoCount;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const Key('school_detail_hero_photo'),
-        onTap: onTap,
-        child: SizedBox(
-          height: 204,
-          width: double.infinity,
-          child: Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              SchoolPhotoView(
-                imageUrl: school.fotoUtama,
-                width: double.infinity,
-                height: 204,
-                fit: BoxFit.cover,
-                fallbackLabel: school.namaSekolah,
-              ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: <Color>[
-                      Colors.black.withValues(alpha: 0.12),
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.62),
-                    ],
-                    stops: const <double>[0.0, 0.45, 1.0],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 12,
-                right: 12,
-                bottom: 12,
-                child: Row(
-                  children: <Widget>[
-                    Flexible(
-                      child: Container(
-                        key: const Key('school_detail_photo_status_badge'),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isPhotoVerified
-                              ? AppTheme.statusAman.withValues(alpha: 0.92)
-                              : const Color(0xFF0F172A).withValues(alpha: 0.78),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Icon(
-                              isPhotoVerified
-                                  ? Icons.verified_rounded
-                                  : Icons.photo_library_outlined,
-                              size: 13,
-                              color: Colors.white,
-                            ),
-                            const SizedBox(width: 5),
-                            Flexible(
-                              child: Text(
-                                isPhotoVerified
-                                    ? 'Foto Cloudinary Terverifikasi'
-                                    : 'Dokumentasi Visual Awal',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (photoCount > 0) ...<Widget>[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            const Icon(
-                              Icons.fullscreen_rounded,
-                              size: 14,
-                              color: AppTheme.primaryDark,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '$photoCount foto',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.primaryDark,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FacilityGalleryCarousel extends StatelessWidget {
-  const _FacilityGalleryCarousel({
+/// Tab 3 — **Dokumentasi & Fasilitas**: grid visual galeri foto fasilitas
+/// (ketuk ke [PhotoGalleryViewer]) diikuti chip daftar fasilitas.
+class _DocumentationAndFacilitiesTab extends StatelessWidget {
+  const _DocumentationAndFacilitiesTab({
     super.key,
-    required this.facilities,
+    required this.school,
     required this.onTapFacility,
   });
 
-  final List<FacilityDocModel> facilities;
+  final SchoolModel school;
   final ValueChanged<FacilityDocModel> onTapFacility;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final List<FacilityDocModel> facilities = school.galeriFasilitas;
 
-    if (facilities.isEmpty) {
-      return Card(
-        margin: EdgeInsets.zero,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        // Galeri Foto Fasilitas (Grid 2 kolom visual)
+        Container(
+          key: const Key('school_detail_gallery_section'),
+          child: facilities.isEmpty
+              ? Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Row(
+                      children: <Widget>[
+                        const Icon(
+                          Icons.photo_library_outlined,
+                          color: AppTheme.textHint,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Belum ada foto fasilitas.',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: facilities.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                    childAspectRatio: 1.24,
+                  ),
+                  itemBuilder: (BuildContext context, int index) {
+                    final FacilityDocModel doc = facilities[index];
+                    return Card(
+                      key: Key('school_detail_gallery_item_$index'),
+                      margin: EdgeInsets.zero,
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => onTapFacility(doc),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: <Widget>[
+                            SchoolPhotoView(
+                              imageUrl: doc.fotoUrl,
+                              width: double.infinity,
+                              height: double.infinity,
+                              fit: BoxFit.cover,
+                              showFallbackLabel: false,
+                            ),
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: <Color>[
+                                    Colors.transparent,
+                                    Colors.black.withValues(alpha: 0.72),
+                                  ],
+                                  stops: const <double>[0.45, 1.0],
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.48),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(
+                                  Icons.zoom_out_map_rounded,
+                                  size: 13,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              left: 10,
+                              right: 10,
+                              bottom: 8,
+                              child: Text(
+                                doc.nama,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                  height: 1.2,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+        ),
+        const SizedBox(height: 16),
+
+        // Daftar Fasilitas (Chip ringkas)
+        Row(
+          children: <Widget>[
+            Text(
+              'Daftar Fasilitas',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryContainer,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                '${school.fasilitas.length}',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.primaryDark,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: school.fasilitas.isEmpty
+                ? Text(
+                    'Belum ada daftar fasilitas.',
+                    style: theme.textTheme.bodySmall,
+                  )
+                : Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: school.fasilitas.map((String facility) {
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.surfaceBackground,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: AppTheme.dividerColor),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              size: 14,
+                              color: AppTheme.secondaryGreen,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                facility,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppTheme.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Sticky Bottom Action Bar berisi **Simulasi Daftar**, **Chat WA**, & **Portal PPDB**.
+class _StickyDetailActionBar extends StatelessWidget {
+  const _StickyDetailActionBar({
+    required this.isLaunchingWa,
+    required this.isLaunchingPortal,
+    required this.onSimulate,
+    required this.onOpenWhatsApp,
+    required this.onOpenPortal,
+  });
+
+  final bool isLaunchingWa;
+  final bool isLaunchingPortal;
+  final VoidCallback onSimulate;
+  final VoidCallback onOpenWhatsApp;
+  final VoidCallback onOpenPortal;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('school_detail_sticky_action_bar'),
+      decoration: const BoxDecoration(
+        color: AppTheme.surfaceCard,
+        border: Border(
+          top: BorderSide(color: AppTheme.dividerColor),
+        ),
+        boxShadow: AppTheme.stickyBarShadow,
+      ),
+      child: SafeArea(
+        top: false,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
           child: Row(
             children: <Widget>[
-              const Icon(
-                Icons.photo_library_outlined,
-                color: AppTheme.textSecondary,
+              _SecondaryStickyButton(
+                key: const Key('school_detail_wa_button'),
+                icon: Icons.chat_rounded,
+                label: 'Chat WA',
+                color: AppTheme.secondaryDark,
+                backgroundColor: AppTheme.secondaryContainer,
+                isLoading: isLaunchingWa,
+                onTap: onOpenWhatsApp,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
+              _SecondaryStickyButton(
+                key: const Key('school_detail_portal_button'),
+                icon: Icons.open_in_new_rounded,
+                label: 'Portal PPDB',
+                color: AppTheme.primaryDark,
+                backgroundColor: AppTheme.surfaceMuted,
+                borderColor: AppTheme.dividerColor,
+                isLoading: isLaunchingPortal,
+                onTap: onOpenPortal,
+              ),
+              const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  'Belum ada galeri foto fasilitas untuk sekolah ini.',
-                  style: theme.textTheme.bodySmall,
+                child: FilledButton.icon(
+                  key: const Key('school_detail_simulate_button'),
+                  onPressed: onSimulate,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppTheme.primaryBlue,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(50),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                  ),
+                  icon: const Icon(Icons.assignment_turned_in_rounded, size: 19),
+                  label: const Text(
+                    'Simulasi Daftar',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ],
           ),
         ),
-      );
-    }
-
-    return SizedBox(
-      height: 198,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: facilities.length,
-        separatorBuilder: (BuildContext context, int index) =>
-            const SizedBox(width: 12),
-        itemBuilder: (BuildContext context, int index) {
-          final FacilityDocModel doc = facilities[index];
-          return SizedBox(
-            width: 224,
-            child: Card(
-              key: Key('school_detail_gallery_item_$index'),
-              margin: EdgeInsets.zero,
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => onTapFacility(doc),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Stack(
-                      children: <Widget>[
-                        SchoolPhotoView(
-                          imageUrl: doc.fotoUrl,
-                          width: 224,
-                          height: 118,
-                          fit: BoxFit.cover,
-                          showFallbackLabel: false,
-                        ),
-                        Positioned(
-                          top: 8,
-                          right: 8,
-                          child: Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.52),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Icon(
-                              Icons.zoom_out_map_rounded,
-                              size: 14,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              doc.nama,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              doc.keterangan.isNotEmpty
-                                  ? doc.keterangan
-                                  : 'Ketuk untuk melihat foto layar penuh',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                height: 1.3,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
       ),
     );
   }
 }
 
-class _SchoolLocationMapCard extends StatelessWidget {
-  const _SchoolLocationMapCard({
+class _SecondaryStickyButton extends StatelessWidget {
+  const _SecondaryStickyButton({
     super.key,
-    required this.school,
-    required this.userLat,
-    required this.userLng,
-    required this.distanceMeters,
-    required this.formattedDistance,
-    required this.enableNetworkTiles,
-    required this.isLaunchingDirections,
-    required this.onExpandMap,
-    required this.onOpenDirections,
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.backgroundColor,
+    required this.isLoading,
+    required this.onTap,
+    this.borderColor,
   });
 
-  final SchoolModel school;
-  final double userLat;
-  final double userLng;
-  final double distanceMeters;
-  final String formattedDistance;
-  final bool enableNetworkTiles;
-  final bool isLaunchingDirections;
-  final VoidCallback onExpandMap;
-  final VoidCallback onOpenDirections;
+  final IconData icon;
+  final String label;
+  final Color color;
+  final Color backgroundColor;
+  final Color? borderColor;
+  final bool isLoading;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final StatusZonasi status =
-        HaversineCalculator.tentukanStatusZonasi(distanceMeters);
-    final Color statusColor = ZonasiBadge.foregroundColorFor(status);
-
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            // Alamat Posko Verifikasi & Koordinat
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Material(
+      color: backgroundColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        side: borderColor != null
+            ? BorderSide(color: borderColor!)
+            : BorderSide.none,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: isLoading ? null : onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: 68,
+            minHeight: 50,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.location_on_rounded,
-                    color: AppTheme.primaryBlue,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        'Alamat Posko Verifikasi',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: AppTheme.primaryDark,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        school.alamatPosko,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Koordinat: ${school.latitude.toStringAsFixed(4)}, '
-                        '${school.longitude.toStringAsFixed(4)}',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
+                if (isLoading)
+                  SizedBox(
+                    width: 17,
+                    height: 17,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: color,
+                    ),
+                  )
+                else
+                  Icon(icon, size: 18, color: color),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                    height: 1.15,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-
-            // Mini-Map Pratinjau (tinggi ~175dp, sudut membulat)
-            Container(
-              key: const Key('school_detail_mini_map'),
-              height: 175,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppTheme.dividerColor),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Stack(
-                fit: StackFit.expand,
-                children: <Widget>[
-                  ZonasiMapWidget(
-                    userLat: userLat,
-                    userLng: userLng,
-                    schools: <SchoolModel>[school],
-                    initialCenterLat: school.latitude,
-                    initialCenterLng: school.longitude,
-                    initialZoom: 15.0,
-                    enableNetworkTiles: enableNetworkTiles,
-                    showZonasiCircles: true,
-                    showUserMarker: true,
-                    showLegend: false,
-                    showControls: false,
-                    showAttribution: false,
-                    interactive: false,
-                    highlightedSchoolId: school.idSchool,
-                    onTapMap: onExpandMap,
-                    onSchoolSelected: (_) => onExpandMap(),
-                  ),
-                  Positioned.fill(
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: onExpandMap,
-                        splashColor:
-                            AppTheme.primaryBlue.withValues(alpha: 0.10),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 10,
-                    bottom: 10,
-                    child: IgnorePointer(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.94),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: statusColor.withValues(alpha: 0.35),
-                          ),
-                          boxShadow: const <BoxShadow>[
-                            BoxShadow(
-                              color: Color(0x210F172A),
-                              blurRadius: 6,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Icon(
-                              Icons.near_me_rounded,
-                              size: 13,
-                              color: statusColor,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '$formattedDistance dari lokasi Anda',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: statusColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: 10,
-                    top: 10,
-                    child: Material(
-                      color: Colors.white.withValues(alpha: 0.95),
-                      elevation: 1.5,
-                      shadowColor: const Color(0x2B0F172A),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                        side: const BorderSide(color: AppTheme.dividerColor),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        key: const Key('school_detail_expand_map_button'),
-                        onTap: onExpandMap,
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Icon(
-                                Icons.open_in_full_rounded,
-                                size: 13,
-                                color: AppTheme.primaryDark,
-                              ),
-                              SizedBox(width: 5),
-                              Text(
-                                'Perbesar Peta',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.primaryDark,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Tombol Arahkan via Google Maps (dengan proteksi offline)
-            FilledButton.icon(
-              key: const Key('school_detail_directions_button'),
-              onPressed: isLaunchingDirections ? null : onOpenDirections,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.secondaryGreen,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(AppTheme.minTouchTargetSize),
-              ),
-              icon: isLaunchingDirections
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Icon(Icons.directions_rounded, size: 20),
-              label: const Text('Arahkan via Google Maps'),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -1636,7 +2112,7 @@ class _SchoolLocationFullMapScreenState
     if (!_readIsOnline(context)) {
       await showOfflineWarning(
         context,
-        actionName: 'Arahkan via Google Maps',
+        actionName: 'Rute Google Maps',
       );
       return;
     }
@@ -1734,6 +2210,7 @@ class _SchoolLocationFullMapScreenState
                 border: Border(
                   top: BorderSide(color: AppTheme.dividerColor),
                 ),
+                boxShadow: AppTheme.stickyBarShadow,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1779,7 +2256,7 @@ class _SchoolLocationFullMapScreenState
                             ),
                           )
                         : const Icon(Icons.directions_rounded, size: 20),
-                    label: const Text('Arahkan via Google Maps'),
+                    label: const Text('Rute Google Maps'),
                   ),
                 ],
               ),
@@ -1787,35 +2264,6 @@ class _SchoolLocationFullMapScreenState
           ),
         ],
       ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({
-    required this.title,
-    required this.subtitle,
-    required this.theme,
-  });
-
-  final String title;
-  final String subtitle;
-  final ThemeData theme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          title,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(subtitle, style: theme.textTheme.bodySmall),
-      ],
     );
   }
 }
