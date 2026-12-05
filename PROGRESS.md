@@ -11,7 +11,10 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, dan Simu
 - [x] **Tahap 3: Konfigurasi `main.dart`, Navigasi Utama, Reusable Widgets, Layar Beranda & Radar Sekolah, & Detail Profil Sekolah** (Selesai)
 - [x] **Tahap 4: Layar Komparasi & Smart Pathway Advisor, Progress Stepper, Layar PPDB Sandbox (CRUD Penuh), & Integrasi Navigasi Antar Layar** (Selesai)
 - [x] **Tahap 5: Integrasi Gradle Firebase Android, Seeding Otomatis Cloud Firestore, & Indikator Status Koneksi Cloud** (Selesai)
-- [x] **Tahap 6: Hotfix UTS — Perbaikan UI/UX, Pemangkasan Teks Duplikat, Pengamanan Demo WhatsApp, & Label Transparansi Pilot** (Selesai)
+- [x] **Tahap 6: Hotfix UTS — Perbaikan UI/UX, Pemangkasan Teks Duplikat, Pengamanan Demo WhatsApp, & Label Transparansi Pilot** (Selesai — Tag `v1.0-uts` pada commit `46e3d55`)
+- [x] **Fase 2 — Batch 5A: Fondasi UAS v2.0 (Arsip APK UTS, Tag `v1.0-uts`, Dependensi, Deteksi Offline Global, & CloudinaryService)** (Selesai)
+
+> **Catatan Progres Fase 2 — Batch 5A:** Pengembangan inkremental menuju **UAS v2.0** resmi dimulai tanpa menghapus fitur UTS yang sudah berjalan. Backup rilis `AyoSekolah-Beta-UTS.apk` telah diamankan di luar repo (`C:\src\AyoSekolah_Releases\v1.0-uts\AyoSekolah-Beta-UTS.apk`, jalur fallback karena drive `D:\` tidak tersedia), checkpoint kode dikunci dengan tag `v1.0-uts` di GitHub, 5 dependensi Fase 2 ditambahkan (`firebase_auth`, `connectivity_plus`, `http`, `image_picker`, `cached_network_image`), layanan deteksi internet real-time + `OfflineBanner` global + helper `showOfflineWarning` terpasang di `MainNavigationScreen`, serta layanan unggah dokumentasi foto sekolah via **Cloudinary** (`CloudinaryConstants` & `CloudinaryService`) siap dipakai pada batch berikutnya.
 
 > **Catatan Progres Tahap 6 (Hotfix UTS):** Seluruh perbaikan siap rilis Beta UTS telah diselesaikan: ruang bawah `ListView` PPDB Sandbox diperlebar (`>= 112dp + safe area bottom`) agar FAB **"+ Simulasi Baru"** tidak lagi menimpa tombol **"Buka Portal Resmi PPDB"**, label tombol tahap 4 stepper dipersingkat menjadi **"Ulangi"** dengan ikon refresh, kotak ringkasan **Smart Multi-Pathway Advisor** dipadatkan (judul jalur terbaik, badge persentase peluang, 1 kalimat kesimpulan non-duplikat) dengan tombol ringkas **"Simulasi Jalur \<Jalur\>"**, fitur **"Chat WA Panitia"** diamankan lewat dialog konfirmasi **Mode Pilot UTS** (**Salin Pesan** & **Buka WhatsApp** ke `https://wa.me/?text=...` tanpa nomor acak), serta label transparansi data sampel pilot ditambahkan di Beranda & Detail Sekolah.
 
@@ -220,6 +223,49 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, dan Simu
 
 ---
 
+## Rincian Pekerjaan Fase 2 — Batch 5A (Menuju UAS v2.0)
+
+### 1. Arsip Backup APK UTS & Tag Checkpoint GitHub
+- **Arsip APK (`C:\src\AyoSekolah_Releases\v1.0-uts\AyoSekolah-Beta-UTS.apk`)**
+  - Menyalin (*copy*, bukan memindah) `build\app\outputs\flutter-apk\app-release.apk` (`52.520.318` bytes) ke folder arsip luar proyek dengan jalur fallback `C:\src\AyoSekolah_Releases\v1.0-uts\` karena drive `D:\` tidak tersedia pada mesin ini.
+  - Verifikasi integritas **SHA-256** identik (`57D66F0ACE769E99EF9B749F47EFD95232450D4229916B66E4F91BBB36DE4627`).
+- **Tag Git `v1.0-uts`**
+  - Membuat annotated tag `v1.0-uts` pada commit `46e3d55` dengan pesan `"Rilis Beta UTS v1.0.0 - MVP Fungsional"` dan mendorongnya ke remote `origin`.
+
+### 2. Penambahan Dependensi Fase 2 *(Commit #7 — `66ae2c2`)*
+- **`pubspec.yaml` & `pubspec.lock`** *(Dimodifikasi)*
+  - Menambahkan 5 dependensi kompatibel dengan `firebase_core: ^5.2.0` dan `cloud_firestore: ^7.2.0` tanpa konflik:
+    - `firebase_auth: ^7.1.0`
+    - `connectivity_plus: ^7.3.1`
+    - `http: ^1.6.0`
+    - `image_picker: ^1.2.4`
+    - `cached_network_image: ^4.1.1`
+  - Memperbarui registrant plugin lintas platform otomatis dari `flutter pub get`.
+
+### 3. Layanan Deteksi Internet Real-Time & Banner Status Offline Global *(Commit #8 — `d159b9a`)*
+- **`lib/data/services/connectivity_service.dart`** *(Baru)*
+  - Memantau perubahan konektivitas secara real-time melalui `connectivity_plus` (`onConnectivityChanged` & `onStatusChanged`).
+  - Menyediakan `hasInternetConnection()` yang memadukan cek antarmuka jaringan dengan verifikasi lookup DNS ringan (`InternetAddress.lookup('google.com')`, timeout `3` detik dalam `try-catch`) untuk membedakan Wi-Fi tanpa internet secara akurat, aman di Web (`kIsWeb`) dan lingkungan pengujian widget (`MissingPluginException`).
+- **`lib/logic/providers/connectivity_provider.dart`** *(Baru)*
+  - `ChangeNotifier` yang mengekspos `isOnline`, `isOffline`, dan `isChecking`, memperbarui state otomatis saat koneksi berubah, serta mencegah *race condition* pengecekan asinkron menggunakan nomor urut internal.
+- **`lib/presentation/widgets/offline_banner.dart`** *(Baru)*
+  - Widget `OfflineBanner` yang tampil rapi di bagian atas layar ketika `isOnline == false` dengan pesan *"Tidak ada koneksi internet • Peta, login, dan sinkronisasi Cloud membutuhkan internet"* lengkap dengan tombol kecil **"Cek Ulang"** (plus indikator loading & umpan balik `SnackBar`).
+  - Fungsi helper reusable `showOfflineWarning(BuildContext context, ...)` mendukung tampilan `SnackBar` (default) maupun `AlertDialog` (`useDialog: true`) untuk aksi wajib online saat offline.
+- **`lib/main.dart` & `lib/presentation/screens/main_navigation_screen.dart`** *(Dimodifikasi)*
+  - Mendaftarkan `ConnectivityService` dan `ConnectivityProvider` pada `MultiProvider` serta menambahkan parameter injeksi opsional `connectivityService` di `AyoSekolahApp`.
+  - Memasang `OfflineBanner` di bagian atas `MainNavigationScreen` dengan `MediaQuery.removePadding(removeTop: !isOnline)` agar tampil konsisten di seluruh tab tanpa celah status bar ganda.
+
+### 4. Layanan Upload Dokumentasi Foto Cloudinary *(Commit #9)*
+- **`lib/core/constants/cloudinary_constants.dart`** *(Baru)*
+  - Menyimpan konfigurasi Cloudinary: `cloudName = 'x4dvinpt'`, `uploadPreset = 'ayo_sekolah_upload'`, `folder = 'ayo_sekolah'`, endpoint `imageUploadUrl` / `imageUploadUri`, serta batas ukuran maksimal `10 MB`.
+- **`lib/data/services/cloudinary_service.dart`** *(Baru)*
+  - Mengunggah gambar (`XFile` dari `image_picker`) via `http.MultipartRequest` (`POST`) ke `https://api.cloudinary.com/v1_1/x4dvinpt/image/upload` dengan field `upload_preset` dan `folder`, lalu mengembalikan `secure_url`.
+  - Dilengkapi pengecekan koneksi pra-unggah melalui `ConnectivityService`, validasi file kosong/ukuran > 10 MB, timeout `30` detik, serta `CloudinaryUploadException` dengan pesan Bahasa Indonesia yang jelas saat offline, timeout, gagal jaringan, atau ditolak server.
+- **`test/phase2_services_test.dart`** *(Baru)*
+  - Pengujian unit & widget untuk `ConnectivityService` (termasuk kasus Wi-Fi tanpa internet), `ConnectivityProvider`, `OfflineBanner` di seluruh tab `MainNavigationScreen`, `showOfflineWarning` (SnackBar & AlertDialog), `CloudinaryConstants`, serta `CloudinaryService` (sukses multipart upload, offline, HTTP error, dan file kosong).
+
+---
+
 ## Daftar File Baru & Termodifikasi
 
 | Tahap | Status | Path File | Deskripsi |
@@ -270,10 +316,20 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, dan Simu
 | Tahap 6 | Dimodifikasi | `lib/presentation/screens/school_detail_screen.dart` | Dialog konfirmasi Mode Pilot UTS (Salin Pesan & Buka WhatsApp) + label transparansi data pilot |
 | Tahap 6 | Dimodifikasi | `lib/presentation/screens/home_screen.dart` | Menambahkan label transparansi `"Data pilot sampel UTS • Verifikasi data riil pada tahap lanjutan"` |
 | Tahap 6 | Dimodifikasi | `test/widget_test.dart` | Menambahkan verifikasi unit & widget untuk seluruh 5 perbaikan Hotfix UTS |
+| Fase 2 (5A) | Dimodifikasi | `pubspec.yaml` & `pubspec.lock` | Menambahkan `firebase_auth`, `connectivity_plus`, `http`, `image_picker`, dan `cached_network_image` |
+| Fase 2 (5A) | Baru | `lib/data/services/connectivity_service.dart` | Deteksi konektivitas real-time via `connectivity_plus` + verifikasi DNS `google.com` |
+| Fase 2 (5A) | Baru | `lib/logic/providers/connectivity_provider.dart` | `ChangeNotifier` status `isOnline` / `isChecking` real-time dengan guard race condition |
+| Fase 2 (5A) | Baru | `lib/presentation/widgets/offline_banner.dart` | Banner peringatan offline global dengan tombol "Cek Ulang" & helper `showOfflineWarning` |
+| Fase 2 (5A) | Dimodifikasi | `lib/main.dart` | Mendaftarkan `ConnectivityService` & `ConnectivityProvider` di `MultiProvider` |
+| Fase 2 (5A) | Dimodifikasi | `lib/presentation/screens/main_navigation_screen.dart` | Memasang `OfflineBanner` global di atas `IndexedStack` untuk seluruh tab |
+| Fase 2 (5A) | Baru | `lib/core/constants/cloudinary_constants.dart` | Konstanta Cloudinary (`cloudName`, `uploadPreset`, `folder`, `imageUploadUrl`) |
+| Fase 2 (5A) | Baru | `lib/data/services/cloudinary_service.dart` | Layanan unggah foto `XFile` ke Cloudinary via `http.MultipartRequest` mengembalikan `secure_url` |
+| Fase 2 (5A) | Baru | `test/phase2_services_test.dart` | Pengujian unit & widget untuk deteksi offline, `OfflineBanner`, dan `CloudinaryService` |
+| Fase 2 (5A) | Diperbarui | `PROGRESS.md` | Dokumentasi awal Fase 2 Batch 5A (backup APK, tag `v1.0-uts`, & 3 commit atomik) |
 
 ---
 
 ## Verifikasi
 
 - Analisis statis dijalankan dengan `flutter analyze` untuk memastikan 0 error dan 0 warning pada seluruh file proyek.
-- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh alur aplikasi dan 5 perbaikan Hotfix UTS lulus 100%.
+- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh alur aplikasi UTS dan layanan baru Fase 2 Batch 5A lulus 100%.
