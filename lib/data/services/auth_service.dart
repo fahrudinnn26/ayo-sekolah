@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
 import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -641,6 +642,433 @@ class AuthService {
     } catch (_) {
       throw const AuthServiceException(
         'Gagal memperbarui foto profil. Silakan coba beberapa saat lagi.',
+      );
+    }
+  }
+
+  /// Memperbarui data akademik pribadi **Calon Siswa** (`nisn`,
+  /// `jenjangTujuan`, `nilaiRapor`, `isAfirmasi`, `isMutasi`) pada dokumen
+  /// Firestore `users/{uid}` (`SetOptions(merge: true)`) atau fallback lokal.
+  Future<void> updateStudentAcademicProfile({
+    required String nisn,
+    required String jenjangTujuan,
+    required double nilaiRapor,
+    required bool isAfirmasi,
+    required bool isMutasi,
+  }) async {
+    final String trimmedNisn = nisn.trim();
+    if (trimmedNisn.isNotEmpty && !RegExp(r'^\d{10}$').hasMatch(trimmedNisn)) {
+      throw const AuthServiceException(
+        'NISN harus terdiri dari tepat 10 digit angka (atau kosongkan dulu).',
+        code: 'invalid-nisn',
+      );
+    }
+    if (!nilaiRapor.isFinite || nilaiRapor < 0.0 || nilaiRapor > 100.0) {
+      throw const AuthServiceException(
+        'Nilai rapor harus berada di antara 0 hingga 100.',
+        code: 'invalid-rapor',
+      );
+    }
+    final String normalizedJenjang =
+        ChildProfileModel.normalizeJenjang(jenjangTujuan);
+    final double clampedRapor = nilaiRapor.clamp(0.0, 100.0);
+
+    final FirebaseAuth? auth = _auth;
+    if (auth == null) {
+      final AppUserModel? localUser = _localCurrentUser;
+      if (localUser == null || localUser.isGuest) {
+        throw const AuthServiceException(
+          'Data akademik hanya tersedia untuk akun terdaftar.',
+          code: 'guest-not-allowed',
+        );
+      }
+      final AppUserModel updated = localUser.copyWith(
+        nisn: trimmedNisn,
+        jenjangTujuan: normalizedJenjang,
+        nilaiRapor: clampedRapor,
+        isAfirmasi: isAfirmasi,
+        isMutasi: isMutasi,
+      );
+      _localCurrentUser = updated;
+      _localProfilesByUid[updated.uid] = updated;
+      _emitLocalUser(updated);
+      return;
+    }
+
+    final User? firebaseUser = auth.currentUser;
+    if (firebaseUser == null || firebaseUser.isAnonymous) {
+      throw const AuthServiceException(
+        'Data akademik hanya tersedia untuk akun terdaftar.',
+        code: 'guest-not-allowed',
+      );
+    }
+
+    try {
+      final FirebaseFirestore? db = _db;
+      if (db != null) {
+        await db.collection(usersCollection).doc(firebaseUser.uid).set(
+          <String, dynamic>{
+            'nisn': trimmedNisn,
+            'jenjangTujuan': normalizedJenjang,
+            'nilaiRapor': clampedRapor,
+            'isAfirmasi': isAfirmasi,
+            'isMutasi': isMutasi,
+          },
+          SetOptions(merge: true),
+        );
+      }
+    } on FirebaseException catch (error) {
+      throw AuthServiceException(
+        mapFirestoreError(error),
+        code: error.code,
+      );
+    } on SocketException {
+      throw const AuthServiceException(
+        'Jaringan bermasalah. Gagal menyimpan data akademik.',
+        code: 'network-request-failed',
+      );
+    } on TimeoutException {
+      throw const AuthServiceException(
+        'Koneksi ke server melebihi batas waktu. Silakan coba lagi.',
+        code: 'timeout',
+      );
+    } catch (_) {
+      throw const AuthServiceException(
+        'Gagal menyimpan data akademik siswa. Silakan coba lagi.',
+      );
+    }
+  }
+
+  /// Memperbarui titik lokasi rumah tersimpan (`homeLat`, `homeLng`,
+  /// `homeLabel`) pada dokumen Firestore `users/{uid}`
+  /// (`SetOptions(merge: true)`) atau penyimpanan lokal fallback.
+  Future<String> updateHomeLocation({
+    required double lat,
+    required double lng,
+    required String label,
+  }) async {
+    if (!lat.isFinite || lat < -90.0 || lat > 90.0) {
+      throw const AuthServiceException(
+        'Koordinat lintang (latitude) tidak valid.',
+        code: 'invalid-coordinates',
+      );
+    }
+    if (!lng.isFinite || lng < -180.0 || lng > 180.0) {
+      throw const AuthServiceException(
+        'Koordinat bujur (longitude) tidak valid.',
+        code: 'invalid-coordinates',
+      );
+    }
+    final String trimmedLabel = label.trim();
+    final String resolvedLabel = trimmedLabel.isNotEmpty
+        ? trimmedLabel
+        : LampungRegions.findNearestKabupaten(lat, lng);
+
+    final FirebaseAuth? auth = _auth;
+    if (auth == null) {
+      final AppUserModel? localUser = _localCurrentUser;
+      if (localUser == null || localUser.isGuest) {
+        throw const AuthServiceException(
+          'Titik lokasi rumah hanya tersedia untuk akun terdaftar.',
+          code: 'guest-not-allowed',
+        );
+      }
+      final AppUserModel updated = localUser.copyWith(
+        homeLat: lat,
+        homeLng: lng,
+        homeLabel: resolvedLabel,
+      );
+      _localCurrentUser = updated;
+      _localProfilesByUid[updated.uid] = updated;
+      _emitLocalUser(updated);
+      return resolvedLabel;
+    }
+
+    final User? firebaseUser = auth.currentUser;
+    if (firebaseUser == null || firebaseUser.isAnonymous) {
+      throw const AuthServiceException(
+        'Titik lokasi rumah hanya tersedia untuk akun terdaftar.',
+        code: 'guest-not-allowed',
+      );
+    }
+
+    try {
+      final FirebaseFirestore? db = _db;
+      if (db != null) {
+        await db.collection(usersCollection).doc(firebaseUser.uid).set(
+          <String, dynamic>{
+            'homeLat': lat,
+            'homeLng': lng,
+            'homeLabel': resolvedLabel,
+          },
+          SetOptions(merge: true),
+        );
+      }
+      return resolvedLabel;
+    } on FirebaseException catch (error) {
+      throw AuthServiceException(
+        mapFirestoreError(error),
+        code: error.code,
+      );
+    } on SocketException {
+      throw const AuthServiceException(
+        'Jaringan bermasalah. Gagal menyimpan titik lokasi rumah.',
+        code: 'network-request-failed',
+      );
+    } on TimeoutException {
+      throw const AuthServiceException(
+        'Koneksi ke server melebihi batas waktu. Silakan coba lagi.',
+        code: 'timeout',
+      );
+    } catch (_) {
+      throw const AuthServiceException(
+        'Gagal menyimpan titik lokasi rumah. Silakan coba lagi.',
+      );
+    }
+  }
+
+  /// Menambah atau memperbarui [child] pada daftar `children` milik akun
+  /// **Orang Tua / Wali** (`role == 'orang_tua'`) di Firestore `users/{uid}`
+  /// (`SetOptions(merge: true)`) atau penyimpanan lokal fallback.
+  Future<List<ChildProfileModel>> saveChildProfile(
+    ChildProfileModel child, {
+    List<ChildProfileModel>? existingChildren,
+  }) async {
+    final String trimmedNama = child.nama.trim();
+    if (trimmedNama.length < 2) {
+      throw const AuthServiceException(
+        'Nama anak minimal terdiri dari 2 karakter.',
+        code: 'invalid-child-name',
+      );
+    }
+    final String trimmedNisn = child.nisn.trim();
+    if (trimmedNisn.isNotEmpty && !RegExp(r'^\d{10}$').hasMatch(trimmedNisn)) {
+      throw const AuthServiceException(
+        'NISN anak harus tepat 10 digit angka (atau kosongkan dulu).',
+        code: 'invalid-nisn',
+      );
+    }
+    if (!child.nilaiRapor.isFinite ||
+        child.nilaiRapor < 0.0 ||
+        child.nilaiRapor > 100.0) {
+      throw const AuthServiceException(
+        'Nilai rapor anak harus berada di antara 0 hingga 100.',
+        code: 'invalid-rapor',
+      );
+    }
+
+    final String resolvedId = child.id.trim().isNotEmpty
+        ? child.id.trim()
+        : 'child_${DateTime.now().microsecondsSinceEpoch}';
+    final ChildProfileModel sanitizedChild = child.copyWith(
+      id: resolvedId,
+      nama: trimmedNama,
+      nisn: trimmedNisn,
+      jenjangTujuan: ChildProfileModel.normalizeJenjang(child.jenjangTujuan),
+      nilaiRapor: child.nilaiRapor.clamp(0.0, 100.0),
+    );
+
+    final FirebaseAuth? auth = _auth;
+    if (auth == null) {
+      final AppUserModel? localUser = _localCurrentUser;
+      if (localUser == null || !localUser.isOrangTua) {
+        throw const AuthServiceException(
+          'Manajemen daftar anak khusus untuk akun Orang Tua / Wali.',
+          code: 'role-not-allowed',
+        );
+      }
+      final List<ChildProfileModel> nextList =
+          List<ChildProfileModel>.from(existingChildren ?? localUser.children);
+      final int idx = nextList.indexWhere(
+        (ChildProfileModel item) => item.id == sanitizedChild.id,
+      );
+      if (idx >= 0) {
+        nextList[idx] = sanitizedChild;
+      } else {
+        if (nextList.length >= 15) {
+          throw const AuthServiceException(
+            'Maksimal 15 profil anak dapat disimpan pada satu akun.',
+            code: 'children-limit-reached',
+          );
+        }
+        nextList.add(sanitizedChild);
+      }
+      final AppUserModel updated = localUser.copyWith(children: nextList);
+      _localCurrentUser = updated;
+      _localProfilesByUid[updated.uid] = updated;
+      _emitLocalUser(updated);
+      return List<ChildProfileModel>.unmodifiable(nextList);
+    }
+
+    final User? firebaseUser = auth.currentUser;
+    if (firebaseUser == null || firebaseUser.isAnonymous) {
+      throw const AuthServiceException(
+        'Manajemen daftar anak khusus untuk akun Orang Tua / Wali.',
+        code: 'role-not-allowed',
+      );
+    }
+
+    try {
+      List<ChildProfileModel> baseList;
+      if (existingChildren != null) {
+        baseList = List<ChildProfileModel>.from(existingChildren);
+      } else {
+        final AppUserModel? profile = await fetchUserProfile(firebaseUser.uid);
+        if (profile != null && !profile.isOrangTua) {
+          throw const AuthServiceException(
+            'Manajemen daftar anak khusus untuk akun Orang Tua / Wali.',
+            code: 'role-not-allowed',
+          );
+        }
+        baseList = List<ChildProfileModel>.from(
+          profile?.children ?? const <ChildProfileModel>[],
+        );
+      }
+
+      final int idx = baseList.indexWhere(
+        (ChildProfileModel item) => item.id == sanitizedChild.id,
+      );
+      if (idx >= 0) {
+        baseList[idx] = sanitizedChild;
+      } else {
+        if (baseList.length >= 15) {
+          throw const AuthServiceException(
+            'Maksimal 15 profil anak dapat disimpan pada satu akun.',
+            code: 'children-limit-reached',
+          );
+        }
+        baseList.add(sanitizedChild);
+      }
+
+      final FirebaseFirestore? db = _db;
+      if (db != null) {
+        await db.collection(usersCollection).doc(firebaseUser.uid).set(
+          <String, dynamic>{
+            'children': baseList
+                .map((ChildProfileModel item) => item.toMap())
+                .toList(),
+          },
+          SetOptions(merge: true),
+        );
+      }
+      return List<ChildProfileModel>.unmodifiable(baseList);
+    } on AuthServiceException {
+      rethrow;
+    } on FirebaseException catch (error) {
+      throw AuthServiceException(
+        mapFirestoreError(error),
+        code: error.code,
+      );
+    } on SocketException {
+      throw const AuthServiceException(
+        'Jaringan bermasalah. Gagal menyimpan profil anak.',
+        code: 'network-request-failed',
+      );
+    } on TimeoutException {
+      throw const AuthServiceException(
+        'Koneksi ke server melebihi batas waktu. Silakan coba lagi.',
+        code: 'timeout',
+      );
+    } catch (_) {
+      throw const AuthServiceException(
+        'Gagal menyimpan profil anak. Silakan coba lagi.',
+      );
+    }
+  }
+
+  /// Menghapus profil anak dengan [childId] dari akun **Orang Tua / Wali**
+  /// (`role == 'orang_tua'`) di Firestore `users/{uid}`
+  /// (`SetOptions(merge: true)`) atau penyimpanan lokal fallback.
+  Future<List<ChildProfileModel>> deleteChildProfile(
+    String childId, {
+    List<ChildProfileModel>? existingChildren,
+  }) async {
+    final String trimmedId = childId.trim();
+    if (trimmedId.isEmpty) {
+      throw const AuthServiceException(
+        'ID profil anak tidak valid.',
+        code: 'invalid-child-id',
+      );
+    }
+
+    final FirebaseAuth? auth = _auth;
+    if (auth == null) {
+      final AppUserModel? localUser = _localCurrentUser;
+      if (localUser == null || !localUser.isOrangTua) {
+        throw const AuthServiceException(
+          'Manajemen daftar anak khusus untuk akun Orang Tua / Wali.',
+          code: 'role-not-allowed',
+        );
+      }
+      final List<ChildProfileModel> nextList =
+          List<ChildProfileModel>.from(existingChildren ?? localUser.children)
+            ..removeWhere((ChildProfileModel item) => item.id == trimmedId);
+      final AppUserModel updated = localUser.copyWith(children: nextList);
+      _localCurrentUser = updated;
+      _localProfilesByUid[updated.uid] = updated;
+      _emitLocalUser(updated);
+      return List<ChildProfileModel>.unmodifiable(nextList);
+    }
+
+    final User? firebaseUser = auth.currentUser;
+    if (firebaseUser == null || firebaseUser.isAnonymous) {
+      throw const AuthServiceException(
+        'Manajemen daftar anak khusus untuk akun Orang Tua / Wali.',
+        code: 'role-not-allowed',
+      );
+    }
+
+    try {
+      List<ChildProfileModel> baseList;
+      if (existingChildren != null) {
+        baseList = List<ChildProfileModel>.from(existingChildren);
+      } else {
+        final AppUserModel? profile = await fetchUserProfile(firebaseUser.uid);
+        if (profile != null && !profile.isOrangTua) {
+          throw const AuthServiceException(
+            'Manajemen daftar anak khusus untuk akun Orang Tua / Wali.',
+            code: 'role-not-allowed',
+          );
+        }
+        baseList = List<ChildProfileModel>.from(
+          profile?.children ?? const <ChildProfileModel>[],
+        );
+      }
+
+      baseList.removeWhere((ChildProfileModel item) => item.id == trimmedId);
+
+      final FirebaseFirestore? db = _db;
+      if (db != null) {
+        await db.collection(usersCollection).doc(firebaseUser.uid).set(
+          <String, dynamic>{
+            'children': baseList
+                .map((ChildProfileModel item) => item.toMap())
+                .toList(),
+          },
+          SetOptions(merge: true),
+        );
+      }
+      return List<ChildProfileModel>.unmodifiable(baseList);
+    } on AuthServiceException {
+      rethrow;
+    } on FirebaseException catch (error) {
+      throw AuthServiceException(
+        mapFirestoreError(error),
+        code: error.code,
+      );
+    } on SocketException {
+      throw const AuthServiceException(
+        'Jaringan bermasalah. Gagal menghapus profil anak.',
+        code: 'network-request-failed',
+      );
+    } on TimeoutException {
+      throw const AuthServiceException(
+        'Koneksi ke server melebihi batas waktu. Silakan coba lagi.',
+        code: 'timeout',
+      );
+    } catch (_) {
+      throw const AuthServiceException(
+        'Gagal menghapus profil anak. Silakan coba lagi.',
       );
     }
   }

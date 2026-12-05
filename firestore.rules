@@ -39,19 +39,50 @@ service cloud.firestore {
         (data.photoUrl is string && data.photoUrl.size() <= 1024);
     }
 
+    function isValidOptionalHomeLocation(data) {
+      return (!('homeLat' in data) || data.homeLat == null ||
+          (data.homeLat is number && data.homeLat >= -90 && data.homeLat <= 90)) &&
+        (!('homeLng' in data) || data.homeLng == null ||
+          (data.homeLng is number && data.homeLng >= -180 && data.homeLng <= 180)) &&
+        (!('homeLabel' in data) ||
+          (data.homeLabel is string && data.homeLabel.size() <= 160));
+    }
+
+    function isValidOptionalAcademicProfile(data) {
+      return (!('nisn' in data) ||
+          (data.nisn is string && data.nisn.size() <= 10)) &&
+        (!('jenjangTujuan' in data) ||
+          data.jenjangTujuan in ['SD', 'SMP', 'SMA', 'SMK']) &&
+        (!('nilaiRapor' in data) || data.nilaiRapor == null ||
+          (data.nilaiRapor is number && data.nilaiRapor >= 0 && data.nilaiRapor <= 100)) &&
+        (!('isAfirmasi' in data) || data.isAfirmasi is bool) &&
+        (!('isMutasi' in data) || data.isMutasi is bool);
+    }
+
+    function isValidOptionalChildren(data) {
+      return !('children' in data) ||
+        (data.children is list && data.children.size() <= 15);
+    }
+
     // =========================================================================
-    // Koleksi `users/{userId}` — Profil Pengguna, Foto Profil, & Bookmark
+    // Koleksi `users/{userId}` — Profil Pengguna, Foto Profil, Bookmark,
+    // Titik Lokasi Rumah, Data Akademik Siswa, & Profil Multi-Anak Orang Tua.
     // Catatan: Pendaftaran peran `admin` divalidasi kode akses demo pada klien
     // untuk kebutuhan lingkungan Firebase Spark (tanpa Cloud Functions).
     // Pemilik akun terdaftar (`orang_tua`, `siswa`, `admin`) diizinkan
-    // memperbarui field `nama`, `photoUrl`, dan `bookmarks` (merge update).
+    // memperbarui field profil termasuk `nama`, `photoUrl`, `bookmarks`,
+    // `homeLat`, `homeLng`, `homeLabel`, `nisn`, `jenjangTujuan`, `nilaiRapor`,
+    // `isAfirmasi`, `isMutasi`, dan `children` (merge update).
     // =========================================================================
     match /users/{userId} {
       allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
       allow create, update: if isRegisteredUser() &&
         request.auth.uid == userId &&
         request.resource.data.role in ['orang_tua', 'siswa', 'admin'] &&
-        isValidOptionalPhotoUrl(request.resource.data);
+        isValidOptionalPhotoUrl(request.resource.data) &&
+        isValidOptionalHomeLocation(request.resource.data) &&
+        isValidOptionalAcademicProfile(request.resource.data) &&
+        isValidOptionalChildren(request.resource.data);
       allow delete: if isAdmin();
     }
 

@@ -13,6 +13,7 @@ class AuthProvider extends ChangeNotifier {
   }) : _authService = authService ?? AuthService() {
     if (_authService.isUsingLocalFallback) {
       _currentUser = _authService.currentLocalUser;
+      _syncActiveChildSelection();
       _isInitializing = false;
     }
     _listenAuthStateChanges();
@@ -22,6 +23,7 @@ class AuthProvider extends ChangeNotifier {
 
   StreamSubscription<AppUserModel?>? _authSubscription;
   AppUserModel? _currentUser;
+  String? _activeChildId;
   bool _isInitializing = true;
   bool _isLoading = false;
   bool _isAuthActionInProgress = false;
@@ -42,6 +44,56 @@ class AuthProvider extends ChangeNotifier {
 
   /// Bernilai `true` apabila pengguna aktif memiliki peran Admin / Operator.
   bool get isAdmin => _currentUser?.isAdmin ?? false;
+
+  /// ID anak yang sedang aktif dipilih pada akun **Orang Tua / Wali**.
+  /// Otomatis mengarah ke anak pertama bila `children` tidak kosong.
+  String? get activeChildId => activeChild?.id;
+
+  /// Profil anak yang sedang aktif dipilih pada akun **Orang Tua / Wali**,
+  /// atau `null` bila bukan akun `orang_tua` / belum memiliki daftar anak.
+  ChildProfileModel? get activeChild {
+    final AppUserModel? user = _currentUser;
+    if (user == null || !user.isOrangTua || user.children.isEmpty) {
+      return null;
+    }
+    if (_activeChildId != null) {
+      for (final ChildProfileModel child in user.children) {
+        if (child.id == _activeChildId) return child;
+      }
+    }
+    return user.children.first;
+  }
+
+  /// Memilih anak aktif berdasarkan [childId] (khusus akun `orang_tua`).
+  void selectActiveChild(String childId) {
+    final AppUserModel? user = _currentUser;
+    final String trimmed = childId.trim();
+    if (user == null || !user.isOrangTua || trimmed.isEmpty) return;
+    final bool exists = user.children.any(
+      (ChildProfileModel child) => child.id == trimmed,
+    );
+    if (!exists || _activeChildId == trimmed) return;
+    _activeChildId = trimmed;
+    _notifySafely();
+  }
+
+  void _syncActiveChildSelection({String? preferredChildId}) {
+    final AppUserModel? user = _currentUser;
+    if (user == null || !user.isOrangTua || user.children.isEmpty) {
+      _activeChildId = null;
+      return;
+    }
+    if (preferredChildId != null &&
+        user.children.any((ChildProfileModel c) => c.id == preferredChildId)) {
+      _activeChildId = preferredChildId;
+      return;
+    }
+    if (_activeChildId != null &&
+        user.children.any((ChildProfileModel c) => c.id == _activeChildId)) {
+      return;
+    }
+    _activeChildId = user.children.first.id;
+  }
 
   /// Bernilai `true` saat proses login, daftar, tamu, atau logout berlangsung.
   bool get isLoading => _isLoading;
@@ -67,6 +119,7 @@ class AuthProvider extends ChangeNotifier {
           if (_isAuthActionInProgress) return;
           final bool changed = _currentUser != user || _isInitializing;
           _currentUser = user;
+          _syncActiveChildSelection();
           _isInitializing = false;
           if (changed) {
             _notifySafely();
@@ -94,6 +147,7 @@ class AuthProvider extends ChangeNotifier {
       final AppUserModel? user = await _authService.getCurrentUser();
       if (_isDisposed || _isAuthActionInProgress) return;
       _currentUser = user;
+      _syncActiveChildSelection();
     } catch (error) {
       if (_isDisposed) return;
       debugPrint('Inisialisasi sesi awal gagal: $error');
@@ -114,6 +168,8 @@ class AuthProvider extends ChangeNotifier {
       final AppUserModel user =
           await _authService.signInWithEmail(email, password);
       _currentUser = user;
+      _activeChildId = null;
+      _syncActiveChildSelection();
       _isInitializing = false;
       return true;
     } catch (error) {
@@ -145,6 +201,8 @@ class AuthProvider extends ChangeNotifier {
         accessCode: accessCode,
       );
       _currentUser = user;
+      _activeChildId = null;
+      _syncActiveChildSelection();
       _isInitializing = false;
       return true;
     } catch (error) {
@@ -163,6 +221,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       final AppUserModel guest = await _authService.signInAsGuest();
       _currentUser = guest;
+      _activeChildId = null;
       _isInitializing = false;
       return true;
     } catch (error) {
@@ -181,6 +240,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _authService.signOut();
       _currentUser = null;
+      _activeChildId = null;
       _isInitializing = false;
       return true;
     } catch (error) {
@@ -283,6 +343,228 @@ class AuthProvider extends ChangeNotifier {
       }
       return true;
     } catch (error) {
+      _errorMessage = _extractErrorMessage(error);
+      return false;
+    } finally {
+      _finishAuthAction();
+    }
+  }
+
+  /// Memperbarui data akademik pribadi **Calon Siswa** pada Firestore
+  /// `users/{uid}` (`SetOptions(merge: true)`) serta memperbarui [currentUser]
+  /// seketika (dengan rollback aman jika gagal).
+  Future<bool> updateStudentAcademicProfile({
+    required String nisn,
+    required String jenjangTujuan,
+    required double nilaiRapor,
+    required bool isAfirmasi,
+    required bool isMutasi,
+  }) async {
+    final AppUserModel? user = _currentUser;
+    if (user == null || user.isGuest) {
+      _errorMessage = 'Data akademik hanya tersedia untuk akun terdaftar.';
+      _notifySafely();
+      return false;
+    }
+    if (_isLoading) return false;
+
+    final AppUserModel previousUser = user;
+    final String normalizedJenjang =
+        ChildProfileModel.normalizeJenjang(jenjangTujuan);
+    final double clampedRapor =
+        nilaiRapor.isFinite ? nilaiRapor.clamp(0.0, 100.0) : 85.0;
+
+    _isAuthActionInProgress = true;
+    _isLoading = true;
+    _errorMessage = null;
+    _currentUser = user.copyWith(
+      nisn: nisn.trim(),
+      jenjangTujuan: normalizedJenjang,
+      nilaiRapor: clampedRapor,
+      isAfirmasi: isAfirmasi,
+      isMutasi: isMutasi,
+    );
+    _notifySafely();
+
+    try {
+      await _authService.updateStudentAcademicProfile(
+        nisn: nisn,
+        jenjangTujuan: normalizedJenjang,
+        nilaiRapor: nilaiRapor,
+        isAfirmasi: isAfirmasi,
+        isMutasi: isMutasi,
+      );
+      return true;
+    } catch (error) {
+      if (!_isDisposed && _currentUser?.uid == previousUser.uid) {
+        _currentUser = previousUser;
+      }
+      _errorMessage = _extractErrorMessage(error);
+      return false;
+    } finally {
+      _finishAuthAction();
+    }
+  }
+
+  /// Memperbarui titik lokasi rumah (`homeLat`, `homeLng`, `homeLabel`) pada
+  /// Firestore `users/{uid}` (`SetOptions(merge: true)`) serta memperbarui
+  /// state lokal [currentUser] seketika.
+  Future<bool> updateHomeLocation({
+    required double lat,
+    required double lng,
+    required String label,
+  }) async {
+    final AppUserModel? user = _currentUser;
+    if (user == null || user.isGuest) {
+      _errorMessage = 'Titik lokasi rumah hanya tersedia untuk akun terdaftar.';
+      _notifySafely();
+      return false;
+    }
+    if (_isLoading) return false;
+
+    final AppUserModel previousUser = user;
+    _isAuthActionInProgress = true;
+    _isLoading = true;
+    _errorMessage = null;
+    if (lat.isFinite && lng.isFinite) {
+      _currentUser = user.copyWith(
+        homeLat: lat,
+        homeLng: lng,
+        homeLabel: label.trim(),
+      );
+    }
+    _notifySafely();
+
+    try {
+      final String savedLabel = await _authService.updateHomeLocation(
+        lat: lat,
+        lng: lng,
+        label: label,
+      );
+      if (!_isDisposed && _currentUser?.uid == previousUser.uid) {
+        _currentUser = _currentUser!.copyWith(
+          homeLat: lat,
+          homeLng: lng,
+          homeLabel: savedLabel,
+        );
+      }
+      return true;
+    } catch (error) {
+      if (!_isDisposed && _currentUser?.uid == previousUser.uid) {
+        _currentUser = previousUser;
+      }
+      _errorMessage = _extractErrorMessage(error);
+      return false;
+    } finally {
+      _finishAuthAction();
+    }
+  }
+
+  /// Menambah atau mengubah profil anak [child] khusus akun **Orang Tua / Wali**
+  /// (`role == 'orang_tua'`), menyimpannya ke Firestore `users/{uid}`, dan
+  /// memperbarui state lokal [currentUser] serta [activeChild] seketika.
+  Future<bool> saveChildProfile(ChildProfileModel child) async {
+    final AppUserModel? user = _currentUser;
+    if (user == null || !user.isOrangTua) {
+      _errorMessage =
+          'Manajemen daftar anak khusus untuk akun Orang Tua / Wali.';
+      _notifySafely();
+      return false;
+    }
+    if (_isLoading) return false;
+
+    final AppUserModel previousUser = user;
+    final String? previousActiveChildId = _activeChildId;
+    final String resolvedId = child.id.trim().isNotEmpty
+        ? child.id.trim()
+        : 'child_${DateTime.now().microsecondsSinceEpoch}';
+    final ChildProfileModel preparedChild = child.copyWith(id: resolvedId);
+
+    final List<ChildProfileModel> optimisticList =
+        List<ChildProfileModel>.from(user.children);
+    final int existingIdx = optimisticList.indexWhere(
+      (ChildProfileModel item) => item.id == preparedChild.id,
+    );
+    if (existingIdx >= 0) {
+      optimisticList[existingIdx] = preparedChild;
+    } else {
+      optimisticList.add(preparedChild);
+    }
+
+    _isAuthActionInProgress = true;
+    _isLoading = true;
+    _errorMessage = null;
+    _currentUser = user.copyWith(children: optimisticList);
+    _syncActiveChildSelection(preferredChildId: preparedChild.id);
+    _notifySafely();
+
+    try {
+      final List<ChildProfileModel> savedChildren =
+          await _authService.saveChildProfile(
+        preparedChild,
+        existingChildren: previousUser.children,
+      );
+      if (!_isDisposed && _currentUser?.uid == previousUser.uid) {
+        _currentUser = _currentUser!.copyWith(children: savedChildren);
+        _syncActiveChildSelection(preferredChildId: preparedChild.id);
+      }
+      return true;
+    } catch (error) {
+      if (!_isDisposed && _currentUser?.uid == previousUser.uid) {
+        _currentUser = previousUser;
+        _activeChildId = previousActiveChildId;
+        _syncActiveChildSelection();
+      }
+      _errorMessage = _extractErrorMessage(error);
+      return false;
+    } finally {
+      _finishAuthAction();
+    }
+  }
+
+  /// Menghapus profil anak dengan [childId] khusus akun **Orang Tua / Wali**
+  /// (`role == 'orang_tua'`) di Firestore `users/{uid}` dan state lokal.
+  Future<bool> deleteChildProfile(String childId) async {
+    final AppUserModel? user = _currentUser;
+    if (user == null || !user.isOrangTua) {
+      _errorMessage =
+          'Manajemen daftar anak khusus untuk akun Orang Tua / Wali.';
+      _notifySafely();
+      return false;
+    }
+    if (_isLoading) return false;
+
+    final String trimmedId = childId.trim();
+    final AppUserModel previousUser = user;
+    final String? previousActiveChildId = _activeChildId;
+    final List<ChildProfileModel> optimisticList =
+        List<ChildProfileModel>.from(user.children)
+          ..removeWhere((ChildProfileModel item) => item.id == trimmedId);
+
+    _isAuthActionInProgress = true;
+    _isLoading = true;
+    _errorMessage = null;
+    _currentUser = user.copyWith(children: optimisticList);
+    _syncActiveChildSelection();
+    _notifySafely();
+
+    try {
+      final List<ChildProfileModel> savedChildren =
+          await _authService.deleteChildProfile(
+        trimmedId,
+        existingChildren: previousUser.children,
+      );
+      if (!_isDisposed && _currentUser?.uid == previousUser.uid) {
+        _currentUser = _currentUser!.copyWith(children: savedChildren);
+        _syncActiveChildSelection();
+      }
+      return true;
+    } catch (error) {
+      if (!_isDisposed && _currentUser?.uid == previousUser.uid) {
+        _currentUser = previousUser;
+        _activeChildId = previousActiveChildId;
+        _syncActiveChildSelection();
+      }
       _errorMessage = _extractErrorMessage(error);
       return false;
     } finally {

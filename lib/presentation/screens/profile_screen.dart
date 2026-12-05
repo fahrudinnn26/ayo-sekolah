@@ -1,8 +1,10 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
+import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
 import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
 import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
+import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/logic/providers/settings_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/admin_dashboard_screen.dart';
@@ -14,6 +16,7 @@ import 'package:ayo_sekolah/presentation/widgets/cloud_status_badge.dart';
 import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/premium_icon_badge.dart';
 import 'package:ayo_sekolah/presentation/widgets/profile_photo_helper.dart';
+import 'package:ayo_sekolah/presentation/widgets/role_profile_sheets.dart';
 import 'package:ayo_sekolah/presentation/widgets/user_avatar_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -224,6 +227,16 @@ class ProfileScreen extends StatelessWidget {
     await context.read<AuthProvider>().logout();
   }
 
+  int _watchTotalDraftsSafely(BuildContext context) {
+    try {
+      return context.select<SandboxProvider, int>(
+        (SandboxProvider p) => p.totalDrafts,
+      );
+    } on ProviderNotFoundException {
+      return 0;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -240,6 +253,14 @@ class ProfileScreen extends StatelessWidget {
         ),
       );
     }
+
+    final int totalDraftsForAdmin =
+        user.isAdmin ? _watchTotalDraftsSafely(context) : 0;
+    final List<SchoolModel> allCachedSchools =
+        user.isAdmin ? schoolProvider.cachedAllSchools : const <SchoolModel>[];
+    final int verifiedPhotoSchoolCount = user.isAdmin
+        ? allCachedSchools.where((SchoolModel s) => s.isPhotoVerified).length
+        : 0;
 
     final _RoleBadgeStyle roleStyle = _roleStyle(context, user.role);
     final List<SchoolModel> bookmarkedSchools = <SchoolModel>[];
@@ -281,9 +302,11 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-        children: <Widget>[
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
           // ===================================================================
           // 1. KARTU HEADER PROFIL MODERN
           // ===================================================================
@@ -368,7 +391,117 @@ class ProfileScreen extends StatelessWidget {
             ),
           ],
 
-          const SizedBox(height: 22),
+          // ===================================================================
+          // 1B. FITUR PROFIL SPESIFIK PER PERAN (SISWA / ORANG TUA / ADMIN)
+          // ===================================================================
+          if (user.isSiswa) ...<Widget>[
+            const SizedBox(height: 18),
+            const _ProfileSectionLabel(title: 'Data Akademik & Lokasi'),
+            const SizedBox(height: 8),
+            StaggeredFadeSlide(
+              index: 1,
+              verticalOffset: 12,
+              child: _StudentAcademicProfileCard(
+                user: user,
+                onEdit: () => showStudentAcademicProfileSheet(context),
+              ),
+            ),
+            const SizedBox(height: 10),
+            StaggeredFadeSlide(
+              index: 1,
+              verticalOffset: 12,
+              child: _HomeLocationProfileCard(
+                user: user,
+                title: 'Titik Lokasi Rumah',
+                isLoading:
+                    authProvider.isLoading || schoolProvider.isLoadingLocation,
+                onPickMap: () => pickAndSaveHomeLocationViaMap(
+                  context,
+                  enableNetworkTiles: enableNetworkTiles,
+                  isFamilyHome: false,
+                ),
+                onUseGps: () => saveCurrentGpsAsHomeLocation(
+                  context,
+                  isFamilyHome: false,
+                ),
+                onEditLabel: () => showEditHomeLabelDialog(context),
+              ),
+            ),
+          ] else if (user.isOrangTua) ...<Widget>[
+            const SizedBox(height: 18),
+            _ProfileSectionLabel(
+              title: 'Daftar Anak',
+              trailing: TextButton.icon(
+                key: const Key('profile_add_child_button'),
+                onPressed: authProvider.isLoading
+                    ? null
+                    : () => showChildProfileFormSheet(context),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                ),
+                icon: const Icon(Icons.add_rounded, size: 17),
+                label: const Text(
+                  'Tambah Anak',
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            StaggeredFadeSlide(
+              index: 1,
+              verticalOffset: 12,
+              child: _ParentChildrenCard(
+                children: user.children,
+                activeChildId: authProvider.activeChildId,
+                onSelectChild: authProvider.selectActiveChild,
+                onAddChild: () => showChildProfileFormSheet(context),
+                onEditChild: (ChildProfileModel child) =>
+                    showChildProfileFormSheet(context, existingChild: child),
+                onDeleteChild: (ChildProfileModel child) =>
+                    confirmAndDeleteChildProfile(context, child),
+              ),
+            ),
+            const SizedBox(height: 10),
+            StaggeredFadeSlide(
+              index: 1,
+              verticalOffset: 12,
+              child: _HomeLocationProfileCard(
+                user: user,
+                title: 'Titik Lokasi Rumah Keluarga',
+                isLoading:
+                    authProvider.isLoading || schoolProvider.isLoadingLocation,
+                onPickMap: () => pickAndSaveHomeLocationViaMap(
+                  context,
+                  enableNetworkTiles: enableNetworkTiles,
+                  isFamilyHome: true,
+                ),
+                onUseGps: () => saveCurrentGpsAsHomeLocation(
+                  context,
+                  isFamilyHome: true,
+                ),
+                onEditLabel: () => showEditHomeLabelDialog(context),
+              ),
+            ),
+          ] else if (user.isAdmin) ...<Widget>[
+            const SizedBox(height: 14),
+            const _ProfileSectionLabel(title: 'Ringkasan Operasional'),
+            const SizedBox(height: 6),
+            StaggeredFadeSlide(
+              index: 1,
+              verticalOffset: 10,
+              child: _AdminOperationalSummaryCard(
+                totalSchools: allCachedSchools.length,
+                verifiedPhotos: verifiedPhotoSchoolCount,
+                totalDrafts: totalDraftsForAdmin,
+              ),
+            ),
+          ],
+
+          SizedBox(height: user.isAdmin ? 14 : 22),
 
           // ===================================================================
           // 2. BAGIAN AKSES CEPAT (GROUPED CARD)
@@ -780,7 +913,8 @@ class ProfileScreen extends StatelessWidget {
               color: AppTheme.adaptiveTextHint(context),
             ),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1078,4 +1212,686 @@ class _RoleBadgeStyle {
   final Color border;
   final List<Color> avatarGradient;
   final IconData icon;
+}
+
+class _StudentAcademicProfileCard extends StatelessWidget {
+  const _StudentAcademicProfileCard({
+    required this.user,
+    required this.onEdit,
+  });
+
+  final AppUserModel user;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final bool isComplete = user.hasStudentAcademicProfile;
+
+    return _GroupedSurfaceCard(
+      children: <Widget>[
+        Padding(
+          key: const Key('profile_student_academic_card'),
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  const PremiumIconBadge.sky(
+                    icon: Icons.school_rounded,
+                    size: 40,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'Data Akademik Saya',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          isComplete
+                              ? 'Terhubung otomatis ke Bandingkan & Simulasi'
+                              : 'Profil nilai & jalur pribadi',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.tonal(
+                    key: const Key('profile_student_academic_edit_button'),
+                    onPressed: onEdit,
+                    style: FilledButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                    ),
+                    child: Text(isComplete ? 'Ubah' : 'Lengkapi'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (!isComplete)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppTheme.adaptiveInfoBg(context),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Text(
+                    'Lengkapi data agar cek peluang & simulasi terisi otomatis',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppTheme.adaptiveInfo(context),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                )
+              else ...<Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: _MiniProfileMetric(
+                        label: 'Jenjang',
+                        value: user.jenjangTujuan,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _MiniProfileMetric(
+                        label: 'Nilai Rapor',
+                        value: user.nilaiRapor != null
+                            ? user.nilaiRapor!.toStringAsFixed(1)
+                            : '-',
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _MiniProfileMetric(
+                        label: 'NISN',
+                        value: user.nisn.isNotEmpty ? user.nisn : 'Belum diisi',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: <Widget>[
+                    _StatusMiniBadge(
+                      label: user.isAfirmasi
+                          ? 'Afirmasi (KIP/PKH) • Aktif'
+                          : 'Afirmasi: Tidak',
+                      isActive: user.isAfirmasi,
+                      activeColor: colorScheme.secondary,
+                      activeBg: AppTheme.adaptiveSecondaryContainer(context),
+                    ),
+                    _StatusMiniBadge(
+                      label: user.isMutasi
+                          ? 'Mutasi (Pindah Tugas) • Aktif'
+                          : 'Mutasi: Tidak',
+                      isActive: user.isMutasi,
+                      activeColor: colorScheme.primary,
+                      activeBg: colorScheme.primaryContainer,
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ParentChildrenCard extends StatelessWidget {
+  const _ParentChildrenCard({
+    required this.children,
+    required this.activeChildId,
+    required this.onSelectChild,
+    required this.onAddChild,
+    required this.onEditChild,
+    required this.onDeleteChild,
+  });
+
+  final List<ChildProfileModel> children;
+  final String? activeChildId;
+  final ValueChanged<String> onSelectChild;
+  final VoidCallback onAddChild;
+  final ValueChanged<ChildProfileModel> onEditChild;
+  final ValueChanged<ChildProfileModel> onDeleteChild;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+
+    if (children.isEmpty) {
+      return _GroupedSurfaceCard(
+        children: <Widget>[
+          Padding(
+            key: const Key('profile_children_card'),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            child: Row(
+              children: <Widget>[
+                const PremiumIconBadge.emerald(
+                  icon: Icons.family_restroom_rounded,
+                  size: 42,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'Belum ada profil anak',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Tambahkan data anak agar cek peluang & simulasi otomatis terisi.',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Container(
+      key: const Key('profile_children_card'),
+      child: _GroupedSurfaceCard(
+        children: List<Widget>.generate(children.length * 2 - 1, (int idx) {
+          if (idx.isOdd) {
+            return const Divider(indent: 66, endIndent: 14, height: 1);
+          }
+          final ChildProfileModel child = children[idx ~/ 2];
+          final bool isActive = child.id == activeChildId;
+
+          return InkWell(
+            key: Key('profile_child_item_${child.id}'),
+            onTap: () => onSelectChild(child.id),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  PremiumIconBadge(
+                    icon: Icons.school_rounded,
+                    label: child.jenjangTujuan,
+                    gradientColors: jenjangBadgeGradient(child.jenjangTujuan),
+                    size: 40,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            Flexible(
+                              child: Text(
+                                child.nama,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            if (isActive) ...<Widget>[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 1.5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colorScheme.primaryContainer,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  'Aktif',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: colorScheme.onPrimaryContainer,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${child.jenjangTujuan} • Rapor '
+                          '${child.nilaiRapor.toStringAsFixed(1)}'
+                          '${child.nisn.isNotEmpty ? ' • ${child.nisn}' : ''}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        if (child.isAfirmasi || child.isMutasi) ...<Widget>[
+                          const SizedBox(height: 5),
+                          Wrap(
+                            spacing: 5,
+                            runSpacing: 4,
+                            children: <Widget>[
+                              if (child.isAfirmasi)
+                                _StatusMiniBadge(
+                                  label: 'Afirmasi',
+                                  isActive: true,
+                                  activeColor: colorScheme.secondary,
+                                  activeBg:
+                                      AppTheme.adaptiveSecondaryContainer(context),
+                                ),
+                              if (child.isMutasi)
+                                _StatusMiniBadge(
+                                  label: 'Mutasi',
+                                  isActive: true,
+                                  activeColor: colorScheme.primary,
+                                  activeBg: colorScheme.primaryContainer,
+                                ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    key: Key('profile_edit_child_${child.id}'),
+                    tooltip: 'Edit ${child.nama}',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => onEditChild(child),
+                    icon: Icon(
+                      Icons.edit_outlined,
+                      size: 19,
+                      color: colorScheme.primary,
+                    ),
+                  ),
+                  IconButton(
+                    key: Key('profile_delete_child_${child.id}'),
+                    tooltip: 'Hapus ${child.nama}',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => onDeleteChild(child),
+                    icon: Icon(
+                      Icons.delete_outline_rounded,
+                      size: 19,
+                      color: AppTheme.adaptiveError(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _HomeLocationProfileCard extends StatelessWidget {
+  const _HomeLocationProfileCard({
+    required this.user,
+    required this.title,
+    required this.isLoading,
+    required this.onPickMap,
+    required this.onUseGps,
+    required this.onEditLabel,
+  });
+
+  final AppUserModel user;
+  final String title;
+  final bool isLoading;
+  final VoidCallback onPickMap;
+  final VoidCallback onUseGps;
+  final VoidCallback onEditLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final bool hasHome = user.hasHomeLocation;
+    final String resolvedLabel = hasHome
+        ? (user.homeLabel.trim().isNotEmpty
+            ? user.homeLabel.trim()
+            : LampungRegions.shortLabel(
+                LampungRegions.findNearestKabupaten(
+                  user.homeLat!,
+                  user.homeLng!,
+                ),
+              ))
+        : '';
+
+    return _GroupedSurfaceCard(
+      children: <Widget>[
+        Padding(
+          key: const Key('profile_home_location_card'),
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  const PremiumIconBadge.teal(
+                    icon: Icons.home_rounded,
+                    size: 40,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          hasHome
+                              ? '$resolvedLabel (${user.homeLat!.toStringAsFixed(4)}, ${user.homeLng!.toStringAsFixed(4)})'
+                              : 'Belum diatur • Jarak di Beranda bisa dihitung dari rumah',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: hasHome
+                                ? colorScheme.primary
+                                : colorScheme.onSurfaceVariant,
+                            fontWeight:
+                                hasHome ? FontWeight.w600 : FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (hasHome)
+                    IconButton(
+                      key: const Key('profile_edit_home_label_button'),
+                      tooltip: 'Ubah label rumah',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: isLoading ? null : onEditLabel,
+                      icon: Icon(
+                        Icons.edit_location_alt_outlined,
+                        size: 19,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('profile_pick_home_map_button'),
+                      onPressed: isLoading ? null : onPickMap,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 42),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      icon: const Icon(Icons.pin_drop_outlined, size: 17),
+                      label: const Text(
+                        'Pilih di Peta',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12.5),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      key: const Key('profile_pick_home_gps_button'),
+                      onPressed: isLoading ? null : onUseGps,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 42),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      icon: const Icon(Icons.my_location_rounded, size: 17),
+                      label: const Text(
+                        'Pakai GPS',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12.5),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AdminOperationalSummaryCard extends StatelessWidget {
+  const _AdminOperationalSummaryCard({
+    required this.totalSchools,
+    required this.verifiedPhotos,
+    required this.totalDrafts,
+  });
+
+  final int totalSchools;
+  final int verifiedPhotos;
+  final int totalDrafts;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
+    return _GroupedSurfaceCard(
+      children: <Widget>[
+        Padding(
+          key: const Key('profile_admin_summary_card'),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: _AdminStatTile(
+                  icon: Icons.school_rounded,
+                  value: '$totalSchools',
+                  label: 'Total Sekolah',
+                  accent: colorScheme.primary,
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 36,
+                color: colorScheme.outlineVariant,
+              ),
+              Expanded(
+                child: _AdminStatTile(
+                  icon: Icons.verified_rounded,
+                  value: '$verifiedPhotos',
+                  label: 'Foto Terverifikasi',
+                  accent: AppTheme.adaptiveAman(context),
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 36,
+                color: colorScheme.outlineVariant,
+              ),
+              Expanded(
+                child: _AdminStatTile(
+                  icon: Icons.assignment_turned_in_rounded,
+                  value: '$totalDrafts',
+                  label: 'Draf PPDB Masuk',
+                  accent: AppTheme.adaptiveWaspada(context),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AdminStatTile extends StatelessWidget {
+  const _AdminStatTile({
+    required this.icon,
+    required this.value,
+    required this.label,
+    required this.accent,
+  });
+
+  final IconData icon;
+  final String value;
+  final String label;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(icon, size: 14, color: accent),
+            const SizedBox(width: 4),
+            Text(
+              value,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: accent,
+                height: 1.1,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontSize: 10,
+              height: 1.15,
+              color: theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MiniProfileMetric extends StatelessWidget {
+  const _MiniProfileMetric({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+      decoration: BoxDecoration(
+        color: AppTheme.adaptiveSubtleSurface(context),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontSize: 10,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 1),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusMiniBadge extends StatelessWidget {
+  const _StatusMiniBadge({
+    required this.label,
+    required this.isActive,
+    required this.activeColor,
+    required this.activeBg,
+  });
+
+  final String label;
+  final bool isActive;
+  final Color activeColor;
+  final Color activeBg;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: isActive ? activeBg : AppTheme.adaptiveElevated(context),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: isActive
+              ? activeColor.withValues(alpha: 0.35)
+              : colorScheme.outlineVariant,
+        ),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 10.5,
+          fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+          color: isActive ? activeColor : colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
 }

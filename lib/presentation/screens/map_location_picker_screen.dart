@@ -27,6 +27,7 @@ class MapLocationPickerScreen extends StatefulWidget {
     this.initialLayer,
     this.enableNetworkTiles = true,
     this.title = 'Pilih Koordinat Sekolah',
+    this.hintText = 'Geser peta atau ketuk lokasi gerbang sekolah',
     this.locationService = const LocationService(),
   });
 
@@ -53,6 +54,9 @@ class MapLocationPickerScreen extends StatefulWidget {
 
   /// Judul pada AppBar.
   final String title;
+
+  /// Petunjuk singkat di bagian atas peta saat online.
+  final String hintText;
 
   /// Layanan GPS yang digunakan oleh tombol **"Gunakan Lokasi GPS Saya"**.
   final LocationService locationService;
@@ -324,7 +328,7 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
                               Flexible(
                                 child: Text(
                                   isOnline
-                                      ? 'Geser peta atau ketuk lokasi gerbang sekolah'
+                                      ? widget.hintText
                                       : 'Mode Offline — Ubin peta tidak dimuat, koordinat tetap bisa dipilih',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
