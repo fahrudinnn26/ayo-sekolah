@@ -192,15 +192,17 @@ class _AuthScreenState extends State<AuthScreen> {
                           // 2. Kartu utama Masuk / Daftar Akun
                           Card(
                             margin: EdgeInsets.zero,
-                            elevation: 1,
+                            elevation: 0.8,
+                            shadowColor: AppTheme.cardShadowColor,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius:
+                                  BorderRadius.circular(AppTheme.radiusXl),
                               side: const BorderSide(
                                 color: AppTheme.dividerColor,
                               ),
                             ),
                             child: Padding(
-                              padding: const EdgeInsets.all(20),
+                              padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
                               child: Form(
                                 key: _formKey,
                                 child: Column(
@@ -227,11 +229,11 @@ class _AuthScreenState extends State<AuthScreen> {
                                     const SizedBox(height: 4),
                                     Text(
                                       _isRegisterMode
-                                          ? 'Simpan sekolah impian dan draf simulasi PPDB langsung ke akun Anda.'
-                                          : 'Masuk untuk mengakses bookmark sekolah dan draf PPDB Sandbox Anda.',
+                                          ? 'Simpan bookmark & simulasi PPDB di Cloud.'
+                                          : 'Akses bookmark & draf PPDB Sandbox Anda.',
                                       style: theme.textTheme.bodySmall,
                                     ),
-                                    const SizedBox(height: 18),
+                                    const SizedBox(height: 16),
 
                                     // Banner error inline jika ada
                                     if (errorMessage != null &&
@@ -549,14 +551,20 @@ class _AuthScreenState extends State<AuthScreen> {
                                         ),
                                         minimumSize:
                                             const Size.fromHeight(50),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 12,
+                                        ),
                                       ),
                                       icon: const Icon(
                                         Icons.explore_outlined,
-                                        size: 20,
+                                        size: 19,
                                       ),
                                       label: const Text(
                                         'Masuk sebagai Tamu (Tanpa Daftar)',
                                         textAlign: TextAlign.center,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                   ],
@@ -564,14 +572,13 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 14),
                           Text(
-                            'Mode Tamu dapat menjelajah & membandingkan sekolah. '
-                            'Bookmark & PPDB Sandbox Cloud memerlukan akun terdaftar.',
+                            'Mode Tamu: jelajah & komparasi • Akun: bookmark & Sandbox',
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodySmall?.copyWith(
                               fontSize: 11.5,
-                              color: AppTheme.textSecondary,
+                              color: AppTheme.textHint,
                             ),
                           ),
                         ],
@@ -662,7 +669,7 @@ class _AuthModeToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceBackground,
+        color: AppTheme.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppTheme.dividerColor),
       ),

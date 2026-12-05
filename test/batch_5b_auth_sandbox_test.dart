@@ -588,7 +588,7 @@ void main() {
 
         await tester.tap(savedCard);
         await tester.pumpAndSettle();
-        expect(find.text('Detail Profil Sekolah'), findsOneWidget);
+        expect(find.byKey(const Key('school_detail_screen')), findsOneWidget);
         expect(
           find.byKey(const Key('school_detail_bookmark_button')),
           findsOneWidget,

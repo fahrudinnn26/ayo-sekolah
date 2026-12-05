@@ -99,7 +99,8 @@ void main() {
       expect(find.text('Komparasi'), findsOneWidget);
       expect(find.text('PPDB Sandbox'), findsOneWidget);
       expect(find.text('Profil'), findsOneWidget);
-      expect(find.text('Lokasi Manual'), findsOneWidget);
+      expect(find.byKey(const Key('home_compact_location_bar')), findsOneWidget);
+      expect(find.text('Manual'), findsOneWidget);
       expect(find.byKey(const Key('home_cloud_status_badge')), findsOneWidget);
       expect(
         find.descendant(
@@ -111,12 +112,18 @@ void main() {
       expect(find.text('24 sekolah ditemukan'), findsOneWidget);
 
       // 2. Verifikasi ModalBottomSheet pilih lokasi manual (Kecamatan & 15 Kab/Kota)
-      await tester.tap(find.text('Pilih Lokasi'));
+      await tester.tap(find.byKey(const Key('home_pick_location_button')));
       await tester.pumpAndSettle();
       expect(find.text('Pilih Lokasi Manual'), findsOneWidget);
       await tester.tap(find.text('Kecamatan Kedaton'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Kec. Kedaton'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('home_compact_location_bar')),
+          matching: find.textContaining('Kec. Kedaton'),
+        ),
+        findsOneWidget,
+      );
 
       // 3. Verifikasi filter jenjang SD lalu kembali ke Semua
       await tester.tap(find.widgetWithText(ChoiceChip, 'SD'));
@@ -169,10 +176,10 @@ void main() {
       await tester.tap(pickerAddIcon);
       await tester.pumpAndSettle();
 
-      expect(find.text('Akreditasi Sekolah'), findsOneWidget);
-      expect(find.text('Jarak Haversine & Status Zonasi'), findsOneWidget);
+      expect(find.text('Akreditasi'), findsOneWidget);
+      expect(find.text('Jarak & Zonasi'), findsOneWidget);
 
-      final Finder quotaDetailTitle = find.text('Rincian Kuota per Jalur PPDB');
+      final Finder quotaDetailTitle = find.text('Kuota per Jalur');
       await tester.scrollUntilVisible(
         quotaDetailTitle,
         200,
@@ -194,8 +201,7 @@ void main() {
       await tester.tap(afirmasiSwitch);
       await tester.pumpAndSettle();
 
-      final Finder advisorRecommendation =
-          find.textContaining('Rekomendasi Terbaik: Jalur');
+      final Finder advisorRecommendation = find.text('REKOMENDASI TERBAIK');
       await tester.scrollUntilVisible(
         advisorRecommendation.first,
         250,
@@ -213,11 +219,10 @@ void main() {
       await tester.tap(firstSchoolCard);
       await tester.pumpAndSettle();
 
-      expect(find.text('Detail Profil Sekolah'), findsOneWidget);
+      expect(find.byKey(const Key('school_detail_screen')), findsOneWidget);
       final Finder startSandboxBtn =
-          find.text('Simulasi Daftar di Sekolah Ini');
-      await tester.ensureVisible(startSandboxBtn);
-      await tester.pumpAndSettle();
+          find.byKey(const Key('school_detail_simulate_button'));
+      expect(find.text('Simulasi Daftar'), findsOneWidget);
       await tester.tap(startSandboxBtn);
       await tester.pumpAndSettle();
 
@@ -259,8 +264,11 @@ void main() {
       await tester.tap(submitDraftButton);
       await tester.pumpAndSettle();
 
-      // 9. Verifikasi Read: banner edukatif, status koneksi, data siswa, stepper, checklist berkas, & portal
-      expect(find.text('PPDB Sandbox (Simulasi Mandiri)'), findsOneWidget);
+      // 9. Verifikasi Read: strip info, status koneksi, data siswa, stepper, checklist berkas, & portal
+      expect(
+        find.text('Simulasi Mandiri • Bukan portal resmi'),
+        findsOneWidget,
+      );
       expect(
         find.descendant(
           of: find.byKey(const Key('sandbox_cloud_status_badge')),
@@ -517,17 +525,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text(
-          'Cakupan 15 Kab/Kota Provinsi Lampung • '
-          'Data dapat diperbarui real-time oleh Operator Sekolah',
-        ),
+        find.text('15 Kab/Kota Lampung • Data diperbarui Operator Sekolah'),
         findsOneWidget,
       );
 
-      // Tekan "Chat WA Panitia" -> dialog konfirmasi Mode Pilot UTS muncul
-      final Finder chatWaBtn = find.text('Chat WA Panitia');
-      await tester.ensureVisible(chatWaBtn);
-      await tester.pumpAndSettle();
+      // Tekan "Chat WA" pada Sticky Bottom Action Bar -> dialog konfirmasi Mode Pilot UTS muncul
+      final Finder chatWaBtn = find.byKey(const Key('school_detail_wa_button'));
+      expect(find.text('Chat WA'), findsOneWidget);
       await tester.tap(chatWaBtn);
       await tester.pumpAndSettle();
 

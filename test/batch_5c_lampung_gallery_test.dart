@@ -496,10 +496,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Badge status foto untuk seed Unsplash
+      // Badge status foto untuk seed Unsplash & info NPSN pada tab Ringkasan
       expect(find.byKey(const Key('school_detail_hero_photo')), findsOneWidget);
       expect(find.text('Dokumentasi Visual Awal'), findsOneWidget);
-      expect(find.text('NPSN ${school.npsn}'), findsOneWidget);
+      expect(find.text('NPSN'), findsOneWidget);
+      expect(find.text(school.npsn), findsOneWidget);
 
       // Ketuk hero image -> buka PhotoGalleryViewer pada halaman 1 / 4
       await tester.tap(find.byKey(const Key('school_detail_hero_photo')));
@@ -527,19 +528,24 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      // Scroll ke carousel Dokumentasi Foto & Fasilitas Sekolah dan ketuk kartu ke-2
+      // Beralih ke tab Dokumentasi & Fasilitas lalu ketuk foto galeri ke-2
+      final Finder docTab = find.byKey(const Key('detail_tab_dokumentasi'));
+      await tester.ensureVisible(docTab);
+      await tester.tap(docTab);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('school_detail_gallery_section')),
+        findsOneWidget,
+      );
+
       final Finder galleryCard =
           find.byKey(const Key('school_detail_gallery_item_1'));
       await tester.scrollUntilVisible(
         galleryCard,
-        300,
+        240,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      expect(
-        find.text('Dokumentasi Foto & Fasilitas Sekolah'),
-        findsOneWidget,
-      );
 
       await tester.tap(galleryCard);
       await tester.pumpAndSettle();
@@ -548,13 +554,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Dialog konsultasi WA saat kontakWa kosong menawarkan Situs Resmi, Salin Pesan, & Buka WhatsApp
-      final Finder waButton = find.text('Chat WA Panitia');
-      await tester.scrollUntilVisible(
-        waButton,
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
+      final Finder waButton = find.byKey(const Key('school_detail_wa_button'));
       await tester.tap(waButton);
       await tester.pumpAndSettle();
       expect(find.text('Konsultasi Panitia Sekolah'), findsOneWidget);

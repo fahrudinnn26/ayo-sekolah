@@ -17,6 +17,9 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 - [x] **Fase 2 — Batch 5C: Ekspansi 15 Kabupaten/Kota Provinsi Lampung, Query Hemat Kuota Firestore, serta Dokumentasi Foto Sekolah & Galeri Fasilitas** (Selesai — **Sprint Minggu 5 Tuntas**)
 - [x] **Fase 2 — Batch 6A: Peta Interaktif Radar Zonasi (OpenStreetMap / CartoDB Voyager), Lingkaran Radius 800 m & 1.500 m, Mini-Map Detail, & Navigasi Rute Google Maps** (Selesai)
 - [x] **Fase 2 — Batch 6B: Dashboard Admin / Operator Sekolah (CRUD Sekolah Se-Lampung, Map Coordinate Picker, Upload Foto Gedung & Fasilitas via Cloudinary, & Validasi Draf PPDB Sandbox)** (Selesai — **Sprint Minggu 6 Tuntas**)
+- [x] **Fase 2 — Batch 7 (Sprint Minggu 7): Redesign UI/UX Menyeluruh — Penyederhanaan Teks, Visual Modern Play-Store Grade, Tab Ringkas, & Expandable Cards** (Selesai — **Sprint Minggu 7 Tuntas**)
+
+> **Catatan Progres Fase 2 — Batch 7 (Sprint Minggu 7 Tuntas):** Redesign UI/UX menyeluruh telah diselesaikan dalam 4 commit atomik (#26 s.d. #29) tanpa menghapus satu pun fitur, logika bisnis, proteksi offline, atau peran pengguna: penyempurnaan `AppTheme` (`surfaceBackground: #F6F8FA`, border kartu `#E2E8F0`, bayangan tipis `softCardShadow`/`stickyBarShadow`, tipografi tegas, tema chip/tab/expansion/bottom sheet/dialog konsisten, serta target sentuh `>= 48dp`), *compact location bar* dengan titik status GPS & Cloud + baris pencarian terpadu toggle **Daftar | Peta** + strip filter horizontal Wilayah (15 Kab/Kota) & Jenjang pada `HomeScreen`, `SchoolCard` lebih visual dengan foto gedung `148dp`, gradient halus, alamat singkat + `ZonasiBadge`, dan 1 baris metrik ringkas (`Kuota` & `Passing Grade`) + tombol **Bandingkan**, redesign `SchoolDetailScreen` dengan `SliverAppBar` *hero header* foto gedung, **Strip 3 Metrik Cepat** (`Jarak`, `Passing Grade`, `Total Kuota`), **3 Segmented Tab Ringkas** (*Ringkasan & Peta*, *Kuota Jalur*, *Dokumentasi & Fasilitas*), dan **Sticky Bottom Action Bar** (**Simulasi Daftar**, **Chat WA** aman, **Portal PPDB**), penyederhanaan `CompareAdvisorScreen` (penghapusan kotak instruksi panjang, kartu ringkas **Profil Nilai Siswa** dengan 2 *pill toggle* **Afirmasi** & **Mutasi**, banner **Rekomendasi Terbaik** singkat dengan badge persentase besar, dan **Expandable Cards** `ExpansionTile` untuk rincian 4 jalur PPDB), perapian `TrackingSandboxScreen` (strip info 1–2 baris + **Checklist Berkas** lipat `ExpansionTile` dengan ringkasan `X/4 siap` + bottom padding aman FAB), polish konsistensi visual pada `ProfileScreen` & `AuthScreen`, penyesuaian finder tes lama, serta penambahan suite `test/batch_7_ui_redesign_test.dart`.
 
 > **Catatan Progres Fase 2 — Batch 6B (Sprint Minggu 6 Tuntas):** Seluruh fitur Dashboard Admin / Operator Sekolah telah selesai dalam 4 commit atomik (#22 s.d. #25) tanpa menghapus fitur UTS maupun Batch 5A/5B/5C/6A: perluasan backward-compatible `RegistrationDraftModel` (`catatanOperator` & `validatedBy`), method CRUD sekolah Admin (`saveSchool` dengan auto-ID slug rapi & `deleteSchool`) dan `validateDraftByAdmin` pada `FirestoreService` + sinkronisasi state real-time di `SchoolProvider` (`cachedAllSchools`, `loadAllSchoolsForAdmin`, `saveSchool`, `deleteSchool`) & `SandboxProvider` (`validateDraftByAdmin` berproteksi peran admin), layar pemilih koordinat peta interaktif `MapLocationPickerScreen` (CartoDB Voyager, pin tengah real-time, ketuk/geser, GPS `LocationService`, & `enableNetworkTiles`), widget unggah foto `CloudinaryPhotoPickerWidget` (`image_picker` Galeri/Kamera `imageQuality: 75` & `maxWidth: 1280`, `CloudinaryService` `x4dvinpt`/`ayo_sekolah_upload`, lencana terverifikasi, proteksi offline, & fallback input URL manual), formulir `AdminSchoolFormScreen` (mode Tambah/Edit, 15 Kab/Kota Lampung, Map Picker, passing grade & kuota 4 jalur, wajib `fotoUtama` gedung + otomatis `isPhotoVerified`, & galeri foto fasilitas tersinkronisasi ke `fasilitas`), `AdminDashboardScreen` 2 tab berproteksi `isAdmin` (**Kelola Sekolah** & **Validasi Draf PPDB**), integrasi langsung tombol Panel Admin pada `ProfileScreen`, kotak info `catatanOperator` berikon terverifikasi pada `TrackingSandboxScreen`, serta suite uji `test/batch_6b_admin_test.dart`.
 
@@ -438,6 +441,42 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 
 ---
 
+## Rincian Pekerjaan Fase 2 — Batch 7 (Redesign UI/UX Menyeluruh — Sprint Minggu 7 Selesai)
+
+### 1. Penyempurnaan Design System (`AppTheme`), Beranda Ringkas, & Kartu Sekolah *(Commit #26 — `c45c7d8`)*
+- **`lib/core/constants/app_theme.dart`** *(Dimodifikasi)*
+  - Memperbarui `surfaceBackground` ke `#F6F8FA`, menambahkan `surfaceMuted`, `textHint`, `cardShadowColor`, `softCardShadow`, dan `stickyBarShadow`, memperhalus kartu putih dengan border `#E2E8F0` & bayangan sangat tipis, mempertajam tipografi, serta menyeragamkan gaya tombol, input, chip pill, `expansionTileTheme`, `bottomSheetTheme`, `dialogTheme`, dan `navigationBarTheme` dengan target sentuh minimal `48dp`.
+- **`lib/presentation/screens/home_screen.dart`** *(Dimodifikasi)*
+  - Memadatkan panel lokasi GPS menjadi `_CompactLocationBar` ramping (ikon lokasi, nama lokasi/kabupaten aktif, titik indikator status GPS & Cloud, ketuk ganti lokasi, & tombol ikon refresh GPS `48dp`).
+  - Menyatukan baris pencarian + toggle **Daftar | Peta** (`SegmentedButton`) + strip horizontal filter Wilayah (15 Kab/Kota) & Jenjang secara konsisten di mode Daftar maupun Peta sehingga kartu sekolah tampil jauh lebih tinggi.
+- **`lib/presentation/widgets/school_card.dart`** *(Dimodifikasi)*
+  - Memperbarui tampilan kartu lebih visual: foto gedung `148dp` dengan gradient halus, badge ringkas (`Jenjang`, `Akreditasi`, `Kabupaten`, & `Terverifikasi` bila Cloudinary), tombol bookmark `48dp`, judul sekolah tegas, 1 baris alamat/kecamatan + `ZonasiBadge`, dan 1 baris metrik ringkas (`Kuota` & `Passing Grade`) sejajar tombol kompak **Bandingkan**.
+
+### 2. Redesign Detail Profil Sekolah dengan 3 Tab Ringkas & Sticky Action Bar *(Commit #27 — `b432302`)*
+- **`lib/presentation/screens/school_detail_screen.dart`** *(Dimodifikasi)*
+  - Menggunakan `SliverAppBar` *hero header* foto gedung (`fotoUtama`) dengan tombol kembali, bookmark, komparasi, badge status foto, dan indikator jumlah foto yang membuka `PhotoGalleryViewer`.
+  - Menambahkan **Strip 3 Metrik Cepat** (`Jarak`, `Passing Grade`, `Total Kuota`) dengan angka besar dan label 1–2 kata.
+  - Membagi isi layar ke dalam **3 Segmented Tab Ringkas**: **Ringkasan & Peta** (alamat posko verifikasi, NPSN/Website resmi, mini-map `175dp`, tombol **Perbesar Peta** & **Rute Google Maps**), **Kuota Jalur** (grid 2x2 bersih untuk 4 jalur + *progress bar*), dan **Dokumentasi & Fasilitas** (grid visual 2 kolom galeri foto fasilitas + chip daftar fasilitas).
+  - Memasang **Sticky Bottom Action Bar** berisi tombol utama **Simulasi Daftar** serta tombol sekunder **Chat WA** (tetap memakai dialog konsultasi aman) dan **Portal PPDB**.
+
+### 3. Penyederhanaan Komparasi & Smart Pathway Advisor dengan Expandable Cards *(Commit #28 — `4a63810`)*
+- **`lib/presentation/screens/compare_advisor_screen.dart`** *(Dimodifikasi)*
+  - Menghapus kotak/paragraf penjelasan panjang yang bersifat instruksional dan membiarkan matriks komparasi menonjolkan nilai unggul melalui highlight hijau & ikon cek (`Icons.check_circle_rounded`).
+  - Memadatkan panel **Profil Nilai Siswa** menjadi 1 kartu ringkas berisi input/slider Nilai Rapor dan 2 *pill toggle* kompak (`>= 48dp`) untuk **Afirmasi** (`KIP / PKH`) dan **Mutasi** (`SK Pindah`).
+  - Merombak kartu hasil **Smart Multi-Pathway Advisor** dengan **Banner Rekomendasi Terbaik** singkat ber-badge persentase besar + tombol pintas `Simulasi Jalur <Jalur>`, serta mengubah **Rincian 4 Jalur PPDB** menjadi **Expandable Cards** (`ExpansionTile`) yang default tertutup.
+
+### 4. Polish PPDB Sandbox (Checklist Lipat), Profil, Auth, & Verifikasi Tes Sprint 7 *(Commit #29)*
+- **`lib/presentation/screens/tracking_sandbox_screen.dart`** *(Dimodifikasi)*
+  - Memadatkan banner edukasi menjadi strip info ramping 1–2 baris (`Simulasi Mandiri • Bukan portal resmi`) lengkap dengan `CloudStatusBadge` dan badge `Mode Pantau Admin` (khusus admin).
+  - Merampingkan kartu draf simulasi, mempertahankan stepper 4 tahap, kotak `catatanOperator`, bottom padding aman FAB (`112 + safe area bottom`), dan membungkus **Checklist Berkas** ke dalam `ExpansionTile` lipat dengan badge progres `X/4 siap`.
+- **`lib/presentation/screens/profile_screen.dart` & `lib/presentation/screens/auth_screen.dart`** *(Dimodifikasi)*
+  - Memoles spasi, radius, bayangan halus, teks ringkas, serta meneruskan `enableNetworkTiles` dari `ProfileScreen` ke `SchoolDetailScreen`.
+- **`test/batch_7_ui_redesign_test.dart` & penyesuaian tes lama** *(Baru / Dimodifikasi)*
+  - Menyesuaikan finder pada `test/widget_test.dart`, `test/batch_5b_auth_sandbox_test.dart`, `test/batch_5c_lampung_gallery_test.dart`, dan `test/batch_6a_map_test.dart` tanpa mengurangi cakupan pengujian.
+  - Menambahkan `test/batch_7_ui_redesign_test.dart` yang menguji pergantian 3 tab `SchoolDetailScreen`, *expand/collapse* 4 jalur `CompareAdvisorScreen`, *expand/collapse* + progres `X/4 siap` Checklist Berkas `TrackingSandboxScreen`, target sentuh `>= 48dp`, serta render bebas *RenderFlex overflow* pada viewport sempit `360x800`.
+
+---
+
 ## Daftar File Baru & Termodifikasi
 
 | Tahap | Status | Path File | Deskripsi |
@@ -552,10 +591,20 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 | Fase 2 (6B) | Dimodifikasi | `test/batch_5b_auth_sandbox_test.dart` | Menyesuaikan ekspektasi tombol Panel Admin membuka `AdminDashboardScreen` |
 | Fase 2 (6B) | Baru | `test/batch_6b_admin_test.dart` | Suite unit & widget test lengkap Batch 6B (`enableNetworkTiles: false`) |
 | Fase 2 (6B) | Diperbarui | `PROGRESS.md` | Dokumentasi tuntasnya Fase 2 Batch 6B / Sprint Minggu 6 (Commit #22 s.d. #25) |
+| Fase 2 (7) | Dimodifikasi | `lib/core/constants/app_theme.dart` | Penyempurnaan design system (`#F6F8FA`, border `#E2E8F0`, bayangan tipis, tipografi & chip modern) |
+| Fase 2 (7) | Dimodifikasi | `lib/presentation/screens/home_screen.dart` | *Compact location bar* (dot GPS & Cloud) + pencarian, toggle Daftar \| Peta, & strip filter terpadu |
+| Fase 2 (7) | Dimodifikasi | `lib/presentation/widgets/school_card.dart` | Kartu sekolah lebih visual dengan foto `148dp`, gradient halus, & 1 baris metrik ringkas + Bandingkan |
+| Fase 2 (7) | Dimodifikasi | `lib/presentation/screens/school_detail_screen.dart` | Hero `SliverAppBar`, strip 3 metrik cepat, 3 tab ringkas, & *sticky bottom action bar* |
+| Fase 2 (7) | Dimodifikasi | `lib/presentation/screens/compare_advisor_screen.dart` | Matriks tanpa teks instruksi panjang, 2 *pill toggle* ringkas, & 4 jalur *expandable cards* |
+| Fase 2 (7) | Dimodifikasi | `lib/presentation/screens/tracking_sandbox_screen.dart` | Strip info ramping 1–2 baris & **Checklist Berkas** lipat (`ExpansionTile`, badge `X/4 siap`) |
+| Fase 2 (7) | Dimodifikasi | `lib/presentation/screens/profile_screen.dart` & `auth_screen.dart` | Polish jarak, teks ringkas, & konsistensi visual sesuai `AppTheme` terbaru |
+| Fase 2 (7) | Dimodifikasi | `test/widget_test.dart`, `batch_5b_*`, `batch_5c_*`, `batch_6a_*` | Penyesuaian finder tes lama mengikuti redesign UI tanpa mengurangi cakupan uji |
+| Fase 2 (7) | Baru | `test/batch_7_ui_redesign_test.dart` | Suite uji redesign Sprint 7 (3 tab detail, expand/collapse advisor & sandbox, bebas overflow `360dp`) |
+| Fase 2 (7) | Diperbarui | `PROGRESS.md` | Dokumentasi tuntasnya Fase 2 Batch 7 / Sprint Minggu 7 (Commit #26 s.d. #29) |
 
 ---
 
 ## Verifikasi
 
 - Analisis statis dijalankan dengan `flutter analyze` untuk memastikan 0 error dan 0 warning pada seluruh file proyek.
-- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh alur aplikasi UTS, layanan Fase 2 Batch 5A, autentikasi & isolasi Sandbox Batch 5B, ekspansi 15 Kab/Kota & galeri foto Batch 5C, peta interaktif radar zonasi Batch 6A, serta Dashboard Admin / Operator Sekolah & validasi draf Batch 6B lulus 100%.
+- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh alur aplikasi UTS, layanan Fase 2 Batch 5A, autentikasi & isolasi Sandbox Batch 5B, ekspansi 15 Kab/Kota & galeri foto Batch 5C, peta interaktif radar zonasi Batch 6A, Dashboard Admin / Operator Sekolah & validasi draf Batch 6B, serta redesign UI/UX Sprint Minggu 7 lulus 100%.

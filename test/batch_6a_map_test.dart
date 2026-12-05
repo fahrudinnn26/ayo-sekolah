@@ -559,7 +559,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Lokasi & Peta Sekolah'), findsOneWidget);
+      expect(find.text('Ringkasan & Peta'), findsOneWidget);
+      expect(
+        find.byKey(const Key('school_detail_location_map_card')),
+        findsOneWidget,
+      );
       expect(find.text('Alamat Posko Verifikasi'), findsOneWidget);
       expect(find.byKey(const Key('school_detail_mini_map')), findsOneWidget);
       expect(
@@ -568,7 +572,7 @@ void main() {
       );
       expect(find.byType(TileLayer), findsNothing);
       expect(find.text('Perbesar Peta'), findsOneWidget);
-      expect(find.text('Arahkan via Google Maps'), findsOneWidget);
+      expect(find.text('Rute Google Maps'), findsOneWidget);
 
       // Online -> ketuk "Arahkan via Google Maps" memanggil launcher service
       await tester.tap(directionsButton);

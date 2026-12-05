@@ -76,6 +76,7 @@ class ProfileScreen extends StatelessWidget {
         builder: (BuildContext routeContext) => SchoolDetailScreen(
           school: school,
           onStartSandboxSimulation: onStartSandboxSimulation,
+          enableNetworkTiles: enableNetworkTiles,
         ),
       ),
     );
@@ -184,7 +185,7 @@ class ProfileScreen extends StatelessWidget {
           children: <Widget>[
             Text('Profil & Bookmark'),
             Text(
-              'Akun Pengguna & Sekolah Impian',
+              'Akun & Sekolah Impian',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
@@ -195,23 +196,23 @@ class ProfileScreen extends StatelessWidget {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
         children: <Widget>[
           // 1. Kartu Identitas Pengguna
           Card(
             margin: EdgeInsets.zero,
             child: Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(16),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
                   CircleAvatar(
-                    radius: 30,
+                    radius: 28,
                     backgroundColor: roleStyle.avatarBackground,
                     child: Text(
                       user.initials,
                       style: const TextStyle(
-                        fontSize: 22,
+                        fontSize: 20,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
@@ -261,12 +262,16 @@ class ProfileScreen extends StatelessWidget {
                                 color: roleStyle.foreground,
                               ),
                               const SizedBox(width: 5),
-                              Text(
-                                user.roleLabel,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: roleStyle.foreground,
+                              Flexible(
+                                child: Text(
+                                  user.roleLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: roleStyle.foreground,
+                                  ),
                                 ),
                               ),
                             ],
@@ -317,12 +322,9 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Masuk atau daftar akun Orang Tua / Calon Siswa untuk '
-                    'menyimpan daftar Sekolah Impian dan draf simulasi PPDB '
-                    'Sandbox tersinkronisasi di Cloud.',
+                    'Simpan Sekolah Impian dan draf PPDB Sandbox langsung ke Cloud.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: AppTheme.textPrimary,
-                      height: 1.45,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -409,8 +411,15 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           minimumSize: const Size.fromHeight(48),
                         ),
-                        icon: const Icon(Icons.dashboard_customize_outlined),
-                        label: const Text('Kelola Sekolah & Validasi Draf'),
+                        icon: const Icon(
+                          Icons.dashboard_customize_outlined,
+                          size: 19,
+                        ),
+                        label: const Text(
+                          'Kelola Sekolah & Validasi Draf',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                   ],
@@ -482,8 +491,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Masuk atau daftar akun agar sekolah favorit Anda '
-                      'tersimpan di sini.',
+                      'Masuk untuk menyimpan sekolah favorit.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall,
                     ),
@@ -513,8 +521,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Tekan ikon bookmark pada kartu sekolah di Beranda atau '
-                      'halaman Detail Sekolah untuk menyimpannya di sini.',
+                      'Ketuk ikon bookmark di Beranda atau Detail Sekolah.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall,
                     ),
@@ -540,6 +547,7 @@ class ProfileScreen extends StatelessWidget {
 
                 return Card(
                   key: Key('profile_bookmark_card_${school.idSchool}'),
+                  margin: const EdgeInsets.only(bottom: 8),
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
                     onTap: () => _openSchoolDetail(context, school),
@@ -633,7 +641,7 @@ class ProfileScreen extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    'Radar zonasi Haversine, komparasi sekolah, Smart Pathway Advisor, & PPDB Sandbox.',
+                    'Radar zonasi, komparasi, Smart Advisor, & Sandbox.',
                   ),
                 ),
               ],

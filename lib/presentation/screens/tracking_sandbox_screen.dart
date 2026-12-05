@@ -402,10 +402,10 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
     final List<RegistrationDraftModel> drafts = sandboxProvider.drafts;
 
     final String appBarSubtitle = isGuest
-        ? 'Masuk akun untuk simulasi & simpan Cloud'
+        ? 'Masuk akun untuk simulasi Cloud'
         : (isAdmin
-            ? 'Mode Pantau Admin • ${drafts.length} draf pendaftar'
-            : 'Simulasi Mandiri & Kesiapan Berkas • ${drafts.length} draf');
+            ? 'Mode Admin • ${drafts.length} draf'
+            : '${drafts.length} draf tersimpan');
 
     return Scaffold(
       appBar: AppBar(
@@ -564,102 +564,79 @@ class _SandboxEducationalBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-
     return Container(
-      padding: const EdgeInsets.all(14),
+      key: const Key('sandbox_info_strip'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: AppTheme.statusInfoBackground,
-        borderRadius: BorderRadius.circular(14),
+        color: AppTheme.statusInfoBackground.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(
-          color: AppTheme.statusInfo.withValues(alpha: 0.35),
+          color: AppTheme.statusInfo.withValues(alpha: 0.25),
         ),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.8),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(
-              Icons.science_outlined,
-              size: 22,
-              color: AppTheme.statusInfo,
-            ),
+          const Icon(
+            Icons.science_outlined,
+            size: 17,
+            color: AppTheme.statusInfo,
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: <Widget>[
-                    Text(
-                      'PPDB Sandbox (Simulasi Mandiri)',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.primaryDark,
-                      ),
-                    ),
-                    CloudStatusBadge(
-                      key: const Key('sandbox_cloud_status_badge'),
-                      isCloudConnected: isCloudConnected,
-                      projectId: projectId,
-                    ),
-                    if (isAdminMode)
-                      Container(
-                        key: const Key('sandbox_admin_mode_badge'),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.statusWaspadaBackground,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color:
-                                AppTheme.statusWaspada.withValues(alpha: 0.4),
-                          ),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Icon(
-                              Icons.admin_panel_settings_rounded,
-                              size: 13,
-                              color: AppTheme.statusWaspada,
-                            ),
-                            SizedBox(width: 4),
-                            Text(
-                              'Mode Pantau Admin',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.statusWaspada,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Halaman ini digunakan untuk latihan pengisian data dan cek '
-                  'kesiapan berkas secara mandiri, BUKAN portal pendaftaran '
-                  'resmi pemerintah. Gunakan tombol "Buka Portal Resmi PPDB" '
-                  'untuk mendaftar pada situs resmi dinas pendidikan.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppTheme.textPrimary,
-                    height: 1.45,
+                const Text(
+                  'Simulasi Mandiri • Bukan portal resmi',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.primaryDark,
+                    height: 1.25,
                   ),
                 ),
+                CloudStatusBadge(
+                  key: const Key('sandbox_cloud_status_badge'),
+                  isCloudConnected: isCloudConnected,
+                  projectId: projectId,
+                ),
+                if (isAdminMode)
+                  Container(
+                    key: const Key('sandbox_admin_mode_badge'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.statusWaspadaBackground,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: AppTheme.statusWaspada.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(
+                          Icons.admin_panel_settings_rounded,
+                          size: 12,
+                          color: AppTheme.statusWaspada,
+                        ),
+                        SizedBox(width: 4),
+                        Text(
+                          'Mode Pantau Admin',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.statusWaspada,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),
@@ -749,43 +726,47 @@ class _DraftSandboxCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             // Header: Nama Siswa, NISN, & Badge Jalur
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
                     color: jalurColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(11),
                   ),
+                  alignment: Alignment.center,
                   child: Icon(
                     Icons.person_outline_rounded,
                     color: jalurColor,
-                    size: 22,
+                    size: 20,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
                         draft.namaSiswa,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 2),
                       Text(
                         'NISN: ${draft.nisn}',
                         style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 12,
                           color: AppTheme.textSecondary,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -794,8 +775,8 @@ class _DraftSandboxCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
+                    horizontal: 9,
+                    vertical: 4,
                   ),
                   decoration: BoxDecoration(
                     color: jalurColor.withValues(alpha: 0.12),
@@ -807,7 +788,7 @@ class _DraftSandboxCard extends StatelessWidget {
                   child: Text(
                     'Jalur ${draft.jalurPilihan}',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                       color: jalurColor,
                     ),
@@ -815,14 +796,14 @@ class _DraftSandboxCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
 
-            // Informasi Sekolah Tujuan, Jarak, & Nilai Rapor
+            // Strip Ringkas Sekolah Tujuan, Jarak, & Nilai Rapor
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
               decoration: BoxDecoration(
                 color: AppTheme.surfaceBackground,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                 border: Border.all(color: AppTheme.dividerColor),
               ),
               child: Column(
@@ -832,31 +813,37 @@ class _DraftSandboxCard extends StatelessWidget {
                     children: <Widget>[
                       const Icon(
                         Icons.school_rounded,
-                        size: 18,
+                        size: 16,
                         color: AppTheme.primaryBlue,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 7),
                       Expanded(
                         child: Text(
                           draft.namaSekolah,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                      if (school != null)
+                      if (school != null) ...<Widget>[
+                        const SizedBox(width: 6),
                         Text(
                           school!.jenjang,
-                          style: theme.textTheme.labelMedium?.copyWith(
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
                             color: AppTheme.primaryBlue,
                           ),
                         ),
+                      ],
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                    spacing: 6,
+                    runSpacing: 6,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
                       ZonasiBadge(
@@ -865,46 +852,36 @@ class _DraftSandboxCard extends StatelessWidget {
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
+                          horizontal: 8,
+                          vertical: 4,
                         ),
                         decoration: BoxDecoration(
                           color: AppTheme.surfaceCard,
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(color: AppTheme.dividerColor),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            const Icon(
-                              Icons.grade_outlined,
-                              size: 14,
-                              color: AppTheme.tertiaryAccent,
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              'Nilai Rapor: ${draft.rataRataRapor.toStringAsFixed(1)}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.textPrimary,
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          'Rapor ${draft.rataRataRapor.toStringAsFixed(1)}',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        _formatDateTime(draft.createdAt),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: AppTheme.textHint,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Dibuat pada ${_formatDateTime(draft.createdAt)}',
-                    style: theme.textTheme.labelSmall,
-                  ),
                   if (showOwnerInfo) ...<Widget>[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 5),
                     Text(
                       draft.userId != null && draft.userId!.isNotEmpty
-                          ? 'Akun pendaftar: ${draft.userId}'
+                          ? 'Akun: ${draft.userId}'
                           : 'Draf lama (tanpa ID akun)',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -917,7 +894,7 @@ class _DraftSandboxCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
 
             // Progress Stepper 4 Tahap Interaktif
             SandboxStepperWidget(
@@ -926,7 +903,7 @@ class _DraftSandboxCard extends StatelessWidget {
               onStatusChanged: onStatusChanged,
             ),
             if (draft.hasCatatanOperator) ...<Widget>[
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               _OperatorNoteInfoBox(
                 key: Key('sandbox_operator_note_${draft.idRegistrasi}'),
                 catatan: draft.catatanOperator!.trim(),
@@ -935,71 +912,83 @@ class _DraftSandboxCard extends StatelessWidget {
                     draft.statusSeleksi == PpdbConstants.statusTerkirimSimulasi,
               ),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
 
-            // Checklist Kesiapan Berkas Dinamis Sesuai Jalur
-            Material(
-              color: AppTheme.surfaceCard,
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: BorderSide(
+            // Checklist Kesiapan Berkas Lipat (ExpansionTile)
+            Container(
+              decoration: BoxDecoration(
+                color: AppTheme.surfaceBackground,
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                border: Border.all(
                   color: allDocsChecked
                       ? AppTheme.statusAman.withValues(alpha: 0.45)
                       : AppTheme.dividerColor,
                 ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
-                    child: Row(
-                      children: <Widget>[
-                        Icon(
-                          allDocsChecked
-                              ? Icons.check_circle_rounded
-                              : Icons.checklist_rtl_rounded,
-                          size: 18,
+              clipBehavior: Clip.antiAlias,
+              child: ExpansionTile(
+                key: Key('sandbox_checklist_tile_${draft.idRegistrasi}'),
+                initiallyExpanded: false,
+                maintainState: false,
+                minTileHeight: AppTheme.minTouchTargetSize,
+                tilePadding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
+                childrenPadding: const EdgeInsets.only(bottom: 4),
+                shape: const Border(),
+                collapsedShape: const Border(),
+                backgroundColor: AppTheme.surfaceCard,
+                collapsedBackgroundColor: AppTheme.surfaceBackground,
+                iconColor: AppTheme.textSecondary,
+                collapsedIconColor: AppTheme.textSecondary,
+                title: Row(
+                  children: <Widget>[
+                    Icon(
+                      allDocsChecked
+                          ? Icons.check_circle_rounded
+                          : Icons.checklist_rtl_rounded,
+                      size: 18,
+                      color: allDocsChecked
+                          ? AppTheme.statusAman
+                          : AppTheme.primaryBlue,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Checklist Berkas',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      key: Key('sandbox_checklist_badge_${draft.idRegistrasi}'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: allDocsChecked
+                            ? AppTheme.statusAmanBackground
+                            : AppTheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '$checkedCount/${requiredDocs.length} siap',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
                           color: allDocsChecked
                               ? AppTheme.statusAman
-                              : AppTheme.primaryBlue,
+                              : AppTheme.primaryDark,
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Checklist Berkas Jalur ${draft.jalurPilihan}',
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: allDocsChecked
-                                ? AppTheme.statusAmanBackground
-                                : AppTheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            '$checkedCount/${requiredDocs.length} siap',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: allDocsChecked
-                                  ? AppTheme.statusAman
-                                  : AppTheme.primaryDark,
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                  const Divider(),
+                  ],
+                ),
+                children: <Widget>[
+                  const Divider(height: 1),
                   ...requiredDocs.asMap().entries.map(
                     (MapEntry<int, String> entry) {
                       final int index = entry.key;
@@ -1007,6 +996,9 @@ class _DraftSandboxCard extends StatelessWidget {
                       final bool isChecked = checkedDocIndices.contains(index);
 
                       return CheckboxListTile(
+                        key: Key(
+                          'sandbox_checklist_item_${draft.idRegistrasi}_$index',
+                        ),
                         dense: true,
                         controlAffinity: ListTileControlAffinity.leading,
                         activeColor: AppTheme.secondaryGreen,
@@ -1047,11 +1039,11 @@ class _DraftSandboxCard extends StatelessWidget {
                         AppTheme.minTouchTargetSize,
                       ),
                     ),
-                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    icon: const Icon(Icons.edit_outlined, size: 17),
                     label: const Text('Edit'),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: onDelete,
@@ -1063,7 +1055,7 @@ class _DraftSandboxCard extends StatelessWidget {
                         AppTheme.minTouchTargetSize,
                       ),
                     ),
-                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 17),
                     label: const Text('Hapus'),
                   ),
                 ),
@@ -1086,7 +1078,7 @@ class _DraftSandboxCard extends StatelessWidget {
                         color: Colors.white,
                       ),
                     )
-                  : const Icon(Icons.open_in_new_rounded, size: 18),
+                  : const Icon(Icons.open_in_new_rounded, size: 17),
               label: const Text('Buka Portal Resmi PPDB'),
             ),
           ],
@@ -1294,13 +1286,7 @@ class _SandboxDraftFormSheetState extends State<_SandboxDraftFormSheet> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Isi data latihan calon siswa untuk menghitung jarak zonasi '
-                'otomatis dan memantau kesiapan berkas.',
-                style: theme.textTheme.bodySmall,
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
 
               // 1. Pilihan Sekolah Tujuan
               DropdownButtonFormField<String>(
@@ -1730,13 +1716,10 @@ class _GuestSandboxInfoCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Simulasi pendaftaran mandiri, checklist kesiapan berkas, dan '
-              'penyimpanan draf ke Cloud memerlukan akun Orang Tua / Wali atau '
-              'Calon Siswa agar data Anda tersimpan aman dan terpisah per akun.',
+              'Masuk dengan akun Orang Tua atau Calon Siswa untuk menyimpan '
+              'draf simulasi dan checklist berkas di Cloud.',
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
+              style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 20),
             SizedBox(
@@ -1818,15 +1801,10 @@ class _EmptyDraftsView extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               isAdminMode
-                  ? 'Belum ada draf simulasi pendaftaran dari Orang Tua atau '
-                      'Calon Siswa pada koleksi Cloud saat ini.'
-                  : 'Mulai buat draf simulasi pendaftaran untuk menghitung jarak '
-                      'zonasi otomatis, memeriksa daftar berkas wajib per jalur, dan '
-                      'melacak progres kesiapan 4 tahap sebelum mendaftar resmi.',
+                  ? 'Belum ada draf pendaftar yang tersimpan.'
+                  : 'Buat draf pertama untuk simulasi jarak & kesiapan berkas.',
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
+              style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 18),
             Wrap(
