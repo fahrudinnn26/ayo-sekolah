@@ -6,6 +6,7 @@ import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/data/services/external_launcher_service.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/tracking_sandbox_screen.dart';
+import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -250,11 +251,24 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
     final String formattedDistance =
         HaversineCalculator.formatJarak(distanceMeters);
     final bool isCompared = schoolProvider.isSchoolCompared(school.idSchool);
+    final bool isBookmarked = watchIsSchoolBookmarked(context, school.idSchool);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Detail Profil Sekolah'),
         actions: <Widget>[
+          IconButton(
+            key: const Key('school_detail_bookmark_button'),
+            onPressed: () => handleToggleSchoolBookmark(context, school),
+            tooltip: isBookmarked
+                ? 'Hapus dari bookmark'
+                : 'Simpan ke Sekolah Impian',
+            icon: Icon(
+              isBookmarked
+                  ? Icons.bookmark_rounded
+                  : Icons.bookmark_border_rounded,
+            ),
+          ),
           IconButton(
             onPressed: () => _handleToggleCompare(schoolProvider),
             tooltip: isCompared

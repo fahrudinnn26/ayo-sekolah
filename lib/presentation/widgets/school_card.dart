@@ -1,6 +1,7 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
+import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -80,6 +81,7 @@ class SchoolCard extends StatelessWidget {
     final bool isCompareFull = context.select<SchoolProvider, bool>(
       (SchoolProvider provider) => provider.isCompareFull,
     );
+    final bool isBookmarked = watchIsSchoolBookmarked(context, school.idSchool);
 
     final Color jenjangBg = _jenjangBackgroundColor(school.jenjang);
     final Color jenjangFg = _jenjangForegroundColor(school.jenjang);
@@ -100,32 +102,59 @@ class SchoolCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              // Baris badge jenjang, status, dan akreditasi
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
+              // Baris badge jenjang, status, akreditasi & tombol bookmark
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  _MetaPill(
-                    label: school.jenjang,
-                    backgroundColor: jenjangBg,
-                    foregroundColor: jenjangFg,
-                    fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: <Widget>[
+                          _MetaPill(
+                            label: school.jenjang,
+                            backgroundColor: jenjangBg,
+                            foregroundColor: jenjangFg,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          _MetaPill(
+                            label: school.status,
+                            backgroundColor: AppTheme.surfaceBackground,
+                            foregroundColor: AppTheme.textSecondary,
+                            borderColor: AppTheme.dividerColor,
+                          ),
+                          _MetaPill(
+                            label: 'Akreditasi ${school.akreditasi}',
+                            icon: Icons.verified_outlined,
+                            backgroundColor: AppTheme.statusInfoBackground,
+                            foregroundColor: AppTheme.statusInfo,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  _MetaPill(
-                    label: school.status,
-                    backgroundColor: AppTheme.surfaceBackground,
-                    foregroundColor: AppTheme.textSecondary,
-                    borderColor: AppTheme.dividerColor,
-                  ),
-                  _MetaPill(
-                    label: 'Akreditasi ${school.akreditasi}',
-                    icon: Icons.verified_outlined,
-                    backgroundColor: AppTheme.statusInfoBackground,
-                    foregroundColor: AppTheme.statusInfo,
+                  IconButton(
+                    key: Key('school_card_bookmark_${school.idSchool}'),
+                    onPressed: () => handleToggleSchoolBookmark(context, school),
+                    tooltip: isBookmarked
+                        ? 'Hapus dari bookmark'
+                        : 'Simpan ke Sekolah Impian',
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(
+                      isBookmarked
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      color: isBookmarked
+                          ? AppTheme.primaryBlue
+                          : AppTheme.textSecondary,
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 6),
 
               // Nama sekolah
               Text(

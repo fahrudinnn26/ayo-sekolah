@@ -1,20 +1,23 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
+import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/compare_advisor_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/home_screen.dart';
+import 'package:ayo_sekolah/presentation/screens/profile_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/tracking_sandbox_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Shell navigasi utama aplikasi Ayo Sekolah menggunakan Material 3
-/// `NavigationBar` dengan 3 tab utama:
+/// `NavigationBar` dengan 4 tab utama:
 /// 1. Beranda (`HomeScreen`)
 /// 2. Komparasi & Smart Advisor (`CompareAdvisorScreen`)
 /// 3. PPDB Sandbox (`TrackingSandboxScreen`)
+/// 4. Profil & Bookmark (`ProfileScreen`)
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
 
@@ -82,6 +85,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final int draftCount = context.select<SandboxProvider, int>(
       (SandboxProvider provider) => provider.totalDrafts,
     );
+    final int bookmarkCount = context.select<AuthProvider, int>(
+      (AuthProvider provider) => provider.isGuest
+          ? 0
+          : (provider.currentUser?.bookmarks.length ?? 0),
+    );
 
     final List<Widget> pages = <Widget>[
       HomeScreen(
@@ -96,6 +104,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       TrackingSandboxScreen(
         key: _sandboxScreenKey,
         onBackToHome: () => _selectTab(_homeTabIndex),
+      ),
+      ProfileScreen(
+        onBackToHome: () => _selectTab(_homeTabIndex),
+        onStartSandboxSimulation: (SchoolModel school) =>
+            _handleStartSandboxSimulation(school),
       ),
     ];
 
@@ -153,6 +166,21 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               child: const Icon(Icons.assignment_rounded),
             ),
             label: 'PPDB Sandbox',
+          ),
+          NavigationDestination(
+            icon: Badge.count(
+              isLabelVisible: bookmarkCount > 0,
+              count: bookmarkCount,
+              backgroundColor: AppTheme.secondaryGreen,
+              child: const Icon(Icons.person_outline_rounded),
+            ),
+            selectedIcon: Badge.count(
+              isLabelVisible: bookmarkCount > 0,
+              count: bookmarkCount,
+              backgroundColor: AppTheme.secondaryGreen,
+              child: const Icon(Icons.person_rounded),
+            ),
+            label: 'Profil',
           ),
         ],
       ),
