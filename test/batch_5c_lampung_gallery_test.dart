@@ -462,7 +462,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Radar Zonasi • Provinsi Lampung'), findsOneWidget);
+      expect(find.text('Sekolah Terdekat • Provinsi Lampung'), findsOneWidget);
       expect(find.text('24 sekolah ditemukan'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('home_region_filter_button')));
@@ -481,7 +481,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Radar Zonasi • Kabupaten Lampung Utara'),
+        find.text('Sekolah Terdekat • Kabupaten Lampung Utara'),
         findsOneWidget,
       );
       expect(find.text('1 sekolah ditemukan'), findsOneWidget);
@@ -490,7 +490,7 @@ void main() {
       // Reset cepat wilayah lewat tombol close pada chip wilayah
       await tester.tap(find.byKey(const Key('home_region_filter_clear')));
       await tester.pumpAndSettle();
-      expect(find.text('Radar Zonasi • Provinsi Lampung'), findsOneWidget);
+      expect(find.text('Sekolah Terdekat • Provinsi Lampung'), findsOneWidget);
       expect(find.text('24 sekolah ditemukan'), findsOneWidget);
     });
 
@@ -522,7 +522,7 @@ void main() {
           PhotoGalleryViewer.buildSchoolGallery(school).length;
       expect(expectedCount, greaterThanOrEqualTo(2));
       expect(find.byKey(const Key('school_detail_hero_photo')), findsOneWidget);
-      expect(find.text('Foto Cloudinary Terverifikasi'), findsOneWidget);
+      expect(find.text('Foto Asli Sekolah'), findsOneWidget);
       expect(find.text('NPSN'), findsOneWidget);
       expect(find.text(school.npsn), findsOneWidget);
 
@@ -581,7 +581,7 @@ void main() {
       final Finder waButton = find.byKey(const Key('school_detail_wa_button'));
       await tester.tap(waButton);
       await tester.pumpAndSettle();
-      expect(find.text('Konsultasi Panitia Sekolah'), findsOneWidget);
+      expect(find.text('Hubungi Pihak Sekolah'), findsOneWidget);
       expect(find.byKey(const Key('wa_pilot_portal_button')), findsOneWidget);
       expect(find.byKey(const Key('wa_pilot_copy_button')), findsOneWidget);
       expect(find.byKey(const Key('wa_pilot_open_button')), findsOneWidget);
@@ -613,7 +613,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Foto Cloudinary Terverifikasi'), findsOneWidget);
+      expect(find.text('Foto Asli Sekolah'), findsOneWidget);
     });
   });
 }

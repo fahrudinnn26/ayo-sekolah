@@ -604,7 +604,7 @@ void main() {
         find.byKey(const Key('school_detail_location_map_card')),
         findsOneWidget,
       );
-      expect(find.text('Alamat Posko Verifikasi'), findsOneWidget);
+      expect(find.text('Alamat Sekolah / Posko'), findsOneWidget);
       expect(find.byKey(const Key('school_detail_mini_map')), findsOneWidget);
       expect(
         tester.getSize(find.byKey(const Key('school_detail_mini_map'))).height,

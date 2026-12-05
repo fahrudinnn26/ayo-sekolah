@@ -4,8 +4,10 @@ import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/logic/providers/settings_provider.dart';
+import 'package:ayo_sekolah/presentation/screens/developer_about_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/onboarding_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/app_logo_widget.dart';
+import 'package:ayo_sekolah/presentation/widgets/app_page_route.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:ayo_sekolah/presentation/widgets/premium_icon_badge.dart';
 import 'package:ayo_sekolah/presentation/widgets/profile_photo_helper.dart';
@@ -98,7 +100,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       widget.onOpenDeveloperAbout!();
       return;
     }
-    _showSnackBar('Halaman Tentang Pengembang segera dibuka.');
+    Navigator.of(context).push(
+      AppPageRoute<void>(
+        builder: (BuildContext _) => const DeveloperAboutScreen(),
+      ),
+    );
   }
 
   bool _hasConnectivityProvider(BuildContext context) {
@@ -837,10 +843,13 @@ class _SettingsGroupCard extends StatelessWidget {
         boxShadow: AppTheme.adaptiveCardShadow(context),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
       ),
     );
   }

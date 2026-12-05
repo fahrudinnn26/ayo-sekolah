@@ -350,7 +350,7 @@ void main() {
         // AuthScreen & OfflineBanner tampil saat belum login & offline
         expect(find.byKey(const Key('auth_screen')), findsOneWidget);
         expect(
-          find.text('Direktori & Simulasi PPDB Provinsi Lampung'),
+          find.text('Cari Sekolah & Cek Peluang PPDB Lampung'),
           findsOneWidget,
         );
         expect(find.byKey(const Key('offline_banner')), findsOneWidget);
@@ -387,7 +387,7 @@ void main() {
           find.byKey(const Key('auth_access_code_field')),
           findsOneWidget,
         );
-        expect(find.text('Kode demo operator: OPERATOR2026'), findsOneWidget);
+        expect(find.text('Kode akses operator: OPERATOR2026'), findsOneWidget);
 
         // Pulihkan koneksi & daftar sebagai Admin dengan kode OPERATOR2026
         connectivity.setOnline(true);
@@ -418,7 +418,12 @@ void main() {
         expect(find.byType(NavigationBar), findsOneWidget);
 
         // Cek tab PPDB Sandbox menampilkan badge "Mode Pantau Admin"
-        await tester.tap(find.text('PPDB Sandbox'));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text('Simulasi'),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(
           find.byKey(const Key('sandbox_admin_mode_badge')),
@@ -494,7 +499,12 @@ void main() {
         expect(find.byKey(const Key('profile_guest_cta_card')), findsOneWidget);
 
         // Buka tab PPDB Sandbox -> cek info ramah Tamu & FAB tidak tampil
-        await tester.tap(find.text('PPDB Sandbox'));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text('Simulasi'),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(
           find.byKey(const Key('sandbox_guest_info_view')),
@@ -580,14 +590,29 @@ void main() {
         await tester.tap(find.text('Profil'));
         await tester.pumpAndSettle();
         expect(find.text('Dewi Anggraini'), findsOneWidget);
-        expect(
-          find.text('Versi 2.1.0 (Rilis Final UAS • Provinsi Lampung)'),
-          findsOneWidget,
-        );
         final Finder savedCard = find.byKey(
           Key('profile_bookmark_card_${firstSample.idSchool}'),
         );
         expect(savedCard, findsOneWidget);
+        final Finder versionScrollable = find.descendant(
+          of: find.byKey(const Key('profile_screen')),
+          matching: find.byType(Scrollable),
+        );
+        await tester.scrollUntilVisible(
+          find.text('Ayo Sekolah v2.2.0 • Provinsi Lampung'),
+          180,
+          scrollable: versionScrollable.first,
+        );
+        expect(
+          find.text('Ayo Sekolah v2.2.0 • Provinsi Lampung'),
+          findsOneWidget,
+        );
+        await tester.scrollUntilVisible(
+          savedCard,
+          -180,
+          scrollable: versionScrollable.first,
+        );
+        await tester.pumpAndSettle();
 
         await tester.tap(savedCard);
         await tester.pumpAndSettle();
@@ -600,7 +625,12 @@ void main() {
         await tester.pumpAndSettle();
 
         // Simulasikan offline -> aksi Sandbox (FAB & Hapus) memicu showOfflineWarning
-        await tester.tap(find.text('PPDB Sandbox'));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text('Simulasi'),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(find.text('Nadia Putri'), findsOneWidget);
 

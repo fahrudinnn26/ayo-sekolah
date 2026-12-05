@@ -91,8 +91,8 @@ class ZonasiBadge extends StatelessWidget {
       label: 'Jarak $jarakText, kategori ${status.label}',
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: compact ? 8 : 10,
-          vertical: compact ? 4 : 6,
+          horizontal: compact ? 7 : 10,
+          vertical: compact ? 3.5 : 6,
         ),
         decoration: BoxDecoration(
           color: background,
@@ -106,17 +106,17 @@ class ZonasiBadge extends StatelessWidget {
           children: <Widget>[
             Icon(
               icon,
-              size: compact ? 14 : 16,
+              size: compact ? 13 : 16,
               color: foreground,
             ),
-            const SizedBox(width: 6),
+            SizedBox(width: compact ? 4 : 6),
             Flexible(
               child: Text(
                 labelText,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: compact ? 12 : 13,
+                  fontSize: compact ? 11.5 : 13,
                   fontWeight: FontWeight.w600,
                   color: foreground,
                   height: 1.2,

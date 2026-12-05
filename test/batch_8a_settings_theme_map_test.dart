@@ -231,7 +231,7 @@ void main() {
       );
       expect(find.text('Tampilan & Peta'), findsOneWidget);
       expect(find.byKey(const Key('settings_section_account')), findsOneWidget);
-      expect(find.text('Akun & Keamanan'), findsOneWidget);
+      expect(find.text('Akun'), findsOneWidget);
 
       // Ubah tema ke Gelap -> Theme brightness langsung berubah real-time
       await tester.tap(find.byKey(const Key('settings_theme_dark')));
@@ -338,7 +338,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('settings_section_storage')), findsOneWidget);
-      expect(find.text('Penyimpanan & Data'), findsOneWidget);
+      expect(find.text('Penyimpanan'), findsOneWidget);
       expect(find.byKey(const Key('settings_section_info')), findsOneWidget);
       expect(find.text('Bantuan & Informasi'), findsOneWidget);
       expect(find.text(kSettingsAppVersionLabel), findsOneWidget);
@@ -360,7 +360,7 @@ void main() {
       expect(find.byKey(const Key('settings_faq_item_0')), findsOneWidget);
       await tester.tap(find.byKey(const Key('settings_faq_item_0')));
       await tester.pumpAndSettle();
-      expect(find.textContaining('rumus Haversine'), findsOneWidget);
+      expect(find.textContaining('Sangat Dekat'), findsOneWidget);
       Navigator.of(tester.element(find.byKey(const Key('settings_faq_sheet'))))
           .pop();
       await tester.pumpAndSettle();

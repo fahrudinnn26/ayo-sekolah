@@ -1637,7 +1637,13 @@ class _AdvisorRecommendationCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                ZonasiBadge(jarakMeter: result.jarakMeter, compact: true),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 175),
+                  child: ZonasiBadge(
+                    jarakMeter: result.jarakMeter,
+                    compact: true,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 12),

@@ -179,11 +179,21 @@ void main() {
         expect(find.text('Cek Ulang'), findsOneWidget);
 
         // Tetap tampil saat pindah ke tab Komparasi, PPDB Sandbox, & Profil
-        await tester.tap(find.text('Komparasi'));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text('Bandingkan'),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('offline_banner')), findsOneWidget);
 
-        await tester.tap(find.text('PPDB Sandbox'));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text('Simulasi'),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('offline_banner')), findsOneWidget);
 

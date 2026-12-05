@@ -97,8 +97,15 @@ void main() {
       expect(find.text('Ayo Sekolah'), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
       expect(find.text('Beranda'), findsOneWidget);
-      expect(find.text('Komparasi'), findsOneWidget);
-      expect(find.text('PPDB Sandbox'), findsOneWidget);
+      final Finder navBar = find.byType(NavigationBar);
+      expect(
+        find.descendant(of: navBar, matching: find.text('Bandingkan')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: navBar, matching: find.text('Simulasi')),
+        findsOneWidget,
+      );
       expect(find.text('Profil'), findsOneWidget);
       expect(find.byKey(const Key('home_compact_location_bar')), findsOneWidget);
       expect(find.text('Manual'), findsOneWidget);
@@ -145,7 +152,7 @@ void main() {
 
       await tester.tap(find.widgetWithText(FilledButton, 'Bandingkan'));
       await tester.pumpAndSettle();
-      expect(find.text('Komparasi & Smart Advisor'), findsOneWidget);
+      expect(find.text('Bandingkan & Peluang'), findsOneWidget);
 
       final Finder compareScrollable = find
           .descendant(
@@ -165,7 +172,7 @@ void main() {
       await tester.tap(pickSecondBtn);
       await tester.pumpAndSettle();
 
-      expect(find.text('Pilih Sekolah untuk Komparasi'), findsOneWidget);
+      expect(find.text('Pilih Sekolah'), findsOneWidget);
       final Finder pickerAddIcon = find
           .descendant(
             of: find.byType(BottomSheet),
@@ -202,7 +209,7 @@ void main() {
       await tester.tap(afirmasiSwitch);
       await tester.pumpAndSettle();
 
-      final Finder advisorRecommendation = find.text('REKOMENDASI TERBAIK');
+      final Finder advisorRecommendation = find.text('JALUR PALING COCOK');
       await tester.scrollUntilVisible(
         advisorRecommendation.first,
         250,
@@ -228,7 +235,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // 8. Verifikasi otomatis pindah ke PPDB Sandbox & form modal langsung terbuka (pre-selected)
-      expect(find.text('Simulasi Pendaftaran Baru'), findsOneWidget);
+      expect(find.text('Buat Simulasi Baru'), findsOneWidget);
 
       // Uji validasi NISN < 10 digit
       await tester.enterText(
@@ -267,7 +274,7 @@ void main() {
 
       // 9. Verifikasi Read: strip info, status koneksi, data siswa, stepper, checklist berkas, & portal
       expect(
-        find.text('Simulasi Mandiri • Bukan portal resmi'),
+        find.text('Latihan Mandiri • Bukan portal resmi'),
         findsOneWidget,
       );
       expect(
@@ -315,7 +322,7 @@ void main() {
       final Finder editButton = find.widgetWithText(OutlinedButton, 'Edit');
       await tester.tap(editButton);
       await tester.pumpAndSettle();
-      expect(find.text('Edit Draf Simulasi PPDB'), findsOneWidget);
+      expect(find.text('Edit Draf Simulasi'), findsOneWidget);
 
       await tester.enterText(
         find.byKey(const Key('sandbox_nama_siswa_field')),
@@ -375,7 +382,7 @@ void main() {
 
       final Finder cloudTextFinder = find.descendant(
         of: find.byKey(const Key('cloud_connected_badge')),
-        matching: find.text('Cloud Terhubung'),
+        matching: find.text('Online'),
       );
       final Finder localTextFinder = find.descendant(
         of: find.byKey(const Key('local_mode_badge')),
@@ -536,7 +543,7 @@ void main() {
       await tester.tap(chatWaBtn);
       await tester.pumpAndSettle();
 
-      expect(find.text('Mode Pilot UTS'), findsOneWidget);
+      expect(find.text('Kirim Pesan WhatsApp'), findsOneWidget);
       expect(find.byKey(const Key('wa_pilot_copy_button')), findsOneWidget);
       expect(find.byKey(const Key('wa_pilot_open_button')), findsOneWidget);
 
@@ -594,7 +601,12 @@ void main() {
       expect(homePilotCaption, findsOneWidget);
 
       // 2. Pindah ke tab PPDB Sandbox, buat 1 draf, scroll paling bawah, verifikasi FAB tidak tumpang tindih
-      await tester.tap(find.text('PPDB Sandbox'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Simulasi'),
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('sandbox_new_simulation_fab')));

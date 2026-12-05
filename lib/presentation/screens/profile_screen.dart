@@ -654,31 +654,34 @@ class ProfileScreen extends StatelessWidget {
                 boxShadow: AppTheme.adaptiveCardShadow(context),
               ),
               clipBehavior: Clip.antiAlias,
-              child: ListTile(
-                key: const Key('profile_logout_button'),
-                enabled: !authProvider.isLoading,
-                onTap: () => _confirmLogout(context, user),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 4,
-                ),
-                leading: const PremiumIconBadge.rose(
-                  icon: Icons.logout_rounded,
-                  size: 38,
-                  borderRadius: 11,
-                  iconSize: 19,
-                ),
-                title: Text(
-                  'Keluar Akun',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14.5,
-                    color: errorColor,
+              child: Material(
+                type: MaterialType.transparency,
+                child: ListTile(
+                  key: const Key('profile_logout_button'),
+                  enabled: !authProvider.isLoading,
+                  onTap: () => _confirmLogout(context, user),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 4,
                   ),
-                ),
-                trailing: Icon(
-                  Icons.chevron_right_rounded,
-                  color: errorColor.withValues(alpha: 0.75),
+                  leading: const PremiumIconBadge.rose(
+                    icon: Icons.logout_rounded,
+                    size: 38,
+                    borderRadius: 11,
+                    iconSize: 19,
+                  ),
+                  title: Text(
+                    'Keluar Akun',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
+                      color: errorColor,
+                    ),
+                  ),
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: errorColor.withValues(alpha: 0.75),
+                  ),
                 ),
               ),
             ),
@@ -964,10 +967,13 @@ class _GroupedSurfaceCard extends StatelessWidget {
         boxShadow: AppTheme.adaptiveCardShadow(context),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
       ),
     );
   }

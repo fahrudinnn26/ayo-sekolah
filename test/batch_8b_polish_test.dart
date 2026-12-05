@@ -237,7 +237,7 @@ void main() {
         expect(find.byType(AppLogoWidget), findsOneWidget);
         expect(find.text('Ayo Sekolah'), findsOneWidget);
         expect(
-          find.text('Radar Zonasi & Simulasi PPDB Provinsi Lampung'),
+          find.text('Sekolah Terdekat & Simulasi PPDB Lampung'),
           findsOneWidget,
         );
 

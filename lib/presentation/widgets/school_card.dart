@@ -270,9 +270,9 @@ class SchoolCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        flex: 0,
+                      const SizedBox(width: 6),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 190),
                         child: ZonasiBadge(
                           jarakMeter: jarakMeter,
                           compact: true,

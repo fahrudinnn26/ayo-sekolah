@@ -238,7 +238,7 @@ void main() {
       expect(manifest, contains('android:scheme="geo"'));
     });
 
-    testWidgets('ProfileScreen menampilkan label Versi 2.1.0 (Rilis Final UAS • Provinsi Lampung)', (
+    testWidgets('ProfileScreen menampilkan label versi v2.2.0 • Provinsi Lampung', (
       WidgetTester tester,
     ) async {
       final AuthService authService = AuthService(
@@ -276,12 +276,12 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('Versi 2.1.0 (Rilis Final UAS • Provinsi Lampung)'),
+        find.text('Ayo Sekolah v2.2.0 • Provinsi Lampung'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
       expect(
-        find.text('Versi 2.1.0 (Rilis Final UAS • Provinsi Lampung)'),
+        find.text('Ayo Sekolah v2.2.0 • Provinsi Lampung'),
         findsOneWidget,
       );
     });

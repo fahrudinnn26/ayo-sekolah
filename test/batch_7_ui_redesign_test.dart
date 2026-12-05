@@ -219,12 +219,12 @@ void main() {
         // Tab 1 aktif secara default: Ringkasan & Peta
         expect(find.text('Ringkasan & Peta'), findsOneWidget);
         expect(find.text('Kuota Jalur'), findsOneWidget);
-        expect(find.text('Dokumentasi & Fasilitas'), findsOneWidget);
+        expect(find.text('Foto & Fasilitas'), findsOneWidget);
         expect(
           find.byKey(const Key('detail_tab_content_ringkasan')),
           findsOneWidget,
         );
-        expect(find.text('Alamat Posko Verifikasi'), findsOneWidget);
+        expect(find.text('Alamat Sekolah / Posko'), findsOneWidget);
         expect(find.byKey(const Key('school_detail_mini_map')), findsOneWidget);
         expect(find.text('Perbesar Peta'), findsOneWidget);
         expect(find.text('Rute Google Maps'), findsOneWidget);
@@ -503,7 +503,7 @@ void main() {
         // Strip info ramping 1-2 baris
         expect(find.byKey(const Key('sandbox_info_strip')), findsOneWidget);
         expect(
-          find.text('Simulasi Mandiri • Bukan portal resmi'),
+          find.text('Latihan Mandiri • Bukan portal resmi'),
           findsOneWidget,
         );
 

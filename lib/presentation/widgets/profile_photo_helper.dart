@@ -114,6 +114,7 @@ Future<bool> showChangeProfilePhotoSheet(
   final _ProfilePhotoAction? action =
       await showModalBottomSheet<_ProfilePhotoAction>(
     context: context,
+    isScrollControlled: true,
     showDragHandle: true,
     useSafeArea: true,
     builder: (BuildContext sheetContext) {
@@ -124,7 +125,7 @@ Future<bool> showChangeProfilePhotoSheet(
 
       return SafeArea(
         top: false,
-        child: Padding(
+        child: SingleChildScrollView(
           key: const Key('profile_photo_picker_sheet'),
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
           child: Column(
