@@ -231,8 +231,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                     const SizedBox(height: 4),
                                     Text(
                                       _isRegisterMode
-                                          ? 'Simpan bookmark & simulasi PPDB di Cloud.'
-                                          : 'Akses bookmark & draf PPDB Sandbox Anda.',
+                                          ? 'Simpan sekolah favorit & latihan daftar PPDB.'
+                                          : 'Buka sekolah tersimpan & draf simulasi Anda.',
                                       style: theme.textTheme.bodySmall,
                                     ),
                                     const SizedBox(height: 16),
@@ -462,7 +462,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                             labelText: 'Kode Akses Operator',
                                             hintText: 'Masukkan kode operator',
                                             helperText:
-                                                'Kode demo operator: ${AuthService.operatorAccessCode}',
+                                                'Kode akses operator: ${AuthService.operatorAccessCode}',
                                             prefixIcon: Icon(
                                               Icons.vpn_key_outlined,
                                               color: AppTheme.statusWaspada,
@@ -579,7 +579,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                           const SizedBox(height: 14),
                           Text(
-                            'Mode Tamu: jelajah & komparasi • Akun: bookmark & Sandbox',
+                            'Mode Tamu: lihat & bandingkan • Akun: simpan & simulasi',
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodySmall?.copyWith(
                               fontSize: 11.5,
@@ -621,7 +621,7 @@ class _AuthBrandHeader extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Direktori & Simulasi PPDB Provinsi Lampung',
+          'Cari Sekolah & Cek Peluang PPDB Lampung',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,

@@ -349,7 +349,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Simpan Sekolah Impian dan draf PPDB Sandbox langsung ke Cloud.',
+                    'Simpan sekolah favorit dan draf simulasi daftar Anda.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurface,
                     ),
@@ -704,7 +704,7 @@ class ProfileScreen extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: const Text(
-                    'Radar zonasi, komparasi, Smart Advisor, & Sandbox.',
+                    'Sekolah terdekat, bandingkan, cek peluang & simulasi.',
                   ),
                 ),
               ],

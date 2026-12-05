@@ -7,6 +7,7 @@ import 'package:ayo_sekolah/data/services/external_launcher_service.dart';
 import 'package:ayo_sekolah/data/services/location_service.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/school_detail_screen.dart';
+import 'package:ayo_sekolah/presentation/widgets/app_logo_widget.dart';
 import 'package:ayo_sekolah/presentation/widgets/app_page_route.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_card.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_card_skeleton.dart';
@@ -476,7 +477,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Titik acuan hitung jarak zonasi',
+                        'Titik awal hitung jarak sekolah',
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
@@ -502,14 +503,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         title: const Text(
-                          'Deteksi GPS Perangkat',
+                          'Pakai GPS Saya',
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                         subtitle: Text(
                           provider.isUsingGps &&
                                   provider.detectedGpsKabupaten != null
                               ? 'Aktif • ${provider.detectedGpsKabupaten}'
-                              : 'Gunakan koordinat terkini',
+                              : 'Ambil lokasi saat ini',
                         ),
                         trailing: provider.isUsingGps
                             ? const Icon(
@@ -937,12 +938,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 62,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             const Text('Ayo Sekolah'),
             Text(
-              'Radar Zonasi • ${provider.activeHeaderRegionLabel}',
+              'Sekolah Terdekat • ${provider.activeHeaderRegionLabel}',
               key: const Key('home_header_region_subtitle'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -954,6 +956,35 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
+        actions: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(
+              child: Container(
+                key: const Key('home_header_app_logo'),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.28),
+                    width: 1,
+                  ),
+                  boxShadow: const <BoxShadow>[
+                    BoxShadow(
+                      color: Color(0x30000000),
+                      blurRadius: 10,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: const AppLogoWidget(
+                  size: 42,
+                  borderRadiusFactor: 0.26,
+                  showShadow: false,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: <Widget>[
@@ -1125,8 +1156,8 @@ class _CompactLocationBar extends StatelessWidget {
         ? AppTheme.adaptiveAman(context)
         : AppTheme.adaptiveTextHint(context);
     final String cloudTooltip = isCloud
-        ? 'Cloud Terhubung${(provider.firebaseProjectId ?? '').isNotEmpty ? ' (${provider.firebaseProjectId})' : ''}'
-        : 'Mode Lokal (fallback penyimpanan sementara)';
+        ? 'Data tersambung dan tersimpan otomatis'
+        : 'Menggunakan data tersimpan di perangkat';
 
     return Container(
       key: const Key('home_compact_location_bar'),
@@ -1227,7 +1258,7 @@ class _CompactLocationBar extends StatelessWidget {
                                   Flexible(
                                     child: Semantics(
                                       label:
-                                          'Status koneksi database: ${isCloud ? 'Cloud Terhubung' : 'Mode Lokal'}',
+                                          'Status koneksi data: ${isCloud ? 'Online' : 'Mode Lokal'}',
                                       child: Tooltip(
                                         key: const Key(
                                           'home_cloud_status_badge',
@@ -1236,7 +1267,7 @@ class _CompactLocationBar extends StatelessWidget {
                                         child: _StatusDotLabel(
                                           dotColor: cloudDotColor,
                                           label: isCloud
-                                              ? 'Cloud'
+                                              ? 'Online'
                                               : 'Mode Lokal',
                                           textColor: isCloud
                                               ? AppTheme.adaptiveAman(context)
@@ -1614,7 +1645,7 @@ class _CompareBottomBanner extends StatelessWidget {
           ),
           IconButton(
             onPressed: onClear,
-            tooltip: 'Hapus pilihan komparasi',
+            tooltip: 'Hapus pilihan',
             icon: Icon(
               Icons.close_rounded,
               color: colorScheme.onSurfaceVariant,

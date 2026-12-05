@@ -200,7 +200,7 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Text('Komparasi & Smart Advisor'),
+            const Text('Bandingkan & Peluang'),
             Text(
               provider.locationLabel,
               maxLines: 1,
@@ -218,9 +218,9 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
             IconButton(
               onPressed: () {
                 provider.clearComparedSchools();
-                _showSnackBar('Daftar komparasi dikosongkan.');
+                _showSnackBar('Daftar perbandingan dikosongkan.');
               },
-              tooltip: 'Kosongkan daftar komparasi',
+              tooltip: 'Kosongkan daftar perbandingan',
               icon: const Icon(Icons.delete_sweep_outlined),
             ),
         ],
@@ -233,7 +233,7 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
           // ===================================================================
           _CompactSectionTitle(
             icon: Icons.compare_arrows_rounded,
-            title: 'Komparasi Sekolah',
+            title: 'Bandingkan Sekolah',
             trailing: comparedSchools.isNotEmpty
                 ? _CountPill(
                     label:
@@ -291,7 +291,7 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
           // ===================================================================
           const _CompactSectionTitle(
             icon: Icons.auto_awesome_rounded,
-            title: 'Smart Multi-Pathway Advisor',
+            title: 'Cek Peluang Masuk',
           ),
           const SizedBox(height: 10),
 
@@ -498,7 +498,7 @@ class _CompareEmptyStateCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Pilih hingga 2 sekolah',
+              'Pilih sampai 2 sekolah untuk dibandingkan',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall,
             ),
@@ -1544,41 +1544,41 @@ class _AdvisorRecommendationCard extends StatelessWidget {
       case PpdbConstants.jalurZonasi:
         switch (result.tingkatPeluang) {
           case TingkatPeluang.tinggi:
-            return 'Domisili berada di radius aman sekolah.';
+            return 'Rumah sangat dekat dengan sekolah ini.';
           case TingkatPeluang.sedang:
-            return 'Opsi terbaik; pantau persaingan jarak.';
+            return 'Jarak cukup dekat; pantau pendaftar lain.';
           case TingkatPeluang.rendah:
-            return 'Siapkan sekolah alternatif lebih dekat.';
+            return 'Jarak cukup jauh; siapkan sekolah lain.';
         }
       case PpdbConstants.jalurPrestasi:
         switch (result.tingkatPeluang) {
           case TingkatPeluang.tinggi:
-            return 'Nilai rapor sangat kompetitif di jalur ini.';
+            return 'Nilai rapor sangat kuat di jalur ini.';
           case TingkatPeluang.sedang:
-            return 'Cukup potensial dari nilai rapor saat ini.';
+            return 'Nilai rapor cukup bersaing di jalur ini.';
           case TingkatPeluang.rendah:
-            return 'Pertimbangkan sekolah sesuai nilai rapor.';
+            return 'Pilih sekolah yang sesuai nilai rapor.';
         }
       case PpdbConstants.jalurAfirmasi:
         switch (result.tingkatPeluang) {
           case TingkatPeluang.tinggi:
-            return 'Prioritaskan lewat dokumen Afirmasi aktif.';
+            return 'Gunakan kartu KIP/PKH/DTKS yang aktif.';
           case TingkatPeluang.sedang:
-            return 'Peluang terbaik melalui kuota Afirmasi.';
+            return 'Peluang terbaik lewat kuota Afirmasi.';
           case TingkatPeluang.rendah:
-            return 'Pastikan berkas Afirmasi aktif lengkap.';
+            return 'Pastikan kartu bantuan aktif dan lengkap.';
         }
       case PpdbConstants.jalurMutasi:
         switch (result.tingkatPeluang) {
           case TingkatPeluang.tinggi:
-            return 'Lampirkan SK pindah tugas orang tua.';
+            return 'Lampirkan surat pindah tugas orang tua.';
           case TingkatPeluang.sedang:
-            return 'Sesuai dukungan surat mutasi resmi.';
+            return 'Cocok dengan surat pindah tugas resmi.';
           case TingkatPeluang.rendah:
-            return 'Perhatikan keterbatasan kuota Mutasi.';
+            return 'Perhatikan kuota jalur Mutasi yang terbatas.';
         }
       default:
-        return 'Peluang paling optimal saat ini.';
+        return 'Jalur dengan peluang terbaik saat ini.';
     }
   }
 
@@ -1662,7 +1662,7 @@ class _AdvisorRecommendationCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              'REKOMENDASI TERBAIK',
+                              'JALUR PALING COCOK',
                               style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w800,
@@ -1762,7 +1762,7 @@ class _AdvisorRecommendationCard extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    'Rincian 4 Jalur PPDB',
+                    'Rincian 4 Jalur Masuk',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -2043,8 +2043,8 @@ class _SchoolPickerBottomSheetState extends State<_SchoolPickerBottomSheet> {
                 children: <Widget>[
                   Text(
                     isReplacing
-                        ? 'Ganti Sekolah Komparasi'
-                        : 'Pilih Sekolah untuk Komparasi',
+                        ? 'Ganti Sekolah'
+                        : 'Pilih Sekolah',
                     style: theme.textTheme.titleLarge,
                   ),
                   const SizedBox(height: 10),

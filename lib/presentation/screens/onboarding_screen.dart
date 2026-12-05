@@ -19,25 +19,25 @@ class OnboardingSlideData {
 /// Tiga slide perdana onboarding Ayo Sekolah.
 const List<OnboardingSlideData> kOnboardingSlides = <OnboardingSlideData>[
   OnboardingSlideData(
-    icon: Icons.radar_rounded,
-    title: 'Radar Zonasi Se-Lampung',
+    icon: Icons.near_me_rounded,
+    title: 'Sekolah Terdekat Se-Lampung',
     description:
-        'Jelajahi sekolah di 15 Kab/Kota Lampung lengkap dengan peta '
-        'OpenStreetMap & satelit plus radius zonasi 800 m dan 1.500 m.',
+        'Cari sekolah di 15 kab/kota Lampung lengkap dengan peta jalan, '
+        'satelit, dan penanda jarak 800 m serta 1,5 km.',
   ),
   OnboardingSlideData(
     icon: Icons.alt_route_rounded,
-    title: 'Smart Multi-Pathway Advisor',
+    title: 'Bandingkan & Cek Peluang',
     description:
-        'Bandingkan sekolah secara objektif dan hitung peluang terbaik di '
-        '4 jalur PPDB (Zonasi, Prestasi, Afirmasi, Mutasi).',
+        'Bandingkan 2 sekolah sekaligus dan cek peluang masuk lewat jalur '
+        'Zonasi, Prestasi, Afirmasi, atau Mutasi.',
   ),
   OnboardingSlideData(
     icon: Icons.fact_check_rounded,
-    title: 'Simulasi PPDB Sandbox',
+    title: 'Simulasi Daftar Mandiri',
     description:
-        'Rencanakan dokumen, pantau tahapan pendaftaran, dan terima catatan '
-        'verifikasi operator sekolah secara real-time.',
+        'Catat rencana daftar, cek kelengkapan berkas, dan baca catatan '
+        'langsung dari pihak sekolah.',
   ),
 ];
 

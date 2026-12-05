@@ -88,7 +88,7 @@ class ZonasiBadge extends StatelessWidget {
         showDistance ? '$jarakText • ${status.label}' : status.label;
 
     return Semantics(
-      label: 'Jarak $jarakText, status zonasi ${status.label}',
+      label: 'Jarak $jarakText, kategori ${status.label}',
       child: Container(
         padding: EdgeInsets.symmetric(
           horizontal: compact ? 8 : 10,

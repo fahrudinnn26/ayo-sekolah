@@ -152,7 +152,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               backgroundColor: AppTheme.secondaryGreen,
               child: const Icon(Icons.compare_arrows_rounded),
             ),
-            label: 'Komparasi',
+            label: 'Bandingkan',
           ),
           NavigationDestination(
             icon: Badge.count(
@@ -167,7 +167,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               backgroundColor: AppTheme.primaryBlue,
               child: const Icon(Icons.assignment_rounded),
             ),
-            label: 'PPDB Sandbox',
+            label: 'Simulasi',
           ),
           NavigationDestination(
             icon: Badge.count(

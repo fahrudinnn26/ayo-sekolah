@@ -469,7 +469,7 @@ class AuthService {
       );
     } on SocketException {
       throw const AuthServiceException(
-        'Jaringan bermasalah. Gagal menyimpan bookmark ke Cloud.',
+        'Jaringan bermasalah. Gagal menyimpan sekolah favorit.',
         code: 'network-request-failed',
       );
     } catch (_) {
@@ -642,11 +642,11 @@ class AuthService {
   static String mapFirestoreError(FirebaseException error) {
     switch (error.code) {
       case 'unavailable':
-        return 'Layanan Cloud sedang tidak dapat dijangkau. Periksa jaringan Anda.';
+        return 'Layanan sedang tidak dapat dijangkau. Periksa jaringan Anda.';
       case 'permission-denied':
-        return 'Akses ke data profil ditolak oleh aturan keamanan Firestore.';
+        return 'Akses ke data profil ditolak oleh aturan keamanan.';
       case 'deadline-exceeded':
-        return 'Permintaan ke Cloud melebihi batas waktu. Silakan coba lagi.';
+        return 'Koneksi ke server terlalu lama. Silakan coba lagi.';
       default:
         return 'Gagal menyinkronkan profil pengguna (${error.code}).';
     }

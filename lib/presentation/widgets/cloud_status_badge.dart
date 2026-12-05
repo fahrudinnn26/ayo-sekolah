@@ -26,7 +26,7 @@ class CloudStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDark = AppTheme.isDark(context);
-    final String label = isCloudConnected ? 'Cloud Terhubung' : 'Mode Lokal';
+    final String label = isCloudConnected ? 'Online' : 'Mode Lokal';
     final IconData icon =
         isCloudConnected ? Icons.cloud_done_rounded : Icons.cloud_off_rounded;
     final Color backgroundColor = isCloudConnected
@@ -41,15 +41,12 @@ class CloudStatusBadge extends StatelessWidget {
         ? foregroundColor.withValues(alpha: 0.35)
         : (isDark ? AppTheme.darkBorderColor : _localBorder);
 
-    final String trimmedProjectId = projectId?.trim() ?? '';
     final String tooltipMessage = isCloudConnected
-        ? (trimmedProjectId.isNotEmpty
-            ? 'Terhubung ke Cloud Firestore ($trimmedProjectId)'
-            : 'Terhubung ke Cloud Firestore')
-        : 'Berjalan pada mode fallback penyimpanan lokal sementara';
+        ? 'Data tersambung dan tersimpan otomatis'
+        : 'Menggunakan data tersimpan di perangkat';
 
     return Semantics(
-      label: 'Status koneksi database: $label',
+      label: 'Status koneksi data: $label',
       child: Tooltip(
         message: tooltipMessage,
         child: Container(

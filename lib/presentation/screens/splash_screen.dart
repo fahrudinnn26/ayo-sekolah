@@ -118,7 +118,7 @@ class _SplashScreenState extends State<SplashScreen>
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Radar Zonasi & Simulasi PPDB Provinsi Lampung',
+                          'Sekolah Terdekat & Simulasi PPDB Lampung',
                           textAlign: TextAlign.center,
                           style: textTheme.bodyMedium?.copyWith(
                             color: const Color(0xFFD1FAE5),

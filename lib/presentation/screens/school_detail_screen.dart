@@ -166,8 +166,8 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
               Expanded(
                 child: Text(
                   hasVerifiedWa
-                      ? 'Mode Pilot UTS'
-                      : 'Konsultasi Panitia Sekolah',
+                      ? 'Kirim Pesan WhatsApp'
+                      : 'Hubungi Pihak Sekolah',
                 ),
               ),
               IconButton(
@@ -184,10 +184,10 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
               children: <Widget>[
                 Text(
                   hasVerifiedWa
-                      ? 'Pengiriman aman tanpa nomor tujuan otomatis. '
-                          'WhatsApp dibuka agar Anda dapat memilih kontak sendiri.'
-                      : 'Nomor WhatsApp resmi panitia ${widget.school.namaSekolah} '
-                          'belum terverifikasi. Pilih salin pesan, buka WhatsApp '
+                      ? 'WhatsApp akan dibuka dengan pesan siap kirim. '
+                          'Anda bisa memilih kontak tujuan sendiri.'
+                      : 'Nomor WhatsApp resmi ${widget.school.namaSekolah} '
+                          'belum tersedia. Anda bisa salin pesan, buka WhatsApp '
                           'manual, atau kunjungi situs resmi.',
                   style: theme.textTheme.bodyMedium,
                 ),
@@ -204,7 +204,7 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Template Pesan:',
+                        'Contoh Pesan:',
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: AppTheme.adaptivePrimaryText(dialogContext),
                         ),
@@ -260,7 +260,7 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
     if (action == 'copy') {
       await Clipboard.setData(ClipboardData(text: templateMessage));
       if (!mounted) return;
-      _showSnackBar('Template pesan WhatsApp berhasil disalin.');
+      _showSnackBar('Pesan WhatsApp berhasil disalin.');
       return;
     }
 
@@ -316,7 +316,7 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
     if (!mounted || savedDraft == null) return;
 
     _showSnackBar(
-      'Draf simulasi ${savedDraft.namaSekolah} tersimpan di PPDB Sandbox.',
+      'Draf simulasi ${savedDraft.namaSekolah} tersimpan.',
     );
   }
 
@@ -326,7 +326,7 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
 
     if (!changed) {
       _showSnackBar(
-        'Maksimal 2 sekolah dapat dibandingkan sekaligus.',
+        'Maksimal 2 sekolah bisa dibandingkan.',
         isError: true,
       );
       return;
@@ -334,8 +334,8 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
 
     _showSnackBar(
       wasCompared
-          ? '${widget.school.namaSekolah} dihapus dari komparasi.'
-          : '${widget.school.namaSekolah} ditambahkan ke komparasi '
+          ? '${widget.school.namaSekolah} dihapus dari perbandingan.'
+          : '${widget.school.namaSekolah} ditambahkan untuk dibandingkan '
               '(${provider.comparedCount}/${SchoolProvider.maxCompareSchools}).',
     );
   }
@@ -441,8 +441,8 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
               _HeroCircleIconButton(
                 key: const Key('school_detail_bookmark_button'),
                 tooltip: isBookmarked
-                    ? 'Hapus dari bookmark'
-                    : 'Simpan ke Sekolah Impian',
+                    ? 'Hapus dari daftar simpan'
+                    : 'Simpan sekolah',
                 icon: isBookmarked
                     ? Icons.bookmark_rounded
                     : Icons.bookmark_border_rounded,
@@ -453,8 +453,8 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
               _HeroCircleIconButton(
                 key: const Key('school_detail_compare_button'),
                 tooltip: isCompared
-                    ? 'Hapus dari daftar komparasi'
-                    : 'Tambahkan ke komparasi',
+                    ? 'Hapus dari perbandingan'
+                    : 'Tambahkan untuk dibandingkan',
                 icon: isCompared
                     ? Icons.compare_arrows_rounded
                     : Icons.add_chart_rounded,
@@ -706,10 +706,8 @@ class _SchoolHeroPhotoHeader extends StatelessWidget {
     final bool hasPhoto = school.fotoUtama.trim().isNotEmpty;
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final String statusLabel = !hasPhoto
-        ? 'Menunggu Foto Operator'
-        : (isPhotoVerified
-            ? 'Foto Cloudinary Terverifikasi'
-            : 'Dokumentasi Foto Sekolah');
+        ? 'Belum Ada Foto'
+        : (isPhotoVerified ? 'Foto Asli Sekolah' : 'Foto Sekolah');
 
     return Material(
       color: isDark ? AppTheme.darkSurfaceCard : AppTheme.primaryContainer,
@@ -1007,7 +1005,7 @@ class _DetailSegmentedTabBar extends StatelessWidget {
       <({Key key, String label})>[
     (key: Key('detail_tab_ringkasan'), label: 'Ringkasan & Peta'),
     (key: Key('detail_tab_kuota'), label: 'Kuota Jalur'),
-    (key: Key('detail_tab_dokumentasi'), label: 'Dokumentasi & Fasilitas'),
+    (key: Key('detail_tab_dokumentasi'), label: 'Foto & Fasilitas'),
   ];
 
   @override
@@ -1155,9 +1153,9 @@ class _OverviewAndMapTab extends StatelessWidget {
               _InfoRowTile(
                 icon: Icons.location_on_outlined,
                 iconColor: AppTheme.primaryBlue,
-                label: 'Alamat Posko Verifikasi',
+                label: 'Alamat Sekolah / Posko',
                 value: school.alamatPosko,
-                subtitle: 'Acuan: $locationLabel',
+                subtitle: 'Dari: $locationLabel',
               ),
               if (hasNpsn) ...<Widget>[
                 const Divider(indent: 52, endIndent: 16),

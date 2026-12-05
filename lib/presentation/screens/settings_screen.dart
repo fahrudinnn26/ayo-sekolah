@@ -20,44 +20,41 @@ const String kSettingsAppVersionLabel =
 const List<({String question, String answer})> kSettingsFaqItems =
     <({String question, String answer})>[
   (
-    question: 'Bagaimana cara kerja Radar Zonasi menghitung jarak sekolah?',
+    question: 'Bagaimana cara menghitung jarak sekolah terdekat?',
     answer:
-        'Ayo Sekolah menghitung jarak garis lurus antara titik domisili aktif '
-        '(GPS atau lokasi manual kecamatan/kabupaten) dan koordinat sekolah '
-        'menggunakan rumus Haversine. Jarak ≤ 800 m berstatus Sangat Aman, '
-        '801–1.500 m berstatus Waspada, dan > 1.500 m berstatus Berisiko.',
+        'Ayo Sekolah mengukur jarak garis lurus dari lokasi Anda '
+        '(GPS atau pilihan wilayah manual) ke titik sekolah. '
+        'Jarak ≤ 800 m bertanda Sangat Dekat, 801–1.500 m Cukup Dekat, '
+        'dan > 1.500 m Jarak Jauh.',
   ),
   (
-    question: 'Apa perbedaan pilihan Peta Jalan OSM, Peta Bersih, dan Satelit?',
+    question: 'Apa beda Peta Jalan, Peta Bersih, dan Satelit?',
     answer:
-        'Ketiganya gratis tanpa API Key. Peta Jalan (OpenStreetMap) menampilkan '
-        'detail jalan & fasilitas lokal lengkap; Peta Bersih (Esri World Street) '
-        'bernuansa rapi dan mudah dibaca; Satelit (Esri World Imagery) '
-        'menampilkan citra udara untuk melihat kondisi gedung dan lingkungan.',
+        'Ketiganya gratis. Peta Jalan menampilkan nama jalan dan tempat umum '
+        'lengkap; Peta Bersih lebih simpel dan mudah dibaca; Satelit '
+        'menampilkan foto udara untuk melihat kondisi gedung dan sekitar.',
   ),
   (
-    question: 'Bagaimana Smart Multi-Pathway Advisor menentukan rekomendasi jalur?',
+    question: 'Bagaimana fitur Cek Peluang Masuk bekerja?',
     answer:
-        'Smart Advisor mengevaluasi 4 jalur PPDB (Zonasi, Prestasi, Afirmasi, '
-        'dan Mutasi) sekaligus dengan membandingkan jarak domisili, rata-rata '
-        'nilai rapor terhadap passing grade, kepemilikan dokumen KIP/PKH/DTKS, '
-        'serta surat mutasi orang tua, lalu mengurutkan peluang tertinggi.',
+        'Aplikasi menilai 4 jalur PPDB sekaligus (Zonasi, Prestasi, Afirmasi, '
+        'dan Mutasi) berdasarkan jarak rumah, nilai rapor terhadap passing '
+        'grade, kartu KIP/PKH/DTKS, dan surat pindah tugas orang tua.',
   ),
   (
-    question: 'Apakah draf di PPDB Sandbox otomatis terdaftar ke sekolah resmi?',
+    question: 'Apakah Simulasi Daftar langsung mendaftarkan anak ke sekolah?',
     answer:
-        'Tidak. PPDB Sandbox adalah ruang latihan mandiri untuk menyimpan draf '
-        'data siswa, memantau progres 4 tahap, dan memeriksa checklist berkas. '
-        'Pendaftaran resmi tetap dilakukan melalui portal PPDB pemerintah atau '
-        'posko sekolah terkait.',
+        'Tidak. Simulasi Daftar hanya ruang latihan mandiri untuk menyimpan '
+        'draf data siswa dan cek kelengkapan berkas. Pendaftaran resmi tetap '
+        'dilakukan di portal PPDB pemerintah atau langsung di sekolah.',
   ),
   (
-    question: 'Fitur apa saja yang bisa digunakan saat Mode Offline?',
+    question: 'Fitur apa yang tetap bisa dipakai tanpa internet?',
     answer:
-        'Saat tidak ada internet, daftar sekolah yang sudah dimuat/fallback '
-        'lokal, komparasi, dan simulasi Smart Advisor tetap dapat dibuka. '
-        'Namun ubin peta, login/ubah profil, bookmark, unggah foto Cloudinary, '
-        'serta sinkronisasi draf Cloud memerlukan koneksi internet aktif.',
+        'Saat tidak ada internet, daftar sekolah yang sudah dimuat, '
+        'perbandingan sekolah, dan Cek Peluang Masuk tetap bisa dibuka. '
+        'Peta, masuk akun, ubah profil, simpan favorit, dan simpan simulasi '
+        'membutuhkan koneksi internet.',
   ),
 ];
 
@@ -423,16 +420,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             color: AppTheme.adaptiveWaspada(dialogContext),
             size: 28,
           ),
-          title: const Text('Disclaimer PPDB'),
+          title: const Text('Disclaimer Simulasi'),
           content: Text(
-            'Ayo Sekolah adalah aplikasi simulasi dan direktori mandiri untuk '
-            'membantu strategi orang tua/wali serta calon siswa di Provinsi '
-            'Lampung.\n\n'
-            'Seluruh kalkulasi jarak Haversine, persentase peluang Smart '
-            'Advisor, dan draf PPDB Sandbox bersifat estimasi/latihan mandiri '
-            'dan bukan merupakan hasil seleksi resmi. Selalu verifikasi jadwal, '
-            'kuota, dan pendaftaran akhir melalui portal resmi Dinas Pendidikan '
-            'atau panitia sekolah terkait.',
+            'Ayo Sekolah adalah aplikasi panduan dan latihan mandiri untuk '
+            'membantu orang tua serta calon siswa di Provinsi Lampung.\n\n'
+            'Seluruh hitungan jarak, perkiraan peluang masuk, dan draf '
+            'simulasi bersifat perkiraan awal, bukan hasil seleksi resmi. '
+            'Pastikan selalu mengecek jadwal, kuota, dan mendaftar melalui '
+            'portal resmi Dinas Pendidikan atau panitia sekolah.',
             style: theme.textTheme.bodyMedium?.copyWith(height: 1.48),
           ),
           actions: <Widget>[
@@ -750,7 +745,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                         subtitle: const Text(
-                          'Radar Zonasi, Smart Advisor, Sandbox, & Offline',
+                          'Sekolah terdekat, peluang masuk & simulasi',
                         ),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: _showFaqSheet,

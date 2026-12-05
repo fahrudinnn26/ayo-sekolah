@@ -49,11 +49,10 @@ bool _isOnlineInContext(BuildContext context) {
 Future<void> _showGuestSandboxDialog(BuildContext context) {
   return showGuestAccountRequiredDialog(
     context,
-    featureName: 'PPDB Sandbox',
+    featureName: 'Simulasi Daftar',
     description:
-        'Simulasi pendaftaran dan penyimpanan berkas Cloud memerlukan akun '
-        'Orang Tua / Wali atau Calon Siswa. Masuk atau daftar sekarang untuk '
-        'mulai membuat draf simulasi.',
+        'Masuk atau daftar akun Orang Tua / Wali atau Calon Siswa untuk '
+        'membuat dan menyimpan draf latihan pendaftaran.',
   );
 }
 
@@ -294,9 +293,9 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
         return AlertDialog(
           title: const Text('Hapus Draf Simulasi?'),
           content: Text(
-            'Draf pendaftaran simulasi atas nama "${draft.namaSiswa}" '
+            'Draf latihan atas nama "${draft.namaSiswa}" '
             '(${draft.namaSekolah} • Jalur ${draft.jalurPilihan}) akan '
-            'dihapus permanen dari daftar Sandbox.',
+            'dihapus permanen.',
           ),
           actions: <Widget>[
             TextButton(
@@ -402,7 +401,7 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
     final List<RegistrationDraftModel> drafts = sandboxProvider.drafts;
 
     final String appBarSubtitle = isGuest
-        ? 'Masuk akun untuk simulasi Cloud'
+        ? 'Masuk akun untuk menyimpan simulasi'
         : (isAdmin
             ? 'Mode Admin • ${drafts.length} draf'
             : '${drafts.length} draf tersimpan');
@@ -412,7 +411,7 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Text('PPDB Sandbox'),
+            const Text('Simulasi Daftar'),
             Text(
               appBarSubtitle,
               style: const TextStyle(
@@ -594,7 +593,7 @@ class _SandboxEducationalBanner extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
                 Text(
-                  'Simulasi Mandiri • Bukan portal resmi',
+                  'Latihan Mandiri • Bukan portal resmi',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -1284,8 +1283,8 @@ class _SandboxDraftFormSheetState extends State<_SandboxDraftFormSheet> {
             children: <Widget>[
               Text(
                 _isEditMode
-                    ? 'Edit Draf Simulasi PPDB'
-                    : 'Simulasi Pendaftaran Baru',
+                    ? 'Edit Draf Simulasi'
+                    : 'Buat Simulasi Baru',
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -1620,7 +1619,7 @@ class _LoadingDraftsView extends StatelessWidget {
           const CircularProgressIndicator(color: AppTheme.primaryBlue),
           const SizedBox(height: 14),
           Text(
-            'Memuat daftar draf simulasi PPDB...',
+            'Memuat draf simulasi...',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: AppTheme.textSecondary,
                 ),
@@ -1714,7 +1713,7 @@ class _GuestSandboxInfoCard extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Masuk untuk Menggunakan PPDB Sandbox',
+              'Masuk untuk Mulai Simulasi',
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -1723,7 +1722,7 @@ class _GuestSandboxInfoCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Masuk dengan akun Orang Tua atau Calon Siswa untuk menyimpan '
-              'draf simulasi dan checklist berkas di Cloud.',
+              'draf latihan dan daftar berkas.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall,
             ),
@@ -1808,7 +1807,7 @@ class _EmptyDraftsView extends StatelessWidget {
             Text(
               isAdminMode
                   ? 'Belum ada draf pendaftar yang tersimpan.'
-                  : 'Buat draf pertama untuk simulasi jarak & kesiapan berkas.',
+                  : 'Buat draf pertama untuk cek jarak & persiapan berkas.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall,
             ),

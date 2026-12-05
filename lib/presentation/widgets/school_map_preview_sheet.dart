@@ -287,7 +287,7 @@ class _SchoolMapPreviewSheetState extends State<SchoolMapPreviewSheet> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Jarak garis lurus Haversine: $formattedDistance '
+              'Perkiraan jarak lurus: $formattedDistance '
               '(${widget.jarakMeter.round()} m)',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,

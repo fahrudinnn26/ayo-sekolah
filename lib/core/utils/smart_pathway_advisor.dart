@@ -207,8 +207,8 @@ class SmartPathwayAdvisor {
         final double rasioDalamZona =
             jarakMeter / PpdbConstants.batasJarakSangatAmanMeter;
         skor = (98.0 - (rasioDalamZona * 13.0) + bonusKuota).clamp(80.0, 100.0);
-        alasan = 'Jarak rumah ($jarakText) masuk kategori Sangat Aman '
-            '(<= 800 m) dengan daya tampung Zonasi $kuota kursi.';
+        alasan = 'Jarak rumah ($jarakText) termasuk Sangat Dekat '
+            '(<= 800 m) dengan kuota Zonasi $kuota kursi.';
       case StatusZonasi.waspada:
         final double rentangWaspada = PpdbConstants.batasJarakWaspadaMeter -
             PpdbConstants.batasJarakSangatAmanMeter;
@@ -216,14 +216,14 @@ class SmartPathwayAdvisor {
             (jarakMeter - PpdbConstants.batasJarakSangatAmanMeter) /
                 rentangWaspada;
         skor = (72.0 - (progres * 22.0) + bonusKuota).clamp(48.0, 74.0);
-        alasan = 'Jarak rumah ($jarakText) berada di zona Waspada (801–1500 m); '
+        alasan = 'Jarak rumah ($jarakText) termasuk Cukup Dekat (801–1.500 m); '
             'peluang masih terbuka dengan kuota Zonasi $kuota kursi.';
       case StatusZonasi.berisiko:
         final double kelebihanMeter =
             jarakMeter - PpdbConstants.batasJarakWaspadaMeter;
         skor = math.max(10.0, 40.0 - (kelebihanMeter / 2000.0) * 30.0);
-        alasan = 'Jarak rumah ($jarakText) melebihi 1500 m (kategori Berisiko), '
-            'sehingga persaingan jalur Zonasi sangat ketat.';
+        alasan = 'Jarak rumah ($jarakText) lebih dari 1.500 m (Jarak Jauh), '
+            'sehingga persaingan jalur Zonasi cukup ketat.';
     }
 
     return EvaluasiJalur(
@@ -275,7 +275,7 @@ class SmartPathwayAdvisor {
     } else if (selisih >= -3.0) {
       skor = (71.0 + (selisih / 3.0) * 23.0).clamp(48.0, 71.0);
       alasan = 'Rata-rata rapor ($raporText) sedikit di bawah passing grade '
-          '($passingText); peluang tetap ada namun perlu waspada persaingan.';
+          '($passingText); masih ada peluang namun perlu bersiap.';
     } else {
       skor = math.max(12.0, 42.0 + (selisih + 3.0) * 4.0);
       alasan = 'Rata-rata rapor ($raporText) masih terpaut di bawah passing '
@@ -318,7 +318,7 @@ class SmartPathwayAdvisor {
         memenuhiSyarat: false,
         kuotaJalur: kuota,
         alasan:
-            'Memerlukan kepemilikan dokumen bantuan resmi (KIP/PKH/DTKS) yang aktif.',
+            'Perlu kartu bantuan resmi yang masih aktif (KIP/PKH/DTKS).',
       );
     }
 
@@ -378,7 +378,7 @@ class SmartPathwayAdvisor {
         memenuhiSyarat: false,
         kuotaJalur: kuota,
         alasan:
-            'Memerlukan surat penugasan atau perpindahan tugas resmi orang tua/wali.',
+            'Perlu surat pindah tugas resmi orang tua/wali.',
       );
     }
 
@@ -411,12 +411,12 @@ class SmartPathwayAdvisor {
     required EvaluasiJalur terbaik,
   }) {
     if (!terbaik.memenuhiSyarat) {
-      return 'Belum ditemukan jalur dengan syarat yang terpenuhi di '
-          '${sekolah.namaSekolah}. Periksa kelengkapan dokumen atau '
-          'pertimbangkan sekolah lain yang lebih dekat.';
+      return 'Belum ada jalur yang syaratnya terpenuhi di '
+          '${sekolah.namaSekolah}. Cek lagi berkas atau pilih sekolah lain '
+          'yang lebih dekat.';
     }
 
-    return 'Jalur ${terbaik.jalur} paling direkomendasikan dengan peluang '
+    return 'Jalur ${terbaik.jalur} paling cocok dengan peluang '
         '${terbaik.tingkatPeluang.label}. ${terbaik.alasan}';
   }
 }

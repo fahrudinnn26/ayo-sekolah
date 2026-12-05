@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 
 /// Teks peringatan global yang ditampilkan pada [OfflineBanner] saat offline.
 const String kOfflineBannerMessage =
-    'Tidak ada koneksi internet • Peta, login, dan sinkronisasi Cloud membutuhkan internet';
+    'Tidak ada internet • Peta, masuk akun, dan simpan data butuh internet';
 
 /// Banner peringatan global di bagian atas layar ketika aplikasi sedang
 /// offline (`ConnectivityProvider.isOnline == false`).

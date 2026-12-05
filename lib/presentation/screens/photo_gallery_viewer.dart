@@ -266,9 +266,7 @@ class _PhotoGalleryViewerState extends State<PhotoGalleryViewer> {
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          isVerified
-                              ? 'Foto Cloudinary Terverifikasi'
-                              : 'Dokumentasi Visual Awal',
+                          isVerified ? 'Foto Asli Sekolah' : 'Foto Sekolah',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,

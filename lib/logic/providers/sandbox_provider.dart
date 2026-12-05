@@ -23,7 +23,7 @@ class SandboxProvider extends ChangeNotifier {
   }
 
   static const String _guestBlockedMessage =
-      'Simulasi pendaftaran & penyimpanan berkas Cloud memerlukan akun '
+      'Simulasi daftar dan penyimpanan berkas membutuhkan akun '
       'Orang Tua / Wali atau Calon Siswa.';
 
   static const String _adminOnlyMessage =

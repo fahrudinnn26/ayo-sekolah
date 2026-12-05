@@ -57,7 +57,7 @@ class SchoolCard extends StatelessWidget {
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       const SnackBar(
-        content: Text('Maksimal 2 sekolah dapat dibandingkan sekaligus.'),
+        content: Text('Maksimal 2 sekolah bisa dibandingkan.'),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -170,8 +170,8 @@ class SchoolCard extends StatelessWidget {
                       onPressed: () =>
                           handleToggleSchoolBookmark(context, school),
                       tooltip: isBookmarked
-                          ? 'Hapus dari bookmark'
-                          : 'Simpan ke Sekolah Impian',
+                          ? 'Hapus dari daftar simpan'
+                          : 'Simpan sekolah',
                       icon: Container(
                         width: 34,
                         height: 34,

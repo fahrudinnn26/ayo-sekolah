@@ -53,9 +53,9 @@ class PpdbConstants {
   /// Batas maksimal kategori "Waspada" (<= 1500 meter); > 1500 meter "Berisiko".
   static const double batasJarakWaspadaMeter = 1500.0;
 
-  static const String labelZonasiSangatAman = 'Sangat Aman';
-  static const String labelZonasiWaspada = 'Waspada';
-  static const String labelZonasiBerisiko = 'Berisiko';
+  static const String labelZonasiSangatAman = 'Sangat Dekat';
+  static const String labelZonasiWaspada = 'Cukup Dekat';
+  static const String labelZonasiBerisiko = 'Jarak Jauh';
 
   // Daftar Jalur PPDB
   static const String jalurZonasi = 'Zonasi';
