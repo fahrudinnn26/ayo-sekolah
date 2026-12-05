@@ -16,6 +16,9 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 - [x] **Fase 2 — Batch 5B: Autentikasi Multi-Role, Tab Profil & Bookmark, serta Isolasi Draf PPDB Sandbox per Akun** (Selesai)
 - [x] **Fase 2 — Batch 5C: Ekspansi 15 Kabupaten/Kota Provinsi Lampung, Query Hemat Kuota Firestore, serta Dokumentasi Foto Sekolah & Galeri Fasilitas** (Selesai — **Sprint Minggu 5 Tuntas**)
 - [x] **Fase 2 — Batch 6A: Peta Interaktif Radar Zonasi (OpenStreetMap / CartoDB Voyager), Lingkaran Radius 800 m & 1.500 m, Mini-Map Detail, & Navigasi Rute Google Maps** (Selesai)
+- [x] **Fase 2 — Batch 6B: Dashboard Admin / Operator Sekolah (CRUD Sekolah Se-Lampung, Map Coordinate Picker, Upload Foto Gedung & Fasilitas via Cloudinary, & Validasi Draf PPDB Sandbox)** (Selesai — **Sprint Minggu 6 Tuntas**)
+
+> **Catatan Progres Fase 2 — Batch 6B (Sprint Minggu 6 Tuntas):** Seluruh fitur Dashboard Admin / Operator Sekolah telah selesai dalam 4 commit atomik (#22 s.d. #25) tanpa menghapus fitur UTS maupun Batch 5A/5B/5C/6A: perluasan backward-compatible `RegistrationDraftModel` (`catatanOperator` & `validatedBy`), method CRUD sekolah Admin (`saveSchool` dengan auto-ID slug rapi & `deleteSchool`) dan `validateDraftByAdmin` pada `FirestoreService` + sinkronisasi state real-time di `SchoolProvider` (`cachedAllSchools`, `loadAllSchoolsForAdmin`, `saveSchool`, `deleteSchool`) & `SandboxProvider` (`validateDraftByAdmin` berproteksi peran admin), layar pemilih koordinat peta interaktif `MapLocationPickerScreen` (CartoDB Voyager, pin tengah real-time, ketuk/geser, GPS `LocationService`, & `enableNetworkTiles`), widget unggah foto `CloudinaryPhotoPickerWidget` (`image_picker` Galeri/Kamera `imageQuality: 75` & `maxWidth: 1280`, `CloudinaryService` `x4dvinpt`/`ayo_sekolah_upload`, lencana terverifikasi, proteksi offline, & fallback input URL manual), formulir `AdminSchoolFormScreen` (mode Tambah/Edit, 15 Kab/Kota Lampung, Map Picker, passing grade & kuota 4 jalur, wajib `fotoUtama` gedung + otomatis `isPhotoVerified`, & galeri foto fasilitas tersinkronisasi ke `fasilitas`), `AdminDashboardScreen` 2 tab berproteksi `isAdmin` (**Kelola Sekolah** & **Validasi Draf PPDB**), integrasi langsung tombol Panel Admin pada `ProfileScreen`, kotak info `catatanOperator` berikon terverifikasi pada `TrackingSandboxScreen`, serta suite uji `test/batch_6b_admin_test.dart`.
 
 > **Catatan Progres Fase 2 — Batch 6A (Sprint Minggu 6):** Seluruh fitur peta interaktif radar zonasi telah selesai dalam 4 commit atomik (#18 s.d. #21) tanpa menghapus fitur UTS maupun Batch 5A/5B/5C: penambahan dependensi `flutter_map` (`^8.4.0`) & `latlong2` (`^0.10.1`) dengan 0 konflik, layanan navigasi rute `ExternalLauncherService.openGoogleMapsDirections` (`https://www.google.com/maps/dir/?api=1&destination=<lat>,<lng>&travelmode=driving` + fallback aman), widget `ZonasiMapWidget` berbasis ubin CartoDB Voyager dengan parameter `enableNetworkTiles` ramah `flutter test`, `CircleLayer` radius `800 m` (hijau — *Sangat Aman*) & `1.500 m` (oranye — *Waspada*) dengan `useRadiusInMeter: true`, marker lokasi aktif pengguna & pin sekolah adaptif berlabel jenjang, legenda mini + kontrol Zoom In/Out/Recenter, overlay otomatis mode offline, *Modal Bottom Sheet* pratinjau sekolah (`SchoolMapPreviewSheet`), toggle **Daftar | Peta** (`SegmentedButton`) di `HomeScreen` lengkap dengan pergeseran kamera otomatis saat filter Kabupaten/Kota berubah, serta kartu **Lokasi & Peta Sekolah** berisi *mini-map* (`175dp`), tombol **"Perbesar Peta"** (`SchoolLocationFullMapScreen`), dan tombol **"Arahkan via Google Maps"** berproteksi offline pada `SchoolDetailScreen`.
 
@@ -385,12 +388,53 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
   - Menambahkan enum `HomeViewMode` dan kontrol **Toggle Tampilan: Daftar | Peta** berbasis `SegmentedButton` di area kontrol atas Beranda.
   - Pada mode **Peta**, menampilkan panel kontrol ringkas + `ZonasiMapWidget` berbasis `provider.filteredSchools` (tersaring oleh Kabupaten/Kota, Jenjang, dan kata kunci pencarian), menggeser kamera otomatis ke pusat kabupaten/kota terpilih atau sekolah hasil filter dengan zoom proporsional (`~11–13`) saat filter wilayah berubah, dan membuka `SchoolMapPreviewSheet` saat pin diketuk.
 
-### 4. Mini-Map Lokasi di Detail Sekolah & Verifikasi Tes Batch 6A *(Commit #21)*
+### 4. Mini-Map Lokasi di Detail Sekolah & Verifikasi Tes Batch 6A *(Commit #21 — `cc2fdbc`)*
 - **`lib/presentation/screens/school_detail_screen.dart` & `lib/presentation/screens/home_screen.dart`** *(Dimodifikasi)*
   - Mengintegrasikan kartu **Lokasi & Peta Sekolah** (menyatu rapi dengan Alamat Posko Verifikasi) berisi *mini-map* sudut membulat setinggi `175dp` berpusat di koordinat sekolah dengan pin sekolah & badge jarak Haversine, tombol **"Arahkan via Google Maps"** berproteksi cek offline (`ConnectivityProvider`), serta tombol **"Perbesar Peta"** untuk membuka `SchoolLocationFullMapScreen` (layar penuh interaktif dengan tombol fokus sekolah, kontrol zoom/recenter, dan navigasi rute).
   - Meneruskan parameter `enableNetworkTiles` & `launcherService` dari `HomeScreen` ke `SchoolDetailScreen`.
 - **`test/batch_6a_map_test.dart`** *(Baru)*
   - Pengujian unit & widget mencakup URI rute Google Maps, render & interaksi `ZonasiMapWidget` (`enableNetworkTiles: false`, lingkaran radius 800 m & 1.500 m, legenda, zoom/recenter, ketuk marker, & overlay offline), `SchoolMapPreviewSheet` (online & offline), toggle **Daftar | Peta** + auto-pan kamera Kabupaten/Kota pada `HomeScreen`, serta mini-map, **Perbesar Peta**, & **Arahkan via Google Maps** pada `SchoolDetailScreen`.
+
+---
+
+## Rincian Pekerjaan Fase 2 — Batch 6B (Dashboard Admin / Operator Sekolah — Sprint Minggu 6 Selesai)
+
+### 1. Operasi CRUD Sekolah Admin & Validasi Draf Operator *(Commit #22 — `6f9d6df`)*
+- **`lib/data/models/registration_draft_model.dart`** *(Dimodifikasi)*
+  - Menambahkan field opsional backward-compatible `catatanOperator` (`String?`) dan `validatedBy` (`String?`) beserta getter `hasCatatanOperator`, pembaruan `fromMap`, `toMap`, `copyWith` (termasuk `clearCatatanOperator`/`clearValidatedBy`), `==`, `hashCode`, dan `toString`.
+- **`lib/data/services/firestore_service.dart`** *(Dimodifikasi)*
+  - Menambahkan `saveSchool(SchoolModel)` dengan pembuatan document ID otomatis yang rapi berbasis slug nama sekolah bila `idSchool` kosong (mempertahankan alias `upsertSchool`), memperkuat `deleteSchool(String)` pada mode fallback lokal agar sekolah yang dihapus tidak muncul kembali saat sinkronisasi ulang, serta menambahkan `validateDraftByAdmin({required idRegistrasi, required statusSeleksi, catatanOperator, validatedBy})` tanpa menggabungkan `.where(...)` dan `.orderBy(...)`.
+- **`lib/logic/providers/school_provider.dart`** *(Dimodifikasi)*
+  - Menambahkan `cachedAllSchools`, `isSavingSchool`, `loadAllSchoolsForAdmin`, `saveSchool(SchoolModel)`, dan `deleteSchool(String)` yang menyinkronkan ke `FirestoreService` sekaligus memperbarui daftar sekolah aktif, cache lintas kabupaten, dan daftar komparasi secara real-time.
+- **`lib/logic/providers/sandbox_provider.dart`** *(Dimodifikasi)*
+  - Menambahkan `validateDraftByAdmin(...)` dengan proteksi peran Admin/Operator untuk memperbarui tahap seleksi (`1–4`), `catatanOperator`, dan `validatedBy` secara real-time.
+
+### 2. Layar Map Coordinate Picker & Widget Upload Foto Cloudinary *(Commit #23 — `bc16e04`)*
+- **`lib/presentation/screens/map_location_picker_screen.dart`** *(Baru)*
+  - Layar peta interaktif CartoDB Voyager (`flutter_map` & `latlong2`) dengan parameter `initialLat`, `initialLng`, dan `bool enableNetworkTiles = true`, pin penanda tetap di tengah layar (diperbarui real-time saat peta digeser atau diketuk), info kabupaten terdekat (`LampungRegions.findNearestKabupaten`), tampilan koordinat `Lat / Lng` 6 digit desimal, kontrol Zoom In/Out, overlay mode offline, tombol **"Gunakan Lokasi GPS Saya"** (`LocationService`), serta tombol utama **"Pilih Koordinat Ini"** yang mengembalikan `LatLng`.
+- **`lib/presentation/widgets/cloudinary_photo_picker_widget.dart`** *(Baru)*
+  - Widget reusable berbasis `image_picker` (**Galeri** / **Kamera**, `imageQuality: 75`, `maxWidth: 1280`) dan `CloudinaryService` (`x4dvinpt` / `ayo_sekolah_upload`), pratinjau `SchoolPhotoView`, indikator loading overlay saat unggah, lencana otomatis **"Terverifikasi Cloudinary"**, tombol hapus foto, proteksi offline via `ConnectivityProvider.isOnline` + `showOfflineWarning`, serta opsi input/edit URL foto langsung sebagai fallback pengujian.
+
+### 3. Formulir Tambah & Edit Sekolah Wajib Dokumentasi Foto *(Commit #24 — `17cf959`)*
+- **`lib/presentation/screens/admin_school_form_screen.dart`** *(Baru)*
+  - Mendukung mode **Tambah Sekolah Baru** dan **Edit Sekolah** (`existingSchool`) dalam 4 bagian terstruktur:
+    1. **Identitas & Wilayah Sekolah**: Nama Sekolah (wajib), NPSN (opsional 8 digit angka), Jenjang (`SD`/`SMP`/`SMA`/`SMK`), Status (`Negeri`/`Swasta`), Akreditasi (`A`/`B`/`C`), Dropdown **15 Kabupaten/Kota Provinsi Lampung** (`LampungRegions`), Kecamatan, dan Alamat Posko PPDB.
+    2. **Koordinat Lokasi Presisi**: tampilan `latitude` & `longitude` aktif + tombol **"Pilih Titik di Peta"** (`MapLocationPickerScreen`).
+    3. **Daya Tampung & Portal**: Passing Grade (`0–100`), kuota 4 jalur (`Zonasi`, `Prestasi`, `Afirmasi`, `Mutasi`) + total kuota real-time, URL Portal PPDB, Website Resmi, dan Kontak WA Resmi (opsional).
+    4. **Wajib Dokumentasi Foto Gedung & Galeri Fasilitas**: `CloudinaryPhotoPickerWidget` untuk `fotoUtama` (wajib terisi sebelum simpan; otomatis set `isPhotoVerified = true` bila dari `res.cloudinary.com/x4dvinpt`), serta pengelolaan `galeriFasilitas` (`+ Tambah Foto Fasilitas` lewat modal + hapus) yang otomatis menyinkronkan nama fasilitas ke list `fasilitas` untuk tabel komparasi.
+  - Tombol **"Simpan Data Sekolah"** berproteksi offline (`ConnectivityProvider.isOnline` + `showOfflineWarning`).
+
+### 4. Dashboard Operator Sekolah, Integrasi Tab Profil, & Suite Uji Batch 6B *(Commit #25)*
+- **`lib/presentation/screens/admin_dashboard_screen.dart`** *(Baru)*
+  - Dilengkapi proteksi peran (`AuthProvider.currentUser?.isAdmin == true`; non-Admin melihat layar **"Akses Ditolak"**) dan `DefaultTabController` 2 tab:
+    - **Tab 1 — Kelola Sekolah**: ringkasan angka singkat (*Total Sekolah*, *Kab/Kota*, *Foto Verified*), pencarian & filter Kabupaten/Kota, daftar kartu sekolah ber-thumbnail `SchoolPhotoView` lengkap dengan tombol **Edit** & **Hapus** (dialog konfirmasi + cek offline), serta FAB **`+ Tambah Sekolah`**.
+    - **Tab 2 — Validasi Draf PPDB**: seluruh draf pendaftar dari `SandboxProvider` dengan filter chip tahap `1–4`, kartu identitas & status siswa + catatan operator, dan modal **"Validasi / Ubah Status"** untuk memilih tahap (`1`–`4`) beserta input **Catatan Operator** (dilengkapi chip catatan cepat).
+- **`lib/presentation/screens/profile_screen.dart`** *(Dimodifikasi)*
+  - Menghubungkan tombol **"Kelola Sekolah & Validasi Draf"** pada kartu **Panel Admin / Operator Sekolah** untuk langsung menavigasi ke `AdminDashboardScreen` (menggantikan dialog placeholder Batch 5B).
+- **`lib/presentation/screens/tracking_sandbox_screen.dart`** *(Dimodifikasi)*
+  - Menambahkan kotak info `_OperatorNoteInfoBox` berikon terverifikasi (`Icons.verified_rounded`) pada kartu draf apabila `catatanOperator` tidak kosong sehingga siswa/orang tua dapat membaca hasil verifikasi operator secara langsung.
+- **`test/batch_6b_admin_test.dart` & `test/batch_5b_auth_sandbox_test.dart`** *(Baru / Dimodifikasi)*
+  - Menambahkan pengujian unit & widget menyeluruh untuk model/CRUD/validasi admin, validasi wajib `fotoUtama` & sinkronisasi fasilitas pada `AdminSchoolFormScreen`, render & konfirmasi `MapLocationPickerScreen` (`enableNetworkTiles: false`), render `AdminDashboardScreen` 2 tab bagi Admin & penolakan akses bagi non-Admin, serta tampilan `catatanOperator` pada `TrackingSandboxScreen`. Memperbarui ekspektasi navigasi Panel Admin pada `test/batch_5b_auth_sandbox_test.dart`.
 
 ---
 
@@ -495,10 +539,23 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 | Fase 2 (6A) | Dimodifikasi | `lib/presentation/screens/school_detail_screen.dart` | Kartu Lokasi & Peta Sekolah (*mini-map* `175dp`), tombol Arahkan via Google Maps (cek offline), & `SchoolLocationFullMapScreen` |
 | Fase 2 (6A) | Baru | `test/batch_6a_map_test.dart` | Suite unit & widget test lengkap Batch 6A (`enableNetworkTiles: false`) |
 | Fase 2 (6A) | Diperbarui | `PROGRESS.md` | Dokumentasi tuntasnya Fase 2 Batch 6A / Sprint Minggu 6 (Commit #18 s.d. #21) |
+| Fase 2 (6B) | Dimodifikasi | `lib/data/models/registration_draft_model.dart` | Field opsional backward-compatible `catatanOperator` & `validatedBy` pada draf PPDB |
+| Fase 2 (6B) | Dimodifikasi | `lib/data/services/firestore_service.dart` | Method `saveSchool` (auto-ID slug rapi), `deleteSchool`, & `validateDraftByAdmin` |
+| Fase 2 (6B) | Dimodifikasi | `lib/logic/providers/school_provider.dart` | Method `loadAllSchoolsForAdmin`, `saveSchool`, `deleteSchool`, & `cachedAllSchools` real-time |
+| Fase 2 (6B) | Dimodifikasi | `lib/logic/providers/sandbox_provider.dart` | Method `validateDraftByAdmin` berproteksi peran admin untuk tahap 1–4 & catatan operator |
+| Fase 2 (6B) | Baru | `lib/presentation/screens/map_location_picker_screen.dart` | Layar pilih koordinat peta CartoDB Voyager (pin tengah, GPS, `enableNetworkTiles`) |
+| Fase 2 (6B) | Baru | `lib/presentation/widgets/cloudinary_photo_picker_widget.dart` | Widget unggah foto Galeri/Kamera ke Cloudinary (`x4dvinpt`), cek offline, & input URL manual |
+| Fase 2 (6B) | Baru | `lib/presentation/screens/admin_school_form_screen.dart` | Formulir Tambah/Edit sekolah (15 Kab/Kota, Map Picker, wajib `fotoUtama`, galeri fasilitas) |
+| Fase 2 (6B) | Baru | `lib/presentation/screens/admin_dashboard_screen.dart` | Dashboard Operator 2 tab (*Kelola Sekolah* & *Validasi Draf PPDB*) berproteksi `isAdmin` |
+| Fase 2 (6B) | Dimodifikasi | `lib/presentation/screens/profile_screen.dart` | Menghubungkan kartu Panel Admin langsung ke `AdminDashboardScreen` |
+| Fase 2 (6B) | Dimodifikasi | `lib/presentation/screens/tracking_sandbox_screen.dart` | Menampilkan kotak info `catatanOperator` berikon terverifikasi pada kartu draf siswa |
+| Fase 2 (6B) | Dimodifikasi | `test/batch_5b_auth_sandbox_test.dart` | Menyesuaikan ekspektasi tombol Panel Admin membuka `AdminDashboardScreen` |
+| Fase 2 (6B) | Baru | `test/batch_6b_admin_test.dart` | Suite unit & widget test lengkap Batch 6B (`enableNetworkTiles: false`) |
+| Fase 2 (6B) | Diperbarui | `PROGRESS.md` | Dokumentasi tuntasnya Fase 2 Batch 6B / Sprint Minggu 6 (Commit #22 s.d. #25) |
 
 ---
 
 ## Verifikasi
 
 - Analisis statis dijalankan dengan `flutter analyze` untuk memastikan 0 error dan 0 warning pada seluruh file proyek.
-- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh alur aplikasi UTS, layanan Fase 2 Batch 5A, autentikasi & isolasi Sandbox Batch 5B, ekspansi 15 Kab/Kota & galeri foto Batch 5C, serta peta interaktif radar zonasi & rute Google Maps Batch 6A lulus 100%.
+- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh alur aplikasi UTS, layanan Fase 2 Batch 5A, autentikasi & isolasi Sandbox Batch 5B, ekspansi 15 Kab/Kota & galeri foto Batch 5C, peta interaktif radar zonasi Batch 6A, serta Dashboard Admin / Operator Sekolah & validasi draf Batch 6B lulus 100%.

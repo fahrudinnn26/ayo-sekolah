@@ -4,6 +4,7 @@ import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
+import 'package:ayo_sekolah/presentation/screens/admin_dashboard_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/school_detail_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/cloud_status_badge.dart';
@@ -21,6 +22,7 @@ class ProfileScreen extends StatelessWidget {
     super.key,
     this.onBackToHome,
     this.onStartSandboxSimulation,
+    this.enableNetworkTiles = true,
   });
 
   /// Callback opsional untuk berpindah ke Tab 1 (Beranda).
@@ -29,6 +31,10 @@ class ProfileScreen extends StatelessWidget {
   /// Callback saat pengguna menekan "Simulasi Daftar di Sekolah Ini" pada
   /// halaman detail sekolah yang dibuka dari daftar bookmark.
   final ValueChanged<SchoolModel>? onStartSandboxSimulation;
+
+  /// Mengaktifkan pemuatan ubin peta jaringan saat membuka layar turunan
+  /// (misal [AdminDashboardScreen] / [SchoolDetailScreen]).
+  final bool enableNetworkTiles;
 
   _RoleBadgeStyle _roleStyle(String role) {
     switch (role) {
@@ -75,32 +81,13 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _showAdminPanelInfoDialog(BuildContext context) {
-    return showDialog<void>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          key: const Key('admin_panel_info_dialog'),
-          icon: const Icon(
-            Icons.admin_panel_settings_rounded,
-            color: AppTheme.statusWaspada,
-            size: 32,
-          ),
-          title: const Text('Panel Admin / Operator'),
-          content: const Text(
-            'Modul kelola data sekolah, unggah dokumentasi foto sekolah, dan '
-            'validasi draf PPDB secara penuh akan diaktifkan pada Sprint Minggu 6.\n\n'
-            'Saat ini Anda sudah dapat memantau seluruh draf simulasi pendaftar '
-            'pada tab PPDB Sandbox.',
-          ),
-          actions: <Widget>[
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Mengerti'),
-            ),
-          ],
-        );
-      },
+  void _openAdminDashboard(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext routeContext) => AdminDashboardScreen(
+          enableNetworkTiles: enableNetworkTiles,
+        ),
+      ),
     );
   }
 
@@ -413,7 +400,7 @@ class ProfileScreen extends StatelessWidget {
                       width: double.infinity,
                       child: OutlinedButton.icon(
                         key: const Key('profile_admin_panel_button'),
-                        onPressed: () => _showAdminPanelInfoDialog(context),
+                        onPressed: () => _openAdminDashboard(context),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppTheme.statusWaspada,
                           side: const BorderSide(

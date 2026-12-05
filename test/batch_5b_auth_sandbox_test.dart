@@ -425,7 +425,7 @@ void main() {
         );
         expect(find.text('Mode Pantau Admin'), findsOneWidget);
 
-        // Cek tab Profil menampilkan Panel Admin & dialog Sprint Minggu 6
+        // Cek tab Profil menampilkan Panel Admin & membuka AdminDashboardScreen
         await tester.tap(find.text('Profil'));
         await tester.pumpAndSettle();
         expect(find.text('Operator Provinsi'), findsOneWidget);
@@ -438,10 +438,11 @@ void main() {
         await tester.tap(find.byKey(const Key('profile_admin_panel_button')));
         await tester.pumpAndSettle();
         expect(
-          find.byKey(const Key('admin_panel_info_dialog')),
+          find.byKey(const Key('admin_dashboard_screen')),
           findsOneWidget,
         );
-        expect(find.textContaining('Sprint Minggu 6'), findsOneWidget);
+        expect(find.text('Kelola Sekolah'), findsOneWidget);
+        expect(find.text('Validasi Draf PPDB'), findsOneWidget);
       },
     );
 

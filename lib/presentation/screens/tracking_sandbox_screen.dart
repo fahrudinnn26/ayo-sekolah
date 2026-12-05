@@ -925,6 +925,16 @@ class _DraftSandboxCard extends StatelessWidget {
               isUpdating: isUpdatingStatus,
               onStatusChanged: onStatusChanged,
             ),
+            if (draft.hasCatatanOperator) ...<Widget>[
+              const SizedBox(height: 12),
+              _OperatorNoteInfoBox(
+                key: Key('sandbox_operator_note_${draft.idRegistrasi}'),
+                catatan: draft.catatanOperator!.trim(),
+                validatedBy: draft.validatedBy,
+                isVerifiedStage:
+                    draft.statusSeleksi == PpdbConstants.statusTerkirimSimulasi,
+              ),
+            ],
             const SizedBox(height: 12),
 
             // Checklist Kesiapan Berkas Dinamis Sesuai Jalur
@@ -1843,6 +1853,80 @@ class _EmptyDraftsView extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _OperatorNoteInfoBox extends StatelessWidget {
+  const _OperatorNoteInfoBox({
+    super.key,
+    required this.catatan,
+    this.validatedBy,
+    this.isVerifiedStage = false,
+  });
+
+  final String catatan;
+  final String? validatedBy;
+  final bool isVerifiedStage;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accentColor =
+        isVerifiedStage ? AppTheme.statusAman : AppTheme.statusInfo;
+    final Color backgroundColor = isVerifiedStage
+        ? AppTheme.statusAmanBackground.withValues(alpha: 0.72)
+        : AppTheme.statusInfoBackground.withValues(alpha: 0.78);
+    final String trimmedValidator = validatedBy?.trim() ?? '';
+
+    return Container(
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: accentColor.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(
+              Icons.verified_rounded,
+              size: 18,
+              color: accentColor,
+            ),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  trimmedValidator.isNotEmpty
+                      ? 'Catatan Operator Sekolah • $trimmedValidator'
+                      : 'Catatan Operator Sekolah',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: accentColor,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  catatan,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppTheme.textPrimary,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
