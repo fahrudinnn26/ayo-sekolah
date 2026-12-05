@@ -509,14 +509,18 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 - **`test/batch_5b_auth_sandbox_test.dart` & `test/batch_8_security_release_test.dart`** *(Dimodifikasi)*
   - Memperbarui ekspektasi teks versi dan menambahkan pengujian audit `pubspec.yaml`, `AndroidManifest.xml`, serta render label versi v2.0.0 pada `ProfileScreen` (seluruh **64 test cases** lulus 100%).
 
-### 3. Dokumentasi Profesional `README.md` & Finalisasi `PROGRESS.md` *(Commit #32)*
+### 3. Dokumentasi Profesional `README.md` & Finalisasi `PROGRESS.md` *(Commit #32 — `4377f32`)*
 - **`README.md`** *(Diperbarui total)*
   - Dokumentasi lengkap siap dinilai dosen: deskripsi aplikasi v2.0 skala 15 Kabupaten/Kota Lampung, tabel perbandingan **v1.0 (Beta UTS)** vs **v2.0 (Rilis UAS)**, arsitektur berlapis & struktur proyek, tabel tech stack, matriks pembagian 3 peran akun + kode demo operator `OPERATOR2026`, ringkasan keamanan `firestore.rules` + panduan publish di Firebase Console, perintah build & daftar 8 suite test, serta tabel checkpoint `v1.0-uts` vs `v2.0-uas`.
 - **`PROGRESS.md`** *(Diperbarui)*
   - Menandai seluruh Sprint Minggu 5, 6, 7, dan 8 tuntas serta melengkapi daftar file baru & termodifikasi.
 
 ### 4. Uji Regresi Akhir, Build Release APK v2.0, Arsip APK, & Tag `v2.0-uas` *(Commit #33)*
-- Menjalankan regresi akhir (`flutter analyze` 0 issue & `flutter test` 100% lulus), `flutter build apk --release`, menyalin arsip `AyoSekolah-v2.0-UAS.apk` ke `C:\src\AyoSekolah_Releases\v2.0-uas\` (jalur fallback karena drive `D:\` tidak tersedia), memverifikasi keutuhan `v1.0-uts\AyoSekolah-Beta-UTS.apk`, serta memasang tag rilis `v2.0-uas` di GitHub.
+- **Regresi Akhir:** `flutter analyze` lolos (`No issues found!`) dan `flutter test` lulus 100% (**64/64 test cases** pada 8 suite uji).
+- **Build Release APK v2.0:** `flutter build apk --release` berhasil membentuk `build\app\outputs\flutter-apk\app-release.apk` (`60.036.844` bytes / `57,3 MB`).
+- **Arsip APK UAS (Luar Repo):** Disalin (*copy*, jalur fallback karena drive `D:\` tidak tersedia) ke **`C:\src\AyoSekolah_Releases\v2.0-uas\AyoSekolah-v2.0-UAS.apk`** (`60.036.844` bytes, **SHA-256 identik**: `27575FA35A7586693C088E47F26054D8E2C1DF3F397733DF12365768C4ABC2A0`).
+- **Verifikasi Arsip UTS Tetap Utuh:** `C:\src\AyoSekolah_Releases\v1.0-uts\AyoSekolah-Beta-UTS.apk` terverifikasi tidak berubah (`52.520.318` bytes, `LastWriteTime: 27/11/2026 14:32:47`, **SHA-256**: `57D66F0ACE769E99EF9B749F47EFD95232450D4229916B66E4F91BBB36DE4627`).
+- **Tag Git `v2.0-uas`:** Annotated tag `v2.0-uas` dipasang dengan pesan `"Rilis Final UAS v2.0.0 - Skala 15 Kab/Kota Lampung, Auth Multi-Role, Peta OSM, Admin & Cloudinary"` dan didorong ke `origin`.
 
 ---
 
