@@ -292,6 +292,58 @@ class SmartPathwayAdvisor {
     );
   }
 
+  static double _penyesuaianKuotaAfirmasi(int kuota, int totalKuota) {
+    final double faktorKursi = ((kuota - 45) / 20.0).clamp(-2.0, 2.0);
+    final double rasio = totalKuota > 0 ? kuota / totalKuota : 0.15;
+    final double faktorRasio = ((rasio - 0.15) / 0.05).clamp(-1.0, 1.0);
+    return (faktorKursi + faktorRasio).clamp(-3.0, 3.0);
+  }
+
+  static double _penyesuaianKuotaMutasi(int kuota, int totalKuota) {
+    final double faktorKursi = ((kuota - 15) / 7.5).clamp(-2.0, 2.0);
+    final double rasio = totalKuota > 0 ? kuota / totalKuota : 0.05;
+    final double faktorRasio = ((rasio - 0.05) / 0.025).clamp(-1.0, 1.0);
+    return (faktorKursi + faktorRasio).clamp(-3.0, 3.0);
+  }
+
+  static double _hitungSkorAfirmasi({
+    required double jarakMeter,
+    required int kuota,
+    required int totalKuota,
+  }) {
+    final double penyesuaian = _penyesuaianKuotaAfirmasi(kuota, totalKuota);
+
+    if (jarakMeter <= PpdbConstants.batasJarakSangatAmanMeter) {
+      final double progres =
+          jarakMeter / PpdbConstants.batasJarakSangatAmanMeter;
+      final double basis = 84.0 - (progres * 5.0); // 79%–84%
+      return (basis + penyesuaian).clamp(78.0, 85.0);
+    }
+
+    if (jarakMeter <= PpdbConstants.batasJarakWaspadaMeter) {
+      final double rentang = PpdbConstants.batasJarakWaspadaMeter -
+          PpdbConstants.batasJarakSangatAmanMeter;
+      final double progres =
+          (jarakMeter - PpdbConstants.batasJarakSangatAmanMeter) / rentang;
+      final double basis = 76.0 - (progres * 7.0); // 69%–76%
+      return (basis + penyesuaian).clamp(68.0, 77.0);
+    }
+
+    if (jarakMeter <= 3000.0) {
+      final double progres =
+          (jarakMeter - PpdbConstants.batasJarakWaspadaMeter) /
+              (3000.0 - PpdbConstants.batasJarakWaspadaMeter);
+      final double basis = 66.0 - (progres * 9.0); // 57%–66%
+      return (basis + penyesuaian).clamp(56.0, 67.0);
+    }
+
+    // Jarak > 3.000 m: basis dibatasi 45%–55% dengan penyesuaian kuota ±3%
+    // sehingga batas atas maksimal 58%.
+    final double progresJauh = math.min(1.0, (jarakMeter - 3000.0) / 7000.0);
+    final double basisJauh = 55.0 - (progresJauh * 10.0); // 45%–55%
+    return (basisJauh + penyesuaian).clamp(42.0, 58.0);
+  }
+
   static EvaluasiJalur _evaluasiAfirmasi({
     required SchoolModel sekolah,
     required double jarakMeter,
@@ -323,24 +375,19 @@ class SmartPathwayAdvisor {
     }
 
     final String jarakText = HaversineCalculator.formatJarak(jarakMeter);
-    double skor;
-    if (jarakMeter <= PpdbConstants.batasJarakSangatAmanMeter) {
-      skor = 92.0;
-    } else if (jarakMeter <= PpdbConstants.batasJarakWaspadaMeter) {
-      skor = 85.0;
-    } else if (jarakMeter <= 3000.0) {
-      skor = 78.0;
-    } else {
-      skor = 68.0;
-    }
-
-    if (kuota < 15) {
-      skor = math.max(55.0, skor - 4.0);
-    }
+    final double skor = _hitungSkorAfirmasi(
+      jarakMeter: jarakMeter,
+      kuota: kuota,
+      totalKuota: sekolah.totalKuota,
+    );
+    final String proporsiText = sekolah.totalKuota > 0
+        ? '${((kuota / sekolah.totalKuota) * 100).round()}%'
+        : '~15%';
 
     final String alasan =
-        'Memiliki dokumen Afirmasi (KIP/PKH/DTKS) dengan kuota khusus $kuota '
-        'kursi dan jarak domisili $jarakText.';
+        'Syarat khusus KIP/PKH/DTKS terpenuhi (jarak $jarakText), tetapi '
+        'karena kuota kursi terbatas ($kuota kursi / ~$proporsiText), jarak '
+        'rumah tetap menjadi pembanding jika pendaftar melebihi kuota.';
 
     return EvaluasiJalur(
       jalur: PpdbConstants.jalurAfirmasi,
@@ -383,18 +430,57 @@ class SmartPathwayAdvisor {
     }
 
     final String jarakText = HaversineCalculator.formatJarak(jarakMeter);
+    final double penyesuaian =
+        _penyesuaianKuotaMutasi(kuota, sekolah.totalKuota);
+
     double skor;
-    if (jarakMeter <= PpdbConstants.batasJarakWaspadaMeter && kuota >= 10) {
-      skor = 82.0;
+    if (jarakMeter <= PpdbConstants.batasJarakSangatAmanMeter) {
+      final double progres =
+          jarakMeter / PpdbConstants.batasJarakSangatAmanMeter;
+      final double basis = 79.0 - (progres * 6.0); // 73%–79%
+      skor = (basis + penyesuaian).clamp(72.0, 80.0);
+    } else if (jarakMeter <= PpdbConstants.batasJarakWaspadaMeter) {
+      final double rentang = PpdbConstants.batasJarakWaspadaMeter -
+          PpdbConstants.batasJarakSangatAmanMeter;
+      final double progres =
+          (jarakMeter - PpdbConstants.batasJarakSangatAmanMeter) / rentang;
+      final double basis = 70.0 - (progres * 7.0); // 63%–70%
+      skor = (basis + penyesuaian).clamp(62.0, 71.0);
     } else if (jarakMeter <= 3000.0) {
-      skor = kuota >= 15 ? 76.0 : 72.0;
+      final double progres =
+          (jarakMeter - PpdbConstants.batasJarakWaspadaMeter) /
+              (3000.0 - PpdbConstants.batasJarakWaspadaMeter);
+      final double basis = 60.0 - (progres * 9.0); // 51%–60%
+      skor = (basis + penyesuaian).clamp(50.0, 61.0);
     } else {
-      skor = 60.0;
+      // Jarak > 3.000 m: basis dibatasi 40%–49% dengan penyesuaian kuota ±3%
+      // sehingga batas atas maksimal 52%.
+      final double progresJauh = math.min(1.0, (jarakMeter - 3000.0) / 7000.0);
+      final double basisJauh = 49.0 - (progresJauh * 9.0); // 40%–49%
+      skor = (basisJauh + penyesuaian).clamp(37.0, 52.0);
     }
 
+    // Pastikan skor Mutasi (~5%) selalu lebih konservatif dibanding Afirmasi
+    // (~15%) pada jarak yang sama saat kuota Afirmasi juga tersedia.
+    final int kuotaAfirmasi = sekolah.kuota[PpdbConstants.jalurAfirmasi] ?? 0;
+    if (kuotaAfirmasi > 0) {
+      final double skorAfirmasiAcuan = _hitungSkorAfirmasi(
+        jarakMeter: jarakMeter,
+        kuota: kuotaAfirmasi,
+        totalKuota: sekolah.totalKuota,
+      );
+      if (skor >= skorAfirmasiAcuan) {
+        skor = math.max(37.0, skorAfirmasiAcuan - 2.0);
+      }
+    }
+
+    final String proporsiText = sekolah.totalKuota > 0
+        ? '${((kuota / sekolah.totalKuota) * 100).round()}%'
+        : '~5%';
     final String alasan =
-        'Memiliki surat perpindahan tugas orang tua dengan kuota Mutasi $kuota '
-        'kursi dan jarak domisili $jarakText.';
+        'Memenuhi syarat pindah tugas (jarak $jarakText), namun kursi Mutasi '
+        'sangat terbatas ($kuota kursi / ~$proporsiText) sehingga jarak & '
+        'prioritas surat tugas menentukan jika pendaftar penuh.';
 
     return EvaluasiJalur(
       jalur: PpdbConstants.jalurMutasi,
@@ -416,7 +502,7 @@ class SmartPathwayAdvisor {
           'yang lebih dekat.';
     }
 
-    return 'Jalur ${terbaik.jalur} paling cocok dengan peluang '
+    return 'Jalur ${terbaik.jalur} paling cocok dengan skor kecocokan '
         '${terbaik.tingkatPeluang.label}. ${terbaik.alasan}';
   }
 }

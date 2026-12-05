@@ -466,6 +466,33 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
                     }).toList(),
                   ),
           ),
+          if (advisorTargets.isNotEmpty)
+            Padding(
+              key: const Key('advisor_score_disclaimer'),
+              padding: const EdgeInsets.only(top: 2, left: 4, right: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 14,
+                    color: AppTheme.adaptiveTextHint(context),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Skor adalah estimasi kecocokan jalur berdasarkan jarak, '
+                      'nilai, dan kuota kursi.',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppTheme.adaptiveTextHint(context),
+                        fontStyle: FontStyle.italic,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -1649,20 +1676,20 @@ class _AdvisorRecommendationCard extends StatelessWidget {
       case PpdbConstants.jalurAfirmasi:
         switch (result.tingkatPeluang) {
           case TingkatPeluang.tinggi:
-            return 'Gunakan kartu KIP/PKH/DTKS yang aktif.';
+            return 'Kartu KIP/PKH/DTKS terpenuhi & rumah dekat sekolah.';
           case TingkatPeluang.sedang:
-            return 'Peluang terbaik lewat kuota Afirmasi.';
+            return 'Syarat terpenuhi; kuota terbatas, jarak tetap jadi pembanding.';
           case TingkatPeluang.rendah:
-            return 'Pastikan kartu bantuan aktif dan lengkap.';
+            return 'Kuota terbatas & jarak jauh; siapkan sekolah cadangan.';
         }
       case PpdbConstants.jalurMutasi:
         switch (result.tingkatPeluang) {
           case TingkatPeluang.tinggi:
-            return 'Lampirkan surat pindah tugas orang tua.';
+            return 'Surat pindah tugas terpenuhi & rumah dekat sekolah.';
           case TingkatPeluang.sedang:
-            return 'Cocok dengan surat pindah tugas resmi.';
+            return 'Syarat terpenuhi; kursi Mutasi sangat terbatas.';
           case TingkatPeluang.rendah:
-            return 'Perhatikan kuota jalur Mutasi yang terbatas.';
+            return 'Kursi Mutasi sangat terbatas & jarak jauh.';
         }
       default:
         return 'Jalur dengan peluang terbaik saat ini.';
@@ -1787,8 +1814,8 @@ class _AdvisorRecommendationCard extends StatelessWidget {
                       const SizedBox(width: 12),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
+                          horizontal: 10,
+                          vertical: 7,
                         ),
                         decoration: BoxDecoration(
                           color: fg,
@@ -1797,6 +1824,17 @@ class _AdvisorRecommendationCard extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
+                            const Text(
+                              'Skor Kecocokan',
+                              style: TextStyle(
+                                fontSize: 8.5,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                                letterSpacing: 0.1,
+                                height: 1.1,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
                             Text(
                               isQualified
                                   ? '${result.skorTerbaik.round()}%'
@@ -1805,7 +1843,7 @@ class _AdvisorRecommendationCard extends StatelessWidget {
                                 fontSize: 20,
                                 fontWeight: FontWeight.w800,
                                 color: Colors.white,
-                                height: 1.1,
+                                height: 1.05,
                                 letterSpacing: -0.3,
                               ),
                             ),
@@ -2053,7 +2091,7 @@ class _ExpandablePathwayCard extends StatelessWidget {
                   const SizedBox(width: 5),
                   Text(
                     item.memenuhiSyarat
-                        ? 'Peluang ${item.tingkatPeluang.label}'
+                        ? 'Skor Kecocokan ${item.tingkatPeluang.label}'
                         : 'Belum Memenuhi Syarat',
                     style: TextStyle(
                       fontSize: 11.5,
