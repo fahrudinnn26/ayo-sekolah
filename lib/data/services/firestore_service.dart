@@ -111,32 +111,140 @@ class FirestoreService {
   // KOLEKSI `schools`
   // ===========================================================================
 
-  /// Menyinkronkan dataset **24 sekolah negeri se-Provinsi Lampung (v2)** ke
-  /// koleksi `schools` secara aman tanpa menghapus data tambahan dari Admin.
+  /// Toleransi perbandingan koordinat (~1 meter) untuk mendeteksi pembaruan
+  /// data seed v2.2 pada koleksi `schools`.
+  static const double _coordinateTolerance = 0.00001;
+
+  /// Bernilai `true` apabila [rawUrl] berasal dari foto stok Unsplash lama
+  /// yang harus dibersihkan pada dataset v2.2.
+  static bool isLegacyStockPhotoUrl(String rawUrl) {
+    final String lower = rawUrl.trim().toLowerCase();
+    return lower.contains('images.unsplash.com');
+  }
+
+  static bool _galeriListContainsLegacyStock(List<FacilityDocModel> galeri) {
+    return galeri.any((FacilityDocModel doc) => isLegacyStockPhotoUrl(doc.fotoUrl));
+  }
+
+  static bool _rawGaleriContainsLegacyStock(Object? rawGaleri) {
+    if (rawGaleri is! List) return false;
+    for (final Object? entry in rawGaleri) {
+      if (entry is Map) {
+        final Object? rawUrl = entry['fotoUrl'];
+        if (rawUrl is String && isLegacyStockPhotoUrl(rawUrl)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  static bool _coordsDiffer(double a, double b) {
+    return (a - b).abs() > _coordinateTolerance;
+  }
+
+  static double? _tryParseDouble(Object? value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value.trim());
+    return null;
+  }
+
+  static bool _docNeedsV22Sync(Map<String, dynamic> data, SchoolModel seed) {
+    final Object? rawKabupaten = data['kabupaten'];
+    if (rawKabupaten is! String || rawKabupaten.trim().isEmpty) return true;
+
+    final String existingFoto = (data['fotoUtama'] as String?)?.trim() ?? '';
+    if (isLegacyStockPhotoUrl(existingFoto)) return true;
+    if (_rawGaleriContainsLegacyStock(data['galeriFasilitas'])) return true;
+
+    final double? existingLat = _tryParseDouble(data['latitude']);
+    final double? existingLng = _tryParseDouble(data['longitude']);
+    if (existingLat == null ||
+        existingLng == null ||
+        _coordsDiffer(existingLat, seed.latitude) ||
+        _coordsDiffer(existingLng, seed.longitude)) {
+      return true;
+    }
+
+    final String existingKec = (data['kecamatan'] as String?)?.trim() ?? '';
+    final String existingAlamat = (data['alamatPosko'] as String?)?.trim() ?? '';
+    final String existingNpsn = (data['npsn'] as String?)?.trim() ?? '';
+    if (existingKec != seed.kecamatan ||
+        existingAlamat != seed.alamatPosko ||
+        existingNpsn != seed.npsn) {
+      return true;
+    }
+
+    final bool hasCustomCloudinary =
+        existingFoto.isNotEmpty && SchoolModel.isCloudinaryPhotoUrl(existingFoto);
+    if (seed.isPhotoVerified &&
+        seed.fotoUtama.isNotEmpty &&
+        !hasCustomCloudinary) {
+      return true;
+    }
+
+    return false;
+  }
+
+  static bool _localModelNeedsV22Sync(SchoolModel existing, SchoolModel seed) {
+    if (existing.kabupaten.trim().isEmpty) return true;
+    if (isLegacyStockPhotoUrl(existing.fotoUtama)) return true;
+    if (_galeriListContainsLegacyStock(existing.galeriFasilitas)) return true;
+    if (_coordsDiffer(existing.latitude, seed.latitude) ||
+        _coordsDiffer(existing.longitude, seed.longitude)) {
+      return true;
+    }
+    if (existing.kecamatan.trim() != seed.kecamatan ||
+        existing.alamatPosko.trim() != seed.alamatPosko ||
+        existing.npsn.trim() != seed.npsn) {
+      return true;
+    }
+    final bool hasCustomCloudinary = existing.fotoUtama.trim().isNotEmpty &&
+        SchoolModel.isCloudinaryPhotoUrl(existing.fotoUtama);
+    if (seed.isPhotoVerified &&
+        seed.fotoUtama.isNotEmpty &&
+        !hasCustomCloudinary) {
+      return true;
+    }
+    return false;
+  }
+
+  /// Menyinkronkan dataset **24 sekolah negeri se-Provinsi Lampung (v2.2)** ke
+  /// koleksi `schools` secara aman tanpa menghapus sekolah kustom dari Admin.
   ///
-  /// Sinkronisasi dijalankan apabila jumlah dokumen `< 24`, ada dokumen seed
-  /// yang belum tersedia, atau dokumen lama belum memiliki field `kabupaten` /
-  /// `fotoUtama`. Penulisan memakai `SetOptions(merge: true)` dan tetap
-  /// mempertahankan foto Cloudinary terverifikasi yang sudah diunggah Admin.
+  /// - Pada mode otomatis (`forceOverwriteSeedData: false`), sinkronisasi
+  ///   berjalan bila dokumen seed kurang/belum lengkap, field `kabupaten`
+  ///   kosong, koordinat/alamat masih versi lama, atau masih memuat URL stok
+  ///   `images.unsplash.com`. Foto Cloudinary terverifikasi (`x4dvinpt`) yang
+  ///   diunggah manual oleh Admin tetap dipertahankan.
+  /// - Pada mode eksplisit Admin (`forceOverwriteSeedData: true`), seluruh 24
+  ///   dokumen seed v2.2 **selalu** ditulis ulang dengan `SetOptions(merge: true)`
+  ///   sehingga field `latitude`, `longitude`, `kecamatan`, `alamatPosko`,
+  ///   `npsn`, `websiteResmi`, `fotoUtama`, `galeriFasilitas`, dan
+  ///   `isPhotoVerified` pada Firestore benar-benar terbarui (tanpa sisa foto
+  ///   stok Unsplash).
   ///
   /// Apabila Firestore Security Rules menolak penulisan (`permission-denied`,
   /// misalnya saat pengguna non-Admin/Tamu membuka aplikasi), galat akan
   /// ditangkap bersih tanpa crash ketika [rethrowPermissionDenied] bernilai
-  /// `false` (default). Setel ke `true` saat dipicu eksplisit dari Dashboard
-  /// Admin agar pesan umpan balik dapat ditampilkan.
+  /// `false` (default).
   Future<void> syncLampungSchoolsV2({
     bool rethrowPermissionDenied = false,
+    bool forceOverwriteSeedData = false,
   }) async {
     final FirebaseFirestore? db = _db;
     if (db == null) {
-      _lastSyncResult = _syncLampungSchoolsLocal();
+      _lastSyncResult = _syncLampungSchoolsLocal(
+        forceOverwriteSeedData: forceOverwriteSeedData,
+      );
       return;
     }
 
     if (_pendingCloudSeed != null) {
       await _pendingCloudSeed!;
-      if (!rethrowPermissionDenied ||
-          _lastSyncResult?.skippedPermissionDenied != true) {
+      if (!forceOverwriteSeedData &&
+          (!rethrowPermissionDenied ||
+              _lastSyncResult?.skippedPermissionDenied != true)) {
         return;
       }
     }
@@ -144,6 +252,7 @@ class FirestoreService {
     final Future<void> syncTask = _syncLampungSchoolsV2ToCloud(
       db,
       rethrowPermissionDenied: rethrowPermissionDenied,
+      forceOverwriteSeedData: forceOverwriteSeedData,
     );
     _pendingCloudSeed = syncTask;
     try {
@@ -155,7 +264,9 @@ class FirestoreService {
     }
   }
 
-  SchoolSyncResult _syncLampungSchoolsLocal() {
+  SchoolSyncResult _syncLampungSchoolsLocal({
+    bool forceOverwriteSeedData = false,
+  }) {
     final Map<String, int> indexById = <String, int>{};
     for (int i = 0; i < _localSchools.length; i++) {
       indexById[_localSchools[i].idSchool] = i;
@@ -166,12 +277,18 @@ class FirestoreService {
           (SchoolModel seed) => !_deletedLocalSchoolIds.contains(seed.idSchool),
         )
         .length;
-    final bool needsSync = !_localSchoolsSeeded ||
+    final bool hasOutdatedOrMissingSeed = lampungSchoolsData.any(
+      (SchoolModel seed) {
+        if (_deletedLocalSchoolIds.contains(seed.idSchool)) return false;
+        final int? idx = indexById[seed.idSchool];
+        if (idx == null) return true;
+        return _localModelNeedsV22Sync(_localSchools[idx], seed);
+      },
+    );
+    final bool needsSync = forceOverwriteSeedData ||
+        !_localSchoolsSeeded ||
         _localSchools.length < activeSeedCount ||
-        _localSchools.any(
-          (SchoolModel item) =>
-              item.kabupaten.trim().isEmpty || item.fotoUtama.trim().isEmpty,
-        );
+        hasOutdatedOrMissingSeed;
 
     if (!needsSync) {
       return SchoolSyncResult(
@@ -186,17 +303,40 @@ class FirestoreService {
       final int? existingIdx = indexById[seedSchool.idSchool];
       if (existingIdx == null) {
         _localSchools.add(seedSchool);
+      } else if (forceOverwriteSeedData) {
+        _localSchools[existingIdx] = _localSchools[existingIdx].copyWith(
+          namaSekolah: seedSchool.namaSekolah,
+          jenjang: seedSchool.jenjang,
+          status: seedSchool.status,
+          akreditasi: seedSchool.akreditasi,
+          kabupaten: seedSchool.kabupaten,
+          kecamatan: seedSchool.kecamatan,
+          npsn: seedSchool.npsn,
+          latitude: seedSchool.latitude,
+          longitude: seedSchool.longitude,
+          websiteResmi: seedSchool.websiteResmi,
+          alamatPosko: seedSchool.alamatPosko,
+          fotoUtama: seedSchool.fotoUtama,
+          galeriFasilitas: seedSchool.galeriFasilitas,
+          isPhotoVerified: seedSchool.isPhotoVerified,
+        );
       } else {
         final SchoolModel existing = _localSchools[existingIdx];
-        final bool keepVerifiedPhoto = existing.isPhotoVerified ||
-            SchoolModel.isCloudinaryPhotoUrl(existing.fotoUtama);
+        final String existingFoto = existing.fotoUtama.trim();
+        final bool keepVerifiedCloudinary = existingFoto.isNotEmpty &&
+            !isLegacyStockPhotoUrl(existingFoto) &&
+            SchoolModel.isCloudinaryPhotoUrl(existingFoto);
+        final bool keepVerifiedGaleri = keepVerifiedCloudinary &&
+            existing.galeriFasilitas.isNotEmpty &&
+            !_galeriListContainsLegacyStock(existing.galeriFasilitas);
         _localSchools[existingIdx] = seedSchool.copyWith(
-          fotoUtama: keepVerifiedPhoto ? existing.fotoUtama : seedSchool.fotoUtama,
-          isPhotoVerified: keepVerifiedPhoto ? true : seedSchool.isPhotoVerified,
-          galeriFasilitas:
-              keepVerifiedPhoto && existing.galeriFasilitas.isNotEmpty
-                  ? existing.galeriFasilitas
-                  : seedSchool.galeriFasilitas,
+          fotoUtama:
+              keepVerifiedCloudinary ? existing.fotoUtama : seedSchool.fotoUtama,
+          isPhotoVerified:
+              keepVerifiedCloudinary ? true : seedSchool.isPhotoVerified,
+          galeriFasilitas: keepVerifiedGaleri
+              ? existing.galeriFasilitas
+              : seedSchool.galeriFasilitas,
         );
       }
     }
@@ -208,19 +348,10 @@ class FirestoreService {
     );
   }
 
-  static bool _docNeedsV2Migration(Map<String, dynamic> data) {
-    final Object? rawKabupaten = data['kabupaten'];
-    final Object? rawFotoUtama = data['fotoUtama'];
-    final bool missingKabupaten =
-        rawKabupaten is! String || rawKabupaten.trim().isEmpty;
-    final bool missingFotoUtama =
-        rawFotoUtama is! String || rawFotoUtama.trim().isEmpty;
-    return missingKabupaten || missingFotoUtama;
-  }
-
   Future<void> _syncLampungSchoolsV2ToCloud(
     FirebaseFirestore db, {
     required bool rethrowPermissionDenied,
+    required bool forceOverwriteSeedData,
   }) async {
     try {
       final CollectionReference<Map<String, dynamic>> colRef =
@@ -230,23 +361,22 @@ class FirestoreService {
 
       final Map<String, Map<String, dynamic>> existingById =
           <String, Map<String, dynamic>>{};
-      bool hasLegacyDoc = false;
 
       for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
           in snapshot.docs) {
-        final Map<String, dynamic> data = doc.data();
-        existingById[doc.id] = data;
-        if (_docNeedsV2Migration(data)) {
-          hasLegacyDoc = true;
-        }
+        existingById[doc.id] = doc.data();
       }
 
-      final bool hasMissingSeedDoc = lampungSchoolsData.any(
-        (SchoolModel school) => !existingById.containsKey(school.idSchool),
+      final bool hasMissingOrOutdatedSeed = lampungSchoolsData.any(
+        (SchoolModel school) {
+          final Map<String, dynamic>? existing = existingById[school.idSchool];
+          if (existing == null) return true;
+          return _docNeedsV22Sync(existing, school);
+        },
       );
-      final bool needsSync = snapshot.docs.length < lampungSchoolsData.length ||
-          hasLegacyDoc ||
-          hasMissingSeedDoc;
+      final bool needsSync = forceOverwriteSeedData ||
+          snapshot.docs.length < lampungSchoolsData.length ||
+          hasMissingOrOutdatedSeed;
 
       if (!needsSync) {
         _lastSyncResult = SchoolSyncResult(
@@ -256,7 +386,7 @@ class FirestoreService {
         );
         debugPrint(
           'Koleksi Firestore "$schoolsCollection" sudah memuat '
-          '${snapshot.docs.length} dokumen ter-migrasi v2. Sinkronisasi dilewati.',
+          '${snapshot.docs.length} dokumen mutakhir v2.2. Sinkronisasi dilewati.',
         );
         return;
       }
@@ -268,17 +398,24 @@ class FirestoreService {
         final Map<String, dynamic>? existingData = existingById[school.idSchool];
         final Map<String, dynamic> payload = school.toMap();
 
-        // Pertahankan dokumentasi foto Cloudinary terverifikasi dari Admin jika ada.
-        if (existingData != null) {
+        // Pada sinkronisasi otomatis (non-force), pertahankan foto Cloudinary
+        // terverifikasi yang diunggah Admin (tanpa mempertahankan URL Unsplash).
+        // Saat Admin menekan tombol "Sinkronkan 24 Sekolah Lampung"
+        // (forceOverwriteSeedData == true), field v2.2 (latitude, longitude,
+        // fotoUtama, galeriFasilitas, isPhotoVerified) selalu ditimpa penuh.
+        if (!forceOverwriteSeedData && existingData != null) {
           final String existingFoto =
               (existingData['fotoUtama'] as String?)?.trim() ?? '';
-          final bool existingVerified = existingData['isPhotoVerified'] == true ||
+          final bool keepVerifiedCloudinary = existingFoto.isNotEmpty &&
+              !isLegacyStockPhotoUrl(existingFoto) &&
               SchoolModel.isCloudinaryPhotoUrl(existingFoto);
-          if (existingVerified && existingFoto.isNotEmpty) {
+          if (keepVerifiedCloudinary) {
             payload['fotoUtama'] = existingFoto;
             payload['isPhotoVerified'] = true;
             final Object? existingGaleri = existingData['galeriFasilitas'];
-            if (existingGaleri is List && existingGaleri.isNotEmpty) {
+            if (existingGaleri is List &&
+                existingGaleri.isNotEmpty &&
+                !_rawGaleriContainsLegacyStock(existingGaleri)) {
               payload['galeriFasilitas'] = existingGaleri;
             }
           }
@@ -298,7 +435,7 @@ class FirestoreService {
         alreadyUpToDate: false,
       );
       debugPrint(
-        'Sinkronisasi v2 berhasil: ${lampungSchoolsData.length} sekolah negeri '
+        'Sinkronisasi v2.2 berhasil: ${lampungSchoolsData.length} sekolah negeri '
         'se-Provinsi Lampung diperbarui pada koleksi "$schoolsCollection".',
       );
     } on FirebaseException catch (error) {
@@ -310,7 +447,7 @@ class FirestoreService {
           skippedPermissionDenied: true,
         );
         debugPrint(
-          'Sinkronisasi v2 koleksi "$schoolsCollection" dilewati '
+          'Sinkronisasi v2.2 koleksi "$schoolsCollection" dilewati '
           '(permission-denied — hanya Admin/Operator yang memiliki akses tulis).',
         );
         if (rethrowPermissionDenied) rethrow;

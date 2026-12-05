@@ -75,6 +75,7 @@ class SchoolCard extends StatelessWidget {
       (SchoolProvider provider) => provider.isCompareFull,
     );
     final bool isBookmarked = watchIsSchoolBookmarked(context, school.idSchool);
+    final bool hasPhoto = school.fotoUtama.trim().isNotEmpty;
     final bool isPhotoVerified = school.isPhotoVerified ||
         SchoolModel.isCloudinaryPhotoUrl(school.fotoUtama);
 
@@ -114,18 +115,24 @@ class SchoolCard extends StatelessWidget {
                     width: double.infinity,
                     height: photoBannerHeight,
                     fit: BoxFit.cover,
-                    showFallbackLabel: false,
+                    showFallbackLabel: !hasPhoto,
                   ),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: <Color>[
-                          Colors.black.withValues(alpha: 0.22),
-                          Colors.transparent,
-                          Colors.black.withValues(alpha: 0.62),
-                        ],
+                        colors: hasPhoto
+                            ? <Color>[
+                                Colors.black.withValues(alpha: 0.22),
+                                Colors.transparent,
+                                Colors.black.withValues(alpha: 0.62),
+                              ]
+                            : <Color>[
+                                Colors.black.withValues(alpha: 0.06),
+                                Colors.transparent,
+                                Colors.black.withValues(alpha: 0.14),
+                              ],
                         stops: const <double>[0.0, 0.48, 1.0],
                       ),
                     ),

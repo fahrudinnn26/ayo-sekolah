@@ -50,6 +50,7 @@ class _PermissionDeniedSyncFirestoreService extends FirestoreService {
   @override
   Future<void> syncLampungSchoolsV2({
     bool rethrowPermissionDenied = false,
+    bool forceOverwriteSeedData = false,
   }) async {
     if (rethrowPermissionDenied) {
       throw FirebaseException(

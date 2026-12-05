@@ -703,8 +703,16 @@ class _SchoolHeroPhotoHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool hasPhoto = school.fotoUtama.trim().isNotEmpty;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final String statusLabel = !hasPhoto
+        ? 'Menunggu Foto Operator'
+        : (isPhotoVerified
+            ? 'Foto Cloudinary Terverifikasi'
+            : 'Dokumentasi Foto Sekolah');
+
     return Material(
-      color: AppTheme.primaryDark,
+      color: isDark ? AppTheme.darkSurfaceCard : AppTheme.primaryContainer,
       child: InkWell(
         key: const Key('school_detail_hero_photo'),
         onTap: onTap,
@@ -717,18 +725,25 @@ class _SchoolHeroPhotoHeader extends StatelessWidget {
               width: double.infinity,
               height: double.infinity,
               fit: BoxFit.cover,
-              fallbackLabel: school.namaSekolah,
+              fallbackLabel:
+                  hasPhoto ? school.namaSekolah : kEmptySchoolPhotoLabel,
             ),
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: <Color>[
-                    Colors.black.withValues(alpha: 0.34),
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.62),
-                  ],
+                  colors: hasPhoto
+                      ? <Color>[
+                          Colors.black.withValues(alpha: 0.34),
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.62),
+                        ]
+                      : <Color>[
+                          Colors.black.withValues(alpha: 0.08),
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.16),
+                        ],
                   stops: const <double>[0.0, 0.45, 1.0],
                 ),
               ),
@@ -749,7 +764,7 @@ class _SchoolHeroPhotoHeader extends StatelessWidget {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: isPhotoVerified
+                          color: hasPhoto && isPhotoVerified
                               ? AppTheme.statusAman.withValues(alpha: 0.92)
                               : const Color(0xFF0F172A).withValues(alpha: 0.72),
                           borderRadius: BorderRadius.circular(999),
@@ -758,7 +773,7 @@ class _SchoolHeroPhotoHeader extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             Icon(
-                              isPhotoVerified
+                              hasPhoto && isPhotoVerified
                                   ? Icons.verified_rounded
                                   : Icons.photo_camera_outlined,
                               size: 13,
@@ -767,9 +782,7 @@ class _SchoolHeroPhotoHeader extends StatelessWidget {
                             const SizedBox(width: 5),
                             Flexible(
                               child: Text(
-                                isPhotoVerified
-                                    ? 'Foto Cloudinary Terverifikasi'
-                                    : 'Dokumentasi Visual Awal',
+                                statusLabel,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -1775,20 +1788,47 @@ class _DocumentationAndFacilitiesTab extends StatelessWidget {
           key: const Key('school_detail_gallery_section'),
           child: facilities.isEmpty
               ? Card(
+                  key: const Key('school_detail_gallery_empty_state'),
                   margin: EdgeInsets.zero,
                   child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Row(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 22,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        const Icon(
-                          Icons.photo_library_outlined,
-                          color: AppTheme.textHint,
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primaryContainer
+                                .withValues(alpha: 0.55),
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(
+                            Icons.photo_library_outlined,
+                            size: 24,
+                            color: theme.colorScheme.primary,
+                          ),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Belum ada foto fasilitas.',
-                            style: theme.textTheme.bodySmall,
+                        const SizedBox(height: 12),
+                        Text(
+                          'Dokumentasi foto fasilitas belum diunggah oleh Operator Sekolah',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.onSurface,
+                            height: 1.35,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Daftar fasilitas di bawah tetap dapat dijadikan referensi awal.',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -1890,15 +1930,15 @@ class _DocumentationAndFacilitiesTab extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
               decoration: BoxDecoration(
-                color: AppTheme.primaryContainer,
+                color: theme.colorScheme.primaryContainer,
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
                 '${school.fasilitas.length}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.primaryDark,
+                  color: theme.colorScheme.onPrimaryContainer,
                 ),
               ),
             ),

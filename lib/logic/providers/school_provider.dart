@@ -378,6 +378,7 @@ class SchoolProvider extends ChangeNotifier {
     try {
       await _firestoreService.syncLampungSchoolsV2(
         rethrowPermissionDenied: true,
+        forceOverwriteSeedData: true,
       );
       final SchoolSyncResult? serviceResult = _firestoreService.lastSyncResult;
       final List<SchoolModel> loaded = await _firestoreService.fetchSchools(

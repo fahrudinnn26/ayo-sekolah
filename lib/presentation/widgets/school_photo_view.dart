@@ -3,11 +3,14 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 
+/// Label default jujur saat sekolah belum memiliki dokumentasi foto asli.
+const String kEmptySchoolPhotoLabel = 'Foto asli belum tersedia';
+
 /// Widget reusable untuk menampilkan foto gedung atau fasilitas sekolah
 /// berbasis [CachedNetworkImage] dengan:
 /// - *loading placeholder* berefek `Shimmer` halus,
-/// - *fallback* ilustrasi ikon gedung sekolah rapi bila URL kosong, tidak
-///   valid, offline, atau gagal dimuat,
+/// - *fallback* placeholder arsitektur sekolah adaptif Light/Dark Mode yang
+///   bersih bila URL kosong (`''`), tidak valid, offline, atau gagal dimuat,
 /// - dukungan [borderRadius] dan [fit] (default [BoxFit.cover]).
 class SchoolPhotoView extends StatelessWidget {
   const SchoolPhotoView({
@@ -84,7 +87,7 @@ class SchoolPhotoView extends StatelessWidget {
             label: showFallbackLabel
                 ? (fallbackLabel?.trim().isNotEmpty == true
                     ? fallbackLabel!
-                    : 'Dokumentasi foto belum tersedia')
+                    : kEmptySchoolPhotoLabel)
                 : null,
             darkSurface: darkSurface,
           );
@@ -151,7 +154,8 @@ class SchoolPhotoPlaceholder extends StatelessWidget {
   }
 }
 
-/// Ilustrasi fallback gedung sekolah yang rapi ketika URL kosong atau offline.
+/// Placeholder arsitektur sekolah yang bersih & adaptif Light/Dark Mode ketika
+/// URL foto asli kosong (`''`), offline, atau gagal dimuat.
 class SchoolPhotoFallback extends StatelessWidget {
   const SchoolPhotoFallback({
     super.key,
@@ -170,64 +174,145 @@ class SchoolPhotoFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark =
+        darkSurface || Theme.of(context).brightness == Brightness.dark;
     final bool isCompact = height != null && height! < 110;
-    final Color circleColor = darkSurface
-        ? Colors.white.withValues(alpha: 0.1)
-        : Colors.white.withValues(alpha: 0.8);
-    final Color iconColor =
-        darkSurface ? Colors.white70 : AppTheme.primaryBlue;
-    final Color textColor =
-        darkSurface ? Colors.white60 : AppTheme.primaryDark;
+    final bool isBanner =
+        height != null && height! >= 110 && height! <= 165;
 
-    return Container(
-      width: width,
-      height: height,
-      padding: EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: isCompact ? 8 : 12,
-      ),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: darkSurface
-              ? const <Color>[Color(0xFF1E293B), Color(0xFF0F172A)]
-              : const <Color>[
-                  AppTheme.primaryContainer,
-                  AppTheme.secondaryContainer,
-                ],
+    final List<Color> gradientColors = isDark
+        ? const <Color>[
+            Color(0xFF0D2821),
+            Color(0xFF111827),
+            Color(0xFF1E293B),
+          ]
+        : const <Color>[
+            Color(0xFFECFDF5),
+            Color(0xFFD1FAE5),
+            Color(0xFFE2E8F0),
+          ];
+
+    final Color accentRingColor = isDark
+        ? AppTheme.darkPrimaryEmerald.withValues(alpha: 0.12)
+        : AppTheme.primaryEmerald.withValues(alpha: 0.08);
+    final Color badgeBg = isDark
+        ? AppTheme.darkPrimaryEmerald.withValues(alpha: 0.16)
+        : Colors.white.withValues(alpha: 0.88);
+    final Color badgeBorder = isDark
+        ? AppTheme.darkPrimaryEmerald.withValues(alpha: 0.34)
+        : AppTheme.primaryEmerald.withValues(alpha: 0.16);
+    final Color iconColor =
+        isDark ? AppTheme.darkOnPrimaryContainer : AppTheme.primaryEmerald;
+    final Color labelBg = isDark
+        ? const Color(0xFF0F172A).withValues(alpha: 0.56)
+        : Colors.white.withValues(alpha: 0.72);
+    final Color textColor =
+        isDark ? const Color(0xFFCBD5E1) : AppTheme.primaryEmeraldDark;
+
+    final double iconPadding = isCompact ? 8 : (isBanner ? 9 : 13);
+    final double iconSize = isCompact ? 22 : (isBanner ? 24 : 30);
+
+    return ClipRect(
+      child: Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: gradientColors,
+          ),
         ),
-      ),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: Stack(
+          alignment: Alignment.center,
           children: <Widget>[
-            Container(
-              padding: EdgeInsets.all(isCompact ? 8 : 12),
-              decoration: BoxDecoration(
-                color: circleColor,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                icon,
-                size: isCompact ? 22 : 30,
-                color: iconColor,
-              ),
-            ),
-            if (label != null && label!.trim().isNotEmpty && !isCompact) ...<Widget>[
-              const SizedBox(height: 8),
-              Text(
-                label!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: textColor,
+            // Aksen arsitektur geometris lembut agar tidak terasa kosong/rusak
+            Positioned(
+              top: -28,
+              right: -24,
+              child: Container(
+                width: isCompact ? 56 : 112,
+                height: isCompact ? 56 : 112,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: accentRingColor, width: 1.5),
+                  color: accentRingColor.withValues(alpha: isDark ? 0.06 : 0.05),
                 ),
               ),
-            ],
+            ),
+            Positioned(
+              bottom: -34,
+              left: -20,
+              child: Container(
+                width: isCompact ? 52 : 98,
+                height: isCompact ? 52 : 98,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: accentRingColor, width: 1.2),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: isCompact ? 6 : (isBanner ? 8 : 14),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Container(
+                    padding: EdgeInsets.all(iconPadding),
+                    decoration: BoxDecoration(
+                      color: badgeBg,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: badgeBorder),
+                      boxShadow: isDark
+                          ? null
+                          : const <BoxShadow>[
+                              BoxShadow(
+                                color: Color(0x12065F46),
+                                blurRadius: 10,
+                                offset: Offset(0, 3),
+                              ),
+                            ],
+                    ),
+                    child: Icon(
+                      icon,
+                      size: iconSize,
+                      color: iconColor,
+                    ),
+                  ),
+                  if (label != null &&
+                      label!.trim().isNotEmpty &&
+                      !isCompact) ...<Widget>[
+                    SizedBox(height: isBanner ? 6 : 10),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isBanner ? 9 : 12,
+                        vertical: isBanner ? 3 : 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: labelBg,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: badgeBorder),
+                      ),
+                      child: Text(
+                        label!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: isBanner ? 11 : 12,
+                          fontWeight: FontWeight.w600,
+                          color: textColor,
+                          letterSpacing: 0.1,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ],
         ),
       ),

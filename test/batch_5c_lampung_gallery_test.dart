@@ -252,8 +252,10 @@ void main() {
           lampungSchoolsData.map((SchoolModel s) => s.jenjang).toSet();
       expect(jenjangSet, containsAll(<String>['SD', 'SMP', 'SMA', 'SMK']));
 
-      // Validasi NPSN unik, kontakWa kosong (aman), fotoUtama & >= 3 galeri
+      // Validasi NPSN unik, kontakWa kosong (aman), bebas foto stok Unsplash,
+      // serta konsistensi foto asli Cloudinary (terverifikasi) atau kosong jujur
       final Set<String> npsnSet = <String>{};
+      int verifiedCount = 0;
       for (final SchoolModel school in lampungSchoolsData) {
         expect(school.status, 'Negeri');
         expect(school.kontakWa, isEmpty,
@@ -261,11 +263,29 @@ void main() {
         expect(school.npsn, isNotEmpty);
         expect(npsnSet.add(school.npsn), isTrue,
             reason: 'NPSN ${school.npsn} duplikat');
-        expect(school.fotoUtama, startsWith('https://images.unsplash.com/photo-'));
-        expect(school.galeriFasilitas.length, greaterThanOrEqualTo(3),
-            reason: '${school.namaSekolah} minimal 3 foto galeri fasilitas');
-        expect(school.isPhotoVerified, isFalse);
+        expect(school.fotoUtama.toLowerCase(), isNot(contains('images.unsplash.com')),
+            reason: '${school.namaSekolah} tidak boleh memakai URL stok Unsplash');
+        for (final FacilityDocModel doc in school.galeriFasilitas) {
+          expect(
+            doc.fotoUrl.toLowerCase(),
+            isNot(contains('images.unsplash.com')),
+            reason: 'Galeri ${school.namaSekolah} tidak boleh memakai Unsplash',
+          );
+        }
+        if (school.fotoUtama.isNotEmpty) {
+          verifiedCount++;
+          expect(
+            SchoolModel.isCloudinaryPhotoUrl(school.fotoUtama),
+            isTrue,
+            reason: '${school.namaSekolah} fotoUtama wajib di Cloudinary x4dvinpt',
+          );
+          expect(school.isPhotoVerified, isTrue);
+        } else {
+          expect(school.isPhotoVerified, isFalse);
+          expect(school.galeriFasilitas, isEmpty);
+        }
       }
+      expect(verifiedCount, greaterThanOrEqualTo(7));
     });
   });
 
@@ -497,27 +517,30 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Badge status foto untuk seed Unsplash & info NPSN pada tab Ringkasan
+      // Badge status foto asli Cloudinary terverifikasi & info NPSN pada tab Ringkasan
+      final int expectedCount =
+          PhotoGalleryViewer.buildSchoolGallery(school).length;
+      expect(expectedCount, greaterThanOrEqualTo(2));
       expect(find.byKey(const Key('school_detail_hero_photo')), findsOneWidget);
-      expect(find.text('Dokumentasi Visual Awal'), findsOneWidget);
+      expect(find.text('Foto Cloudinary Terverifikasi'), findsOneWidget);
       expect(find.text('NPSN'), findsOneWidget);
       expect(find.text(school.npsn), findsOneWidget);
 
-      // Ketuk hero image -> buka PhotoGalleryViewer pada halaman 1 / 4
+      // Ketuk hero image -> buka PhotoGalleryViewer pada halaman 1 / N
       await tester.tap(find.byKey(const Key('school_detail_hero_photo')));
       await tester.pumpAndSettle();
       expect(find.byType(PhotoGalleryViewer), findsOneWidget);
       expect(find.byKey(const Key('photo_gallery_viewer')), findsOneWidget);
-      expect(find.text('1 / 4'), findsOneWidget);
+      expect(find.text('1 / $expectedCount'), findsOneWidget);
       expect(find.byType(InteractiveViewer), findsOneWidget);
 
-      // Geser ke foto berikutnya -> indikator menjadi 2 / 4
+      // Geser ke foto berikutnya -> indikator menjadi 2 / N
       await tester.drag(
         find.byKey(const Key('gallery_page_view')),
         const Offset(-500, 0),
       );
       await tester.pumpAndSettle();
-      expect(find.text('2 / 4'), findsOneWidget);
+      expect(find.text('2 / $expectedCount'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const Key('photo_gallery_viewer')),
@@ -550,7 +573,7 @@ void main() {
 
       await tester.tap(galleryCard);
       await tester.pumpAndSettle();
-      expect(find.text('2 / 4'), findsOneWidget);
+      expect(find.text('2 / $expectedCount'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
 
