@@ -18,6 +18,11 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 - [x] **Fase 2 — Batch 6A: Peta Interaktif Radar Zonasi (OpenStreetMap / CartoDB Voyager), Lingkaran Radius 800 m & 1.500 m, Mini-Map Detail, & Navigasi Rute Google Maps** (Selesai)
 - [x] **Fase 2 — Batch 6B: Dashboard Admin / Operator Sekolah (CRUD Sekolah Se-Lampung, Map Coordinate Picker, Upload Foto Gedung & Fasilitas via Cloudinary, & Validasi Draf PPDB Sandbox)** (Selesai — **Sprint Minggu 6 Tuntas**)
 - [x] **Fase 2 — Batch 7 (Sprint Minggu 7): Redesign UI/UX Menyeluruh — Penyederhanaan Teks, Visual Modern Play-Store Grade, Tab Ringkas, & Expandable Cards** (Selesai — **Sprint Minggu 7 Tuntas**)
+- [x] **Fase 2 — Batch 8 (Sprint Minggu 8): Penguatan Firestore Security Rules, Audit AndroidManifest & Versi `v2.0.0+2`, Dokumentasi Repositori, & Build Release Final `AyoSekolah-v2.0-UAS.apk`** (Selesai — **Sprint Minggu 8 Tuntas**)
+
+> **Rekapitulasi Penyelesaian Fase 2 (UAS v2.0):** Seluruh **Sprint Minggu 5, 6, 7, dan 8 telah rampung 100%** tanpa menghapus satu pun fitur UTS (`v1.0-uts`) maupun menyentuh folder backup `C:\src\AyoSekolah_Releases\v1.0-uts\`.
+
+> **Catatan Progres Fase 2 — Batch 8 (Sprint Minggu 8 Tuntas):** Penguatan keamanan dan finalisasi rilis v2.0.0 dilaksanakan dalam commit atomik (#30 s.d. #33): pembuatan `firestore.rules` berbasis peran (`isSignedIn`, `isRegisteredUser`, `isAdmin`, validasi server-side `ppdb_registrations`, read publik / write khusus Admin pada `schools`, serta *default deny*), penanganan bersih `permission-denied` pada `FirestoreService.syncLampungSchoolsV2()` (`SchoolSyncResult` + `isPermissionDeniedError`) agar non-Admin tidak crash/menampilkan error banner, penambahan tombol eksplisit **"Sinkronkan 24 Sekolah Lampung"** berproteksi offline pada `AdminDashboardScreen` (`SchoolProvider.syncLampungSchoolsV2ForAdmin`), audit `AndroidManifest.xml` (izin `ACCESS_NETWORK_STATE`, label `"Ayo Sekolah"`, & `<queries>` `https`/`http`/`wa.me`/`whatsapp`/`www.google.com`/`geo` untuk Android 11+), kenaikan versi `pubspec.yaml` ke `2.0.0+2` dan label versi `ProfileScreen` menjadi `"Versi 2.0.0 (Rilis UAS • Provinsi Lampung)"`, suite uji `test/batch_8_security_release_test.dart` (total **64 test cases** lulus 100%), penulisan `README.md` profesional siap penilaian dosen, serta pembaruan akhir `PROGRESS.md`.
 
 > **Catatan Progres Fase 2 — Batch 7 (Sprint Minggu 7 Tuntas):** Redesign UI/UX menyeluruh telah diselesaikan dalam 4 commit atomik (#26 s.d. #29) tanpa menghapus satu pun fitur, logika bisnis, proteksi offline, atau peran pengguna: penyempurnaan `AppTheme` (`surfaceBackground: #F6F8FA`, border kartu `#E2E8F0`, bayangan tipis `softCardShadow`/`stickyBarShadow`, tipografi tegas, tema chip/tab/expansion/bottom sheet/dialog konsisten, serta target sentuh `>= 48dp`), *compact location bar* dengan titik status GPS & Cloud + baris pencarian terpadu toggle **Daftar | Peta** + strip filter horizontal Wilayah (15 Kab/Kota) & Jenjang pada `HomeScreen`, `SchoolCard` lebih visual dengan foto gedung `148dp`, gradient halus, alamat singkat + `ZonasiBadge`, dan 1 baris metrik ringkas (`Kuota` & `Passing Grade`) + tombol **Bandingkan**, redesign `SchoolDetailScreen` dengan `SliverAppBar` *hero header* foto gedung, **Strip 3 Metrik Cepat** (`Jarak`, `Passing Grade`, `Total Kuota`), **3 Segmented Tab Ringkas** (*Ringkasan & Peta*, *Kuota Jalur*, *Dokumentasi & Fasilitas*), dan **Sticky Bottom Action Bar** (**Simulasi Daftar**, **Chat WA** aman, **Portal PPDB**), penyederhanaan `CompareAdvisorScreen` (penghapusan kotak instruksi panjang, kartu ringkas **Profil Nilai Siswa** dengan 2 *pill toggle* **Afirmasi** & **Mutasi**, banner **Rekomendasi Terbaik** singkat dengan badge persentase besar, dan **Expandable Cards** `ExpansionTile` untuk rincian 4 jalur PPDB), perapian `TrackingSandboxScreen` (strip info 1–2 baris + **Checklist Berkas** lipat `ExpansionTile` dengan ringkasan `X/4 siap` + bottom padding aman FAB), polish konsistensi visual pada `ProfileScreen` & `AuthScreen`, penyesuaian finder tes lama, serta penambahan suite `test/batch_7_ui_redesign_test.dart`.
 
@@ -465,7 +470,7 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
   - Memadatkan panel **Profil Nilai Siswa** menjadi 1 kartu ringkas berisi input/slider Nilai Rapor dan 2 *pill toggle* kompak (`>= 48dp`) untuk **Afirmasi** (`KIP / PKH`) dan **Mutasi** (`SK Pindah`).
   - Merombak kartu hasil **Smart Multi-Pathway Advisor** dengan **Banner Rekomendasi Terbaik** singkat ber-badge persentase besar + tombol pintas `Simulasi Jalur <Jalur>`, serta mengubah **Rincian 4 Jalur PPDB** menjadi **Expandable Cards** (`ExpansionTile`) yang default tertutup.
 
-### 4. Polish PPDB Sandbox (Checklist Lipat), Profil, Auth, & Verifikasi Tes Sprint 7 *(Commit #29)*
+### 4. Polish PPDB Sandbox (Checklist Lipat), Profil, Auth, & Verifikasi Tes Sprint 7 *(Commit #29 — `e2aeb82`)*
 - **`lib/presentation/screens/tracking_sandbox_screen.dart`** *(Dimodifikasi)*
   - Memadatkan banner edukasi menjadi strip info ramping 1–2 baris (`Simulasi Mandiri • Bukan portal resmi`) lengkap dengan `CloudStatusBadge` dan badge `Mode Pantau Admin` (khusus admin).
   - Merampingkan kartu draf simulasi, mempertahankan stepper 4 tahap, kotak `catatanOperator`, bottom padding aman FAB (`112 + safe area bottom`), dan membungkus **Checklist Berkas** ke dalam `ExpansionTile` lipat dengan badge progres `X/4 siap`.
@@ -474,6 +479,44 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 - **`test/batch_7_ui_redesign_test.dart` & penyesuaian tes lama** *(Baru / Dimodifikasi)*
   - Menyesuaikan finder pada `test/widget_test.dart`, `test/batch_5b_auth_sandbox_test.dart`, `test/batch_5c_lampung_gallery_test.dart`, dan `test/batch_6a_map_test.dart` tanpa mengurangi cakupan pengujian.
   - Menambahkan `test/batch_7_ui_redesign_test.dart` yang menguji pergantian 3 tab `SchoolDetailScreen`, *expand/collapse* 4 jalur `CompareAdvisorScreen`, *expand/collapse* + progres `X/4 siap` Checklist Berkas `TrackingSandboxScreen`, target sentuh `>= 48dp`, serta render bebas *RenderFlex overflow* pada viewport sempit `360x800`.
+
+---
+
+## Rincian Pekerjaan Fase 2 — Batch 8 (Keamanan Firestore, Finalisasi v2.0.0, Dokumentasi, & Build Release — Sprint Minggu 8 Selesai)
+
+### 1. Firestore Security Rules Produksi & Sinkronisasi Aman Admin *(Commit #30 — `a58b15d`)*
+- **`firestore.rules`** *(Baru)*
+  - Aturan keamanan Cloud Firestore v2 berbasis peran (menggantikan *Test Mode*) lengkap dengan helper `isSignedIn()`, `isRegisteredUser()` (`sign_in_provider != 'anonymous'`), `isAdmin()` (verifikasi dokumen `users/$(request.auth.uid)` dengan `role == 'admin'`), dan `isValidPpdbDraft(data)`.
+  - Aturan `users/{userId}` (`read` pemilik/Admin; `create`/`update` pemilik terdaftar dengan `role in ['orang_tua', 'siswa', 'admin']`; `delete` Admin), `schools/{schoolId}` (`read: if true`; `create, update, delete: if isAdmin()`), `ppdb_registrations/{draftId}` (isolasi per `userId`, akses penuh Admin, validasi server `namaSiswa` non-kosong, `nisn` `^[0-9]{10}$`, `rataRataRapor` `0..100`, `statusSeleksi` int `1..4`), serta blok *default deny* `/{document=**}`.
+- **`lib/data/services/firestore_service.dart`** *(Dimodifikasi)*
+  - Menambahkan `SchoolSyncResult`, getter `lastSyncResult`, dan helper `isPermissionDeniedError`.
+  - Memperkuat `syncLampungSchoolsV2({bool rethrowPermissionDenied = false})` agar penolakan `permission-denied` untuk pengguna non-Admin tertangkap bersih tanpa crash/error banner, sementara pemanggilan eksplisit dari Dashboard Admin tetap dapat melaporkan status & jumlah sekolah tersinkron.
+- **`lib/logic/providers/school_provider.dart` & `lib/presentation/screens/admin_dashboard_screen.dart`** *(Dimodifikasi)*
+  - Menambahkan state `isSyncingSchools` dan method `syncLampungSchoolsV2ForAdmin()` pada `SchoolProvider`.
+  - Menambahkan tombol **`"Sinkronkan 24 Sekolah Lampung"`** (`Key('admin_sync_schools_button')`, target sentuh `48dp`) pada Tab 1 Dashboard Admin lengkap dengan cek offline (`showOfflineWarning`), indikator loading, dan `SnackBar` jumlah sekolah tersinkron.
+- **`test/batch_8_security_release_test.dart`** *(Baru)*
+  - Pengujian isi `firestore.rules`, penanganan `permission-denied` pada mode otomatis vs eksplisit Admin, serta interaksi tombol **"Sinkronkan 24 Sekolah Lampung"** (mode online & offline).
+
+### 2. Audit AndroidManifest, Izin Perangkat, & Kenaikan Versi ke `2.0.0+2` *(Commit #31 — `47c1e82`)*
+- **`android/app/src/main/AndroidManifest.xml`** *(Dimodifikasi)*
+  - Melengkapi 4 izin utama: `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_FINE_LOCATION`, dan `ACCESS_COARSE_LOCATION`.
+  - Memperbarui `android:label` aplikasi dari `"ayo_sekolah"` menjadi **`"Ayo Sekolah"`**.
+  - Melengkapi blok `<queries>` untuk Android 11+ (API 30+): `https`, `http`, `https://wa.me`, `whatsapp`, `https://www.google.com`, dan `geo` (Portal PPDB, WhatsApp, & Google Maps).
+- **`pubspec.yaml`** *(Dimodifikasi)*
+  - Menaikkan `version:` dari `1.0.0+1` menjadi **`2.0.0+2`**.
+- **`lib/presentation/screens/profile_screen.dart`** *(Dimodifikasi)*
+  - Memperbarui subtitle Info Aplikasi menjadi **`"Versi 2.0.0 (Rilis UAS • Provinsi Lampung)"`**.
+- **`test/batch_5b_auth_sandbox_test.dart` & `test/batch_8_security_release_test.dart`** *(Dimodifikasi)*
+  - Memperbarui ekspektasi teks versi dan menambahkan pengujian audit `pubspec.yaml`, `AndroidManifest.xml`, serta render label versi v2.0.0 pada `ProfileScreen` (seluruh **64 test cases** lulus 100%).
+
+### 3. Dokumentasi Profesional `README.md` & Finalisasi `PROGRESS.md` *(Commit #32)*
+- **`README.md`** *(Diperbarui total)*
+  - Dokumentasi lengkap siap dinilai dosen: deskripsi aplikasi v2.0 skala 15 Kabupaten/Kota Lampung, tabel perbandingan **v1.0 (Beta UTS)** vs **v2.0 (Rilis UAS)**, arsitektur berlapis & struktur proyek, tabel tech stack, matriks pembagian 3 peran akun + kode demo operator `OPERATOR2026`, ringkasan keamanan `firestore.rules` + panduan publish di Firebase Console, perintah build & daftar 8 suite test, serta tabel checkpoint `v1.0-uts` vs `v2.0-uas`.
+- **`PROGRESS.md`** *(Diperbarui)*
+  - Menandai seluruh Sprint Minggu 5, 6, 7, dan 8 tuntas serta melengkapi daftar file baru & termodifikasi.
+
+### 4. Uji Regresi Akhir, Build Release APK v2.0, Arsip APK, & Tag `v2.0-uas` *(Commit #33)*
+- Menjalankan regresi akhir (`flutter analyze` 0 issue & `flutter test` 100% lulus), `flutter build apk --release`, menyalin arsip `AyoSekolah-v2.0-UAS.apk` ke `C:\src\AyoSekolah_Releases\v2.0-uas\` (jalur fallback karena drive `D:\` tidak tersedia), memverifikasi keutuhan `v1.0-uts\AyoSekolah-Beta-UTS.apk`, serta memasang tag rilis `v2.0-uas` di GitHub.
 
 ---
 
@@ -601,10 +644,19 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 | Fase 2 (7) | Dimodifikasi | `test/widget_test.dart`, `batch_5b_*`, `batch_5c_*`, `batch_6a_*` | Penyesuaian finder tes lama mengikuti redesign UI tanpa mengurangi cakupan uji |
 | Fase 2 (7) | Baru | `test/batch_7_ui_redesign_test.dart` | Suite uji redesign Sprint 7 (3 tab detail, expand/collapse advisor & sandbox, bebas overflow `360dp`) |
 | Fase 2 (7) | Diperbarui | `PROGRESS.md` | Dokumentasi tuntasnya Fase 2 Batch 7 / Sprint Minggu 7 (Commit #26 s.d. #29) |
+| Fase 2 (8) | Baru | `firestore.rules` | Aturan keamanan Cloud Firestore v2 berbasis peran (`users`, `schools`, `ppdb_registrations`, & *default deny*) |
+| Fase 2 (8) | Dimodifikasi | `lib/data/services/firestore_service.dart` | `SchoolSyncResult`, `isPermissionDeniedError`, & penanganan bersih `permission-denied` pada `syncLampungSchoolsV2` |
+| Fase 2 (8) | Dimodifikasi | `lib/logic/providers/school_provider.dart` | State `isSyncingSchools` & method `syncLampungSchoolsV2ForAdmin()` untuk sinkronisasi eksplisit Admin |
+| Fase 2 (8) | Dimodifikasi | `lib/presentation/screens/admin_dashboard_screen.dart` | Tombol **"Sinkronkan 24 Sekolah Lampung"** (cek offline + loading + snackbar jumlah tersinkron) |
+| Fase 2 (8) | Dimodifikasi | `android/app/src/main/AndroidManifest.xml` | Menambah `ACCESS_NETWORK_STATE`, `<queries>` `http`/`www.google.com`/`geo`, & label `"Ayo Sekolah"` |
+| Fase 2 (8) | Dimodifikasi | `pubspec.yaml` | Kenaikan versi rilis UAS dari `1.0.0+1` menjadi `2.0.0+2` |
+| Fase 2 (8) | Dimodifikasi | `lib/presentation/screens/profile_screen.dart` | Pembaruan label versi menjadi `"Versi 2.0.0 (Rilis UAS • Provinsi Lampung)"` |
+| Fase 2 (8) | Baru / Dimodifikasi | `test/batch_8_security_release_test.dart` & `batch_5b_*` | Uji `firestore.rules`, `permission-denied`, sync Admin, audit manifest, & versi `2.0.0+2` |
+| Fase 2 (8) | Diperbarui | `README.md` & `PROGRESS.md` | Dokumentasi repositori lengkap v2.0 & rekapitulasi akhir Sprint Minggu 5–8 |
 
 ---
 
 ## Verifikasi
 
 - Analisis statis dijalankan dengan `flutter analyze` untuk memastikan 0 error dan 0 warning pada seluruh file proyek.
-- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh alur aplikasi UTS, layanan Fase 2 Batch 5A, autentikasi & isolasi Sandbox Batch 5B, ekspansi 15 Kab/Kota & galeri foto Batch 5C, peta interaktif radar zonasi Batch 6A, Dashboard Admin / Operator Sekolah & validasi draf Batch 6B, serta redesign UI/UX Sprint Minggu 7 lulus 100%.
+- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh 8 suite uji (**64 test cases**) — mencakup alur UTS, Batch 5A, 5B, 5C, 6A, 6B, redesign UI/UX Sprint Minggu 7, serta keamanan Firestore, audit manifest, & versi `2.0.0+2` Sprint Minggu 8 — lulus 100%.
