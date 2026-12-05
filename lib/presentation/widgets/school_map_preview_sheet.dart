@@ -5,6 +5,7 @@ import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/data/services/external_launcher_service.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/school_detail_screen.dart';
+import 'package:ayo_sekolah/presentation/widgets/app_page_route.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_photo_view.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
@@ -40,7 +41,7 @@ Future<void> showSchoolMapPreviewSheet(
             onOpenDetail();
           } else {
             Navigator.of(context).push(
-              MaterialPageRoute<void>(
+              AppPageRoute<void>(
                 builder: (BuildContext routeContext) =>
                     SchoolDetailScreen(school: school),
               ),
@@ -131,7 +132,7 @@ class _SchoolMapPreviewSheetState extends State<SchoolMapPreviewSheet> {
       return;
     }
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      AppPageRoute<void>(
         builder: (BuildContext routeContext) =>
             SchoolDetailScreen(school: widget.school),
       ),

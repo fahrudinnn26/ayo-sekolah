@@ -8,6 +8,7 @@ import 'package:ayo_sekolah/presentation/screens/admin_dashboard_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/school_detail_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/settings_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/app_logo_widget.dart';
+import 'package:ayo_sekolah/presentation/widgets/app_page_route.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/cloud_status_badge.dart';
 import 'package:material_ui/material_ui.dart';
@@ -81,7 +82,7 @@ class ProfileScreen extends StatelessWidget {
 
   void _openSchoolDetail(BuildContext context, SchoolModel school) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      AppPageRoute<void>(
         builder: (BuildContext routeContext) => SchoolDetailScreen(
           school: school,
           onStartSandboxSimulation: onStartSandboxSimulation,
@@ -103,7 +104,7 @@ class ProfileScreen extends StatelessWidget {
 
   void _openSettings(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      AppPageRoute<void>(
         builder: (BuildContext routeContext) => const SettingsScreen(),
       ),
     );

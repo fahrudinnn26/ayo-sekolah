@@ -3,6 +3,7 @@ import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -108,6 +109,7 @@ Future<void> handleToggleSchoolBookmark(
   }
 
   final bool wasBookmarked = authProvider.isBookmarked(school.idSchool);
+  HapticFeedback.lightImpact();
   final bool success = await authProvider.toggleBookmark(school.idSchool);
   if (!context.mounted) return;
 

@@ -35,7 +35,11 @@ class SchoolDetailScreen extends StatefulWidget {
     this.onStartSandboxSimulation,
     this.launcherService = const ExternalLauncherService(),
     this.enableNetworkTiles = true,
+    this.heroTag,
   });
+
+  /// Tag Hero foto gedung yang diteruskan dari `SchoolCard` (opsional).
+  final String? heroTag;
 
   final SchoolModel school;
 
@@ -462,6 +466,7 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
             flexibleSpace: FlexibleSpaceBar(
               background: _SchoolHeroPhotoHeader(
                 school: school,
+                heroTag: widget.heroTag,
                 isPhotoVerified: isPhotoVerified,
                 photoCount: galleryPhotos.length,
                 onTap: galleryPhotos.isNotEmpty
@@ -683,12 +688,14 @@ class _HeroCircleIconButton extends StatelessWidget {
 class _SchoolHeroPhotoHeader extends StatelessWidget {
   const _SchoolHeroPhotoHeader({
     required this.school,
+    this.heroTag,
     required this.isPhotoVerified,
     required this.photoCount,
     this.onTap,
   });
 
   final SchoolModel school;
+  final String? heroTag;
   final bool isPhotoVerified;
   final int photoCount;
   final VoidCallback? onTap;
@@ -705,6 +712,7 @@ class _SchoolHeroPhotoHeader extends StatelessWidget {
           children: <Widget>[
             SchoolPhotoView(
               imageUrl: school.fotoUtama,
+              heroTag: heroTag,
               width: double.infinity,
               height: double.infinity,
               fit: BoxFit.cover,

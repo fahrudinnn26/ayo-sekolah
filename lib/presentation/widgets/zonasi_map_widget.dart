@@ -5,6 +5,7 @@ import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/logic/providers/settings_provider.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:material_ui/material_ui.dart';
@@ -215,6 +216,7 @@ class _ZonasiMapWidgetState extends State<ZonasiMapWidget> {
 
   void _selectLayer(MapLayerType layer) {
     if (_userOverrideLayer == layer) return;
+    HapticFeedback.selectionClick();
     setState(() => _userOverrideLayer = layer);
     widget.onLayerChanged?.call(layer);
   }

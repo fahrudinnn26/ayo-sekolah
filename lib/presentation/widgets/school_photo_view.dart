@@ -1,10 +1,11 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shimmer/shimmer.dart';
 
 /// Widget reusable untuk menampilkan foto gedung atau fasilitas sekolah
 /// berbasis [CachedNetworkImage] dengan:
-/// - *loading placeholder* warna lembut tanpa animasi berat,
+/// - *loading placeholder* berefek `Shimmer` halus,
 /// - *fallback* ilustrasi ikon gedung sekolah rapi bila URL kosong, tidak
 ///   valid, offline, atau gagal dimuat,
 /// - dukungan [borderRadius] dan [fit] (default [BoxFit.cover]).
@@ -20,7 +21,12 @@ class SchoolPhotoView extends StatelessWidget {
     this.fallbackIcon = Icons.apartment_rounded,
     this.darkSurface = false,
     this.showFallbackLabel = true,
+    this.heroTag,
   });
+
+  /// Tag `Hero` opsional agar foto meluncur mulus antar layar. Gunakan tag
+  /// unik (mis. `schoolHeroTag(id, 'home')`); `null` = tanpa animasi Hero.
+  final Object? heroTag;
 
   final String imageUrl;
   final double? width;
@@ -83,14 +89,14 @@ class SchoolPhotoView extends StatelessWidget {
             darkSurface: darkSurface,
           );
 
-    if (borderRadius != null) {
-      return ClipRRect(
-        borderRadius: borderRadius!,
-        child: content,
-      );
-    }
+    final Widget framed = borderRadius != null
+        ? ClipRRect(borderRadius: borderRadius!, child: content)
+        : content;
 
-    return content;
+    if (heroTag != null) {
+      return Hero(tag: heroTag!, child: framed);
+    }
+    return framed;
   }
 }
 
@@ -109,25 +115,37 @@ class SchoolPhotoPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final bool isDark =
+        darkSurface || Theme.of(context).brightness == Brightness.dark;
+    final Color base =
+        isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0);
+    final Color highlight =
+        isDark ? const Color(0xFF334155) : const Color(0xFFF8FAFC);
+
+    return SizedBox(
       width: width,
       height: height,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: darkSurface
-              ? const <Color>[Color(0xFF1E293B), Color(0xFF0F172A)]
-              : const <Color>[Color(0xFFE2F1F6), Color(0xFFEAF7F5)],
-        ),
-      ),
-      alignment: Alignment.center,
-      child: Icon(
-        Icons.photo_outlined,
-        size: 30,
-        color: darkSurface
-            ? Colors.white38
-            : AppTheme.primaryBlue.withValues(alpha: 0.45),
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          Shimmer.fromColors(
+            baseColor: base,
+            highlightColor: highlight,
+            // Dibatasi beberapa putaran agar tidak menahan `pumpAndSettle`
+            // pada widget test saat unduhan tak kunjung selesai.
+            loop: 3,
+            child: Container(color: Colors.white),
+          ),
+          Center(
+            child: Icon(
+              Icons.photo_outlined,
+              size: 30,
+              color: isDark
+                  ? Colors.white38
+                  : AppTheme.primaryBlue.withValues(alpha: 0.35),
+            ),
+          ),
+        ],
       ),
     );
   }

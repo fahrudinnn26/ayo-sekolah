@@ -1244,6 +1244,7 @@ class _SandboxDraftFormSheetState extends State<_SandboxDraftFormSheet> {
     setState(() => _isSubmitting = false);
 
     if (saved != null) {
+      HapticFeedback.lightImpact();
       Navigator.of(context).pop(saved);
     } else if (sandboxProvider.errorMessage != null) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(

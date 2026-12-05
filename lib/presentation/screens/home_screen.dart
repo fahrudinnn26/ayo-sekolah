@@ -7,9 +7,12 @@ import 'package:ayo_sekolah/data/services/external_launcher_service.dart';
 import 'package:ayo_sekolah/data/services/location_service.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/school_detail_screen.dart';
+import 'package:ayo_sekolah/presentation/widgets/app_page_route.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_card.dart';
+import 'package:ayo_sekolah/presentation/widgets/school_card_skeleton.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_map_preview_sheet.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_map_widget.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:material_ui/material_ui.dart';
@@ -188,6 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _setViewMode(HomeViewMode mode, SchoolProvider provider) {
     if (_viewMode == mode) return;
+    HapticFeedback.selectionClick();
     setState(() {
       _viewMode = mode;
       _isMapReady = false;
@@ -211,7 +215,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _handleRefreshList(SchoolProvider provider) async {
-    await provider.loadSchools();
+    HapticFeedback.selectionClick();
+    // Segarkan data sekolah (Firestore) sekaligus lokasi GPS.
+    await Future.wait<void>(<Future<void>>[
+      provider.loadSchools(),
+      provider.detectUserLocation().then<void>((_) {}),
+    ]);
   }
 
   Future<void> _handleRefreshGps(SchoolProvider provider) async {
@@ -241,11 +250,15 @@ class _HomeScreenState extends State<HomeScreen> {
     await provider.resetFilters();
   }
 
-  void _openSchoolDetail(SchoolModel school) {
+  static const String _heroContext = 'home';
+
+  void _openSchoolDetail(SchoolModel school, {bool withHero = false}) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      AppPageRoute<void>(
         builder: (BuildContext context) => SchoolDetailScreen(
           school: school,
+          heroTag:
+              withHero ? schoolHeroTag(school.idSchool, _heroContext) : null,
           onStartSandboxSimulation: widget.onStartSandboxSimulation,
           launcherService: widget.launcherService,
           enableNetworkTiles: widget.enableNetworkTiles,
@@ -945,7 +958,16 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Column(
         children: <Widget>[
           Expanded(
-            child: _viewMode == HomeViewMode.map
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              switchInCurve: Curves.easeOut,
+              // Hanya tampilkan child baru (fade-in) agar tidak ada widget ganda
+              // selama transisi Daftar <-> Peta.
+              layoutBuilder: (Widget? current, List<Widget> previous) =>
+                  current ?? const SizedBox.shrink(),
+              child: KeyedSubtree(
+                key: ValueKey<HomeViewMode>(_viewMode),
+                child: _viewMode == HomeViewMode.map
                 ? _buildMapModeBody(provider, schools, hasActiveFilters)
                 : RefreshIndicator(
                     color: AppTheme.primaryBlue,
@@ -1010,7 +1032,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         // 3. Daftar Kartu Sekolah
                         if (provider.isLoadingSchools &&
                             provider.allSchools.isEmpty)
-                          const _LoadingSchoolsView()
+                          const SchoolCardSkeletonList()
                         else if (provider.errorMessage != null &&
                             provider.allSchools.isEmpty)
                           _ErrorSchoolsView(
@@ -1032,8 +1054,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             return SchoolCard(
                               key: ValueKey<String>(school.idSchool),
                               school: school,
+                              heroTag: schoolHeroTag(
+                                school.idSchool,
+                                _heroContext,
+                              ),
                               jarakMeter: jarakMeter,
-                              onTap: () => _openSchoolDetail(school),
+                              onTap: () =>
+                                  _openSchoolDetail(school, withHero: true),
                             );
                           }),
                           const Padding(
@@ -1052,6 +1079,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
+              ),
+            ),
           ),
 
           // 4. Banner Ringkas Komparasi (muncul saat 1–2 sekolah dipilih)

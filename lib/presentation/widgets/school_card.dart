@@ -18,7 +18,11 @@ class SchoolCard extends StatelessWidget {
     required this.school,
     required this.jarakMeter,
     required this.onTap,
+    this.heroTag,
   });
+
+  /// Tag Hero unik untuk foto gedung (mis. `schoolHeroTag(id, 'home')`).
+  final String? heroTag;
 
   final SchoolModel school;
   final double jarakMeter;
@@ -106,6 +110,7 @@ class SchoolCard extends StatelessWidget {
                 children: <Widget>[
                   SchoolPhotoView(
                     imageUrl: school.fotoUtama,
+                    heroTag: heroTag,
                     width: double.infinity,
                     height: photoBannerHeight,
                     fit: BoxFit.cover,

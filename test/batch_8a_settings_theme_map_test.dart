@@ -319,6 +319,8 @@ void main() {
       // Uji proteksi offline saat ubah nama
       connectivityService.setOnline(false);
       await tester.pumpAndSettle();
+      await tester.ensureVisible(editNameTile);
+      await tester.pumpAndSettle();
       await tester.tap(editNameTile);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('settings_edit_name_dialog')), findsNothing);
