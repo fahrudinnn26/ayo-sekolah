@@ -19,13 +19,13 @@ typedef StartSandboxWithAdvisorCallback = void Function(
 
 /// Layar 3 — Komparasi Sekolah Side-by-Side & Smart Multi-Pathway Advisor.
 ///
-/// Menyediakan:
-/// 1. Perbandingan berdampingan maksimal 2 sekolah terpilih dari
-///    [SchoolProvider] lengkap dengan penanda warna hijau pada nilai lebih unggul,
-///    pilihan hapus/ganti sekolah, serta pemilih sekolah via `ModalBottomSheet`.
-/// 2. Formulir interaktif **Smart Multi-Pathway Advisor** untuk mengevaluasi
-///    peluang 4 jalur PPDB (`Zonasi`, `Prestasi`, `Afirmasi`, `Mutasi`) secara
-///    otomatis menggunakan [SmartPathwayAdvisor].
+/// Dirancang minimalis tanpa kotak penjelasan panjang:
+/// 1. Matriks perbandingan maks. 2 sekolah dengan highlight hijau + ikon cek
+///    langsung pada parameter yang unggul.
+/// 2. Kartu ringkas **Profil Nilai Siswa** (slider + input Nilai Rapor & 2 pill
+///    toggle **Afirmasi** dan **Mutasi**).
+/// 3. **Banner Rekomendasi Terbaik** singkat + daftar **4 Jalur PPDB** dalam
+///    format *expandable cards* (`ExpansionTile`).
 class CompareAdvisorScreen extends StatefulWidget {
   const CompareAdvisorScreen({
     super.key,
@@ -119,7 +119,7 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
     final List<SchoolModel> allSchools = provider.allSchools;
     if (allSchools.isEmpty) {
       _showSnackBar(
-        'Daftar sekolah belum tersedia. Silakan muat ulang di Beranda.',
+        'Daftar sekolah belum tersedia. Muat ulang di Beranda.',
         isError: true,
       );
       return;
@@ -130,9 +130,6 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (BuildContext sheetContext) {
         return _SchoolPickerBottomSheet(
           provider: provider,
@@ -145,12 +142,10 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
                 chosenSchool,
               );
               if (replaced) {
-                _showSnackBar(
-                  'Diganti menjadi ${chosenSchool.namaSekolah}.',
-                );
+                _showSnackBar('Diganti ke ${chosenSchool.namaSekolah}.');
               } else {
                 _showSnackBar(
-                  '${chosenSchool.namaSekolah} sudah berada di slot komparasi lain.',
+                  '${chosenSchool.namaSekolah} sudah dipilih di slot lain.',
                   isError: true,
                 );
               }
@@ -158,12 +153,12 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
               final bool added = provider.addSchoolToCompare(chosenSchool);
               if (added) {
                 _showSnackBar(
-                  '${chosenSchool.namaSekolah} ditambahkan ke komparasi '
+                  '${chosenSchool.namaSekolah} ditambahkan '
                   '(${provider.comparedCount}/${SchoolProvider.maxCompareSchools}).',
                 );
               } else {
                 _showSnackBar(
-                  'Slot komparasi sudah penuh (maksimal 2 sekolah).',
+                  'Maksimal 2 sekolah dapat dibandingkan.',
                   isError: true,
                 );
               }
@@ -207,7 +202,9 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
           children: <Widget>[
             const Text('Komparasi & Smart Advisor'),
             Text(
-              'Acuan: ${provider.locationLabel}',
+              provider.locationLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
@@ -221,7 +218,7 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
             IconButton(
               onPressed: () {
                 provider.clearComparedSchools();
-                _showSnackBar('Daftar komparasi sekolah telah dikosongkan.');
+                _showSnackBar('Daftar komparasi dikosongkan.');
               },
               tooltip: 'Kosongkan daftar komparasi',
               icon: const Icon(Icons.delete_sweep_outlined),
@@ -229,17 +226,14 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
         children: <Widget>[
           // ===================================================================
-          // BAGIAN 1: KOMPARASI SEKOLAH SIDE-BY-SIDE
+          // BAGIAN 1: KOMPARASI SEKOLAH (RINGKAS TANPA TEKS INSTRUKSI)
           // ===================================================================
-          _SectionHeader(
+          _CompactSectionTitle(
             icon: Icons.compare_arrows_rounded,
-            title: 'Komparasi Sekolah Side-by-Side',
-            subtitle:
-                'Bandingkan maksimal 2 sekolah berdampingan berdasarkan jarak '
-                'zonasi, akreditasi, passing grade, kuota, dan fasilitas.',
+            title: 'Komparasi Sekolah',
             trailing: comparedSchools.isNotEmpty
                 ? _CountPill(
                     label:
@@ -247,21 +241,15 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
                   )
                 : null,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           if (comparedSchools.isEmpty)
             _CompareEmptyStateCard(
-              title: 'Belum Ada Sekolah Dipilih',
-              description:
-                  'Pilih maksimal 2 sekolah di Kota Bandar Lampung untuk '
-                  'membandingkan keunggulan akreditasi, jarak zonasi, kuota 4 '
-                  'jalur, dan fasilitas secara berdampingan.',
-              primaryButtonLabel: 'Pilih Sekolah',
               onPickSchool: () => _showSchoolPickerSheet(provider: provider),
               onBackToHome: widget.onBackToHome,
             )
           else if (comparedSchools.length == 1)
-            _SingleSchoolCompareState(
+            _SingleSchoolCompareRow(
               school: comparedSchools.first,
               distanceMeters: provider.getDistanceMeters(comparedSchools.first),
               onReplaceFirst: () => _showSchoolPickerSheet(
@@ -273,7 +261,6 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
               ),
               onPickSecondSchool: () =>
                   _showSchoolPickerSheet(provider: provider),
-              onBackToHome: widget.onBackToHome,
             )
           else
             _SideBySideComparisonSection(
@@ -297,20 +284,18 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
               ),
             ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 22),
 
           // ===================================================================
-          // BAGIAN 2: SMART MULTI-PATHWAY ADVISOR (INTERAKTIF)
+          // BAGIAN 2: SMART MULTI-PATHWAY ADVISOR
           // ===================================================================
-          const _SectionHeader(
+          const _CompactSectionTitle(
             icon: Icons.auto_awesome_rounded,
             title: 'Smart Multi-Pathway Advisor',
-            subtitle:
-                'Masukkan profil calon siswa untuk mendapatkan rekomendasi '
-                'jalur PPDB terbaik secara otomatis.',
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
+          // 1 Kartu Ringkas Profil Nilai Siswa (Rapor + 2 Pill Toggle)
           _AdvisorInputCard(
             rataRataRapor: _rataRataRapor,
             raporController: _raporController,
@@ -323,63 +308,44 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
                 setState(() => _memilikiDokumenAfirmasi = value),
             onMutasiChanged: (bool value) =>
                 setState(() => _memilikiSuratMutasi = value),
-          ),
-          const SizedBox(height: 14),
-
-          if (comparedSchools.isEmpty && provider.allSchools.isNotEmpty) ...<Widget>[
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      'Sekolah yang Dievaluasi',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Karena belum ada sekolah di komparasi, pilih salah satu '
-                      'sekolah di bawah untuk dianalisis otomatis.',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 10),
-                    DropdownButtonFormField<String>(
-                      initialValue: fallbackAdvisorSchool?.idSchool,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Pilih Sekolah Tujuan',
-                        prefixIcon: Icon(
-                          Icons.school_outlined,
-                          color: AppTheme.primaryBlue,
-                        ),
-                      ),
-                      items: provider.allSchools.map((SchoolModel school) {
-                        final String dist =
-                            provider.getFormattedDistance(school);
-                        return DropdownMenuItem<String>(
-                          value: school.idSchool,
-                          child: Text(
-                            '${school.namaSekolah} (${school.jenjang} • $dist)',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+            fallbackSchoolSelector:
+                comparedSchools.isEmpty && provider.allSchools.isNotEmpty
+                    ? DropdownButtonFormField<String>(
+                        key: const Key('advisor_school_dropdown'),
+                        initialValue: fallbackAdvisorSchool?.idSchool,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Sekolah Tujuan',
+                          isDense: true,
+                          prefixIcon: Icon(
+                            Icons.school_outlined,
+                            size: 19,
+                            color: AppTheme.primaryBlue,
                           ),
-                        );
-                      }).toList(),
-                      onChanged: (String? selectedId) {
-                        if (selectedId == null) return;
-                        setState(() => _selectedDropdownSchoolId = selectedId);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-          ],
+                        ),
+                        items: provider.allSchools.map((SchoolModel school) {
+                          final String dist =
+                              provider.getFormattedDistance(school);
+                          return DropdownMenuItem<String>(
+                            value: school.idSchool,
+                            child: Text(
+                              '${school.namaSekolah} ($dist)',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 13.5),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (String? selectedId) {
+                          if (selectedId == null) return;
+                          setState(
+                            () => _selectedDropdownSchoolId = selectedId,
+                          );
+                        },
+                      )
+                    : null,
+          ),
+          const SizedBox(height: 12),
 
           if (advisorTargets.isEmpty)
             Card(
@@ -387,12 +353,9 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Text(
-                  'Data sekolah sedang dimuat. Hasil Smart Pathway Advisor '
-                  'akan tampil otomatis setelah daftar sekolah tersedia.',
+                  'Memuat data sekolah...',
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppTheme.textSecondary,
-                  ),
+                  style: theme.textTheme.bodySmall,
                 ),
               ),
             )
@@ -425,48 +388,38 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
   }
 }
 
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
+class _CompactSectionTitle extends StatelessWidget {
+  const _CompactSectionTitle({
     required this.icon,
     required this.title,
-    required this.subtitle,
     this.trailing,
   });
 
   final IconData icon;
   final String title;
-  final String subtitle;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Container(
-          padding: const EdgeInsets.all(9),
+          width: 30,
+          height: 30,
           decoration: BoxDecoration(
             color: AppTheme.primaryContainer,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(9),
           ),
-          child: Icon(icon, size: 20, color: AppTheme.primaryBlue),
+          alignment: Alignment.center,
+          child: Icon(icon, size: 17, color: AppTheme.primaryBlue),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 9),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                title,
-                style: theme.textTheme.titleMedium?.copyWith(
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(subtitle, style: theme.textTheme.bodySmall),
-            ],
           ),
         ),
         if (trailing != null) ...<Widget>[
@@ -486,7 +439,7 @@ class _CountPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
         color: AppTheme.secondaryContainer,
         borderRadius: BorderRadius.circular(999),
@@ -505,16 +458,10 @@ class _CountPill extends StatelessWidget {
 
 class _CompareEmptyStateCard extends StatelessWidget {
   const _CompareEmptyStateCard({
-    required this.title,
-    required this.description,
-    required this.primaryButtonLabel,
     required this.onPickSchool,
     this.onBackToHome,
   });
 
-  final String title;
-  final String description;
-  final String primaryButtonLabel;
   final VoidCallback onPickSchool;
   final VoidCallback? onBackToHome;
 
@@ -525,53 +472,51 @@ class _CompareEmptyStateCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
         child: Column(
           children: <Widget>[
             Container(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(12),
               decoration: const BoxDecoration(
                 color: AppTheme.primaryContainer,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.balance_rounded,
-                size: 34,
+                size: 28,
                 color: AppTheme.primaryBlue,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             Text(
-              title,
+              'Belum Ada Sekolah Dipilih',
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
+              style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
-              description,
+              'Pilih hingga 2 sekolah',
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
+              style: theme.textTheme.bodySmall,
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 14),
             Wrap(
-              spacing: 10,
-              runSpacing: 10,
+              spacing: 8,
+              runSpacing: 8,
               alignment: WrapAlignment.center,
               children: <Widget>[
                 FilledButton.icon(
                   onPressed: onPickSchool,
-                  icon: const Icon(Icons.add_circle_outline_rounded),
-                  label: Text(primaryButtonLabel),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text('Pilih Sekolah'),
                 ),
                 if (onBackToHome != null)
                   OutlinedButton.icon(
                     onPressed: onBackToHome,
-                    icon: const Icon(Icons.explore_outlined),
-                    label: const Text('Kembali ke Beranda'),
+                    icon: const Icon(Icons.explore_outlined, size: 18),
+                    label: const Text('Beranda'),
                   ),
               ],
             ),
@@ -582,14 +527,13 @@ class _CompareEmptyStateCard extends StatelessWidget {
   }
 }
 
-class _SingleSchoolCompareState extends StatelessWidget {
-  const _SingleSchoolCompareState({
+class _SingleSchoolCompareRow extends StatelessWidget {
+  const _SingleSchoolCompareRow({
     required this.school,
     required this.distanceMeters,
     required this.onReplaceFirst,
     required this.onRemoveFirst,
     required this.onPickSecondSchool,
-    this.onBackToHome,
   });
 
   final SchoolModel school;
@@ -597,98 +541,71 @@ class _SingleSchoolCompareState extends StatelessWidget {
   final VoidCallback onReplaceFirst;
   final VoidCallback onRemoveFirst;
   final VoidCallback onPickSecondSchool;
-  final VoidCallback? onBackToHome;
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Card(
-          margin: EdgeInsets.zero,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppTheme.primaryBlue, width: 1.4),
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(
+            child: _ComparedSchoolHeaderCard(
+              slotLabel: 'Sekolah 1',
+              school: school,
+              accentColor: AppTheme.primaryBlue,
+              onReplace: onReplaceFirst,
+              onRemove: onRemoveFirst,
+              extraLine: HaversineCalculator.formatJarak(distanceMeters),
+            ),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
+          const SizedBox(width: 10),
+          Expanded(
+            child: Card(
+              margin: EdgeInsets.zero,
+              color: AppTheme.primaryContainer.withValues(alpha: 0.28),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(
+                  color: AppTheme.primaryBlue.withValues(alpha: 0.45),
+                  width: 1.2,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: const Key('compare_pick_second_slot'),
+                onTap: onPickSecondSchool,
+                child: const Padding(
+                  padding: EdgeInsets.all(14),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      CircleAvatar(
+                        radius: 20,
+                        backgroundColor: AppTheme.primaryContainer,
+                        child: Icon(
+                          Icons.add_rounded,
+                          color: AppTheme.primaryBlue,
+                          size: 24,
+                        ),
                       ),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Text(
-                        'Sekolah 1 Terpilih',
+                      SizedBox(height: 10),
+                      Text(
+                        'Pilih Sekolah ke-2',
+                        textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.primaryDark,
                         ),
                       ),
-                    ),
-                    const Spacer(),
-                    TextButton.icon(
-                      onPressed: onReplaceFirst,
-                      icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                      label: const Text('Ganti'),
-                    ),
-                    IconButton(
-                      onPressed: onRemoveFirst,
-                      tooltip: 'Hapus sekolah dari komparasi',
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  school.namaSekolah,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    ],
                   ),
                 ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: <Widget>[
-                    ZonasiBadge(jarakMeter: distanceMeters, compact: true),
-                    Text(
-                      '${school.jenjang} • Akreditasi ${school.akreditasi} • '
-                      '${school.totalKuota} kursi',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 12),
-        _CompareEmptyStateCard(
-          title: 'Pilih 1 Sekolah Lagi untuk Perbandingan',
-          description:
-              'Baru 1 sekolah dipilih. Tambahkan 1 sekolah pembanding lagi agar '
-              'tabel komparasi side-by-side dan penanda nilai unggul muncul.',
-          primaryButtonLabel: 'Pilih Sekolah ke-2',
-          onPickSchool: onPickSecondSchool,
-          onBackToHome: onBackToHome,
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -771,7 +688,7 @@ class _SideBySideComparisonSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // Header 2 Sekolah yang dibandingkan
+        // Header 2 Sekolah
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -798,43 +715,11 @@ class _SideBySideComparisonSection extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
 
-        // Keterangan highlight hijau
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: AppTheme.statusAmanBackground,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: AppTheme.statusAman.withValues(alpha: 0.25),
-            ),
-          ),
-          child: Row(
-            children: <Widget>[
-              const Icon(
-                Icons.check_circle_rounded,
-                size: 16,
-                color: AppTheme.statusAman,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Kotak berwarna hijau menandakan nilai perbandingan yang '
-                  'lebih unggul di antara kedua sekolah.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppTheme.statusAman,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        // Kartu metrik perbandingan utama
+        // Matriks Perbandingan Visual (highlight hijau + cek pada yang unggul)
         Card(
+          key: const Key('compare_matrix_card'),
           margin: EdgeInsets.zero,
           child: Padding(
             padding: const EdgeInsets.all(14),
@@ -842,34 +727,31 @@ class _SideBySideComparisonSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 _ComparisonMetricRow(
-                  label: 'Akreditasi Sekolah',
+                  label: 'Akreditasi',
                   icon: Icons.verified_outlined,
                   winner: akreditasiWinner,
                   leftValue: 'Akreditasi ${schoolA.akreditasi}',
                   rightValue: 'Akreditasi ${schoolB.akreditasi}',
-                  winnerCaption: 'Lebih unggul',
                 ),
-                const Divider(height: 22),
+                const Divider(height: 20),
 
-                // Jarak Haversine & ZonasiBadge
                 _ComparisonCustomRow(
-                  label: 'Jarak Haversine & Status Zonasi',
+                  label: 'Jarak & Zonasi',
                   icon: Icons.straighten_rounded,
                   winner: distanceWinner,
-                  winnerCaption: 'Lebih dekat',
                   leftChild: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
                         HaversineCalculator.formatJarak(distanceA),
                         style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                           color: distanceWinner == _ComparisonWinner.left
                               ? AppTheme.statusAman
                               : AppTheme.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 5),
                       ZonasiBadge(
                         jarakMeter: distanceA,
                         showDistance: false,
@@ -883,13 +765,13 @@ class _SideBySideComparisonSection extends StatelessWidget {
                       Text(
                         HaversineCalculator.formatJarak(distanceB),
                         style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                           color: distanceWinner == _ComparisonWinner.right
                               ? AppTheme.statusAman
                               : AppTheme.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 5),
                       ZonasiBadge(
                         jarakMeter: distanceB,
                         showDistance: false,
@@ -898,35 +780,33 @@ class _SideBySideComparisonSection extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Divider(height: 22),
+                const Divider(height: 20),
 
                 _ComparisonMetricRow(
-                  label: 'Passing Grade (Acuan Rapor)',
+                  label: 'Passing Grade',
                   icon: Icons.school_outlined,
                   winner: passingGradeWinner,
                   leftValue: schoolA.passingGrade > 0
                       ? schoolA.passingGrade.toStringAsFixed(1)
-                      : 'Tidak Berlaku',
+                      : '—',
                   rightValue: schoolB.passingGrade > 0
                       ? schoolB.passingGrade.toStringAsFixed(1)
-                      : 'Tidak Berlaku',
-                  winnerCaption: 'Ambang lebih ringan',
+                      : '—',
                 ),
-                const Divider(height: 22),
+                const Divider(height: 20),
 
                 _ComparisonMetricRow(
-                  label: 'Total Daya Tampung (Kuota)',
+                  label: 'Total Kuota',
                   icon: Icons.groups_2_outlined,
                   winner: totalKuotaWinner,
                   leftValue: '${schoolA.totalKuota} kursi',
                   rightValue: '${schoolB.totalKuota} kursi',
-                  winnerCaption: 'Lebih banyak',
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
 
-                // Sub-bagian Rincian Kuota 4 Jalur
+                // Sub-matriks Kuota 4 Jalur
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: AppTheme.surfaceBackground,
                     borderRadius: BorderRadius.circular(12),
@@ -936,12 +816,13 @@ class _SideBySideComparisonSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Rincian Kuota per Jalur PPDB',
-                        style: theme.textTheme.labelLarge?.copyWith(
+                        'Kuota per Jalur',
+                        style: theme.textTheme.labelMedium?.copyWith(
                           color: AppTheme.primaryDark,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       ...PpdbConstants.daftarJalurPpdb.asMap().entries.map(
                         (MapEntry<int, String> entry) {
                           final String jalur = entry.value;
@@ -953,15 +834,12 @@ class _SideBySideComparisonSection extends StatelessWidget {
                               PpdbConstants.daftarJalurPpdb.length - 1;
 
                           return Padding(
-                            padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
+                            padding: EdgeInsets.only(bottom: isLast ? 0 : 8),
                             child: _ComparisonMetricRow(
-                              label: 'Jalur $jalur',
+                              label: jalur,
                               winner: jalurWinner,
-                              leftValue:
-                                  kuotaA > 0 ? '$kuotaA kursi' : 'Tidak dibuka',
-                              rightValue:
-                                  kuotaB > 0 ? '$kuotaB kursi' : 'Tidak dibuka',
-                              winnerCaption: 'Kuota lebih besar',
+                              leftValue: kuotaA > 0 ? '$kuotaA kursi' : '—',
+                              rightValue: kuotaB > 0 ? '$kuotaB kursi' : '—',
                               dense: true,
                             ),
                           );
@@ -970,14 +848,12 @@ class _SideBySideComparisonSection extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Divider(height: 22),
+                const Divider(height: 20),
 
-                // Jumlah Fasilitas & Ringkasan Daftar Fasilitas
                 _ComparisonCustomRow(
-                  label: 'Jumlah & Ringkasan Fasilitas',
+                  label: 'Fasilitas',
                   icon: Icons.apartment_rounded,
                   winner: fasilitasWinner,
-                  winnerCaption: 'Lebih lengkap',
                   leftChild: _FacilityComparisonCell(
                     fasilitas: schoolA.fasilitas,
                     isWinner: fasilitasWinner == _ComparisonWinner.left,
@@ -1003,6 +879,7 @@ class _ComparedSchoolHeaderCard extends StatelessWidget {
     required this.accentColor,
     required this.onReplace,
     required this.onRemove,
+    this.extraLine,
   });
 
   final String slotLabel;
@@ -1010,6 +887,7 @@ class _ComparedSchoolHeaderCard extends StatelessWidget {
   final Color accentColor;
   final VoidCallback onReplace;
   final VoidCallback onRemove;
+  final String? extraLine;
 
   @override
   Widget build(BuildContext context) {
@@ -1022,48 +900,48 @@ class _ComparedSchoolHeaderCard extends StatelessWidget {
         side: BorderSide(color: accentColor.withValues(alpha: 0.45)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(11),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    '$slotLabel • ${school.jenjang}',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: accentColor,
-                    ),
-                  ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(
+                color: accentColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(7),
+              ),
+              child: Text(
+                '$slotLabel • ${school.jenjang}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  color: accentColor,
                 ),
-              ],
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 7),
             Text(
               school.namaSekolah,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
+                height: 1.25,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             Text(
-              school.status,
-              style: theme.textTheme.bodySmall,
+              extraLine != null
+                  ? '${school.status} • $extraLine'
+                  : school.status,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
             ),
             const Spacer(),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Row(
               children: <Widget>[
                 Expanded(
@@ -1071,7 +949,11 @@ class _ComparedSchoolHeaderCard extends StatelessWidget {
                     onPressed: onReplace,
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, AppTheme.minTouchTargetSize),
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      textStyle: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     child: const Text(
                       'Ganti',
@@ -1109,7 +991,6 @@ class _ComparisonMetricRow extends StatelessWidget {
     required this.winner,
     required this.leftValue,
     required this.rightValue,
-    required this.winnerCaption,
     this.icon,
     this.dense = false,
   });
@@ -1119,23 +1000,23 @@ class _ComparisonMetricRow extends StatelessWidget {
   final _ComparisonWinner winner;
   final String leftValue;
   final String rightValue;
-  final String winnerCaption;
   final bool dense;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final TextStyle? valueStyle =
-        dense ? theme.textTheme.bodyMedium : theme.textTheme.titleSmall;
+        dense ? theme.textTheme.bodySmall : theme.textTheme.titleSmall;
 
     return _ComparisonCustomRow(
       label: label,
       icon: icon,
       winner: winner,
-      winnerCaption: winnerCaption,
       dense: dense,
       leftChild: Text(
         leftValue,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: valueStyle?.copyWith(
           fontWeight: FontWeight.w700,
           color: winner == _ComparisonWinner.left
@@ -1145,6 +1026,8 @@ class _ComparisonMetricRow extends StatelessWidget {
       ),
       rightChild: Text(
         rightValue,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: valueStyle?.copyWith(
           fontWeight: FontWeight.w700,
           color: winner == _ComparisonWinner.right
@@ -1160,7 +1043,6 @@ class _ComparisonCustomRow extends StatelessWidget {
   const _ComparisonCustomRow({
     required this.label,
     required this.winner,
-    required this.winnerCaption,
     required this.leftChild,
     required this.rightChild,
     this.icon,
@@ -1170,36 +1052,34 @@ class _ComparisonCustomRow extends StatelessWidget {
   final String label;
   final IconData? icon;
   final _ComparisonWinner winner;
-  final String winnerCaption;
   final Widget leftChild;
   final Widget rightChild;
   final bool dense;
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Row(
           children: <Widget>[
             if (icon != null) ...<Widget>[
-              Icon(icon, size: 16, color: AppTheme.primaryBlue),
+              Icon(icon, size: 15, color: AppTheme.primaryBlue),
               const SizedBox(width: 6),
             ],
             Expanded(
               child: Text(
                 label,
-                style: (dense
-                        ? theme.textTheme.labelMedium
-                        : theme.textTheme.labelLarge)
-                    ?.copyWith(color: AppTheme.textSecondary),
+                style: TextStyle(
+                  fontSize: dense ? 11.5 : 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.textSecondary,
+                ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1207,16 +1087,14 @@ class _ComparisonCustomRow extends StatelessWidget {
               Expanded(
                 child: _ComparisonValueBox(
                   isWinner: winner == _ComparisonWinner.left,
-                  winnerCaption: winnerCaption,
                   dense: dense,
                   child: leftChild,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: _ComparisonValueBox(
                   isWinner: winner == _ComparisonWinner.right,
-                  winnerCaption: winnerCaption,
                   dense: dense,
                   child: rightChild,
                 ),
@@ -1232,61 +1110,43 @@ class _ComparisonCustomRow extends StatelessWidget {
 class _ComparisonValueBox extends StatelessWidget {
   const _ComparisonValueBox({
     required this.isWinner,
-    required this.winnerCaption,
     required this.child,
     this.dense = false,
   });
 
   final bool isWinner;
-  final String winnerCaption;
   final Widget child;
   final bool dense;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(dense ? 8 : 10),
+      padding: EdgeInsets.symmetric(
+        horizontal: dense ? 9 : 10,
+        vertical: dense ? 7 : 9,
+      ),
       decoration: BoxDecoration(
         color: isWinner
             ? AppTheme.statusAmanBackground
-            : AppTheme.surfaceBackground,
+            : (dense ? AppTheme.surfaceCard : AppTheme.surfaceBackground),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: isWinner
               ? AppTheme.statusAman.withValues(alpha: 0.45)
               : AppTheme.dividerColor,
-          width: isWinner ? 1.25 : 1,
+          width: isWinner ? 1.2 : 1,
         ),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          child,
+          Expanded(child: child),
           if (isWinner) ...<Widget>[
-            const SizedBox(height: 4),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                const Icon(
-                  Icons.check_circle_rounded,
-                  size: 13,
-                  color: AppTheme.statusAman,
-                ),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    winnerCaption,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.statusAman,
-                    ),
-                  ),
-                ),
-              ],
+            const SizedBox(width: 4),
+            const Icon(
+              Icons.check_circle_rounded,
+              size: 15,
+              color: AppTheme.statusAman,
             ),
           ],
         ],
@@ -1321,24 +1181,27 @@ class _FacilityComparisonCell extends StatelessWidget {
           ),
         ),
         if (previewItems.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 6),
+          const SizedBox(height: 5),
           ...previewItems.map(
             (String item) => Padding(
-              padding: const EdgeInsets.only(bottom: 3),
+              padding: const EdgeInsets.only(bottom: 2),
               child: Text(
                 '• $item',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: const TextStyle(
+                  fontSize: 11.5,
                   color: AppTheme.textPrimary,
+                  height: 1.3,
                 ),
               ),
             ),
           ),
           if (remainingCount > 0)
             Text(
-              '+$remainingCount fasilitas lainnya',
-              style: theme.textTheme.labelSmall?.copyWith(
+              '+$remainingCount lainnya',
+              style: const TextStyle(
+                fontSize: 11,
                 color: AppTheme.primaryBlue,
                 fontWeight: FontWeight.w600,
               ),
@@ -1349,6 +1212,8 @@ class _FacilityComparisonCell extends StatelessWidget {
   }
 }
 
+/// 1 Kartu ringkas **Profil Nilai Siswa**: slider + input Nilai Rapor dan
+/// 2 pill toggle kompak untuk **Afirmasi** & **Mutasi**.
 class _AdvisorInputCard extends StatelessWidget {
   const _AdvisorInputCard({
     required this.rataRataRapor,
@@ -1360,6 +1225,7 @@ class _AdvisorInputCard extends StatelessWidget {
     required this.onTextEditingComplete,
     required this.onAfirmasiChanged,
     required this.onMutasiChanged,
+    this.fallbackSchoolSelector,
   });
 
   final double rataRataRapor;
@@ -1371,43 +1237,46 @@ class _AdvisorInputCard extends StatelessWidget {
   final VoidCallback onTextEditingComplete;
   final ValueChanged<bool> onAfirmasiChanged;
   final ValueChanged<bool> onMutasiChanged;
+  final Widget? fallbackSchoolSelector;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
 
     return Card(
+      key: const Key('advisor_profile_card'),
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            // Input Nilai Rapor (Slider + TextField tersinkronisasi)
+            // Baris Nilai Rapor + Input angka
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Rata-Rata Nilai Rapor',
+                        'Profil Nilai Siswa',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Skala 0 – 100 (geser slider atau ketik angka)',
-                        style: theme.textTheme.bodySmall,
+                      const Text(
+                        'Rata-rata rapor (0–100)',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: AppTheme.textSecondary,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 12),
                 SizedBox(
-                  width: 92,
+                  width: 82,
                   child: TextField(
                     key: const Key('advisor_rapor_textfield'),
                     controller: raporController,
@@ -1415,6 +1284,11 @@ class _AdvisorInputCard extends StatelessWidget {
                       decimal: true,
                     ),
                     textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.primaryDark,
+                    ),
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                     ],
@@ -1422,9 +1296,11 @@ class _AdvisorInputCard extends StatelessWidget {
                     onEditingComplete: onTextEditingComplete,
                     decoration: const InputDecoration(
                       isDense: true,
+                      filled: true,
+                      fillColor: AppTheme.surfaceBackground,
                       contentPadding: EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 12,
+                        horizontal: 8,
+                        vertical: 10,
                       ),
                       hintText: '85.0',
                     ),
@@ -1432,13 +1308,15 @@ class _AdvisorInputCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
             SliderTheme(
               data: SliderTheme.of(context).copyWith(
+                trackHeight: 4,
                 activeTrackColor: AppTheme.primaryBlue,
+                inactiveTrackColor: AppTheme.dividerColor,
                 thumbColor: AppTheme.primaryBlue,
                 overlayColor: AppTheme.primaryBlue.withValues(alpha: 0.14),
                 valueIndicatorColor: AppTheme.primaryDark,
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
               ),
               child: Slider(
                 key: const Key('advisor_rapor_slider'),
@@ -1450,75 +1328,149 @@ class _AdvisorInputCard extends StatelessWidget {
                 onChanged: onSliderChanged,
               ),
             ),
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+            // 2 Pill Toggle Kompak: Afirmasi & Mutasi (minHeight >= 48dp)
+            Row(
               children: <Widget>[
-                Text('0', style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
-                Text('50', style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
-                Text('100', style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+                Expanded(
+                  child: _AdvisorPillToggle(
+                    key: const Key('advisor_afirmasi_switch'),
+                    label: 'Afirmasi',
+                    caption: 'KIP / PKH',
+                    icon: Icons.volunteer_activism_outlined,
+                    selected: memilikiDokumenAfirmasi,
+                    activeColor: AppTheme.secondaryGreen,
+                    activeBackground: AppTheme.secondaryContainer,
+                    onTap: () => onAfirmasiChanged(!memilikiDokumenAfirmasi),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _AdvisorPillToggle(
+                    key: const Key('advisor_mutasi_switch'),
+                    label: 'Mutasi',
+                    caption: 'SK Pindah',
+                    icon: Icons.swap_horiz_rounded,
+                    selected: memilikiSuratMutasi,
+                    activeColor: AppTheme.primaryBlue,
+                    activeBackground: AppTheme.primaryContainer,
+                    onTap: () => onMutasiChanged(!memilikiSuratMutasi),
+                  ),
+                ),
               ],
             ),
-            const Divider(height: 20),
 
-            // Switch Dokumen Afirmasi (KIP/PKH/DTKS)
-            SwitchListTile(
-              key: const Key('advisor_afirmasi_switch'),
-              contentPadding: EdgeInsets.zero,
-              activeThumbColor: AppTheme.secondaryGreen,
-              title: Text(
-                'Dokumen Afirmasi (KIP / PKH / DTKS)',
-                style: theme.textTheme.titleSmall,
-              ),
-              subtitle: Text(
-                'Kepemilikan kartu bantuan resmi dari pemerintah yang aktif',
-                style: theme.textTheme.bodySmall,
-              ),
-              secondary: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppTheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.volunteer_activism_outlined,
-                  size: 20,
-                  color: AppTheme.secondaryDark,
-                ),
-              ),
-              value: memilikiDokumenAfirmasi,
-              onChanged: onAfirmasiChanged,
-            ),
-            const Divider(height: 12),
-
-            // Switch Surat Mutasi / Perpindahan Tugas Orang Tua
-            SwitchListTile(
-              key: const Key('advisor_mutasi_switch'),
-              contentPadding: EdgeInsets.zero,
-              activeThumbColor: AppTheme.primaryBlue,
-              title: Text(
-                'Surat Mutasi / Perpindahan Tugas Orang Tua',
-                style: theme.textTheme.titleSmall,
-              ),
-              subtitle: Text(
-                'SK pindah tugas resmi dari instansi, TNI/Polri, atau perusahaan',
-                style: theme.textTheme.bodySmall,
-              ),
-              secondary: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppTheme.statusWaspadaBackground,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.swap_horiz_rounded,
-                  size: 20,
-                  color: AppTheme.statusWaspada,
-                ),
-              ),
-              value: memilikiSuratMutasi,
-              onChanged: onMutasiChanged,
-            ),
+            // Dropdown pilih sekolah bila komparasi masih kosong
+            if (fallbackSchoolSelector != null) ...<Widget>[
+              const SizedBox(height: 12),
+              const Divider(height: 1),
+              const SizedBox(height: 12),
+              fallbackSchoolSelector!,
+            ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AdvisorPillToggle extends StatelessWidget {
+  const _AdvisorPillToggle({
+    super.key,
+    required this.label,
+    required this.caption,
+    required this.icon,
+    required this.selected,
+    required this.activeColor,
+    required this.activeBackground,
+    required this.onTap,
+  });
+
+  final String label;
+  final String caption;
+  final IconData icon;
+  final bool selected;
+  final Color activeColor;
+  final Color activeBackground;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      toggled: selected,
+      button: true,
+      label: '$label ($caption)',
+      child: Material(
+        color: selected ? activeBackground : AppTheme.surfaceBackground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: selected ? activeColor : AppTheme.dividerColor,
+            width: selected ? 1.4 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppTheme.minTouchTargetSize,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    icon,
+                    size: 18,
+                    color: selected ? activeColor : AppTheme.textSecondary,
+                  ),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textPrimary,
+                            height: 1.15,
+                          ),
+                        ),
+                        Text(
+                          caption,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: selected
+                                ? activeColor
+                                : AppTheme.textSecondary,
+                            fontWeight:
+                                selected ? FontWeight.w600 : FontWeight.w400,
+                            height: 1.15,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    selected
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    size: 18,
+                    color: selected ? activeColor : AppTheme.borderColor,
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -1560,48 +1512,63 @@ class _AdvisorRecommendationCard extends StatelessWidget {
 
   String _buildCompactConclusion(EvaluasiJalur? bestEval) {
     if (bestEval != null && !bestEval.memenuhiSyarat) {
-      return 'Belum ada jalur yang memenuhi syarat; cek dokumen atau sekolah lain.';
+      return 'Belum memenuhi syarat; cek dokumen atau sekolah lain.';
     }
 
     switch (result.jalurTerbaik) {
       case PpdbConstants.jalurZonasi:
         switch (result.tingkatPeluang) {
           case TingkatPeluang.tinggi:
-            return 'Prioritaskan jalur ini—domisili Anda berada di radius aman sekolah.';
+            return 'Domisili berada di radius aman sekolah.';
           case TingkatPeluang.sedang:
-            return 'Opsi terbaik saat ini, namun tetap waspadai persaingan jarak.';
+            return 'Opsi terbaik; pantau persaingan jarak.';
           case TingkatPeluang.rendah:
-            return 'Opsi paling memungkinkan; siapkan sekolah alternatif lebih dekat.';
+            return 'Siapkan sekolah alternatif lebih dekat.';
         }
       case PpdbConstants.jalurPrestasi:
         switch (result.tingkatPeluang) {
           case TingkatPeluang.tinggi:
-            return 'Prioritaskan jalur ini—nilai rapor Anda sangat kompetitif.';
+            return 'Nilai rapor sangat kompetitif di jalur ini.';
           case TingkatPeluang.sedang:
-            return 'Opsi paling potensial dari nilai rapor saat ini; pantau persaingan.';
+            return 'Cukup potensial dari nilai rapor saat ini.';
           case TingkatPeluang.rendah:
-            return 'Opsi paling memungkinkan; pertimbangkan sekolah sesuai nilai rapor.';
+            return 'Pertimbangkan sekolah sesuai nilai rapor.';
         }
       case PpdbConstants.jalurAfirmasi:
         switch (result.tingkatPeluang) {
           case TingkatPeluang.tinggi:
-            return 'Prioritaskan jalur ini dengan memanfaatkan dokumen Afirmasi aktif.';
+            return 'Prioritaskan lewat dokumen Afirmasi aktif.';
           case TingkatPeluang.sedang:
-            return 'Dokumen Afirmasi memberi peluang terbaik pada kursi khusus.';
+            return 'Peluang terbaik melalui kuota Afirmasi.';
           case TingkatPeluang.rendah:
-            return 'Opsi terbaik melalui kursi Afirmasi; pastikan berkas aktif lengkap.';
+            return 'Pastikan berkas Afirmasi aktif lengkap.';
         }
       case PpdbConstants.jalurMutasi:
         switch (result.tingkatPeluang) {
           case TingkatPeluang.tinggi:
-            return 'Prioritaskan jalur ini dengan melampirkan SK pindah tugas orang tua.';
+            return 'Lampirkan SK pindah tugas orang tua.';
           case TingkatPeluang.sedang:
-            return 'Opsi paling sesuai berkat dukungan surat mutasi resmi orang tua.';
+            return 'Sesuai dukungan surat mutasi resmi.';
           case TingkatPeluang.rendah:
-            return 'Opsi terbaik melalui jalur Mutasi; perhatikan ketersediaan kuota.';
+            return 'Perhatikan keterbatasan kuota Mutasi.';
         }
       default:
-        return 'Opsi paling optimal berdasarkan profil calon siswa saat ini.';
+        return 'Peluang paling optimal saat ini.';
+    }
+  }
+
+  String _requirementHint(String jalur) {
+    switch (jalur) {
+      case PpdbConstants.jalurZonasi:
+        return 'Syarat utama: KK min. 1 tahun & koordinat domisili.';
+      case PpdbConstants.jalurPrestasi:
+        return 'Syarat utama: Rapor 5 semester & piagam (opsional).';
+      case PpdbConstants.jalurAfirmasi:
+        return 'Syarat utama: KIP / PKH / bukti terdaftar DTKS aktif.';
+      case PpdbConstants.jalurMutasi:
+        return 'Syarat utama: SK penugasan pindah tugas orang tua.';
+      default:
+        return 'Siapkan dokumen verifikasi sesuai ketentuan dinas.';
     }
   }
 
@@ -1617,13 +1584,13 @@ class _AdvisorRecommendationCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             // Header Sekolah
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
                 Expanded(
                   child: Column(
@@ -1631,13 +1598,14 @@ class _AdvisorRecommendationCard extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         school.namaSekolah,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 2),
                       Text(
-                        '${school.jenjang} ${school.status} • Akreditasi ${school.akreditasi}',
+                        '${school.jenjang} • Akreditasi ${school.akreditasi}',
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
@@ -1649,172 +1617,352 @@ class _AdvisorRecommendationCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // Kotak Ringkasan Rekomendasi Jalur Terbaik (padat & tidak duplikat)
+            // Banner Rekomendasi Terbaik (mencolok & super singkat)
             Container(
               key: Key('advisor_summary_box_${school.idSchool}'),
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: bg,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: fg.withValues(alpha: 0.35)),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: fg.withValues(alpha: 0.38)),
               ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
-                      Icon(Icons.recommend_rounded, size: 18, color: fg),
-                      const SizedBox(width: 6),
                       Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              'REKOMENDASI TERBAIK',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.6,
+                                color: fg,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Jalur ${result.jalurTerbaik}',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              _buildCompactConclusion(bestEval),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppTheme.textPrimary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: fg,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              isQualified
+                                  ? '${result.skorTerbaik.round()}%'
+                                  : '0%',
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                                height: 1.1,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              isQualified
+                                  ? result.tingkatPeluang.label
+                                  : 'Belum',
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (onStartSandbox != null) ...<Widget>[
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: onStartSandbox,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.primaryBlue,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(
+                          AppTheme.minTouchTargetSize,
+                        ),
+                      ),
+                      icon: const Icon(
+                        Icons.assignment_turned_in_rounded,
+                        size: 18,
+                      ),
+                      label: Text(
+                        'Simulasi Jalur ${result.jalurTerbaik}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // Header Daftar Expandable 4 Jalur PPDB
+            const Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    'Rincian 4 Jalur PPDB',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.primaryDark,
+                    ),
+                  ),
+                ),
+                Text(
+                  'Ketuk untuk detail',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppTheme.textHint,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+
+            // 4 Expandable Cards (ExpansionTile — default tertutup)
+            ...result.rincianJalur.asMap().entries.map(
+              (MapEntry<int, EvaluasiJalur> entry) {
+                final EvaluasiJalur item = entry.value;
+                final bool isLast =
+                    entry.key == result.rincianJalur.length - 1;
+                final bool isBest =
+                    item.jalur == result.jalurTerbaik && item.memenuhiSyarat;
+                final Color itemFg = item.memenuhiSyarat
+                    ? _peluangForeground(item.tingkatPeluang)
+                    : AppTheme.textSecondary;
+                final Color itemBg = item.memenuhiSyarat
+                    ? _peluangBackground(item.tingkatPeluang)
+                    : AppTheme.surfaceMuted;
+
+                return Padding(
+                  padding: EdgeInsets.only(bottom: isLast ? 0 : 8),
+                  child: _ExpandablePathwayCard(
+                    tileKey: Key(
+                      'advisor_pathway_tile_${school.idSchool}_${item.jalur}',
+                    ),
+                    detailKey: Key(
+                      'advisor_pathway_detail_${school.idSchool}_${item.jalur}',
+                    ),
+                    item: item,
+                    isBest: isBest,
+                    accentColor: itemFg,
+                    badgeBackground: itemBg,
+                    requirementHint: _requirementHint(item.jalur),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kartu lipat (`ExpansionTile`) untuk tiap jalur PPDB pada Smart Advisor.
+///
+/// Saat tertutup hanya menampilkan Nama Jalur, Kuota kursi, *progress bar*,
+/// dan persentase peluang; saat diketuk menampilkan alasan & syarat jalurnya.
+class _ExpandablePathwayCard extends StatelessWidget {
+  const _ExpandablePathwayCard({
+    required this.tileKey,
+    required this.detailKey,
+    required this.item,
+    required this.isBest,
+    required this.accentColor,
+    required this.badgeBackground,
+    required this.requirementHint,
+  });
+
+  final Key tileKey;
+  final Key detailKey;
+  final EvaluasiJalur item;
+  final bool isBest;
+  final Color accentColor;
+  final Color badgeBackground;
+  final String requirementHint;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final double progress = (item.skor / 100.0).clamp(0.0, 1.0);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceBackground,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        border: Border.all(
+          color: isBest
+              ? accentColor.withValues(alpha: 0.45)
+              : AppTheme.dividerColor,
+          width: isBest ? 1.25 : 1,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        key: tileKey,
+        initiallyExpanded: false,
+        maintainState: false,
+        tilePadding: const EdgeInsets.fromLTRB(12, 4, 8, 4),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        minTileHeight: AppTheme.minTouchTargetSize,
+        shape: const Border(),
+        collapsedShape: const Border(),
+        backgroundColor: AppTheme.surfaceBackground,
+        collapsedBackgroundColor: AppTheme.surfaceBackground,
+        iconColor: AppTheme.textSecondary,
+        collapsedIconColor: AppTheme.textSecondary,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Row(
+                    children: <Widget>[
+                      Flexible(
                         child: Text(
-                          'Rekomendasi Terbaik: Jalur ${result.jalurTerbaik}',
-                          style: theme.textTheme.titleSmall?.copyWith(
+                          item.jalur,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: AppTheme.textPrimary,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: fg,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          isQualified
-                              ? '${result.tingkatPeluang.label} • ${result.skorTerbaik.round()}%'
-                              : 'Belum Memenuhi',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${item.kuotaJalur} kursi',
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          color: AppTheme.textSecondary,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: badgeBackground,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    item.memenuhiSyarat ? '${item.skor.round()}%' : '—',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      color: accentColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 5,
+                backgroundColor: AppTheme.dividerColor,
+                valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+              ),
+            ),
+          ],
+        ),
+        children: <Widget>[
+          const Divider(height: 12),
+          Column(
+            key: detailKey,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Icon(
+                    item.memenuhiSyarat
+                        ? Icons.check_circle_outline_rounded
+                        : Icons.info_outline_rounded,
+                    size: 14,
+                    color: accentColor,
+                  ),
+                  const SizedBox(width: 5),
                   Text(
-                    _buildCompactConclusion(bestEval),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppTheme.textPrimary,
-                      fontWeight: FontWeight.w500,
+                    item.memenuhiSyarat
+                        ? 'Peluang ${item.tingkatPeluang.label}'
+                        : 'Belum Memenuhi Syarat',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: accentColor,
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 14),
-
-            // Rincian Evaluasi 4 Jalur
-            Text(
-              'Rincian Peluang 4 Jalur PPDB',
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: AppTheme.primaryDark,
-              ),
-            ),
-            const SizedBox(height: 8),
-            ...result.rincianJalur.map((EvaluasiJalur item) {
-              final Color itemFg = item.memenuhiSyarat
-                  ? _peluangForeground(item.tingkatPeluang)
-                  : AppTheme.textSecondary;
-              final Color itemBg = item.memenuhiSyarat
-                  ? _peluangBackground(item.tingkatPeluang)
-                  : AppTheme.surfaceBackground;
-
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppTheme.surfaceBackground,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: item.jalur == result.jalurTerbaik &&
-                              item.memenuhiSyarat
-                          ? itemFg.withValues(alpha: 0.45)
-                          : AppTheme.dividerColor,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              'Jalur ${item.jalur} (${item.kuotaJalur} kursi)',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: itemBg,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              item.memenuhiSyarat
-                                  ? '${item.tingkatPeluang.label} (${item.skor.round()}%)'
-                                  : 'Belum Memenuhi',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: itemFg,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(999),
-                        child: LinearProgressIndicator(
-                          value: (item.skor / 100.0).clamp(0.0, 1.0),
-                          minHeight: 5,
-                          backgroundColor: AppTheme.dividerColor,
-                          valueColor: AlwaysStoppedAnimation<Color>(itemFg),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        item.alasan,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
+              const SizedBox(height: 5),
+              Text(
+                item.alasan,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppTheme.textPrimary,
+                  height: 1.4,
                 ),
-              );
-            }),
-
-            if (onStartSandbox != null) ...<Widget>[
-              const SizedBox(height: 4),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: onStartSandbox,
-                  icon: const Icon(Icons.assignment_turned_in_outlined),
-                  label: Text(
-                    'Simulasi Jalur ${result.jalurTerbaik}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                requirementHint,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppTheme.textSecondary,
                 ),
               ),
             ],
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -1864,7 +2012,7 @@ class _SchoolPickerBottomSheetState extends State<_SchoolPickerBottomSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+              padding: const EdgeInsets.fromLTRB(20, 2, 20, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -1874,19 +2022,13 @@ class _SchoolPickerBottomSheetState extends State<_SchoolPickerBottomSheet> {
                         : 'Pilih Sekolah untuk Komparasi',
                     style: theme.textTheme.titleLarge,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    isReplacing
-                        ? 'Mengganti ${widget.replacingSchool!.namaSekolah} dengan sekolah pilihan lain.'
-                        : 'Urutan otomatis dari sekolah terdekat terhadap ${widget.provider.locationLabel}.',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   TextField(
                     onChanged: (String value) =>
                         setState(() => _searchQuery = value),
                     decoration: const InputDecoration(
                       hintText: 'Cari nama sekolah atau jenjang...',
+                      isDense: true,
                       prefixIcon: Icon(
                         Icons.search_rounded,
                         color: AppTheme.primaryBlue,
@@ -1903,17 +2045,15 @@ class _SchoolPickerBottomSheetState extends State<_SchoolPickerBottomSheet> {
                       child: Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(
-                          'Tidak ada sekolah yang cocok dengan pencarian "$_searchQuery".',
+                          'Tidak ada hasil untuk "$_searchQuery".',
                           textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: AppTheme.textSecondary,
-                          ),
+                          style: theme.textTheme.bodySmall,
                         ),
                       ),
                     )
                   : ListView.separated(
                       controller: scrollController,
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: const EdgeInsets.symmetric(vertical: 6),
                       itemCount: schools.length,
                       separatorBuilder: (BuildContext context, int index) =>
                           const Divider(indent: 16, endIndent: 16),
