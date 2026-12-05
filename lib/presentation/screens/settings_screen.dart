@@ -14,7 +14,7 @@ import 'package:provider/provider.dart';
 
 /// Label versi resmi yang ditampilkan pada bagian Informasi di [SettingsScreen].
 const String kSettingsAppVersionLabel =
-    'Ayo Sekolah v2.1.0 • Provinsi Lampung';
+    'Versi 2.1.0 (Rilis Final UAS • Provinsi Lampung)';
 
 /// Daftar 5 pertanyaan umum (FAQ) untuk Pusat Bantuan pada [SettingsScreen].
 const List<({String question, String answer})> kSettingsFaqItems =

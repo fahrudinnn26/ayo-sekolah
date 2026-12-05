@@ -1,27 +1,35 @@
-# Ayo Sekolah v2.0 (Rilis UAS • Provinsi Lampung)
+# Ayo Sekolah v2.1 (Rilis Final UAS • Provinsi Lampung)
 
-**Ayo Sekolah** adalah aplikasi mobile berbasis **Flutter** & **Firebase** untuk membantu orang tua, calon siswa, dan operator sekolah dalam menelusuri **direktori sekolah**, memantau **radar zonasi berbasis GPS & peta interaktif**, menganalisis peluang kelulusan lewat **Smart Multi-Pathway Advisor**, melihat **dokumentasi foto gedung & galeri fasilitas**, serta berlatih pendaftaran mandiri melalui **PPDB Sandbox** pada skala **15 Kabupaten/Kota di Provinsi Lampung**.
+**Ayo Sekolah** adalah aplikasi mobile berbasis **Flutter** & **Firebase** untuk membantu orang tua, calon siswa, dan operator sekolah dalam menelusuri **direktori sekolah**, memantau **radar zonasi berbasis GPS & peta interaktif bebas API Key (OSM / Esri / Satelit)**, menganalisis peluang kelulusan lewat **Smart Multi-Pathway Advisor**, melihat **dokumentasi foto gedung & galeri fasilitas**, mengelola **pengaturan tema Light/Dark & akun**, serta berlatih pendaftaran mandiri melalui **PPDB Sandbox** pada skala **15 Kabupaten/Kota di Provinsi Lampung**.
 
 | Metadata Proyek | Keterangan |
 | :--- | :--- |
-| **Versi Rilis** | `2.0.0+2` (Rilis Final UAS) |
+| **Versi Rilis** | `2.1.0+3` (Rilis Final UAS) |
 | **Package / Application ID** | `com.ayosekolah.ayo_sekolah` |
 | **Minimum Android SDK** | Android 7.0 (`minSdk = 24`) |
 | **Cakupan Wilayah** | 15 Kabupaten/Kota Provinsi Lampung (**24 sekolah negeri** dataset awal + CRUD Admin) |
 | **Firebase Project** | `ayo-sekolah-908f4` (Auth + Cloud Firestore) |
 | **Media Storage** | Cloudinary (`cloud_name: x4dvinpt`, unsigned preset `ayo_sekolah_upload`) |
-| **Checkpoint Git** | [`v1.0-uts`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v1.0-uts) · [`v2.0-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.0-uas) |
+| **Checkpoint Git** | [`v1.0-uts`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v1.0-uts) · [`v2.0-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.0-uas) · [`v2.1-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.1-uas) |
 
 > **Catatan Transparansi PPDB Sandbox:** Fitur simulasi pendaftaran (*PPDB Sandbox*) bersifat **edukatif & latihan mandiri** untuk memantau kesiapan berkas, bukan portal pendaftaran resmi pemerintah. Tautan portal resmi PPDB tetap disediakan pada setiap sekolah dan kartu draf.
 
 ---
 
-## Fitur Utama v2.0
+## Fitur Utama v2.1
 
-- **Beranda & Radar Zonasi (Daftar | Peta):**
+- **Beranda & Radar Zonasi (Daftar | Peta Bebas API Key):**
   - *Compact location bar* dengan deteksi GPS otomatis (`geolocator`) + deteksi kabupaten terdekat, serta fallback manual **15 Kabupaten/Kota Provinsi Lampung** dan **7 Kecamatan Kota Bandar Lampung**.
-  - Filter wilayah hemat kuota Firestore (`.where('kabupaten', isEqualTo: ...).limit(50)` tanpa `.orderBy` agar bebas *Composite Index*), filter jenjang (`SD`, `SMP`, `SMA`, `SMK`), dan pencarian real-time (nama, kecamatan, NPSN).
-  - Toggle **Daftar | Peta** (`SegmentedButton`) berbasis **OpenStreetMap / CartoDB Voyager** (`flutter_map`) dengan lingkaran radius zonasi **800 m** (*Sangat Aman* — hijau) dan **1.500 m** (*Waspada* — oranye), *auto-pan* kamera saat filter kabupaten berubah, serta *Modal Bottom Sheet* pratinjau sekolah.
+  - Filter wilayah hemat kuota Firestore (`.where('kabupaten', isEqualTo: ...).limit(50)` tanpa `.orderBy` agar bebas *Composite Index*), filter jenjang (`SD`, `SMP`, `SMA`, `SMK`), pencarian real-time (nama, kecamatan, NPSN), serta **Pull-to-Refresh** dan **Shimmer Skeleton** (`SchoolCardSkeleton`) adaptif Light/Dark.
+  - Toggle **Daftar | Peta** (`SegmentedButton`) berbasis **3 Layer Peta Bebas API Key** (`MapLayerType`: **Peta Jalan OSM**, **Peta Bersih Esri**, & **Satelit Esri**) dengan tombol mengambang **Layers**, label atribusi dinamis, lingkaran radius zonasi **800 m** (*Sangat Aman* — hijau) dan **1.500 m** (*Waspada* — oranye), *auto-pan* kamera saat filter kabupaten berubah, serta *Modal Bottom Sheet* pratinjau sekolah.
+- **Tema Deep Emerald & Slate (Light & Dark Mode) + Font Plus Jakarta Sans:**
+  - Palet **Deep Emerald & Slate** (`#065F46`/`#F8FAFC` pada Light Mode & `#10B981`/`#0B1120` pada Dark Mode) dengan tipografi **Plus Jakarta Sans** (`google_fonts`) yang diaudit kontrasnya di seluruh layar utama.
+- **Menu Pengaturan Fungsional (`SettingsScreen`):**
+  - Terdiri dari 4 bagian: **Tampilan & Peta** (Mode Tema *Sistem/Terang/Gelap* real-time + Layer Peta Default tersimpan di `shared_preferences`), **Akun & Keamanan** (Ubah Nama Tampilan & Kirim Email Reset Sandi), **Penyimpanan & Data** (Bersihkan Cache Foto), serta **Bantuan & Informasi** (FAQ 5 *accordion*, Putar Ulang Onboarding, Disclaimer PPDB, & info versi `2.1.0`).
+- **Branding Resmi, Splash Screen, Onboarding, & Animasi Halus:**
+  - **Logo Resmi Ayo Sekolah** terpasang sebagai Android Launcher Icon (`flutter_launcher_icons`) dan komponen reusable `AppLogoWidget` di seluruh titik branding.
+  - **Animated Splash Screen** (`SplashScreen` berbasis `AnimationController` tanpa *pending timer*) & **Onboarding 3 Slide Perdana** (`OnboardingScreen`, tersimpan via `hasSeenOnboarding`).
+  - **Animasi & Mikro-Interaksi:** *Hero Photo* dari kartu ke detail sekolah, *Shimmer Skeleton* loading, *Pull-to-Refresh*, transisi halaman halus (`AppPageRoute`), serta **Haptic Feedback** pada aksi penting (bookmark, bandingkan, stepper, layer peta, & navigasi).
 - **Detail Profil Sekolah (3 Tab Ringkas & Galeri Full-Screen):**
   - *Hero header* `SliverAppBar` foto gedung (`CachedNetworkImage`), **Strip 3 Metrik Cepat** (*Jarak*, *Passing Grade*, *Total Kuota*), dan **Sticky Bottom Action Bar** (*Simulasi Daftar*, *Chat WA* mode aman, *Portal PPDB*).
   - **3 Segmented Tab**: *Ringkasan & Peta* (mini-map interaktif `175dp`, layar peta penuh, & rute Google Maps), *Kuota Jalur* (grid 2x2 *Zonasi, Prestasi, Afirmasi, Mutasi*), serta *Dokumentasi & Fasilitas* (galeri foto fasilitas + *pinch-to-zoom* `PhotoGalleryViewer`).
@@ -42,22 +50,18 @@
 
 ---
 
-## Perbandingan v1.0 (Beta UTS) vs v2.0 (Rilis UAS)
+## Perbandingan v1.0 (Beta UTS) vs v2.0 vs v2.1 (Rilis Final UAS)
 
-| Aspek | v1.0 — Beta UTS (`v1.0-uts`) | v2.0 — Rilis UAS (`v2.0-uas`) |
-| :--- | :--- | :--- |
-| **Versi Aplikasi** | `1.0.0+1` | `2.0.0+2` |
-| **Cakupan Wilayah** | Pilot 1 kota (Bandar Lampung — 10 sekolah) | **15 Kabupaten/Kota Provinsi Lampung** (**24 sekolah negeri** + CRUD Admin) |
-| **Autentikasi & Peran** | Tanpa login (1 mode terbuka) | **Multi-Role Firebase Auth**: Tamu (Anonymous), Orang Tua, Calon Siswa, & Admin/Operator |
-| **Navigasi Utama** | 3 Tab (*Beranda, Komparasi, PPDB Sandbox*) | **4 Tab** (*Beranda, Komparasi, PPDB Sandbox, Profil & Bookmark*) |
-| **Visualisasi Peta** | Hanya teks jarak Haversine & `ZonasiBadge` | **Peta interaktif OpenStreetMap** (`flutter_map`), radius 800 m & 1.500 m, *mini-map*, & rute Google Maps |
-| **Dokumentasi Foto** | Belum ada foto sekolah | **Foto gedung + galeri fasilitas full-screen** (*pinch-to-zoom*), *cache* gambar, & upload **Cloudinary** |
-| **Manajemen Admin** | Belum tersedia | **Dashboard Operator 2 Tab**: CRUD sekolah, *Map Picker*, sinkronisasi 24 sekolah, & validasi draf + catatan |
-| **Isolasi PPDB Sandbox** | Semua draf tercampur | **Terisolasi per `userId`** + proteksi mode Tamu + mode pantau & validasi Admin |
-| **Ketahanan Offline** | Fallback in-memory dasar | **Deteksi internet real-time**, `OfflineBanner` global + *Cek Ulang*, & proteksi aksi wajib online |
-| **Keamanan Firestore** | *Test Mode* (terbuka) | **Role-Based `firestore.rules`** + validasi tipe/rentang server-side & *default deny* |
-| **Desain UI/UX** | Material 3 standar MVP | **Redesign Play-Store Grade**: *SliverAppBar* 3 tab, kartu visual, *compact location bar*, & *expandable cards* |
-| **Pengujian Otomatis** | 1 file (`widget_test.dart`) | **8 suite uji (64 test cases)** lulus 100% + `flutter analyze` 0 issue |
+| Aspek | v1.0 — Beta UTS (`v1.0-uts`) | v2.0 — UAS (`v2.0-uas`) | v2.1 — Rilis Final UAS (`v2.1-uas`) |
+| :--- | :--- | :--- | :--- |
+| **Versi Aplikasi** | `1.0.0+1` | `2.0.0+2` | **`2.1.0+3`** |
+| **Cakupan Wilayah** | Pilot 1 kota (Bandar Lampung — 10 sekolah) | 15 Kab/Kota Lampung (24 sekolah + CRUD Admin) | **15 Kab/Kota Lampung (24 sekolah + CRUD Admin)** |
+| **Autentikasi & Peran** | Tanpa login (1 mode terbuka) | Multi-Role Firebase Auth | **Multi-Role + Ubah Nama & Reset Sandi di Pengaturan** |
+| **Navigasi Utama** | 3 Tab | 4 Tab | **Splash → Onboarding 3 Slide → AuthGate → 4 Tab + Pengaturan** |
+| **Visualisasi Peta** | Hanya teks jarak Haversine | OpenStreetMap / CartoDB Voyager | **3 Layer Bebas API Key (OSM, Esri Bersih, Esri Satelit) + Layer Switcher** |
+| **Tema & Tipografi** | Material 3 standar MVP | Redesign Play-Store Grade (Light) | **Deep Emerald & Slate (Light & Dark Mode) + Plus Jakarta Sans** |
+| **Branding & Animasi** | Ikon default Flutter | Kartu & tab ringkas | **Logo Resmi (Launcher + In-App), Hero Photo, Shimmer Skeleton, Transisi Halus, & Haptic** |
+| **Pengujian Otomatis** | 1 file (`widget_test.dart`) | 8 suite (64 test cases) | **10 suite (80 test cases)** lulus 100% + `flutter analyze` 0 issue |
 
 ---
 
@@ -68,25 +72,26 @@ Aplikasi menerapkan arsitektur berlapis (*Layered Architecture*) dengan `provide
 ```text
 ayo_sekolah/
 ├── firestore.rules                       # Aturan keamanan Cloud Firestore produksi (RBAC)
-├── pubspec.yaml                          # Metadata proyek & dependensi (v2.0.0+2)
-├── PROGRESS.md                           # Catatan perkembangan lengkap Tahap 1–6 & Sprint 5–8
+├── pubspec.yaml                          # Metadata proyek & dependensi (v2.1.0+3)
+├── PROGRESS.md                           # Catatan perkembangan lengkap Tahap 1–6, Sprint 5–8, & Revisi v2.1.0
+├── assets/images/app_icon.png            # Logo resmi Ayo Sekolah (launcher icon & branding in-app)
 ├── android/app/src/main/
 │   └── AndroidManifest.xml               # Izin jaringan/lokasi, label "Ayo Sekolah", & <queries> API 30+
 ├── lib/
-│   ├── main.dart                         # Entrypoint, inisialisasi aman Firebase, MultiProvider, AuthGate
+│   ├── main.dart                         # Entrypoint, inisialisasi aman Firebase, MultiProvider, Splash -> Onboarding -> AuthGate
 │   ├── core/
-│   │   ├── constants/                    # app_theme, cloudinary_constants, lampung_regions, ppdb_constants
+│   │   ├── constants/                    # app_theme, cloudinary_constants, lampung_regions, map_tile_constants, ppdb_constants
 │   │   └── utils/                        # haversine_calculator, smart_pathway_advisor
 │   ├── data/
 │   │   ├── models/                       # app_user_model, facility_doc_model, registration_draft_model, school_model
 │   │   ├── seed/                         # lampung_schools_data (24 sekolah negeri se-Lampung)
 │   │   └── services/                     # auth, cloudinary, connectivity, external_launcher, firestore, location
 │   ├── logic/
-│   │   └── providers/                    # auth_provider, connectivity_provider, sandbox_provider, school_provider
+│   │   └── providers/                    # auth_provider, connectivity_provider, sandbox_provider, school_provider, settings_provider
 │   └── presentation/
-│       ├── screens/                      # 11 layar (Auth, MainNav, Home, Detail, Compare, Sandbox, Profile, Admin, Form, MapPicker, Gallery)
-│       └── widgets/                      # 10 komponen reusable (SchoolCard, ZonasiMap, OfflineBanner, Stepper, CloudinaryPicker, dll.)
-└── test/                                 # 8 suite unit & widget test (64 kasus uji)
+│       ├── screens/                      # 14 layar (Splash, Onboarding, Auth, MainNav, Home, Detail, Compare, Sandbox, Profile, Settings, Admin, Form, MapPicker, Gallery)
+│       └── widgets/                      # 13 komponen reusable (AppLogo, AppPageRoute, SchoolCard, SchoolCardSkeleton, ZonasiMap, OfflineBanner, Stepper, CloudinaryPicker, dll.)
+└── test/                                 # 10 suite unit & widget test (80 kasus uji)
 ```
 
 ---
@@ -100,7 +105,8 @@ ayo_sekolah/
 | **Autentikasi** | `firebase_core`, `firebase_auth` | `^5.2.0`, `^7.1.0` | Login/Register Email-Password & Anonymous Guest |
 | **Database Cloud** | `cloud_firestore` | `^7.2.0` | Koleksi `users`, `schools`, & `ppdb_registrations` + fallback in-memory |
 | **Media & Foto** | Cloudinary (`http`), `image_picker`, `cached_network_image` | `^1.6.0`, `^1.2.4`, `^4.1.1` | Upload foto gedung/fasilitas multipart (unsigned) & caching gambar |
-| **Peta & Geospasial** | `flutter_map`, `latlong2`, `geolocator` | `^8.4.0`, `^0.10.1`, `^14.1.2` | Peta OpenStreetMap / CartoDB Voyager, radius zonasi, & GPS perangkat |
+| **Peta & Geospasial** | `flutter_map`, `latlong2`, `geolocator` | `^8.4.0`, `^0.10.1`, `^14.1.2` | Peta bebas API Key (OSM, Esri Bersih, Esri Satelit), radius zonasi, & GPS perangkat |
+| **Tema, Preferensi, & Polish** | `google_fonts`, `shared_preferences`, `shimmer`, `flutter_cache_manager` | `^8.0.2`, `^2.5.4`, `^3.0.0`, `^3.4.1` | Plus Jakarta Sans, preferensi tema/peta/onboarding, shimmer skeleton, & manajemen cache foto |
 | **Konektivitas & Utilitas** | `connectivity_plus`, `url_launcher`, `intl` | `^7.3.1`, `^6.3.3`, `^0.20.3` | Deteksi online/offline real-time, portal PPDB/WA/Google Maps, & format data |
 
 ---
@@ -156,7 +162,7 @@ flutter pub get
 # 2. Analisis statis (target: 0 error, 0 warning)
 flutter analyze
 
-# 3. Jalankan seluruh suite pengujian otomatis (8 file, 64 test cases)
+# 3. Jalankan seluruh suite pengujian otomatis (10 file, 80 test cases)
 flutter test
 
 # 4. Jalankan aplikasi di emulator / perangkat Android
@@ -174,7 +180,9 @@ flutter build apk --release
 - `test/batch_6a_map_test.dart` — `ZonasiMapWidget` (800 m & 1.500 m), *preview sheet*, *mini-map*, & URI rute Google Maps.
 - `test/batch_6b_admin_test.dart` — CRUD sekolah Admin, `MapLocationPickerScreen`, validasi wajib `fotoUtama`, Dashboard 2 tab, & catatan operator.
 - `test/batch_7_ui_redesign_test.dart` — 3 tab detail, *expand/collapse* Advisor & Checklist Berkas, target sentuh `>= 48dp`, & bebas overflow `360dp`.
-- `test/batch_8_security_release_test.dart` — Verifikasi `firestore.rules`, penanganan `permission-denied`, tombol sync Admin, audit `AndroidManifest.xml`, & versi `2.0.0+2`.
+- `test/batch_8_security_release_test.dart` — Verifikasi `firestore.rules`, penanganan `permission-denied`, tombol sync Admin, audit `AndroidManifest.xml`, & versi `2.1.0+3`.
+- `test/batch_8a_settings_theme_map_test.dart` — 3 layer peta bebas API Key (OSM/Esri/Satelit), tema Deep Emerald & Slate Light/Dark, `SettingsProvider`, & `SettingsScreen`.
+- `test/batch_8b_polish_test.dart` — `AppLogoWidget` + fallback, `SchoolCardSkeleton` Light/Dark, `OnboardingScreen` 3 slide + `hasSeenOnboarding`, & `SplashScreen` tanpa *pending timer*.
 
 ---
 
@@ -183,10 +191,12 @@ flutter build apk --release
 | Rilis | Git Tag | Commit Acuan | Versi | Berkas APK Arsip (Luar Repo) |
 | :--- | :--- | :---: | :---: | :--- |
 | **Beta UTS** | [`v1.0-uts`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v1.0-uts) | `46e3d55` | `1.0.0+1` | `C:\src\AyoSekolah_Releases\v1.0-uts\AyoSekolah-Beta-UTS.apk` (`52.520.318` bytes) |
-| **Rilis Final UAS** | [`v2.0-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.0-uas) | `HEAD` *(tag `v2.0-uas`)* | `2.0.0+2` | `C:\src\AyoSekolah_Releases\v2.0-uas\AyoSekolah-v2.0-UAS.apk` (`60.036.844` bytes / `57,3 MB`) |
+| **Rilis UAS v2.0** | [`v2.0-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.0-uas) | `cb8ef6d` | `2.0.0+2` | `C:\src\AyoSekolah_Releases\v2.0-uas\AyoSekolah-v2.0-UAS.apk` (`60.036.844` bytes / `57,3 MB`) |
+| **Rilis Final UAS v2.1** | [`v2.1-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.1-uas) | `HEAD` *(tag `v2.1-uas`)* | `2.1.0+3` | `C:\src\AyoSekolah_Releases\v2.1-uas\AyoSekolah-v2.1-UAS.apk` (`64.477.100` bytes / `61,5 MB`) |
 
 > **Verifikasi Integritas SHA-256 Arsip APK:**
 > - `AyoSekolah-Beta-UTS.apk` (`v1.0-uts`): `57D66F0ACE769E99EF9B749F47EFD95232450D4229916B66E4F91BBB36DE4627` *(utuh, tidak berubah)*
-> - `AyoSekolah-v2.0-UAS.apk` (`v2.0-uas`): `27575FA35A7586693C088E47F26054D8E2C1DF3F397733DF12365768C4ABC2A0`
+> - `AyoSekolah-v2.0-UAS.apk` (`v2.0-uas`): `27575FA35A7586693C088E47F26054D8E2C1DF3F397733DF12365768C4ABC2A0` *(utuh, tidak berubah)*
+> - `AyoSekolah-v2.1-UAS.apk` (`v2.1-uas`): `A9B2A2BD52EC18C99C814FB21323F3E51E646ADBFA026004D79EAA8D50BD7147`
 
 Lihat riwayat rinci setiap tahap dan commit atomik pada [`PROGRESS.md`](./PROGRESS.md).
