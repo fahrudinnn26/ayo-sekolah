@@ -4,6 +4,7 @@ import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/logic/providers/settings_provider.dart';
+import 'package:ayo_sekolah/presentation/widgets/app_logo_widget.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
@@ -766,10 +767,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const Divider(indent: 62, endIndent: 16),
                       ListTile(
                         key: const Key('settings_version_tile'),
-                        leading: _TileIconBadge(
-                          icon: Icons.verified_outlined,
-                          color: colorScheme.primary,
-                          background: colorScheme.primaryContainer,
+                        leading: const AppLogoWidget(
+                          size: 40,
+                          showShadow: false,
                         ),
                         title: const Text(
                           'Versi Aplikasi',

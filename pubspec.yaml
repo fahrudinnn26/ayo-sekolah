@@ -76,6 +76,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Aset gambar aplikasi (logo resmi Ayo Sekolah).
+  assets:
+    - assets/images/
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
@@ -106,3 +110,12 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Konfigurasi ikon peluncur Android (logo resmi Ayo Sekolah).
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/images/app_icon.png"
+  adaptive_icon_background: "#065F46"
+  adaptive_icon_foreground: "assets/images/app_icon.png"
+  min_sdk_android: 21
