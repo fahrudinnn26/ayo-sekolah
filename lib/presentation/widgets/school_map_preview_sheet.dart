@@ -25,7 +25,7 @@ Future<void> showSchoolMapPreviewSheet(
     showDragHandle: true,
     useSafeArea: true,
     isScrollControlled: true,
-    backgroundColor: AppTheme.surfaceCard,
+    backgroundColor: Theme.of(context).cardColor,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
     ),
@@ -141,6 +141,7 @@ class _SchoolMapPreviewSheetState extends State<SchoolMapPreviewSheet> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     final SchoolModel school = widget.school;
     final String formattedDistance =
         HaversineCalculator.formatJarak(widget.jarakMeter);
@@ -199,21 +200,22 @@ class _SchoolMapPreviewSheetState extends State<SchoolMapPreviewSheet> {
                         children: <Widget>[
                           _PreviewTag(
                             label: school.jenjang,
-                            backgroundColor: AppTheme.primaryContainer,
-                            foregroundColor: AppTheme.primaryDark,
+                            backgroundColor: colorScheme.primaryContainer,
+                            foregroundColor: colorScheme.onPrimaryContainer,
                             fontWeight: FontWeight.w700,
                           ),
                           _PreviewTag(
                             label: 'Akreditasi ${school.akreditasi}',
                             icon: Icons.verified_rounded,
-                            backgroundColor: AppTheme.statusInfoBackground,
-                            foregroundColor: AppTheme.statusInfo,
+                            backgroundColor: AppTheme.adaptiveInfoBg(context),
+                            foregroundColor: AppTheme.adaptiveInfo(context),
                           ),
                           _PreviewTag(
                             label: LampungRegions.shortLabel(school.kabupaten),
                             icon: Icons.location_city_rounded,
-                            backgroundColor: AppTheme.surfaceBackground,
-                            foregroundColor: AppTheme.textSecondary,
+                            backgroundColor:
+                                AppTheme.adaptiveSubtleSurface(context),
+                            foregroundColor: colorScheme.onSurfaceVariant,
                           ),
                         ],
                       ),
@@ -224,7 +226,7 @@ class _SchoolMapPreviewSheetState extends State<SchoolMapPreviewSheet> {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.textPrimary,
+                          color: colorScheme.onSurface,
                           height: 1.25,
                         ),
                       ),
@@ -246,9 +248,9 @@ class _SchoolMapPreviewSheetState extends State<SchoolMapPreviewSheet> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: AppTheme.surfaceBackground,
+                color: AppTheme.adaptiveSubtleSurface(context),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.dividerColor),
+                border: Border.all(color: colorScheme.outlineVariant),
               ),
               child: Wrap(
                 spacing: 12,
@@ -263,16 +265,16 @@ class _SchoolMapPreviewSheetState extends State<SchoolMapPreviewSheet> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      const Icon(
+                      Icon(
                         Icons.groups_2_outlined,
                         size: 16,
-                        color: AppTheme.primaryBlue,
+                        color: colorScheme.primary,
                       ),
                       const SizedBox(width: 5),
                       Text(
                         'Kuota: ${school.totalKuota} kursi',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppTheme.textPrimary,
+                          color: colorScheme.onSurface,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -286,7 +288,7 @@ class _SchoolMapPreviewSheetState extends State<SchoolMapPreviewSheet> {
               'Jarak garis lurus Haversine: $formattedDistance '
               '(${widget.jarakMeter.round()} m)',
               style: theme.textTheme.labelSmall?.copyWith(
-                color: AppTheme.textSecondary,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 14),
@@ -297,8 +299,6 @@ class _SchoolMapPreviewSheetState extends State<SchoolMapPreviewSheet> {
                     key: const Key('map_preview_detail_button'),
                     onPressed: _handleOpenDetail,
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppTheme.primaryBlue,
-                      foregroundColor: Colors.white,
                       minimumSize: const Size(0, AppTheme.minTouchTargetSize),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -324,9 +324,9 @@ class _SchoolMapPreviewSheetState extends State<SchoolMapPreviewSheet> {
                     onPressed:
                         _isLaunchingDirections ? null : _handleOpenDirections,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.secondaryDark,
-                      side: const BorderSide(
-                        color: AppTheme.secondaryGreen,
+                      foregroundColor: AppTheme.adaptiveSecondaryText(context),
+                      side: BorderSide(
+                        color: colorScheme.secondary,
                         width: 1.35,
                       ),
                       minimumSize: const Size(0, AppTheme.minTouchTargetSize),
@@ -340,12 +340,12 @@ class _SchoolMapPreviewSheetState extends State<SchoolMapPreviewSheet> {
                       ),
                     ),
                     icon: _isLaunchingDirections
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 16,
                             height: 16,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: AppTheme.secondaryGreen,
+                              color: colorScheme.secondary,
                             ),
                           )
                         : const Icon(Icons.directions_rounded, size: 17),

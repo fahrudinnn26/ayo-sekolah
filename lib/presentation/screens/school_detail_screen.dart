@@ -191,9 +191,9 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppTheme.surfaceBackground,
+                    color: AppTheme.adaptiveSubtleSurface(dialogContext),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppTheme.dividerColor),
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,14 +201,14 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                       Text(
                         'Template Pesan:',
                         style: theme.textTheme.labelMedium?.copyWith(
-                          color: AppTheme.primaryDark,
+                          color: AppTheme.adaptivePrimaryText(dialogContext),
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         templateMessage,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppTheme.textPrimary,
+                          color: theme.colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -388,7 +388,10 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     final SchoolProvider schoolProvider = context.watch<SchoolProvider>();
+    final MapLayerType defaultMapLayer =
+        ZonasiMapWidget.watchDefaultMapLayer(context);
     final SchoolModel school = widget.school;
     final double distanceMeters = schoolProvider.getDistanceMeters(school);
     final String formattedDistance =
@@ -402,7 +405,7 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
 
     return Scaffold(
       key: const Key('school_detail_screen'),
-      backgroundColor: AppTheme.surfaceBackground,
+      backgroundColor: theme.scaffoldBackgroundColor,
       bottomNavigationBar: _StickyDetailActionBar(
         isLaunchingWa: _isLaunchingWa,
         isLaunchingPortal: _isLaunchingPortal,
@@ -488,20 +491,22 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                       ),
                       _InfoPill(
                         label: school.status,
-                        backgroundColor: AppTheme.secondaryContainer,
-                        foregroundColor: AppTheme.secondaryDark,
+                        backgroundColor:
+                            AppTheme.adaptiveSecondaryContainer(context),
+                        foregroundColor:
+                            AppTheme.adaptiveSecondaryText(context),
                       ),
                       _InfoPill(
                         label: 'Akreditasi ${school.akreditasi}',
                         icon: Icons.verified_rounded,
-                        backgroundColor: AppTheme.statusInfoBackground,
-                        foregroundColor: AppTheme.statusInfo,
+                        backgroundColor: AppTheme.adaptiveInfoBg(context),
+                        foregroundColor: AppTheme.adaptiveInfo(context),
                       ),
                       _InfoPill(
                         label: LampungRegions.shortLabel(school.kabupaten),
                         icon: Icons.location_city_rounded,
-                        backgroundColor: AppTheme.surfaceMuted,
-                        foregroundColor: AppTheme.textSecondary,
+                        backgroundColor: AppTheme.adaptiveElevated(context),
+                        foregroundColor: colorScheme.onSurfaceVariant,
                       ),
                     ],
                   ),
@@ -571,8 +576,8 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                             locationLabel: schoolProvider.locationLabel,
                             distanceMeters: distanceMeters,
                             formattedDistance: formattedDistance,
-                            activeMapLayer: _selectedMapLayer ??
-                                MapTileConstants.defaultLayer,
+                            activeMapLayer:
+                                _selectedMapLayer ?? defaultMapLayer,
                             onMapLayerChanged: (MapLayerType layer) {
                               setState(() => _selectedMapLayer = layer);
                             },
@@ -873,13 +878,15 @@ class _QuickMetricsStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceCard,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(color: AppTheme.dividerColor),
-        boxShadow: AppTheme.softCardShadow,
+        border: Border.all(color: colorScheme.outlineVariant),
+        boxShadow: AppTheme.adaptiveCardShadow(context),
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -888,7 +895,7 @@ class _QuickMetricsStrip extends StatelessWidget {
               child: _MetricColumn(
                 value: distanceText,
                 label: 'Jarak',
-                valueColor: AppTheme.primaryBlue,
+                valueColor: colorScheme.primary,
               ),
             ),
             const VerticalDivider(width: 1, thickness: 1),
@@ -896,7 +903,7 @@ class _QuickMetricsStrip extends StatelessWidget {
               child: _MetricColumn(
                 value: passingGradeText,
                 label: 'Passing Grade',
-                valueColor: AppTheme.tertiaryAccent,
+                valueColor: AppTheme.adaptiveInfo(context),
               ),
             ),
             const VerticalDivider(width: 1, thickness: 1),
@@ -904,7 +911,7 @@ class _QuickMetricsStrip extends StatelessWidget {
               child: _MetricColumn(
                 value: totalKuotaText,
                 label: 'Total Kuota',
-                valueColor: AppTheme.secondaryDark,
+                valueColor: AppTheme.adaptiveSecondaryText(context),
               ),
             ),
           ],
@@ -952,10 +959,10 @@ class _MetricColumn extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              color: AppTheme.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -983,13 +990,15 @@ class _DetailSegmentedTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     return Container(
       key: const Key('school_detail_tab_bar'),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceMuted,
+        color: AppTheme.adaptiveElevated(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.dividerColor),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Row(
         children: List<Widget>.generate(_tabs.length, (int index) {
@@ -1005,9 +1014,9 @@ class _DetailSegmentedTabBar extends StatelessWidget {
                 duration: const Duration(milliseconds: 160),
                 curve: Curves.easeOut,
                 decoration: BoxDecoration(
-                  color: isSelected ? AppTheme.surfaceCard : Colors.transparent,
+                  color: isSelected ? theme.cardColor : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
-                  boxShadow: isSelected
+                  boxShadow: isSelected && !AppTheme.isDark(context)
                       ? const <BoxShadow>[
                           BoxShadow(
                             color: Color(0x140F172A),
@@ -1046,8 +1055,8 @@ class _DetailSegmentedTabBar extends StatelessWidget {
                                   ? FontWeight.w700
                                   : FontWeight.w600,
                               color: isSelected
-                                  ? AppTheme.primaryBlue
-                                  : AppTheme.textSecondary,
+                                  ? colorScheme.primary
+                                  : colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ),
@@ -1412,10 +1421,10 @@ class _InfoRowTile extends StatelessWidget {
               children: <Widget>[
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.textSecondary,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -1424,8 +1433,8 @@ class _InfoRowTile extends StatelessWidget {
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: onTap != null
-                        ? AppTheme.primaryBlue
-                        : AppTheme.textPrimary,
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.onSurface,
                   ),
                 ),
                 if (subtitle != null) ...<Widget>[
@@ -1528,34 +1537,34 @@ class _QuotaAllocationTab extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-            color: AppTheme.surfaceMuted,
+            color: AppTheme.adaptiveElevated(context),
             borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-            border: Border.all(color: AppTheme.dividerColor),
+            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
           ),
           child: Row(
             children: <Widget>[
-              const Icon(
+              Icon(
                 Icons.groups_2_outlined,
                 size: 18,
-                color: AppTheme.primaryBlue,
+                color: Theme.of(context).colorScheme.primary,
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Total Daya Tampung',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
               Text(
                 '$totalKuota kursi',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ],
@@ -1642,10 +1651,10 @@ class _QuotaJalurCard extends StatelessWidget {
                     jalur,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -1667,30 +1676,33 @@ class _QuotaJalurCard extends StatelessWidget {
                             children: <Widget>[
                               Text(
                                 '$kuota',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w800,
-                                  color: AppTheme.textPrimary,
+                                  color:
+                                      Theme.of(context).colorScheme.onSurface,
                                   letterSpacing: -0.4,
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              const Text(
+                              Text(
                                 'kursi',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
-                                  color: AppTheme.textSecondary,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
                                 ),
                               ),
                             ],
                           )
-                        : const Text(
+                        : Text(
                             'Tidak dibuka',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: AppTheme.textHint,
+                              color: AppTheme.adaptiveTextHint(context),
                             ),
                           ),
                   ),
@@ -1701,7 +1713,9 @@ class _QuotaJalurCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: isAvailable ? accent : AppTheme.textHint,
+                    color: isAvailable
+                        ? accent
+                        : AppTheme.adaptiveTextHint(context),
                   ),
                 ),
               ],
@@ -1712,9 +1726,11 @@ class _QuotaJalurCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: ratio,
                 minHeight: 7,
-                backgroundColor: AppTheme.surfaceMuted,
+                backgroundColor: AppTheme.adaptiveElevated(context),
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  isAvailable ? accent : AppTheme.borderColor,
+                  isAvailable
+                      ? accent
+                      : Theme.of(context).colorScheme.outline,
                 ),
               ),
             ),
@@ -1899,26 +1915,28 @@ class _DocumentationAndFacilitiesTab extends StatelessWidget {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: AppTheme.surfaceBackground,
+                          color: AppTheme.adaptiveSubtleSurface(context),
                           borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: AppTheme.dividerColor),
+                          border: Border.all(
+                            color: theme.colorScheme.outlineVariant,
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            const Icon(
+                            Icon(
                               Icons.check_circle_rounded,
                               size: 14,
-                              color: AppTheme.secondaryGreen,
+                              color: theme.colorScheme.secondary,
                             ),
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
                                 facility,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w500,
-                                  color: AppTheme.textPrimary,
+                                  color: theme.colorScheme.onSurface,
                                 ),
                               ),
                             ),
@@ -1952,14 +1970,16 @@ class _StickyDetailActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     return Container(
       key: const Key('school_detail_sticky_action_bar'),
-      decoration: const BoxDecoration(
-        color: AppTheme.surfaceCard,
+      decoration: BoxDecoration(
+        color: theme.cardColor,
         border: Border(
-          top: BorderSide(color: AppTheme.dividerColor),
+          top: BorderSide(color: colorScheme.outlineVariant),
         ),
-        boxShadow: AppTheme.stickyBarShadow,
+        boxShadow: AppTheme.adaptiveStickyShadow(context),
       ),
       child: SafeArea(
         top: false,
@@ -1971,8 +1991,8 @@ class _StickyDetailActionBar extends StatelessWidget {
                 key: const Key('school_detail_wa_button'),
                 icon: Icons.chat_rounded,
                 label: 'Chat WA',
-                color: AppTheme.secondaryDark,
-                backgroundColor: AppTheme.secondaryContainer,
+                color: AppTheme.adaptiveSecondaryText(context),
+                backgroundColor: AppTheme.adaptiveSecondaryContainer(context),
                 isLoading: isLaunchingWa,
                 onTap: onOpenWhatsApp,
               ),
@@ -1981,9 +2001,9 @@ class _StickyDetailActionBar extends StatelessWidget {
                 key: const Key('school_detail_portal_button'),
                 icon: Icons.open_in_new_rounded,
                 label: 'Portal PPDB',
-                color: AppTheme.primaryDark,
-                backgroundColor: AppTheme.surfaceMuted,
-                borderColor: AppTheme.dividerColor,
+                color: AppTheme.adaptivePrimaryText(context),
+                backgroundColor: AppTheme.adaptiveElevated(context),
+                borderColor: colorScheme.outlineVariant,
                 isLoading: isLaunchingPortal,
                 onTap: onOpenPortal,
               ),
@@ -1993,8 +2013,6 @@ class _StickyDetailActionBar extends StatelessWidget {
                   key: const Key('school_detail_simulate_button'),
                   onPressed: onSimulate,
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.primaryBlue,
-                    foregroundColor: Colors.white,
                     minimumSize: const Size.fromHeight(50),
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                   ),
@@ -2243,12 +2261,14 @@ class _SchoolLocationFullMapScreenState
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-              decoration: const BoxDecoration(
-                color: AppTheme.surfaceCard,
+              decoration: BoxDecoration(
+                color: Theme.of(context).cardColor,
                 border: Border(
-                  top: BorderSide(color: AppTheme.dividerColor),
+                  top: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
                 ),
-                boxShadow: AppTheme.stickyBarShadow,
+                boxShadow: AppTheme.adaptiveStickyShadow(context),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -2262,7 +2282,7 @@ class _SchoolLocationFullMapScreenState
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppTheme.textPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                         ),
                       ),

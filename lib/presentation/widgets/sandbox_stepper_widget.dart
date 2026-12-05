@@ -68,6 +68,9 @@ class SandboxStepperWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final Color amanColor = AppTheme.adaptiveAman(context);
+    final Color amanBg = AppTheme.adaptiveAmanBg(context);
     final int activeStep = _clampedStatus;
     final _StepInfo activeInfo = _steps[activeStep - 1];
     final bool isFinalStep =
@@ -77,11 +80,11 @@ class SandboxStepperWidget extends StatelessWidget {
     final bool interactive = onStatusChanged != null && !isUpdating;
 
     return Material(
-      color: AppTheme.surfaceBackground,
+      color: AppTheme.adaptiveSubtleSurface(context),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppTheme.dividerColor),
+        side: BorderSide(color: colorScheme.outlineVariant),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -91,26 +94,24 @@ class SandboxStepperWidget extends StatelessWidget {
           // Header Stepper
           Row(
             children: <Widget>[
-              const Icon(
+              Icon(
                 Icons.timeline_rounded,
                 size: 16,
-                color: AppTheme.primaryBlue,
+                color: colorScheme.primary,
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   'Progres Simulasi (Tahap $activeStep/4)',
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: AppTheme.primaryDark,
+                    color: AppTheme.adaptivePrimaryText(context),
                   ),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: isFinalStep
-                      ? AppTheme.statusAmanBackground
-                      : AppTheme.primaryContainer,
+                  color: isFinalStep ? amanBg : colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -119,8 +120,8 @@ class SandboxStepperWidget extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: isFinalStep
-                        ? AppTheme.statusAman
-                        : AppTheme.primaryDark,
+                        ? amanColor
+                        : colorScheme.onPrimaryContainer,
                   ),
                 ),
               ),
@@ -142,8 +143,8 @@ class SandboxStepperWidget extends StatelessWidget {
                       height: 3,
                       decoration: BoxDecoration(
                         color: isConnectorCompleted
-                            ? AppTheme.secondaryGreen
-                            : AppTheme.dividerColor,
+                            ? colorScheme.secondary
+                            : colorScheme.outlineVariant,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -171,14 +172,12 @@ class SandboxStepperWidget extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: isFinalStep
-                  ? AppTheme.statusAmanBackground
-                  : AppTheme.surfaceCard,
+              color: isFinalStep ? amanBg : theme.cardColor,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: isFinalStep
-                    ? AppTheme.statusAman.withValues(alpha: 0.3)
-                    : AppTheme.dividerColor,
+                    ? amanColor.withValues(alpha: 0.35)
+                    : colorScheme.outlineVariant,
               ),
             ),
             child: Row(
@@ -186,17 +185,14 @@ class SandboxStepperWidget extends StatelessWidget {
                 Icon(
                   activeInfo.icon,
                   size: 16,
-                  color:
-                      isFinalStep ? AppTheme.statusAman : AppTheme.primaryBlue,
+                  color: isFinalStep ? amanColor : colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     activeInfo.description,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: isFinalStep
-                          ? AppTheme.statusAman
-                          : AppTheme.textPrimary,
+                      color: isFinalStep ? amanColor : colorScheme.onSurface,
                       fontWeight:
                           isFinalStep ? FontWeight.w600 : FontWeight.w400,
                     ),
@@ -236,8 +232,8 @@ class SandboxStepperWidget extends StatelessWidget {
                                   )
                               : null,
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppTheme.statusAman,
-                            side: const BorderSide(color: AppTheme.statusAman),
+                            foregroundColor: amanColor,
+                            side: BorderSide(color: amanColor),
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             minimumSize: const Size(
                               AppTheme.minTouchTargetSize,
@@ -309,22 +305,24 @@ class _StepNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     final Color circleColor;
     final Color borderColor;
     final Color contentColor;
 
     if (isCompleted) {
-      circleColor = AppTheme.secondaryGreen;
-      borderColor = AppTheme.secondaryGreen;
-      contentColor = Colors.white;
+      circleColor = colorScheme.secondary;
+      borderColor = colorScheme.secondary;
+      contentColor = colorScheme.onSecondary;
     } else if (isCurrent) {
-      circleColor = AppTheme.primaryBlue;
-      borderColor = AppTheme.primaryBlue;
-      contentColor = Colors.white;
+      circleColor = colorScheme.primary;
+      borderColor = colorScheme.primary;
+      contentColor = colorScheme.onPrimary;
     } else {
-      circleColor = AppTheme.surfaceCard;
-      borderColor = AppTheme.borderColor;
-      contentColor = AppTheme.textSecondary;
+      circleColor = theme.cardColor;
+      borderColor = colorScheme.outline;
+      contentColor = colorScheme.onSurfaceVariant;
     }
 
     return Semantics(
@@ -382,10 +380,10 @@ class _StepNode extends StatelessWidget {
                         ? FontWeight.w700
                         : FontWeight.w500,
                     color: isCurrent
-                        ? AppTheme.primaryDark
+                        ? AppTheme.adaptivePrimaryText(context)
                         : (isCompleted
-                            ? AppTheme.secondaryDark
-                            : AppTheme.textSecondary),
+                            ? AppTheme.adaptiveSecondaryText(context)
+                            : colorScheme.onSurfaceVariant),
                   ),
                 ),
               ],

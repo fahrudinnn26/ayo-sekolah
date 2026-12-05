@@ -4,6 +4,7 @@ import 'package:ayo_sekolah/core/constants/ppdb_constants.dart';
 import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
+import 'package:ayo_sekolah/logic/providers/settings_provider.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:material_ui/material_ui.dart';
@@ -176,6 +177,18 @@ class ZonasiMapWidget extends StatefulWidget {
     }
   }
 
+  /// Membaca layer peta default dari [SettingsProvider] secara aman tanpa
+  /// melempar error jika widget diuji terpisah tanpa `SettingsProvider`.
+  static MapLayerType watchDefaultMapLayer(BuildContext context) {
+    try {
+      return context.select<SettingsProvider, MapLayerType>(
+        (SettingsProvider provider) => provider.defaultMapLayer,
+      );
+    } on ProviderNotFoundException {
+      return MapTileConstants.defaultLayer;
+    }
+  }
+
   @override
   State<ZonasiMapWidget> createState() => _ZonasiMapWidgetState();
 }
@@ -183,27 +196,26 @@ class ZonasiMapWidget extends StatefulWidget {
 class _ZonasiMapWidgetState extends State<ZonasiMapWidget> {
   MapController? _internalController;
   bool _isMapReady = false;
-  late MapLayerType _activeLayer;
+  MapLayerType? _userOverrideLayer;
+  MapLayerType? _lastSettingsDefaultLayer;
 
   @override
   void initState() {
     super.initState();
-    _activeLayer = widget.initialLayer ?? MapTileConstants.defaultLayer;
+    _userOverrideLayer = widget.initialLayer;
   }
 
   @override
   void didUpdateWidget(covariant ZonasiMapWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialLayer != null &&
-        widget.initialLayer != oldWidget.initialLayer &&
-        widget.initialLayer != _activeLayer) {
-      _activeLayer = widget.initialLayer!;
+    if (widget.initialLayer != oldWidget.initialLayer) {
+      _userOverrideLayer = widget.initialLayer;
     }
   }
 
   void _selectLayer(MapLayerType layer) {
-    if (_activeLayer == layer) return;
-    setState(() => _activeLayer = layer);
+    if (_userOverrideLayer == layer) return;
+    setState(() => _userOverrideLayer = layer);
     widget.onLayerChanged?.call(layer);
   }
 
@@ -320,6 +332,19 @@ class _ZonasiMapWidgetState extends State<ZonasiMapWidget> {
   @override
   Widget build(BuildContext context) {
     final bool isOnline = ZonasiMapWidget.watchIsOnline(context);
+    final bool isDark = AppTheme.isDark(context);
+    final MapLayerType settingsDefault =
+        ZonasiMapWidget.watchDefaultMapLayer(context);
+    if (widget.initialLayer == null &&
+        _lastSettingsDefaultLayer != settingsDefault) {
+      if (_lastSettingsDefaultLayer != null) {
+        _userOverrideLayer = null;
+      }
+      _lastSettingsDefaultLayer = settingsDefault;
+    }
+    final MapLayerType activeLayer =
+        _userOverrideLayer ?? widget.initialLayer ?? settingsDefault;
+
     final LatLng initialCenter = LatLng(
       widget.initialCenterLat ?? widget.userLat,
       widget.initialCenterLng ?? widget.userLng,
@@ -329,13 +354,13 @@ class _ZonasiMapWidgetState extends State<ZonasiMapWidget> {
     final List<Marker> markers = _buildMarkers();
 
     return ColoredBox(
-      color: const Color(0xFFE6EFF2),
+      color: isDark ? const Color(0xFF0F172A) : const Color(0xFFE6F0EC),
       child: Stack(
         children: <Widget>[
           if (!widget.enableNetworkTiles || !isOnline)
-            const Positioned.fill(
+            Positioned.fill(
               child: CustomPaint(
-                painter: _SubtleMapGridPainter(),
+                painter: _SubtleMapGridPainter(isDark: isDark),
               ),
             ),
           FlutterMap(
@@ -368,8 +393,8 @@ class _ZonasiMapWidgetState extends State<ZonasiMapWidget> {
             children: <Widget>[
               if (widget.enableNetworkTiles && isOnline)
                 TileLayer(
-                  key: ValueKey<MapLayerType>(_activeLayer),
-                  urlTemplate: _activeLayer.urlTemplate,
+                  key: ValueKey<MapLayerType>(activeLayer),
+                  urlTemplate: activeLayer.urlTemplate,
                   userAgentPackageName: MapTileConstants.userAgentPackageName,
                   evictErrorTileStrategy:
                       EvictErrorTileStrategy.notVisibleRespectMargin,
@@ -402,7 +427,7 @@ class _ZonasiMapWidgetState extends State<ZonasiMapWidget> {
               child: IgnorePointer(
                 child: MapAttributionBadge(
                   key: const Key('zonasi_map_attribution'),
-                  attribution: _activeLayer.attribution,
+                  attribution: activeLayer.attribution,
                 ),
               ),
             ),
@@ -413,7 +438,7 @@ class _ZonasiMapWidgetState extends State<ZonasiMapWidget> {
               right: 10,
               bottom: 10,
               child: _MapFloatingControls(
-                activeLayer: _activeLayer,
+                activeLayer: activeLayer,
                 showLayerSwitcher: widget.showLayerSwitcher,
                 onLayerSelected: _selectLayer,
                 onZoomIn: () => _handleZoomBy(1.0),
@@ -631,12 +656,16 @@ class _ZonasiMiniLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final bool isDark = AppTheme.isDark(context);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.94),
+        color: (isDark ? AppTheme.darkSurfaceCard : Colors.white)
+            .withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppTheme.dividerColor),
+        border: Border.all(color: colorScheme.outlineVariant),
         boxShadow: const <BoxShadow>[
           BoxShadow(
             color: Color(0x1F0F172A),
@@ -645,21 +674,21 @@ class _ZonasiMiniLegend extends StatelessWidget {
           ),
         ],
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           _LegendDot(
-            color: AppTheme.statusAman,
+            color: AppTheme.adaptiveAman(context),
             label: '<=800m',
           ),
-          SizedBox(width: 8),
-          _LegendDot(
+          const SizedBox(width: 8),
+          const _LegendDot(
             color: Color(0xFFEA580C),
             label: '<=1.5km',
           ),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           _LegendDot(
-            color: AppTheme.statusBerisiko,
+            color: AppTheme.adaptiveError(context),
             label: '>1.5km',
           ),
         ],
@@ -693,10 +722,10 @@ class _LegendDot extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w700,
-            color: AppTheme.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
             height: 1.1,
           ),
         ),
@@ -894,6 +923,12 @@ class _MapFloatingControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final bool isDark = AppTheme.isDark(context);
+    final Color surfaceColor =
+        (isDark ? AppTheme.darkSurfaceCard : Colors.white)
+            .withValues(alpha: 0.96);
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -907,12 +942,12 @@ class _MapFloatingControls extends StatelessWidget {
           const SizedBox(height: 8),
         ],
         Material(
-          color: Colors.white.withValues(alpha: 0.96),
+          color: surfaceColor,
           elevation: 2,
           shadowColor: const Color(0x330F172A),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: AppTheme.dividerColor),
+            side: BorderSide(color: colorScheme.outlineVariant),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -939,18 +974,18 @@ class _MapFloatingControls extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Material(
-          color: Colors.white.withValues(alpha: 0.96),
+          color: surfaceColor,
           elevation: 2,
           shadowColor: const Color(0x330F172A),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: AppTheme.dividerColor),
+            side: BorderSide(color: colorScheme.outlineVariant),
           ),
           clipBehavior: Clip.antiAlias,
           child: _MapControlButton(
             key: const Key('zonasi_map_recenter'),
             icon: Icons.my_location_rounded,
-            iconColor: AppTheme.primaryBlue,
+            iconColor: colorScheme.primary,
             tooltip: 'Fokus lokasi saya',
             onTap: onRecenter,
           ),
@@ -966,13 +1001,13 @@ class _MapControlButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onTap,
-    this.iconColor = AppTheme.textPrimary,
+    this.iconColor,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
-  final Color iconColor;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -986,7 +1021,11 @@ class _MapControlButton extends StatelessWidget {
           child: SizedBox(
             width: 42,
             height: 42,
-            child: Icon(icon, size: 20, color: iconColor),
+            child: Icon(
+              icon,
+              size: 20,
+              color: iconColor ?? Theme.of(context).colorScheme.onSurface,
+            ),
           ),
         ),
       ),
@@ -1053,12 +1092,15 @@ class _MapOfflineOverlay extends StatelessWidget {
 
 /// Grid latar peta lembut yang tampil saat mode offline atau `enableNetworkTiles = false`.
 class _SubtleMapGridPainter extends CustomPainter {
-  const _SubtleMapGridPainter();
+  const _SubtleMapGridPainter({this.isDark = false});
+
+  final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
     final Paint gridPaint = Paint()
-      ..color = const Color(0xFF0B6E8F).withValues(alpha: 0.08)
+      ..color = (isDark ? AppTheme.darkPrimaryEmerald : AppTheme.primaryEmerald)
+          .withValues(alpha: isDark ? 0.10 : 0.08)
       ..strokeWidth = 1;
 
     const double spacing = 36;
@@ -1071,5 +1113,6 @@ class _SubtleMapGridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SubtleMapGridPainter oldDelegate) => false;
+  bool shouldRepaint(_SubtleMapGridPainter oldDelegate) =>
+      oldDelegate.isDark != isDark;
 }

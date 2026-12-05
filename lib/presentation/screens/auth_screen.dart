@@ -156,6 +156,7 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     final bool isOnline = context.select<ConnectivityProvider, bool>(
       (ConnectivityProvider provider) => provider.isOnline,
     );
@@ -165,7 +166,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
     return Scaffold(
       key: const Key('auth_screen'),
-      backgroundColor: AppTheme.surfaceBackground,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: Column(
         children: <Widget>[
           const OfflineBanner(),
@@ -192,13 +193,13 @@ class _AuthScreenState extends State<AuthScreen> {
                           // 2. Kartu utama Masuk / Daftar Akun
                           Card(
                             margin: EdgeInsets.zero,
-                            elevation: 0.8,
+                            elevation: AppTheme.isDark(context) ? 0 : 0.8,
                             shadowColor: AppTheme.cardShadowColor,
                             shape: RoundedRectangleBorder(
                               borderRadius:
                                   BorderRadius.circular(AppTheme.radiusXl),
-                              side: const BorderSide(
-                                color: AppTheme.dividerColor,
+                              side: BorderSide(
+                                color: colorScheme.outlineVariant,
                               ),
                             ),
                             child: Padding(
@@ -404,8 +405,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                               _roleIcon(role),
                                               size: 16,
                                               color: isSelected
-                                                  ? Colors.white
-                                                  : AppTheme.primaryBlue,
+                                                  ? colorScheme.onPrimary
+                                                  : colorScheme.primary,
                                             ),
                                             label: Text(
                                               AppUserModel.labelForRole(role),
@@ -415,19 +416,21 @@ class _AuthScreenState extends State<AuthScreen> {
                                             materialTapTargetSize:
                                                 MaterialTapTargetSize.padded,
                                             backgroundColor:
-                                                AppTheme.surfaceBackground,
-                                            selectedColor: AppTheme.primaryBlue,
+                                                AppTheme.adaptiveSubtleSurface(
+                                              context,
+                                            ),
+                                            selectedColor: colorScheme.primary,
                                             side: BorderSide(
                                               color: isSelected
-                                                  ? AppTheme.primaryBlue
-                                                  : AppTheme.borderColor,
+                                                  ? colorScheme.primary
+                                                  : colorScheme.outline,
                                             ),
                                             labelStyle: TextStyle(
                                               fontSize: 13,
                                               fontWeight: FontWeight.w600,
                                               color: isSelected
-                                                  ? Colors.white
-                                                  : AppTheme.textPrimary,
+                                                  ? colorScheme.onPrimary
+                                                  : colorScheme.onSurface,
                                             ),
                                             onSelected: isLoading
                                                 ? null
@@ -493,18 +496,16 @@ class _AuthScreenState extends State<AuthScreen> {
                                       onPressed:
                                           isLoading ? null : _handleSubmit,
                                       style: FilledButton.styleFrom(
-                                        backgroundColor: AppTheme.primaryBlue,
-                                        foregroundColor: Colors.white,
                                         minimumSize:
                                             const Size.fromHeight(52),
                                       ),
                                       child: isLoading
-                                          ? const SizedBox(
+                                          ? SizedBox(
                                               width: 20,
                                               height: 20,
                                               child: CircularProgressIndicator(
                                                 strokeWidth: 2.2,
-                                                color: Colors.white,
+                                                color: colorScheme.onPrimary,
                                               ),
                                             )
                                           : Text(
@@ -544,9 +545,12 @@ class _AuthScreenState extends State<AuthScreen> {
                                       onPressed:
                                           isLoading ? null : _handleGuestLogin,
                                       style: OutlinedButton.styleFrom(
-                                        foregroundColor: AppTheme.primaryDark,
-                                        side: const BorderSide(
-                                          color: AppTheme.borderColor,
+                                        foregroundColor:
+                                            AppTheme.adaptivePrimaryText(
+                                          context,
+                                        ),
+                                        side: BorderSide(
+                                          color: colorScheme.outline,
                                           width: 1.25,
                                         ),
                                         minimumSize:
@@ -637,7 +641,7 @@ class _AuthBrandHeader extends StatelessWidget {
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineMedium?.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppTheme.primaryDark,
+            color: AppTheme.adaptivePrimaryText(context),
           ),
         ),
         const SizedBox(height: 4),
@@ -645,7 +649,7 @@ class _AuthBrandHeader extends StatelessWidget {
           'Direktori & Simulasi PPDB Provinsi Lampung',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: AppTheme.textSecondary,
+            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -669,9 +673,9 @@ class _AuthModeToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceMuted,
+        color: AppTheme.adaptiveElevated(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.dividerColor),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Row(
         children: <Widget>[
@@ -712,8 +716,9 @@ class _SegmentTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     return Material(
-      color: isSelected ? AppTheme.primaryBlue : Colors.transparent,
+      color: isSelected ? colorScheme.primary : Colors.transparent,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
@@ -731,7 +736,9 @@ class _SegmentTabButton extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-              color: isSelected ? Colors.white : AppTheme.textSecondary,
+              color: isSelected
+                  ? colorScheme.onPrimary
+                  : colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -747,30 +754,31 @@ class _AuthErrorBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color errorColor = AppTheme.adaptiveError(context);
     return Container(
       key: const Key('auth_error_box'),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppTheme.statusBerisikoBackground,
+        color: AppTheme.adaptiveErrorBg(context),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppTheme.statusBerisiko.withValues(alpha: 0.35),
+          color: errorColor.withValues(alpha: 0.4),
         ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
             size: 18,
-            color: AppTheme.statusBerisiko,
+            color: errorColor,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppTheme.statusBerisiko,
+                    color: errorColor,
                     fontWeight: FontWeight.w600,
                     height: 1.4,
                   ),

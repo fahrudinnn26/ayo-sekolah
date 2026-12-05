@@ -36,35 +36,42 @@ class ProfileScreen extends StatelessWidget {
   /// (misal [AdminDashboardScreen] / [SchoolDetailScreen]).
   final bool enableNetworkTiles;
 
-  _RoleBadgeStyle _roleStyle(String role) {
+  _RoleBadgeStyle _roleStyle(BuildContext context, String role) {
+    final bool isDark = AppTheme.isDark(context);
     switch (role) {
       case AppUserModel.roleOrangTua:
-        return const _RoleBadgeStyle(
-          background: AppTheme.primaryContainer,
-          foreground: AppTheme.primaryDark,
-          avatarBackground: AppTheme.primaryBlue,
+        return _RoleBadgeStyle(
+          background: AppTheme.adaptivePrimaryContainer(context),
+          foreground: isDark
+              ? AppTheme.darkOnPrimaryContainer
+              : AppTheme.primaryDark,
+          avatarBackground: AppTheme.adaptivePrimary(context),
           icon: Icons.family_restroom_rounded,
         );
       case AppUserModel.roleSiswa:
-        return const _RoleBadgeStyle(
-          background: AppTheme.secondaryContainer,
-          foreground: AppTheme.secondaryDark,
-          avatarBackground: AppTheme.secondaryGreen,
+        return _RoleBadgeStyle(
+          background: AppTheme.adaptiveSecondaryContainer(context),
+          foreground: isDark
+              ? AppTheme.darkOnSecondaryContainer
+              : AppTheme.secondaryDark,
+          avatarBackground: AppTheme.adaptiveSecondary(context),
           icon: Icons.school_rounded,
         );
       case AppUserModel.roleAdmin:
-        return const _RoleBadgeStyle(
-          background: AppTheme.statusWaspadaBackground,
-          foreground: AppTheme.statusWaspada,
-          avatarBackground: AppTheme.statusWaspada,
+        return _RoleBadgeStyle(
+          background: AppTheme.adaptiveWaspadaBg(context),
+          foreground: AppTheme.adaptiveWaspada(context),
+          avatarBackground: isDark
+              ? const Color(0xFFD97706)
+              : AppTheme.statusWaspada,
           icon: Icons.admin_panel_settings_rounded,
         );
       case AppUserModel.roleTamu:
       default:
-        return const _RoleBadgeStyle(
-          background: Color(0xFFE2E8F0),
-          foreground: AppTheme.textSecondary,
-          avatarBackground: Color(0xFF64748B),
+        return _RoleBadgeStyle(
+          background: AppTheme.adaptiveElevated(context),
+          foreground: AppTheme.adaptiveTextSecondary(context),
+          avatarBackground: const Color(0xFF64748B),
           icon: Icons.person_outline_rounded,
         );
     }
@@ -154,19 +161,20 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     final AuthProvider authProvider = context.watch<AuthProvider>();
     final SchoolProvider schoolProvider = context.watch<SchoolProvider>();
     final AppUserModel? user = authProvider.currentUser;
 
     if (user == null) {
-      return const Scaffold(
+      return Scaffold(
         body: Center(
-          child: CircularProgressIndicator(color: AppTheme.primaryBlue),
+          child: CircularProgressIndicator(color: colorScheme.primary),
         ),
       );
     }
 
-    final _RoleBadgeStyle roleStyle = _roleStyle(user.role);
+    final _RoleBadgeStyle roleStyle = _roleStyle(context, user.role);
     final List<SchoolModel> bookmarkedSchools = <SchoolModel>[];
     if (!user.isGuest) {
       for (final String schoolId in user.bookmarks) {
@@ -239,7 +247,7 @@ class ProfileScreen extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppTheme.textSecondary,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -292,10 +300,10 @@ class ProfileScreen extends StatelessWidget {
               key: const Key('profile_guest_cta_card'),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppTheme.primaryContainer.withValues(alpha: 0.65),
+                color: colorScheme.primaryContainer.withValues(alpha: 0.65),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: AppTheme.primaryBlue.withValues(alpha: 0.3),
+                  color: colorScheme.primary.withValues(alpha: 0.35),
                 ),
               ),
               child: Column(
@@ -303,9 +311,9 @@ class ProfileScreen extends StatelessWidget {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      const Icon(
+                      Icon(
                         Icons.verified_user_outlined,
-                        color: AppTheme.primaryDark,
+                        color: colorScheme.onPrimaryContainer,
                         size: 20,
                       ),
                       const SizedBox(width: 8),
@@ -314,7 +322,7 @@ class ProfileScreen extends StatelessWidget {
                           'Buka Fitur Lengkap dengan Akun',
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.primaryDark,
+                            color: colorScheme.onPrimaryContainer,
                           ),
                         ),
                       ),
@@ -324,7 +332,7 @@ class ProfileScreen extends StatelessWidget {
                   Text(
                     'Simpan Sekolah Impian dan draf PPDB Sandbox langsung ke Cloud.',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppTheme.textPrimary,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -366,12 +374,12 @@ class ProfileScreen extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(9),
                           decoration: BoxDecoration(
-                            color: AppTheme.statusWaspadaBackground,
+                            color: AppTheme.adaptiveWaspadaBg(context),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.admin_panel_settings_rounded,
-                            color: AppTheme.statusWaspada,
+                            color: AppTheme.adaptiveWaspada(context),
                             size: 22,
                           ),
                         ),
@@ -384,7 +392,7 @@ class ProfileScreen extends StatelessWidget {
                                 'Panel Admin / Operator Sekolah',
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w700,
-                                  color: AppTheme.textPrimary,
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -404,9 +412,9 @@ class ProfileScreen extends StatelessWidget {
                         key: const Key('profile_admin_panel_button'),
                         onPressed: () => _openAdminDashboard(context),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppTheme.statusWaspada,
-                          side: const BorderSide(
-                            color: AppTheme.statusWaspada,
+                          foregroundColor: AppTheme.adaptiveWaspada(context),
+                          side: BorderSide(
+                            color: AppTheme.adaptiveWaspada(context),
                             width: 1.25,
                           ),
                           minimumSize: const Size.fromHeight(48),
@@ -433,10 +441,10 @@ class ProfileScreen extends StatelessWidget {
           // 4. Bagian Sekolah Impian (Bookmark)
           Row(
             children: <Widget>[
-              const Icon(
+              Icon(
                 Icons.bookmark_rounded,
                 size: 20,
-                color: AppTheme.primaryBlue,
+                color: colorScheme.primary,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -454,15 +462,15 @@ class ProfileScreen extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryContainer,
+                    color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     '${bookmarkedSchools.length}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.primaryDark,
+                      color: colorScheme.onPrimaryContainer,
                     ),
                   ),
                 ),
@@ -556,16 +564,16 @@ class ProfileScreen extends StatelessWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AppTheme.primaryContainer,
+                        color: colorScheme.primaryContainer,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       alignment: Alignment.center,
                       child: Text(
                         school.jenjang,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
-                          color: AppTheme.primaryDark,
+                          color: colorScheme.onPrimaryContainer,
                         ),
                       ),
                     ),
@@ -589,9 +597,9 @@ class ProfileScreen extends StatelessWidget {
                       tooltip: 'Hapus dari bookmark',
                       onPressed: () =>
                           handleToggleSchoolBookmark(context, school),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.bookmark_rounded,
-                        color: AppTheme.primaryBlue,
+                        color: colorScheme.primary,
                       ),
                     ),
                   ),
@@ -614,9 +622,9 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               children: <Widget>[
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.info_outline_rounded,
-                    color: AppTheme.primaryBlue,
+                    color: colorScheme.primary,
                   ),
                   title: const Text(
                     'Ayo Sekolah',
@@ -631,16 +639,16 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 const Divider(indent: 16, endIndent: 16),
-                const ListTile(
+                ListTile(
                   leading: Icon(
                     Icons.map_outlined,
-                    color: AppTheme.secondaryGreen,
+                    color: colorScheme.secondary,
                   ),
-                  title: Text(
+                  title: const Text(
                     'Direktori & Simulasi PPDB',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  subtitle: Text(
+                  subtitle: const Text(
                     'Radar zonasi, komparasi, Smart Advisor, & Sandbox.',
                   ),
                 ),
@@ -657,9 +665,9 @@ class ProfileScreen extends StatelessWidget {
                 ? null
                 : () => _confirmLogout(context, user),
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppTheme.statusBerisiko,
-              side: const BorderSide(
-                color: AppTheme.statusBerisiko,
+              foregroundColor: AppTheme.adaptiveError(context),
+              side: BorderSide(
+                color: AppTheme.adaptiveError(context),
                 width: 1.25,
               ),
               minimumSize: const Size.fromHeight(50),

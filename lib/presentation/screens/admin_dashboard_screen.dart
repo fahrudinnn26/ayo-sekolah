@@ -434,7 +434,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: AppTheme.surfaceBackground,
+      backgroundColor: theme.scaffoldBackgroundColor,
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('admin_add_school_fab'),
         onPressed: () => _openSchoolForm(),
@@ -463,8 +463,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     label: 'Total Sekolah',
                     value: '$totalSchools',
                     icon: Icons.school_rounded,
-                    color: AppTheme.primaryBlue,
-                    background: AppTheme.primaryContainer,
+                    color: theme.colorScheme.primary,
+                    background: theme.colorScheme.primaryContainer,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -474,8 +474,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     label: 'Kab/Kota',
                     value: '$coveredKabupaten/${LampungRegions.daftarKabupaten.length}',
                     icon: Icons.map_rounded,
-                    color: AppTheme.secondaryDark,
-                    background: AppTheme.secondaryContainer,
+                    color: AppTheme.adaptiveSecondaryText(context),
+                    background: AppTheme.adaptiveSecondaryContainer(context),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -485,8 +485,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     label: 'Foto Verified',
                     value: '$verifiedPhotoCount',
                     icon: Icons.verified_rounded,
-                    color: AppTheme.statusAman,
-                    background: AppTheme.statusAmanBackground,
+                    color: AppTheme.adaptiveAman(context),
+                    background: AppTheme.adaptiveAmanBg(context),
                   ),
                 ),
               ],
@@ -503,9 +503,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     ? null
                     : _handleSyncLampungSchools,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.primaryBlue,
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(color: AppTheme.borderColor),
+                  foregroundColor: theme.colorScheme.primary,
+                  backgroundColor: theme.cardColor,
+                  side: BorderSide(color: theme.colorScheme.outlineVariant),
                   minimumSize: const Size.fromHeight(48),
                 ),
                 icon: schoolProvider.isSyncingSchools
@@ -878,12 +878,13 @@ class _StatSummaryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceCard,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.dividerColor),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -913,10 +914,10 @@ class _StatSummaryTile extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: AppTheme.textSecondary,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -991,19 +992,20 @@ class _AdminSchoolCard extends StatelessWidget {
                         children: <Widget>[
                           _MiniTag(
                             label: school.jenjang,
-                            background: AppTheme.primaryContainer,
-                            foreground: AppTheme.primaryDark,
+                            background: theme.colorScheme.primaryContainer,
+                            foreground: theme.colorScheme.onPrimaryContainer,
                           ),
                           _MiniTag(
                             label: 'Akred. ${school.akreditasi}',
-                            background: AppTheme.secondaryContainer,
-                            foreground: AppTheme.secondaryDark,
+                            background:
+                                AppTheme.adaptiveSecondaryContainer(context),
+                            foreground: AppTheme.adaptiveSecondaryText(context),
                           ),
                           if (isVerified)
-                            const _MiniTag(
+                            _MiniTag(
                               label: 'Cloudinary',
-                              background: AppTheme.statusAmanBackground,
-                              foreground: AppTheme.statusAman,
+                              background: AppTheme.adaptiveAmanBg(context),
+                              foreground: AppTheme.adaptiveAman(context),
                             ),
                         ],
                       ),
@@ -1058,8 +1060,8 @@ class _AdminSchoolCard extends StatelessWidget {
                     key: Key('admin_delete_school_${school.idSchool}'),
                     onPressed: onDelete,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.statusBerisiko,
-                      side: const BorderSide(color: AppTheme.statusBerisiko),
+                      foregroundColor: AppTheme.adaptiveError(context),
+                      side: BorderSide(color: AppTheme.adaptiveError(context)),
                       minimumSize: const Size(0, AppTheme.minTouchTargetSize),
                     ),
                     icon: const Icon(Icons.delete_outline_rounded, size: 17),
@@ -1087,31 +1089,34 @@ class _AdminDraftValidationCard extends StatelessWidget {
   final bool isBusy;
   final VoidCallback onValidate;
 
-  ({Color bg, Color fg, IconData icon}) _stageStyle(int stage) {
+  ({Color bg, Color fg, IconData icon}) _stageStyle(
+    BuildContext context,
+    int stage,
+  ) {
     switch (stage) {
       case PpdbConstants.statusTerkirimSimulasi:
         return (
-          bg: AppTheme.statusAmanBackground,
-          fg: AppTheme.statusAman,
+          bg: AppTheme.adaptiveAmanBg(context),
+          fg: AppTheme.adaptiveAman(context),
           icon: Icons.verified_rounded,
         );
       case PpdbConstants.statusSiapVerifikasi:
         return (
-          bg: AppTheme.statusWaspadaBackground,
-          fg: AppTheme.statusWaspada,
+          bg: AppTheme.adaptiveWaspadaBg(context),
+          fg: AppTheme.adaptiveWaspada(context),
           icon: Icons.pending_actions_rounded,
         );
       case PpdbConstants.statusKelengkapanBerkas:
         return (
-          bg: AppTheme.statusInfoBackground,
-          fg: AppTheme.statusInfo,
+          bg: AppTheme.adaptiveInfoBg(context),
+          fg: AppTheme.adaptiveInfo(context),
           icon: Icons.folder_copy_outlined,
         );
       case PpdbConstants.statusDrafTersimpan:
       default:
         return (
-          bg: const Color(0xFFE2E8F0),
-          fg: AppTheme.textSecondary,
+          bg: AppTheme.adaptiveElevated(context),
+          fg: Theme.of(context).colorScheme.onSurfaceVariant,
           icon: Icons.description_outlined,
         );
     }
@@ -1121,7 +1126,7 @@ class _AdminDraftValidationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ({Color bg, Color fg, IconData icon}) style =
-        _stageStyle(draft.statusSeleksi);
+        _stageStyle(context, draft.statusSeleksi);
     final String stageLabel =
         AdminDashboardScreen.operatorStageLabel(draft.statusSeleksi);
 
@@ -1187,19 +1192,19 @@ class _AdminDraftValidationCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppTheme.surfaceBackground,
+                color: AppTheme.adaptiveSubtleSurface(context),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppTheme.dividerColor),
+                border: Border.all(color: theme.colorScheme.outlineVariant),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      const Icon(
+                      Icon(
                         Icons.school_outlined,
                         size: 16,
-                        color: AppTheme.primaryBlue,
+                        color: theme.colorScheme.primary,
                       ),
                       const SizedBox(width: 6),
                       Expanded(
@@ -1212,8 +1217,8 @@ class _AdminDraftValidationCard extends StatelessWidget {
                       ),
                       _MiniTag(
                         label: 'Jalur ${draft.jalurPilihan}',
-                        background: AppTheme.primaryContainer,
-                        foreground: AppTheme.primaryDark,
+                        background: theme.colorScheme.primaryContainer,
+                        foreground: theme.colorScheme.onPrimaryContainer,
                       ),
                     ],
                   ),
@@ -1226,8 +1231,8 @@ class _AdminDraftValidationCard extends StatelessWidget {
                       ZonasiBadge(jarakMeter: draft.jarakMeter, compact: true),
                       _MiniTag(
                         label: 'Rapor: ${draft.rataRataRapor.toStringAsFixed(1)}',
-                        background: AppTheme.surfaceCard,
-                        foreground: AppTheme.textPrimary,
+                        background: theme.cardColor,
+                        foreground: theme.colorScheme.onSurface,
                         bordered: true,
                       ),
                     ],
@@ -1241,21 +1246,21 @@ class _AdminDraftValidationCard extends StatelessWidget {
                 key: Key('admin_draft_note_${draft.idRegistrasi}'),
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppTheme.statusAmanBackground.withValues(alpha: 0.7),
+                  color: AppTheme.adaptiveAmanBg(context),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: AppTheme.statusAman.withValues(alpha: 0.35),
+                    color: AppTheme.adaptiveAman(context).withValues(alpha: 0.4),
                   ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const Padding(
-                      padding: EdgeInsets.only(top: 1),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1),
                       child: Icon(
                         Icons.verified_rounded,
                         size: 16,
-                        color: AppTheme.statusAman,
+                        color: AppTheme.adaptiveAman(context),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -1268,18 +1273,18 @@ class _AdminDraftValidationCard extends StatelessWidget {
                                     draft.validatedBy!.trim().isNotEmpty
                                 ? 'Catatan Operator • ${draft.validatedBy}'
                                 : 'Catatan Operator',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              color: AppTheme.statusAman,
+                              color: AppTheme.adaptiveAman(context),
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             draft.catatanOperator!.trim(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12.5,
-                              color: AppTheme.textPrimary,
+                              color: theme.colorScheme.onSurface,
                               height: 1.35,
                             ),
                           ),
@@ -1327,7 +1332,9 @@ class _MiniTag extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(999),
-        border: bordered ? Border.all(color: AppTheme.dividerColor) : null,
+        border: bordered
+            ? Border.all(color: Theme.of(context).colorScheme.outlineVariant)
+            : null,
       ),
       child: Text(
         label,
@@ -1444,8 +1451,8 @@ class _ValidateDraftSheetState extends State<_ValidateDraftSheet> {
             ..._stages.map((({int stage, String title, String subtitle}) item) {
               final bool isSelected = _selectedStage == item.stage;
               final Color activeColor = item.stage == 4
-                  ? AppTheme.statusAman
-                  : AppTheme.primaryBlue;
+                  ? AppTheme.adaptiveAman(context)
+                  : theme.colorScheme.primary;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: InkWell(
@@ -1459,11 +1466,13 @@ class _ValidateDraftSheetState extends State<_ValidateDraftSheet> {
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? activeColor.withValues(alpha: 0.08)
-                          : AppTheme.surfaceBackground,
+                          ? activeColor.withValues(alpha: 0.12)
+                          : AppTheme.adaptiveSubtleSurface(context),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isSelected ? activeColor : AppTheme.dividerColor,
+                        color: isSelected
+                            ? activeColor
+                            : theme.colorScheme.outlineVariant,
                         width: isSelected ? 1.5 : 1,
                       ),
                     ),
@@ -1475,7 +1484,7 @@ class _ValidateDraftSheetState extends State<_ValidateDraftSheet> {
                               : Icons.radio_button_unchecked_rounded,
                           color: isSelected
                               ? activeColor
-                              : AppTheme.textSecondary,
+                              : theme.colorScheme.onSurfaceVariant,
                           size: 20,
                         ),
                         const SizedBox(width: 10),
@@ -1490,7 +1499,7 @@ class _ValidateDraftSheetState extends State<_ValidateDraftSheet> {
                                   fontWeight: FontWeight.w700,
                                   color: isSelected
                                       ? activeColor
-                                      : AppTheme.textPrimary,
+                                      : theme.colorScheme.onSurface,
                                 ),
                               ),
                               Text(

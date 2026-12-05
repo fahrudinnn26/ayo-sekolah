@@ -25,16 +25,21 @@ class CloudStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = AppTheme.isDark(context);
     final String label = isCloudConnected ? 'Cloud Terhubung' : 'Mode Lokal';
     final IconData icon =
         isCloudConnected ? Icons.cloud_done_rounded : Icons.cloud_off_rounded;
-    final Color backgroundColor =
-        isCloudConnected ? AppTheme.statusAmanBackground : _localBackground;
+    final Color backgroundColor = isCloudConnected
+        ? (isDark
+            ? AppTheme.darkStatusAmanBackground
+            : AppTheme.statusAmanBackground)
+        : (isDark ? AppTheme.darkSurfaceElevated : _localBackground);
+    final Color foregroundColor = isCloudConnected
+        ? (isDark ? AppTheme.darkStatusAman : AppTheme.statusAman)
+        : (isDark ? AppTheme.darkTextSecondary : _localForeground);
     final Color borderColor = isCloudConnected
-        ? AppTheme.statusAman.withValues(alpha: 0.35)
-        : _localBorder;
-    final Color foregroundColor =
-        isCloudConnected ? AppTheme.statusAman : _localForeground;
+        ? foregroundColor.withValues(alpha: 0.35)
+        : (isDark ? AppTheme.darkBorderColor : _localBorder);
 
     final String trimmedProjectId = projectId?.trim() ?? '';
     final String tooltipMessage = isCloudConnected

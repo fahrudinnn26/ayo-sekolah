@@ -62,6 +62,8 @@ class SchoolCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final bool isDark = AppTheme.isDark(context);
     final bool isCompared = context.select<SchoolProvider, bool>(
       (SchoolProvider provider) => provider.isSchoolCompared(school.idSchool),
     );
@@ -81,12 +83,12 @@ class SchoolCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
-      elevation: isCompared ? 1.5 : 0.8,
+      elevation: isDark ? 0 : (isCompared ? 1.5 : 0.8),
       shadowColor: AppTheme.cardShadowColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTheme.radiusLg),
         side: BorderSide(
-          color: isCompared ? AppTheme.primaryBlue : AppTheme.dividerColor,
+          color: isCompared ? colorScheme.primary : colorScheme.outlineVariant,
           width: isCompared ? 1.6 : 1,
         ),
       ),
@@ -230,7 +232,7 @@ class SchoolCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
+                      color: colorScheme.onSurface,
                       height: 1.25,
                     ),
                   ),
@@ -240,10 +242,10 @@ class SchoolCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
-                      const Icon(
+                      Icon(
                         Icons.place_outlined,
                         size: 14,
-                        color: AppTheme.textSecondary,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -252,7 +254,7 @@ class SchoolCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppTheme.textSecondary,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -288,7 +290,7 @@ class SchoolCard extends StatelessWidget {
                               width: 1,
                               height: 26,
                               margin: const EdgeInsets.symmetric(horizontal: 10),
-                              color: AppTheme.dividerColor,
+                              color: colorScheme.outlineVariant,
                             ),
                             Expanded(
                               child: _CompactMetricItem(
@@ -332,6 +334,7 @@ class _CompactMetricItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -340,10 +343,10 @@ class _CompactMetricItem extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w500,
-            color: AppTheme.textSecondary,
+            color: colorScheme.onSurfaceVariant,
             height: 1.2,
           ),
         ),
@@ -358,10 +361,10 @@ class _CompactMetricItem extends StatelessWidget {
             children: <Widget>[
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
+                  color: colorScheme.onSurface,
                   letterSpacing: -0.2,
                   height: 1.15,
                 ),
@@ -370,10 +373,10 @@ class _CompactMetricItem extends StatelessWidget {
                 const SizedBox(width: 3),
                 Text(
                   unit!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w500,
-                    color: AppTheme.textSecondary,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -447,12 +450,13 @@ class _CompareToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     if (isCompared) {
       return FilledButton.icon(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: AppTheme.secondaryGreen,
-          foregroundColor: Colors.white,
+          backgroundColor: colorScheme.secondary,
+          foregroundColor: colorScheme.onSecondary,
           minimumSize: const Size(
             AppTheme.minTouchTargetSize,
             AppTheme.minTouchTargetSize,
@@ -472,9 +476,9 @@ class _CompareToggleButton extends StatelessWidget {
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
         foregroundColor:
-            isLimitReached ? AppTheme.textSecondary : AppTheme.primaryBlue,
+            isLimitReached ? colorScheme.onSurfaceVariant : colorScheme.primary,
         side: BorderSide(
-          color: isLimitReached ? AppTheme.borderColor : AppTheme.primaryBlue,
+          color: isLimitReached ? colorScheme.outline : colorScheme.primary,
           width: 1.2,
         ),
         minimumSize: const Size(

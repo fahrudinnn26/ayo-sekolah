@@ -26,27 +26,39 @@ class ZonasiBadge extends StatelessWidget {
   /// Gunakan tampilan padding dan teks lebih ringkas untuk ruang terbatas.
   final bool compact;
 
-  /// Mengembalikan warna teks/ikon sesuai [status].
-  static Color foregroundColorFor(StatusZonasi status) {
+  /// Mengembalikan warna teks/ikon adaptif sesuai [status] & brightness tema.
+  static Color foregroundColorFor(
+    StatusZonasi status, {
+    bool isDark = false,
+  }) {
     switch (status) {
       case StatusZonasi.sangatAman:
-        return AppTheme.statusAman;
+        return isDark ? AppTheme.darkStatusAman : AppTheme.statusAman;
       case StatusZonasi.waspada:
-        return AppTheme.statusWaspada;
+        return isDark ? AppTheme.darkStatusWaspada : AppTheme.statusWaspada;
       case StatusZonasi.berisiko:
-        return AppTheme.statusBerisiko;
+        return isDark ? AppTheme.darkError : AppTheme.statusBerisiko;
     }
   }
 
-  /// Mengembalikan warna latar badge sesuai [status].
-  static Color backgroundColorFor(StatusZonasi status) {
+  /// Mengembalikan warna latar badge adaptif sesuai [status] & brightness tema.
+  static Color backgroundColorFor(
+    StatusZonasi status, {
+    bool isDark = false,
+  }) {
     switch (status) {
       case StatusZonasi.sangatAman:
-        return AppTheme.statusAmanBackground;
+        return isDark
+            ? AppTheme.darkStatusAmanBackground
+            : AppTheme.statusAmanBackground;
       case StatusZonasi.waspada:
-        return AppTheme.statusWaspadaBackground;
+        return isDark
+            ? AppTheme.darkStatusWaspadaBackground
+            : AppTheme.statusWaspadaBackground;
       case StatusZonasi.berisiko:
-        return AppTheme.statusBerisikoBackground;
+        return isDark
+            ? AppTheme.darkErrorBackground
+            : AppTheme.statusBerisikoBackground;
     }
   }
 
@@ -64,11 +76,12 @@ class ZonasiBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = AppTheme.isDark(context);
     final StatusZonasi status =
         HaversineCalculator.tentukanStatusZonasi(jarakMeter);
     final String jarakText = HaversineCalculator.formatJarak(jarakMeter);
-    final Color foreground = foregroundColorFor(status);
-    final Color background = backgroundColorFor(status);
+    final Color foreground = foregroundColorFor(status, isDark: isDark);
+    final Color background = backgroundColorFor(status, isDark: isDark);
     final IconData icon = iconFor(status);
 
     final String labelText =

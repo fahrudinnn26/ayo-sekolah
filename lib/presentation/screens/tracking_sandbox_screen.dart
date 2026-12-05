@@ -564,23 +564,27 @@ class _SandboxEducationalBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color infoColor = AppTheme.adaptiveInfo(context);
+    final Color infoBg = AppTheme.adaptiveInfoBg(context);
+    final Color waspadaColor = AppTheme.adaptiveWaspada(context);
+    final Color waspadaBg = AppTheme.adaptiveWaspadaBg(context);
     return Container(
       key: const Key('sandbox_info_strip'),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: AppTheme.statusInfoBackground.withValues(alpha: 0.72),
+        color: infoBg.withValues(alpha: AppTheme.isDark(context) ? 0.9 : 0.72),
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(
-          color: AppTheme.statusInfo.withValues(alpha: 0.25),
+          color: infoColor.withValues(alpha: 0.3),
         ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
-          const Icon(
+          Icon(
             Icons.science_outlined,
             size: 17,
-            color: AppTheme.statusInfo,
+            color: infoColor,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -589,12 +593,12 @@ class _SandboxEducationalBanner extends StatelessWidget {
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
-                const Text(
+                Text(
                   'Simulasi Mandiri • Bukan portal resmi',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.primaryDark,
+                    color: Theme.of(context).colorScheme.onSurface,
                     height: 1.25,
                   ),
                 ),
@@ -611,27 +615,27 @@ class _SandboxEducationalBanner extends StatelessWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: AppTheme.statusWaspadaBackground,
+                      color: waspadaBg,
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: AppTheme.statusWaspada.withValues(alpha: 0.35),
+                        color: waspadaColor.withValues(alpha: 0.35),
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         Icon(
                           Icons.admin_panel_settings_rounded,
                           size: 12,
-                          color: AppTheme.statusWaspada,
+                          color: waspadaColor,
                         ),
-                        SizedBox(width: 4),
+                        const SizedBox(width: 4),
                         Text(
                           'Mode Pantau Admin',
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.statusWaspada,
+                            color: waspadaColor,
                           ),
                         ),
                       ],
@@ -714,6 +718,9 @@ class _DraftSandboxCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final Color subtleSurface = AppTheme.adaptiveSubtleSurface(context);
+    final Color amanColor = AppTheme.adaptiveAman(context);
     final Color jalurColor = _jalurColor(draft.jalurPilihan);
     final List<String> requiredDocs =
         getChecklistBerkasByJalur(draft.jalurPilihan);
@@ -802,19 +809,19 @@ class _DraftSandboxCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
               decoration: BoxDecoration(
-                color: AppTheme.surfaceBackground,
+                color: subtleSurface,
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                border: Border.all(color: AppTheme.dividerColor),
+                border: Border.all(color: colorScheme.outlineVariant),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      const Icon(
+                      Icon(
                         Icons.school_rounded,
                         size: 16,
-                        color: AppTheme.primaryBlue,
+                        color: colorScheme.primary,
                       ),
                       const SizedBox(width: 7),
                       Expanded(
@@ -831,10 +838,10 @@ class _DraftSandboxCard extends StatelessWidget {
                         const SizedBox(width: 6),
                         Text(
                           school!.jenjang,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.primaryBlue,
+                            color: colorScheme.primary,
                           ),
                         ),
                       ],
@@ -856,23 +863,23 @@ class _DraftSandboxCard extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: AppTheme.surfaceCard,
+                          color: theme.cardColor,
                           borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: AppTheme.dividerColor),
+                          border: Border.all(color: colorScheme.outlineVariant),
                         ),
                         child: Text(
                           'Rapor ${draft.rataRataRapor.toStringAsFixed(1)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.textPrimary,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                       ),
                       Text(
                         _formatDateTime(draft.createdAt),
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: AppTheme.textHint,
+                          color: AppTheme.adaptiveTextHint(context),
                         ),
                       ),
                     ],
@@ -917,12 +924,12 @@ class _DraftSandboxCard extends StatelessWidget {
             // Checklist Kesiapan Berkas Lipat (ExpansionTile)
             Container(
               decoration: BoxDecoration(
-                color: AppTheme.surfaceBackground,
+                color: subtleSurface,
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                 border: Border.all(
                   color: allDocsChecked
-                      ? AppTheme.statusAman.withValues(alpha: 0.45)
-                      : AppTheme.dividerColor,
+                      ? amanColor.withValues(alpha: 0.45)
+                      : colorScheme.outlineVariant,
                 ),
               ),
               clipBehavior: Clip.antiAlias,
@@ -935,10 +942,10 @@ class _DraftSandboxCard extends StatelessWidget {
                 childrenPadding: const EdgeInsets.only(bottom: 4),
                 shape: const Border(),
                 collapsedShape: const Border(),
-                backgroundColor: AppTheme.surfaceCard,
-                collapsedBackgroundColor: AppTheme.surfaceBackground,
-                iconColor: AppTheme.textSecondary,
-                collapsedIconColor: AppTheme.textSecondary,
+                backgroundColor: theme.cardColor,
+                collapsedBackgroundColor: subtleSurface,
+                iconColor: colorScheme.onSurfaceVariant,
+                collapsedIconColor: colorScheme.onSurfaceVariant,
                 title: Row(
                   children: <Widget>[
                     Icon(
@@ -946,9 +953,7 @@ class _DraftSandboxCard extends StatelessWidget {
                           ? Icons.check_circle_rounded
                           : Icons.checklist_rtl_rounded,
                       size: 18,
-                      color: allDocsChecked
-                          ? AppTheme.statusAman
-                          : AppTheme.primaryBlue,
+                      color: allDocsChecked ? amanColor : colorScheme.primary,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -970,8 +975,8 @@ class _DraftSandboxCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: allDocsChecked
-                            ? AppTheme.statusAmanBackground
-                            : AppTheme.primaryContainer,
+                            ? AppTheme.adaptiveAmanBg(context)
+                            : colorScheme.primaryContainer,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
@@ -980,8 +985,8 @@ class _DraftSandboxCard extends StatelessWidget {
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: allDocsChecked
-                              ? AppTheme.statusAman
-                              : AppTheme.primaryDark,
+                              ? amanColor
+                              : colorScheme.onPrimaryContainer,
                         ),
                       ),
                     ),
@@ -1012,8 +1017,8 @@ class _DraftSandboxCard extends StatelessWidget {
                           docTitle,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: isChecked
-                                ? AppTheme.textSecondary
-                                : AppTheme.textPrimary,
+                                ? colorScheme.onSurfaceVariant
+                                : colorScheme.onSurface,
                             decoration: isChecked
                                 ? TextDecoration.lineThrough
                                 : TextDecoration.none,
@@ -1048,8 +1053,8 @@ class _DraftSandboxCard extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: onDelete,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.statusBerisiko,
-                      side: const BorderSide(color: AppTheme.statusBerisiko),
+                      foregroundColor: AppTheme.adaptiveError(context),
+                      side: BorderSide(color: AppTheme.adaptiveError(context)),
                       minimumSize: const Size(
                         AppTheme.minTouchTargetSize,
                         AppTheme.minTouchTargetSize,
@@ -1065,8 +1070,6 @@ class _DraftSandboxCard extends StatelessWidget {
             FilledButton.icon(
               onPressed: isLaunchingPortal ? null : onOpenPortal,
               style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.primaryBlue,
-                foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(AppTheme.minTouchTargetSize),
               ),
               icon: isLaunchingPortal
@@ -1331,9 +1334,9 @@ class _SandboxDraftFormSheetState extends State<_SandboxDraftFormSheet> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.surfaceBackground,
+                    color: AppTheme.adaptiveSubtleSurface(context),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.dividerColor),
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1462,17 +1465,19 @@ class _SandboxDraftFormSheetState extends State<_SandboxDraftFormSheet> {
                     selected: isSelected,
                     showCheckmark: false,
                     materialTapTargetSize: MaterialTapTargetSize.padded,
-                    backgroundColor: AppTheme.surfaceCard,
-                    selectedColor: AppTheme.primaryBlue,
+                    backgroundColor: theme.cardColor,
+                    selectedColor: theme.colorScheme.primary,
                     side: BorderSide(
                       color: isSelected
-                          ? AppTheme.primaryBlue
-                          : AppTheme.borderColor,
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.outline,
                     ),
                     labelStyle: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: isSelected ? Colors.white : AppTheme.textPrimary,
+                      color: isSelected
+                          ? theme.colorScheme.onPrimary
+                          : theme.colorScheme.onSurface,
                     ),
                     onSelected: (_) => setState(() => _selectedJalur = jalur),
                   );
@@ -1850,11 +1855,12 @@ class _OperatorNoteInfoBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color accentColor =
-        isVerifiedStage ? AppTheme.statusAman : AppTheme.statusInfo;
+    final Color accentColor = isVerifiedStage
+        ? AppTheme.adaptiveAman(context)
+        : AppTheme.adaptiveInfo(context);
     final Color backgroundColor = isVerifiedStage
-        ? AppTheme.statusAmanBackground.withValues(alpha: 0.72)
-        : AppTheme.statusInfoBackground.withValues(alpha: 0.78);
+        ? AppTheme.adaptiveAmanBg(context)
+        : AppTheme.adaptiveInfoBg(context);
     final String trimmedValidator = validatedBy?.trim() ?? '';
 
     return Container(
@@ -1895,9 +1901,9 @@ class _OperatorNoteInfoBox extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   catatan,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
-                    color: AppTheme.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                     height: 1.4,
                   ),
                 ),

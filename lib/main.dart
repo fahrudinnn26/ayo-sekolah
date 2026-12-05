@@ -9,6 +9,7 @@ import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
+import 'package:ayo_sekolah/logic/providers/settings_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/auth_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/main_navigation_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -18,6 +19,9 @@ import 'package:provider/provider.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await _initializeFirebaseSafely();
+
+  final SettingsProvider settingsProvider = SettingsProvider();
+  await settingsProvider.initialize();
 
   final FirestoreService firestoreService = FirestoreService();
   if (firestoreService.isCloudConnected) {
@@ -31,7 +35,12 @@ Future<void> main() async {
     );
   }
 
-  runApp(AyoSekolahApp(firestoreService: firestoreService));
+  runApp(
+    AyoSekolahApp(
+      firestoreService: firestoreService,
+      settingsProvider: settingsProvider,
+    ),
+  );
 }
 
 /// Menginisialisasi Firebase secara aman dalam blok `try-catch`.
@@ -64,17 +73,31 @@ class AyoSekolahApp extends StatelessWidget {
     this.locationService,
     this.connectivityService,
     this.authService,
+    this.settingsProvider,
   });
 
   final FirestoreService? firestoreService;
   final LocationService? locationService;
   final ConnectivityService? connectivityService;
   final AuthService? authService;
+  final SettingsProvider? settingsProvider;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        if (settingsProvider != null)
+          ChangeNotifierProvider<SettingsProvider>.value(
+            value: settingsProvider!,
+          )
+        else
+          ChangeNotifierProvider<SettingsProvider>(
+            create: (_) {
+              final SettingsProvider provider = SettingsProvider();
+              unawaited(provider.initialize());
+              return provider;
+            },
+          ),
         Provider<ConnectivityService>(
           create: (_) => connectivityService ?? ConnectivityService(),
         ),
@@ -123,11 +146,21 @@ class AyoSekolahApp extends StatelessWidget {
           },
         ),
       ],
-      child: MaterialApp(
-        title: 'Ayo Sekolah',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        home: const AuthGate(),
+      child: Consumer<SettingsProvider>(
+        builder: (
+          BuildContext context,
+          SettingsProvider activeSettings,
+          Widget? _,
+        ) {
+          return MaterialApp(
+            title: 'Ayo Sekolah',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: activeSettings.themeMode,
+            home: const AuthGate(),
+          );
+        },
       ),
     );
   }
@@ -159,9 +192,11 @@ class _AuthGateState extends State<AuthGate> {
     final AuthProvider authProvider = context.watch<AuthProvider>();
 
     if (authProvider.isInitializing) {
-      return const Scaffold(
-        key: Key('auth_gate_loading'),
-        backgroundColor: AppTheme.surfaceBackground,
+      final ThemeData theme = Theme.of(context);
+      final ColorScheme colorScheme = theme.colorScheme;
+      return Scaffold(
+        key: const Key('auth_gate_loading'),
+        backgroundColor: theme.scaffoldBackgroundColor,
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -169,16 +204,16 @@ class _AuthGateState extends State<AuthGate> {
               Icon(
                 Icons.school_rounded,
                 size: 48,
-                color: AppTheme.primaryBlue,
+                color: colorScheme.primary,
               ),
-              SizedBox(height: 16),
-              CircularProgressIndicator(color: AppTheme.primaryBlue),
-              SizedBox(height: 14),
+              const SizedBox(height: 16),
+              CircularProgressIndicator(color: colorScheme.primary),
+              const SizedBox(height: 14),
               Text(
                 'Menyiapkan sesi akun...',
                 style: TextStyle(
                   fontSize: 14,
-                  color: AppTheme.textSecondary,
+                  color: colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w500,
                 ),
               ),

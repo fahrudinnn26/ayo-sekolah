@@ -401,17 +401,18 @@ class _CompactSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     return Row(
       children: <Widget>[
         Container(
           width: 30,
           height: 30,
           decoration: BoxDecoration(
-            color: AppTheme.primaryContainer,
+            color: colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(9),
           ),
           alignment: Alignment.center,
-          child: Icon(icon, size: 17, color: AppTheme.primaryBlue),
+          child: Icon(icon, size: 17, color: colorScheme.onPrimaryContainer),
         ),
         const SizedBox(width: 9),
         Expanded(
@@ -441,15 +442,15 @@ class _CountPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
-        color: AppTheme.secondaryContainer,
+        color: AppTheme.adaptiveSecondaryContainer(context),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
-          color: AppTheme.secondaryDark,
+          color: AppTheme.adaptiveSecondaryText(context),
         ),
       ),
     );
@@ -562,11 +563,17 @@ class _SingleSchoolCompareRow extends StatelessWidget {
           Expanded(
             child: Card(
               margin: EdgeInsets.zero,
-              color: AppTheme.primaryContainer.withValues(alpha: 0.28),
+              color: Theme.of(context)
+                  .colorScheme
+                  .primaryContainer
+                  .withValues(alpha: 0.35),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
                 side: BorderSide(
-                  color: AppTheme.primaryBlue.withValues(alpha: 0.45),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .primary
+                      .withValues(alpha: 0.45),
                   width: 1.2,
                 ),
               ),
@@ -574,28 +581,30 @@ class _SingleSchoolCompareRow extends StatelessWidget {
               child: InkWell(
                 key: const Key('compare_pick_second_slot'),
                 onTap: onPickSecondSchool,
-                child: const Padding(
-                  padding: EdgeInsets.all(14),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
                       CircleAvatar(
                         radius: 20,
-                        backgroundColor: AppTheme.primaryContainer,
+                        backgroundColor:
+                            Theme.of(context).colorScheme.primaryContainer,
                         child: Icon(
                           Icons.add_rounded,
-                          color: AppTheme.primaryBlue,
+                          color:
+                              Theme.of(context).colorScheme.onPrimaryContainer,
                           size: 24,
                         ),
                       ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
                       Text(
                         'Pilih Sekolah ke-2',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.primaryDark,
+                          color: AppTheme.adaptivePrimaryText(context),
                         ),
                       ),
                     ],
@@ -747,8 +756,8 @@ class _SideBySideComparisonSection extends StatelessWidget {
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: distanceWinner == _ComparisonWinner.left
-                              ? AppTheme.statusAman
-                              : AppTheme.textPrimary,
+                              ? AppTheme.adaptiveAman(context)
+                              : theme.colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 5),
@@ -767,8 +776,8 @@ class _SideBySideComparisonSection extends StatelessWidget {
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: distanceWinner == _ComparisonWinner.right
-                              ? AppTheme.statusAman
-                              : AppTheme.textPrimary,
+                              ? AppTheme.adaptiveAman(context)
+                              : theme.colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 5),
@@ -808,9 +817,9 @@ class _SideBySideComparisonSection extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppTheme.surfaceBackground,
+                    color: AppTheme.adaptiveSubtleSurface(context),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.dividerColor),
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -818,7 +827,7 @@ class _SideBySideComparisonSection extends StatelessWidget {
                       Text(
                         'Kuota per Jalur',
                         style: theme.textTheme.labelMedium?.copyWith(
-                          color: AppTheme.primaryDark,
+                          color: AppTheme.adaptivePrimaryText(context),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -967,8 +976,8 @@ class _ComparedSchoolHeaderCard extends StatelessWidget {
                   onPressed: onRemove,
                   tooltip: 'Hapus ${school.namaSekolah}',
                   style: IconButton.styleFrom(
-                    foregroundColor: AppTheme.statusBerisiko,
-                    backgroundColor: AppTheme.statusBerisikoBackground,
+                    foregroundColor: AppTheme.adaptiveError(context),
+                    backgroundColor: AppTheme.adaptiveErrorBg(context),
                     minimumSize: const Size(
                       AppTheme.minTouchTargetSize,
                       AppTheme.minTouchTargetSize,
@@ -1020,8 +1029,8 @@ class _ComparisonMetricRow extends StatelessWidget {
         style: valueStyle?.copyWith(
           fontWeight: FontWeight.w700,
           color: winner == _ComparisonWinner.left
-              ? AppTheme.statusAman
-              : AppTheme.textPrimary,
+              ? AppTheme.adaptiveAman(context)
+              : theme.colorScheme.onSurface,
         ),
       ),
       rightChild: Text(
@@ -1031,8 +1040,8 @@ class _ComparisonMetricRow extends StatelessWidget {
         style: valueStyle?.copyWith(
           fontWeight: FontWeight.w700,
           color: winner == _ComparisonWinner.right
-              ? AppTheme.statusAman
-              : AppTheme.textPrimary,
+              ? AppTheme.adaptiveAman(context)
+              : theme.colorScheme.onSurface,
         ),
       ),
     );
@@ -1064,7 +1073,11 @@ class _ComparisonCustomRow extends StatelessWidget {
         Row(
           children: <Widget>[
             if (icon != null) ...<Widget>[
-              Icon(icon, size: 15, color: AppTheme.primaryBlue),
+              Icon(
+                icon,
+                size: 15,
+                color: Theme.of(context).colorScheme.primary,
+              ),
               const SizedBox(width: 6),
             ],
             Expanded(
@@ -1073,7 +1086,7 @@ class _ComparisonCustomRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: dense ? 11.5 : 12.5,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -1120,6 +1133,8 @@ class _ComparisonValueBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color aman = AppTheme.adaptiveAman(context);
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: dense ? 9 : 10,
@@ -1127,13 +1142,15 @@ class _ComparisonValueBox extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: isWinner
-            ? AppTheme.statusAmanBackground
-            : (dense ? AppTheme.surfaceCard : AppTheme.surfaceBackground),
+            ? AppTheme.adaptiveAmanBg(context)
+            : (dense
+                ? theme.cardColor
+                : AppTheme.adaptiveSubtleSurface(context)),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: isWinner
-              ? AppTheme.statusAman.withValues(alpha: 0.45)
-              : AppTheme.dividerColor,
+              ? aman.withValues(alpha: 0.45)
+              : theme.colorScheme.outlineVariant,
           width: isWinner ? 1.2 : 1,
         ),
       ),
@@ -1143,10 +1160,10 @@ class _ComparisonValueBox extends StatelessWidget {
           Expanded(child: child),
           if (isWinner) ...<Widget>[
             const SizedBox(width: 4),
-            const Icon(
+            Icon(
               Icons.check_circle_rounded,
               size: 15,
-              color: AppTheme.statusAman,
+              color: aman,
             ),
           ],
         ],
@@ -1177,7 +1194,9 @@ class _FacilityComparisonCell extends StatelessWidget {
           '${fasilitas.length} fasilitas',
           style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w700,
-            color: isWinner ? AppTheme.statusAman : AppTheme.textPrimary,
+            color: isWinner
+                ? AppTheme.adaptiveAman(context)
+                : theme.colorScheme.onSurface,
           ),
         ),
         if (previewItems.isNotEmpty) ...<Widget>[
@@ -1189,9 +1208,9 @@ class _FacilityComparisonCell extends StatelessWidget {
                 '• $item',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
-                  color: AppTheme.textPrimary,
+                  color: theme.colorScheme.onSurface,
                   height: 1.3,
                 ),
               ),
@@ -1200,9 +1219,9 @@ class _FacilityComparisonCell extends StatelessWidget {
           if (remainingCount > 0)
             Text(
               '+$remainingCount lainnya',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: AppTheme.primaryBlue,
+                color: theme.colorScheme.primary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -1284,21 +1303,21 @@ class _AdvisorInputCard extends StatelessWidget {
                       decimal: true,
                     ),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.primaryDark,
+                      color: AppTheme.adaptivePrimaryText(context),
                     ),
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                     ],
                     onChanged: onTextChanged,
                     onEditingComplete: onTextEditingComplete,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       isDense: true,
                       filled: true,
-                      fillColor: AppTheme.surfaceBackground,
-                      contentPadding: EdgeInsets.symmetric(
+                      fillColor: AppTheme.adaptiveSubtleSurface(context),
+                      contentPadding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 10,
                       ),
@@ -1339,8 +1358,9 @@ class _AdvisorInputCard extends StatelessWidget {
                     caption: 'KIP / PKH',
                     icon: Icons.volunteer_activism_outlined,
                     selected: memilikiDokumenAfirmasi,
-                    activeColor: AppTheme.secondaryGreen,
-                    activeBackground: AppTheme.secondaryContainer,
+                    activeColor: theme.colorScheme.secondary,
+                    activeBackground:
+                        AppTheme.adaptiveSecondaryContainer(context),
                     onTap: () => onAfirmasiChanged(!memilikiDokumenAfirmasi),
                   ),
                 ),
@@ -1352,8 +1372,8 @@ class _AdvisorInputCard extends StatelessWidget {
                     caption: 'SK Pindah',
                     icon: Icons.swap_horiz_rounded,
                     selected: memilikiSuratMutasi,
-                    activeColor: AppTheme.primaryBlue,
-                    activeBackground: AppTheme.primaryContainer,
+                    activeColor: theme.colorScheme.primary,
+                    activeBackground: theme.colorScheme.primaryContainer,
                     onTap: () => onMutasiChanged(!memilikiSuratMutasi),
                   ),
                 ),
@@ -1396,16 +1416,19 @@ class _AdvisorPillToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     return Semantics(
       toggled: selected,
       button: true,
       label: '$label ($caption)',
       child: Material(
-        color: selected ? activeBackground : AppTheme.surfaceBackground,
+        color: selected
+            ? activeBackground
+            : AppTheme.adaptiveSubtleSurface(context),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: selected ? activeColor : AppTheme.dividerColor,
+            color: selected ? activeColor : colorScheme.outlineVariant,
             width: selected ? 1.4 : 1,
           ),
         ),
@@ -1423,7 +1446,9 @@ class _AdvisorPillToggle extends StatelessWidget {
                   Icon(
                     icon,
                     size: 18,
-                    color: selected ? activeColor : AppTheme.textSecondary,
+                    color: selected
+                        ? activeColor
+                        : colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 7),
                   Expanded(
@@ -1435,10 +1460,10 @@ class _AdvisorPillToggle extends StatelessWidget {
                           label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
+                            color: colorScheme.onSurface,
                             height: 1.15,
                           ),
                         ),
@@ -1450,7 +1475,7 @@ class _AdvisorPillToggle extends StatelessWidget {
                             fontSize: 10.5,
                             color: selected
                                 ? activeColor
-                                : AppTheme.textSecondary,
+                                : colorScheme.onSurfaceVariant,
                             fontWeight:
                                 selected ? FontWeight.w600 : FontWeight.w400,
                             height: 1.15,
@@ -1465,7 +1490,7 @@ class _AdvisorPillToggle extends StatelessWidget {
                         ? Icons.check_circle_rounded
                         : Icons.radio_button_unchecked_rounded,
                     size: 18,
-                    color: selected ? activeColor : AppTheme.borderColor,
+                    color: selected ? activeColor : colorScheme.outline,
                   ),
                 ],
               ),
@@ -1488,25 +1513,25 @@ class _AdvisorRecommendationCard extends StatelessWidget {
   final RekomendasiJalurResult result;
   final VoidCallback? onStartSandbox;
 
-  Color _peluangForeground(TingkatPeluang peluang) {
+  Color _peluangForeground(BuildContext context, TingkatPeluang peluang) {
     switch (peluang) {
       case TingkatPeluang.tinggi:
-        return AppTheme.statusAman;
+        return AppTheme.adaptiveAman(context);
       case TingkatPeluang.sedang:
-        return AppTheme.statusWaspada;
+        return AppTheme.adaptiveWaspada(context);
       case TingkatPeluang.rendah:
-        return AppTheme.statusBerisiko;
+        return AppTheme.adaptiveError(context);
     }
   }
 
-  Color _peluangBackground(TingkatPeluang peluang) {
+  Color _peluangBackground(BuildContext context, TingkatPeluang peluang) {
     switch (peluang) {
       case TingkatPeluang.tinggi:
-        return AppTheme.statusAmanBackground;
+        return AppTheme.adaptiveAmanBg(context);
       case TingkatPeluang.sedang:
-        return AppTheme.statusWaspadaBackground;
+        return AppTheme.adaptiveWaspadaBg(context);
       case TingkatPeluang.rendah:
-        return AppTheme.statusBerisikoBackground;
+        return AppTheme.adaptiveErrorBg(context);
     }
   }
 
@@ -1575,8 +1600,8 @@ class _AdvisorRecommendationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final Color fg = _peluangForeground(result.tingkatPeluang);
-    final Color bg = _peluangBackground(result.tingkatPeluang);
+    final Color fg = _peluangForeground(context, result.tingkatPeluang);
+    final Color bg = _peluangBackground(context, result.tingkatPeluang);
     final EvaluasiJalur? bestEval =
         result.rincianJalur.isNotEmpty ? result.rincianJalur.first : null;
     final bool isQualified = bestEval?.memenuhiSyarat ?? true;
@@ -1650,7 +1675,7 @@ class _AdvisorRecommendationCard extends StatelessWidget {
                               'Jalur ${result.jalurTerbaik}',
                               style: theme.textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w800,
-                                color: AppTheme.textPrimary,
+                                color: theme.colorScheme.onSurface,
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -1659,7 +1684,7 @@ class _AdvisorRecommendationCard extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: AppTheme.textPrimary,
+                                color: theme.colorScheme.onSurface,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -1712,8 +1737,6 @@ class _AdvisorRecommendationCard extends StatelessWidget {
                     FilledButton.icon(
                       onPressed: onStartSandbox,
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppTheme.primaryBlue,
-                        foregroundColor: Colors.white,
                         minimumSize: const Size.fromHeight(
                           AppTheme.minTouchTargetSize,
                         ),
@@ -1735,7 +1758,7 @@ class _AdvisorRecommendationCard extends StatelessWidget {
             const SizedBox(height: 12),
 
             // Header Daftar Expandable 4 Jalur PPDB
-            const Row(
+            Row(
               children: <Widget>[
                 Expanded(
                   child: Text(
@@ -1743,7 +1766,7 @@ class _AdvisorRecommendationCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.primaryDark,
+                      color: AppTheme.adaptivePrimaryText(context),
                     ),
                   ),
                 ),
@@ -1751,7 +1774,7 @@ class _AdvisorRecommendationCard extends StatelessWidget {
                   'Ketuk untuk detail',
                   style: TextStyle(
                     fontSize: 11,
-                    color: AppTheme.textHint,
+                    color: AppTheme.adaptiveTextHint(context),
                   ),
                 ),
               ],
@@ -1767,11 +1790,11 @@ class _AdvisorRecommendationCard extends StatelessWidget {
                 final bool isBest =
                     item.jalur == result.jalurTerbaik && item.memenuhiSyarat;
                 final Color itemFg = item.memenuhiSyarat
-                    ? _peluangForeground(item.tingkatPeluang)
-                    : AppTheme.textSecondary;
+                    ? _peluangForeground(context, item.tingkatPeluang)
+                    : theme.colorScheme.onSurfaceVariant;
                 final Color itemBg = item.memenuhiSyarat
-                    ? _peluangBackground(item.tingkatPeluang)
-                    : AppTheme.surfaceMuted;
+                    ? _peluangBackground(context, item.tingkatPeluang)
+                    : AppTheme.adaptiveElevated(context);
 
                 return Padding(
                   padding: EdgeInsets.only(bottom: isLast ? 0 : 8),
@@ -1824,16 +1847,18 @@ class _ExpandablePathwayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final Color tileSurface = AppTheme.adaptiveSubtleSurface(context);
     final double progress = (item.skor / 100.0).clamp(0.0, 1.0);
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.surfaceBackground,
+        color: tileSurface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(
           color: isBest
               ? accentColor.withValues(alpha: 0.45)
-              : AppTheme.dividerColor,
+              : colorScheme.outlineVariant,
           width: isBest ? 1.25 : 1,
         ),
       ),
@@ -1847,10 +1872,10 @@ class _ExpandablePathwayCard extends StatelessWidget {
         minTileHeight: AppTheme.minTouchTargetSize,
         shape: const Border(),
         collapsedShape: const Border(),
-        backgroundColor: AppTheme.surfaceBackground,
-        collapsedBackgroundColor: AppTheme.surfaceBackground,
-        iconColor: AppTheme.textSecondary,
-        collapsedIconColor: AppTheme.textSecondary,
+        backgroundColor: tileSurface,
+        collapsedBackgroundColor: tileSurface,
+        iconColor: colorScheme.onSurfaceVariant,
+        collapsedIconColor: colorScheme.onSurfaceVariant,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -1865,20 +1890,20 @@ class _ExpandablePathwayCard extends StatelessWidget {
                           item.jalur,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                       ),
                       const SizedBox(width: 6),
                       Text(
                         '${item.kuotaJalur} kursi',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,
-                          color: AppTheme.textSecondary,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -1949,7 +1974,7 @@ class _ExpandablePathwayCard extends StatelessWidget {
               Text(
                 item.alasan,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppTheme.textPrimary,
+                  color: colorScheme.onSurface,
                   height: 1.4,
                 ),
               ),
@@ -1957,7 +1982,7 @@ class _ExpandablePathwayCard extends StatelessWidget {
               Text(
                 requirementHint,
                 style: theme.textTheme.labelSmall?.copyWith(
-                  color: AppTheme.textSecondary,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -2078,8 +2103,8 @@ class _SchoolPickerBottomSheetState extends State<_SchoolPickerBottomSheet> {
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               color: isDisabled
-                                  ? AppTheme.textSecondary
-                                  : AppTheme.textPrimary,
+                                  ? theme.colorScheme.onSurfaceVariant
+                                  : theme.colorScheme.onSurface,
                             ),
                           ),
                           subtitle: Padding(

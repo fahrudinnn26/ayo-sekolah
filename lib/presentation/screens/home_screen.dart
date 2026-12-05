@@ -331,19 +331,22 @@ class _HomeScreenState extends State<HomeScreen> {
                           final bool isNearestGps = provider.isUsingGps &&
                               provider.detectedGpsKabupaten == option;
 
+                          final ColorScheme cs = theme.colorScheme;
                           return ListTile(
                             key: Key('region_filter_option_$option'),
                             selected: isSelected,
-                            selectedTileColor: AppTheme.primaryContainer
+                            selectedTileColor: cs.primaryContainer
                                 .withValues(alpha: 0.42),
                             leading: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? AppTheme.primaryBlue
+                                    ? cs.primary
                                     : (isAll
-                                        ? AppTheme.secondaryContainer
-                                        : AppTheme.surfaceMuted),
+                                        ? AppTheme.adaptiveSecondaryContainer(
+                                            context,
+                                          )
+                                        : AppTheme.adaptiveElevated(context)),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Icon(
@@ -351,10 +354,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ? Icons.public_rounded
                                     : Icons.location_city_rounded,
                                 color: isSelected
-                                    ? Colors.white
+                                    ? cs.onPrimary
                                     : (isAll
-                                        ? AppTheme.secondaryDark
-                                        : AppTheme.primaryBlue),
+                                        ? AppTheme.adaptiveSecondaryText(
+                                            context,
+                                          )
+                                        : cs.primary),
                                 size: 20,
                               ),
                             ),
@@ -367,7 +372,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       fontWeight: isSelected
                                           ? FontWeight.w700
                                           : FontWeight.w500,
-                                      color: AppTheme.textPrimary,
+                                      color: cs.onSurface,
                                     ),
                                   ),
                                 ),
@@ -379,15 +384,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppTheme.statusAmanBackground,
+                                      color: AppTheme.adaptiveAmanBg(context),
                                       borderRadius: BorderRadius.circular(999),
                                     ),
-                                    child: const Text(
+                                    child: Text(
                                       'Terdekat',
                                       style: TextStyle(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w700,
-                                        color: AppTheme.statusAman,
+                                        color: AppTheme.adaptiveAman(context),
                                       ),
                                     ),
                                   ),
@@ -399,9 +404,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   : (region?.ibukota ?? '-'),
                             ),
                             trailing: isSelected
-                                ? const Icon(
+                                ? Icon(
                                     Icons.check_circle_rounded,
-                                    color: AppTheme.primaryBlue,
+                                    color: cs.primary,
                                   )
                                 : null,
                             onTap: () {
@@ -514,23 +519,22 @@ class _HomeScreenState extends State<HomeScreen> {
                           final bool isSelected = !provider.isUsingGps &&
                               provider.selectedManualKecamatan == kecamatan;
 
+                          final ColorScheme cs = theme.colorScheme;
                           return ListTile(
                             selected: isSelected,
-                            selectedTileColor: AppTheme.primaryContainer
-                                .withValues(alpha: 0.42),
+                            selectedTileColor:
+                                cs.primaryContainer.withValues(alpha: 0.42),
                             leading: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? AppTheme.primaryBlue
-                                    : AppTheme.surfaceMuted,
+                                    ? cs.primary
+                                    : AppTheme.adaptiveElevated(context),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Icon(
                                 Icons.place_outlined,
-                                color: isSelected
-                                    ? Colors.white
-                                    : AppTheme.primaryBlue,
+                                color: isSelected ? cs.onPrimary : cs.primary,
                                 size: 20,
                               ),
                             ),
@@ -540,7 +544,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 fontWeight: isSelected
                                     ? FontWeight.w700
                                     : FontWeight.w500,
-                                color: AppTheme.textPrimary,
+                                color: cs.onSurface,
                               ),
                             ),
                             subtitle: Text(
@@ -548,9 +552,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               '${coord.longitude.toStringAsFixed(4)}',
                             ),
                             trailing: isSelected
-                                ? const Icon(
+                                ? Icon(
                                     Icons.check_circle_rounded,
-                                    color: AppTheme.primaryBlue,
+                                    color: cs.primary,
                                   )
                                 : null,
                             onTap: () {
@@ -571,24 +575,23 @@ class _HomeScreenState extends State<HomeScreen> {
                             provider.selectedManualKecamatan == null &&
                             provider.selectedManualKabupaten == region.nama;
 
+                        final ColorScheme cs = theme.colorScheme;
                         return ListTile(
                           key: Key('manual_location_${region.nama}'),
                           selected: isSelected,
                           selectedTileColor:
-                              AppTheme.primaryContainer.withValues(alpha: 0.42),
+                              cs.primaryContainer.withValues(alpha: 0.42),
                           leading: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? AppTheme.primaryBlue
-                                  : AppTheme.surfaceMuted,
+                                  ? cs.primary
+                                  : AppTheme.adaptiveElevated(context),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Icon(
                               Icons.location_city_rounded,
-                              color: isSelected
-                                  ? Colors.white
-                                  : AppTheme.primaryBlue,
+                              color: isSelected ? cs.onPrimary : cs.primary,
                               size: 20,
                             ),
                           ),
@@ -598,14 +601,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               fontWeight: isSelected
                                   ? FontWeight.w700
                                   : FontWeight.w500,
-                              color: AppTheme.textPrimary,
+                              color: cs.onSurface,
                             ),
                           ),
                           subtitle: Text(region.ibukota),
                           trailing: isSelected
-                              ? const Icon(
+                              ? Icon(
                                   Icons.check_circle_rounded,
-                                  color: AppTheme.primaryBlue,
+                                  color: cs.primary,
                                 )
                               : null,
                           onTap: () {
@@ -647,6 +650,8 @@ class _HomeScreenState extends State<HomeScreen> {
     SchoolProvider provider, {
     required bool isMapMode,
   }) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     final List<Widget> filterChips = <Widget>[
       _RegionFilterChip(
         selectedKabupaten: provider.selectedKabupaten,
@@ -659,7 +664,7 @@ class _HomeScreenState extends State<HomeScreen> {
         width: 1,
         height: 22,
         margin: const EdgeInsets.symmetric(horizontal: 2),
-        color: AppTheme.dividerColor,
+        color: colorScheme.outlineVariant,
       ),
       ...SchoolProvider.daftarFilterJenjang.map((String jenjang) {
         final bool isSelected = provider.selectedJenjang == jenjang;
@@ -668,16 +673,17 @@ class _HomeScreenState extends State<HomeScreen> {
           selected: isSelected,
           showCheckmark: false,
           materialTapTargetSize: MaterialTapTargetSize.padded,
-          backgroundColor: AppTheme.surfaceCard,
-          selectedColor: AppTheme.primaryBlue,
+          backgroundColor: theme.cardColor,
+          selectedColor: colorScheme.primary,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           side: BorderSide(
-            color: isSelected ? AppTheme.primaryBlue : AppTheme.dividerColor,
+            color:
+                isSelected ? colorScheme.primary : colorScheme.outlineVariant,
           ),
           labelStyle: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color: isSelected ? Colors.white : AppTheme.textPrimary,
+            color: isSelected ? colorScheme.onPrimary : colorScheme.onSurface,
           ),
           onSelected: (_) => provider.setJenjangFilter(jenjang),
         );
@@ -713,10 +719,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     horizontal: 12,
                     vertical: 13,
                   ),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search_rounded,
                     size: 20,
-                    color: AppTheme.primaryBlue,
+                    color: colorScheme.primary,
                   ),
                   prefixIconConstraints: const BoxConstraints(
                     minWidth: 40,
@@ -766,13 +772,15 @@ class _HomeScreenState extends State<HomeScreen> {
     List<SchoolModel> schools,
     bool hasActiveFilters,
   ) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     final ({LatLng center, double zoom}) initialTarget =
         _resolveMapCameraTarget(provider, schools);
 
     return Column(
       children: <Widget>[
         Container(
-          color: AppTheme.surfaceBackground,
+          color: theme.scaffoldBackgroundColor,
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
           child: _buildUnifiedControlPanel(provider, isMapMode: true),
         ),
@@ -846,12 +854,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         right: 64,
                         bottom: 12,
                         child: Material(
-                          color: Colors.white.withValues(alpha: 0.96),
+                          color: theme.cardColor.withValues(alpha: 0.96),
                           elevation: 2,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
-                            side:
-                                const BorderSide(color: AppTheme.dividerColor),
+                            side: BorderSide(color: colorScheme.outlineVariant),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
@@ -860,19 +867,19 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             child: Row(
                               children: <Widget>[
-                                const Icon(
+                                Icon(
                                   Icons.search_off_rounded,
                                   size: 18,
-                                  color: AppTheme.textSecondary,
+                                  color: colorScheme.onSurfaceVariant,
                                 ),
                                 const SizedBox(width: 8),
-                                const Expanded(
+                                Expanded(
                                   child: Text(
                                     'Tidak ada sekolah cocok.',
                                     style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w500,
-                                      color: AppTheme.textPrimary,
+                                      color: colorScheme.onSurface,
                                     ),
                                   ),
                                 ),
@@ -975,21 +982,25 @@ class _HomeScreenState extends State<HomeScreen> {
                                 style: Theme.of(context)
                                     .textTheme
                                     .labelLarge
-                                    ?.copyWith(color: AppTheme.textPrimary),
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface,
+                                    ),
                               ),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.near_me_outlined,
                               size: 13,
-                              color: AppTheme.secondaryGreen,
+                              color: Theme.of(context).colorScheme.secondary,
                             ),
                             const SizedBox(width: 4),
-                            const Text(
+                            Text(
                               'Terdekat',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: AppTheme.secondaryDark,
+                                color: AppTheme.adaptiveSecondaryText(context),
                               ),
                             ),
                           ],
@@ -1074,12 +1085,16 @@ class _CompactLocationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     final bool isGps = provider.isUsingGps;
     final bool isCloud = provider.isCloudConnected;
-    final Color gpsDotColor =
-        isGps ? AppTheme.statusAman : AppTheme.statusWaspada;
-    final Color cloudDotColor =
-        isCloud ? AppTheme.statusAman : AppTheme.textHint;
+    final Color gpsDotColor = isGps
+        ? AppTheme.adaptiveAman(context)
+        : AppTheme.adaptiveWaspada(context);
+    final Color cloudDotColor = isCloud
+        ? AppTheme.adaptiveAman(context)
+        : AppTheme.adaptiveTextHint(context);
     final String cloudTooltip = isCloud
         ? 'Cloud Terhubung${(provider.firebaseProjectId ?? '').isNotEmpty ? ' (${provider.firebaseProjectId})' : ''}'
         : 'Mode Lokal (fallback penyimpanan sementara)';
@@ -1087,10 +1102,10 @@ class _CompactLocationBar extends StatelessWidget {
     return Container(
       key: const Key('home_compact_location_bar'),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceCard,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.dividerColor),
-        boxShadow: AppTheme.softCardShadow,
+        border: Border.all(color: colorScheme.outlineVariant),
+        boxShadow: AppTheme.adaptiveCardShadow(context),
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -1116,8 +1131,8 @@ class _CompactLocationBar extends StatelessWidget {
                           height: 32,
                           decoration: BoxDecoration(
                             color: isGps
-                                ? AppTheme.secondaryContainer
-                                : AppTheme.primaryContainer,
+                                ? AppTheme.adaptiveSecondaryContainer(context)
+                                : colorScheme.primaryContainer,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           alignment: Alignment.center,
@@ -1127,8 +1142,8 @@ class _CompactLocationBar extends StatelessWidget {
                                 : Icons.place_rounded,
                             size: 17,
                             color: isGps
-                                ? AppTheme.secondaryDark
-                                : AppTheme.primaryBlue,
+                                ? AppTheme.adaptiveSecondaryText(context)
+                                : colorScheme.primary,
                           ),
                         ),
                         const SizedBox(width: 9),
@@ -1144,19 +1159,19 @@ class _CompactLocationBar extends StatelessWidget {
                                       provider.activeLocationTitle,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
-                                        color: AppTheme.textPrimary,
+                                        color: colorScheme.onSurface,
                                         height: 1.2,
                                       ),
                                     ),
                                   ),
                                   const SizedBox(width: 2),
-                                  const Icon(
+                                  Icon(
                                     Icons.keyboard_arrow_down_rounded,
                                     size: 16,
-                                    color: AppTheme.textSecondary,
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                 ],
                               ),
@@ -1168,14 +1183,15 @@ class _CompactLocationBar extends StatelessWidget {
                                     label: isGps ? 'GPS Aktif' : 'Manual',
                                     textColor: gpsDotColor,
                                   ),
-                                  const Padding(
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 6),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                    ),
                                     child: Text(
                                       '•',
                                       style: TextStyle(
                                         fontSize: 10,
-                                        color: AppTheme.borderColor,
+                                        color: colorScheme.outline,
                                       ),
                                     ),
                                   ),
@@ -1194,8 +1210,8 @@ class _CompactLocationBar extends StatelessWidget {
                                               ? 'Cloud'
                                               : 'Mode Lokal',
                                           textColor: isCloud
-                                              ? AppTheme.statusAman
-                                              : AppTheme.textSecondary,
+                                              ? AppTheme.adaptiveAman(context)
+                                              : colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                     ),
@@ -1215,7 +1231,7 @@ class _CompactLocationBar extends StatelessWidget {
           Container(
             width: 1,
             height: 28,
-            color: AppTheme.dividerColor,
+            color: colorScheme.outlineVariant,
           ),
           IconButton(
             key: const Key('home_refresh_gps_button'),
@@ -1229,18 +1245,18 @@ class _CompactLocationBar extends StatelessWidget {
               shape: const RoundedRectangleBorder(),
             ),
             icon: provider.isLoadingLocation
-                ? const SizedBox(
+                ? SizedBox(
                     width: 17,
                     height: 17,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: AppTheme.secondaryGreen,
+                      color: colorScheme.secondary,
                     ),
                   )
-                : const Icon(
+                : Icon(
                     Icons.my_location_rounded,
                     size: 19,
-                    color: AppTheme.secondaryDark,
+                    color: AppTheme.adaptiveSecondaryText(context),
                   ),
           ),
         ],
@@ -1304,6 +1320,8 @@ class _ViewModeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     return SegmentedButton<HomeViewMode>(
       key: const Key('home_view_mode_toggle'),
       showSelectedIcon: false,
@@ -1321,23 +1339,23 @@ class _ViewModeToggle extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppTheme.radiusMd),
           ),
         ),
-        side: const WidgetStatePropertyAll<BorderSide>(
-          BorderSide(color: AppTheme.dividerColor, width: 1.15),
+        side: WidgetStatePropertyAll<BorderSide>(
+          BorderSide(color: colorScheme.outlineVariant, width: 1.15),
         ),
         backgroundColor: WidgetStateProperty.resolveWith<Color>(
           (Set<WidgetState> states) {
             if (states.contains(WidgetState.selected)) {
-              return AppTheme.primaryBlue;
+              return colorScheme.primary;
             }
-            return AppTheme.surfaceCard;
+            return theme.cardColor;
           },
         ),
         foregroundColor: WidgetStateProperty.resolveWith<Color>(
           (Set<WidgetState> states) {
             if (states.contains(WidgetState.selected)) {
-              return Colors.white;
+              return colorScheme.onPrimary;
             }
-            return AppTheme.textPrimary;
+            return colorScheme.onSurface;
           },
         ),
         textStyle: const WidgetStatePropertyAll<TextStyle>(
@@ -1390,6 +1408,8 @@ class _RegionFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     final String displayLabel = isFiltered
         ? LampungRegions.shortLabel(selectedKabupaten)
         : 'Semua Wilayah';
@@ -1397,11 +1417,12 @@ class _RegionFilterChip extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 196),
       child: Material(
-        color: isFiltered ? AppTheme.primaryContainer : AppTheme.surfaceCard,
+        color: isFiltered ? colorScheme.primaryContainer : theme.cardColor,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(999),
           side: BorderSide(
-            color: isFiltered ? AppTheme.primaryBlue : AppTheme.dividerColor,
+            color:
+                isFiltered ? colorScheme.primary : colorScheme.outlineVariant,
             width: isFiltered ? 1.3 : 1,
           ),
         ),
@@ -1419,8 +1440,9 @@ class _RegionFilterChip extends StatelessWidget {
                       ? Icons.location_city_rounded
                       : Icons.public_rounded,
                   size: 15,
-                  color:
-                      isFiltered ? AppTheme.primaryDark : AppTheme.primaryBlue,
+                  color: isFiltered
+                      ? colorScheme.onPrimaryContainer
+                      : colorScheme.primary,
                 ),
                 const SizedBox(width: 5),
                 Flexible(
@@ -1432,8 +1454,8 @@ class _RegionFilterChip extends StatelessWidget {
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                       color: isFiltered
-                          ? AppTheme.primaryDark
-                          : AppTheme.textPrimary,
+                          ? colorScheme.onPrimaryContainer
+                          : colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -1445,21 +1467,21 @@ class _RegionFilterChip extends StatelessWidget {
                       key: const Key('home_region_filter_clear'),
                       onTap: onClear,
                       behavior: HitTestBehavior.opaque,
-                      child: const Padding(
-                        padding: EdgeInsets.all(6),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
                         child: Icon(
                           Icons.close_rounded,
                           size: 15,
-                          color: AppTheme.primaryDark,
+                          color: colorScheme.onPrimaryContainer,
                         ),
                       ),
                     ),
                   )
                 else
-                  const Icon(
+                  Icon(
                     Icons.keyboard_arrow_down_rounded,
                     size: 16,
-                    color: AppTheme.textSecondary,
+                    color: colorScheme.onSurfaceVariant,
                   ),
               ],
             ),
@@ -1505,6 +1527,7 @@ class _CompareBottomBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     final int count = comparedSchools.length;
     final String selectedNames =
         comparedSchools.map((SchoolModel s) => s.namaSekolah).join(' vs ');
@@ -1513,12 +1536,12 @@ class _CompareBottomBanner extends StatelessWidget {
         : 'Tambah 1 sekolah lagi';
 
     return Container(
-      decoration: const BoxDecoration(
-        color: AppTheme.surfaceCard,
+      decoration: BoxDecoration(
+        color: theme.cardColor,
         border: Border(
-          top: BorderSide(color: AppTheme.primaryBlue, width: 1.5),
+          top: BorderSide(color: colorScheme.primary, width: 1.5),
         ),
-        boxShadow: AppTheme.stickyBarShadow,
+        boxShadow: AppTheme.adaptiveStickyShadow(context),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
@@ -1526,13 +1549,13 @@ class _CompareBottomBanner extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: AppTheme.primaryContainer,
+              color: colorScheme.primaryContainer,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
               '$count/${SchoolProvider.maxCompareSchools}',
               style: theme.textTheme.labelLarge?.copyWith(
-                color: AppTheme.primaryDark,
+                color: colorScheme.onPrimaryContainer,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -1563,16 +1586,14 @@ class _CompareBottomBanner extends StatelessWidget {
           IconButton(
             onPressed: onClear,
             tooltip: 'Hapus pilihan komparasi',
-            icon: const Icon(
+            icon: Icon(
               Icons.close_rounded,
-              color: AppTheme.textSecondary,
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
           FilledButton(
             onPressed: onOpenCompare,
             style: FilledButton.styleFrom(
-              backgroundColor: AppTheme.primaryBlue,
-              foregroundColor: Colors.white,
               minimumSize: const Size(
                 AppTheme.minTouchTargetSize,
                 AppTheme.minTouchTargetSize,

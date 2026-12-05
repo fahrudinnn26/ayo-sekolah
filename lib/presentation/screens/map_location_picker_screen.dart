@@ -65,7 +65,7 @@ class MapLocationPickerScreen extends StatefulWidget {
 class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
   late final MapController _mapController;
   late LatLng _selectedPoint;
-  late MapLayerType _activeLayer;
+  MapLayerType? _userOverrideLayer;
   bool _isMapReady = false;
   bool _isDragging = false;
   bool _isLocatingGps = false;
@@ -74,7 +74,7 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
   void initState() {
     super.initState();
     _mapController = MapController();
-    _activeLayer = widget.initialLayer ?? MapTileConstants.defaultLayer;
+    _userOverrideLayer = widget.initialLayer;
     _selectedPoint = LatLng(
       _sanitizeLat(widget.initialLat),
       _sanitizeLng(widget.initialLng),
@@ -170,11 +170,18 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final bool isDark = AppTheme.isDark(context);
     final bool isOnline = ZonasiMapWidget.watchIsOnline(context);
+    final MapLayerType activeLayer =
+        _userOverrideLayer ?? ZonasiMapWidget.watchDefaultMapLayer(context);
     final String nearestKabupaten = LampungRegions.findNearestKabupaten(
       _selectedPoint.latitude,
       _selectedPoint.longitude,
     );
+    final Color floatingSurface =
+        (isDark ? AppTheme.darkSurfaceCard : Colors.white)
+            .withValues(alpha: 0.96);
 
     return Scaffold(
       key: const Key('map_location_picker_screen'),
@@ -198,13 +205,13 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
         children: <Widget>[
           Expanded(
             child: ColoredBox(
-              color: const Color(0xFFE6EFF2),
+              color: isDark ? const Color(0xFF0F172A) : const Color(0xFFE6F0EC),
               child: Stack(
                 children: <Widget>[
                   if (!widget.enableNetworkTiles || !isOnline)
-                    const Positioned.fill(
+                    Positioned.fill(
                       child: CustomPaint(
-                        painter: _PickerGridPainter(),
+                        painter: _PickerGridPainter(isDark: isDark),
                       ),
                     ),
                   FlutterMap(
@@ -250,8 +257,8 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
                     children: <Widget>[
                       if (widget.enableNetworkTiles && isOnline)
                         TileLayer(
-                          key: ValueKey<MapLayerType>(_activeLayer),
-                          urlTemplate: _activeLayer.urlTemplate,
+                          key: ValueKey<MapLayerType>(activeLayer),
+                          urlTemplate: activeLayer.urlTemplate,
                           userAgentPackageName:
                               MapTileConstants.userAgentPackageName,
                           evictErrorTileStrategy:
@@ -290,9 +297,9 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
                             vertical: 7,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.94),
+                            color: floatingSurface,
                             borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: AppTheme.dividerColor),
+                            border: Border.all(color: colorScheme.outlineVariant),
                             boxShadow: const <BoxShadow>[
                               BoxShadow(
                                 color: Color(0x1F0F172A),
@@ -310,8 +317,8 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
                                     : Icons.wifi_off_rounded,
                                 size: 15,
                                 color: isOnline
-                                    ? AppTheme.primaryBlue
-                                    : AppTheme.statusBerisiko,
+                                    ? colorScheme.primary
+                                    : AppTheme.adaptiveError(context),
                               ),
                               const SizedBox(width: 6),
                               Flexible(
@@ -325,8 +332,8 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w600,
                                     color: isOnline
-                                        ? AppTheme.textPrimary
-                                        : AppTheme.statusBerisiko,
+                                        ? colorScheme.onSurface
+                                        : AppTheme.adaptiveError(context),
                                   ),
                                 ),
                               ),
@@ -344,7 +351,7 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
                     child: IgnorePointer(
                       child: MapAttributionBadge(
                         key: const Key('map_picker_attribution'),
-                        attribution: _activeLayer.attribution,
+                        attribution: activeLayer.attribution,
                       ),
                     ),
                   ),
@@ -358,22 +365,21 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
                       children: <Widget>[
                         MapLayerSwitcherButton(
                           key: const Key('map_picker_layer_button'),
-                          activeLayer: _activeLayer,
+                          activeLayer: activeLayer,
                           size: 44,
                           optionKeyPrefix: 'map_picker_layer_option',
                           onSelected: (MapLayerType layer) {
-                            setState(() => _activeLayer = layer);
+                            setState(() => _userOverrideLayer = layer);
                           },
                         ),
                         const SizedBox(height: 8),
                         Material(
-                          color: Colors.white.withValues(alpha: 0.96),
+                          color: floatingSurface,
                           elevation: 2,
                           shadowColor: const Color(0x330F172A),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
-                            side:
-                                const BorderSide(color: AppTheme.dividerColor),
+                            side: BorderSide(color: colorScheme.outlineVariant),
                           ),
                           clipBehavior: Clip.antiAlias,
                           child: Column(
@@ -408,16 +414,16 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
 
           // Panel informasi koordinat real-time & tombol aksi
           Material(
-            color: AppTheme.surfaceCard,
+            color: theme.cardColor,
             elevation: 8,
             shadowColor: const Color(0x260F172A),
             child: SafeArea(
               top: false,
               child: Container(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(
-                    top: BorderSide(color: AppTheme.dividerColor),
+                    top: BorderSide(color: colorScheme.outlineVariant),
                   ),
                 ),
                 child: Column(
@@ -426,10 +432,10 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
                   children: <Widget>[
                     Row(
                       children: <Widget>[
-                        const Icon(
+                        Icon(
                           Icons.pin_drop_rounded,
                           size: 18,
-                          color: AppTheme.primaryBlue,
+                          color: colorScheme.primary,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
@@ -446,15 +452,15 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: AppTheme.primaryContainer,
+                            color: colorScheme.primaryContainer,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
                             LampungRegions.shortLabel(nearestKabupaten),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              color: AppTheme.primaryDark,
+                              color: colorScheme.onPrimaryContainer,
                             ),
                           ),
                         ),
@@ -592,33 +598,34 @@ class _CoordinateChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceBackground,
+        color: AppTheme.adaptiveSubtleSurface(context),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.dividerColor),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: AppTheme.textSecondary,
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             value,
             key: valueKey,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
-              fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+              color: colorScheme.onSurface,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -648,7 +655,11 @@ class _ZoomIconButton extends StatelessWidget {
         child: SizedBox(
           width: 44,
           height: 44,
-          child: Icon(icon, size: 20, color: AppTheme.textPrimary),
+          child: Icon(
+            icon,
+            size: 20,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
         ),
       ),
     );
@@ -656,12 +667,15 @@ class _ZoomIconButton extends StatelessWidget {
 }
 
 class _PickerGridPainter extends CustomPainter {
-  const _PickerGridPainter();
+  const _PickerGridPainter({this.isDark = false});
+
+  final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
     final Paint linePaint = Paint()
-      ..color = const Color(0xFFCBD5E1).withValues(alpha: 0.55)
+      ..color = (isDark ? AppTheme.darkPrimaryEmerald : const Color(0xFFCBD5E1))
+          .withValues(alpha: isDark ? 0.12 : 0.55)
       ..strokeWidth = 1;
 
     const double step = 36;
@@ -674,5 +688,6 @@ class _PickerGridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _PickerGridPainter oldDelegate) =>
+      oldDelegate.isDark != isDark;
 }
