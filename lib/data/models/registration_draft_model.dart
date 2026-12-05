@@ -15,6 +15,8 @@ class RegistrationDraftModel {
     required this.statusSeleksi,
     required this.createdAt,
     this.userId,
+    this.catatanOperator,
+    this.validatedBy,
   }) : assert(
           statusSeleksi >= PpdbConstants.statusDrafTersimpan &&
               statusSeleksi <= PpdbConstants.statusTerkirimSimulasi,
@@ -45,6 +47,18 @@ class RegistrationDraftModel {
   /// UID pemilik draf dari Firebase Auth. Bersifat opsional (`null`) agar
   /// dokumen lama (sebelum Batch 5B) tetap dapat dibaca tanpa error.
   final String? userId;
+
+  /// Catatan verifikasi opsional dari Admin / Operator Sekolah (Batch 6B).
+  /// Default `null` untuk menjaga kompatibilitas dokumen lama.
+  final String? catatanOperator;
+
+  /// Identitas Admin / Operator Sekolah yang terakhir memvalidasi draf
+  /// (nama atau UID). Default `null` untuk kompatibilitas dokumen lama.
+  final String? validatedBy;
+
+  /// Bernilai `true` apabila draf memiliki catatan non-kosong dari Operator.
+  bool get hasCatatanOperator =>
+      catatanOperator != null && catatanOperator!.trim().isNotEmpty;
 
   /// Label status seleksi yang mudah dibaca untuk ditampilkan di UI.
   String get statusSeleksiLabel =>
@@ -77,6 +91,15 @@ class RegistrationDraftModel {
     final String rawUserId = (map['userId'] as String?)?.trim() ?? '';
     final String? resolvedUserId = rawUserId.isNotEmpty ? rawUserId : null;
 
+    final String rawCatatan =
+        (map['catatanOperator'] as String?)?.trim() ?? '';
+    final String? resolvedCatatan = rawCatatan.isNotEmpty ? rawCatatan : null;
+
+    final String rawValidatedBy =
+        (map['validatedBy'] as String?)?.trim() ?? '';
+    final String? resolvedValidatedBy =
+        rawValidatedBy.isNotEmpty ? rawValidatedBy : null;
+
     return RegistrationDraftModel(
       idRegistrasi: resolvedId,
       idSchool: (map['idSchool'] as String?) ?? '',
@@ -89,12 +112,16 @@ class RegistrationDraftModel {
       statusSeleksi: parsedStatus,
       createdAt: _parseDateTime(map['createdAt']),
       userId: resolvedUserId,
+      catatanOperator: resolvedCatatan,
+      validatedBy: resolvedValidatedBy,
     );
   }
 
   /// Mengonversi [RegistrationDraftModel] ke [Map] untuk disimpan ke Cloud Firestore.
   Map<String, dynamic> toMap() {
     final String trimmedUserId = userId?.trim() ?? '';
+    final String trimmedCatatan = catatanOperator?.trim() ?? '';
+    final String trimmedValidatedBy = validatedBy?.trim() ?? '';
     return <String, dynamic>{
       'idRegistrasi': idRegistrasi,
       'idSchool': idSchool,
@@ -107,6 +134,8 @@ class RegistrationDraftModel {
       'statusSeleksi': statusSeleksi,
       'createdAt': Timestamp.fromDate(createdAt),
       if (trimmedUserId.isNotEmpty) 'userId': trimmedUserId,
+      if (trimmedCatatan.isNotEmpty) 'catatanOperator': trimmedCatatan,
+      if (trimmedValidatedBy.isNotEmpty) 'validatedBy': trimmedValidatedBy,
     };
   }
 
@@ -123,6 +152,10 @@ class RegistrationDraftModel {
     int? statusSeleksi,
     DateTime? createdAt,
     String? userId,
+    String? catatanOperator,
+    bool clearCatatanOperator = false,
+    String? validatedBy,
+    bool clearValidatedBy = false,
   }) {
     return RegistrationDraftModel(
       idRegistrasi: idRegistrasi ?? this.idRegistrasi,
@@ -136,6 +169,12 @@ class RegistrationDraftModel {
       statusSeleksi: statusSeleksi ?? this.statusSeleksi,
       createdAt: createdAt ?? this.createdAt,
       userId: userId ?? this.userId,
+      catatanOperator: clearCatatanOperator
+          ? null
+          : (catatanOperator ?? this.catatanOperator),
+      validatedBy: clearValidatedBy
+          ? null
+          : (validatedBy ?? this.validatedBy),
     );
   }
 
@@ -173,7 +212,9 @@ class RegistrationDraftModel {
         other.jarakMeter == jarakMeter &&
         other.statusSeleksi == statusSeleksi &&
         other.createdAt == createdAt &&
-        other.userId == userId;
+        other.userId == userId &&
+        other.catatanOperator == catatanOperator &&
+        other.validatedBy == validatedBy;
   }
 
   @override
@@ -189,12 +230,15 @@ class RegistrationDraftModel {
         statusSeleksi,
         createdAt,
         userId,
+        catatanOperator,
+        validatedBy,
       );
 
   @override
   String toString() {
     return 'RegistrationDraftModel(idRegistrasi: $idRegistrasi, '
         'userId: $userId, namaSiswa: $namaSiswa, namaSekolah: $namaSekolah, '
-        'jalurPilihan: $jalurPilihan, statusSeleksi: $statusSeleksi)';
+        'jalurPilihan: $jalurPilihan, statusSeleksi: $statusSeleksi, '
+        'catatanOperator: $catatanOperator, validatedBy: $validatedBy)';
   }
 }

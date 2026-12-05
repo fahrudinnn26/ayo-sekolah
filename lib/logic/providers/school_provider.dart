@@ -65,6 +65,7 @@ class SchoolProvider extends ChangeNotifier {
   String? _locationMessage;
 
   bool _isLoadingSchools = false;
+  bool _isSavingSchool = false;
   bool _isLoadingLocation = false;
   String? _errorMessage;
   int _loadRequestId = 0;
@@ -72,6 +73,19 @@ class SchoolProvider extends ChangeNotifier {
   /// Seluruh daftar sekolah pada wilayah aktif yang sudah terurut dari jarak
   /// terdekat.
   List<SchoolModel> get allSchools => List<SchoolModel>.unmodifiable(_schools);
+
+  /// Seluruh daftar sekolah se-Lampung yang tersimpan di cache lokal provider
+  /// (diperbarui saat muat data, tambah/edit, atau hapus sekolah oleh Admin),
+  /// terurut menurut abjad nama sekolah.
+  List<SchoolModel> get cachedAllSchools {
+    final List<SchoolModel> items = _schoolCacheById.values.toList()
+      ..sort(
+        (SchoolModel a, SchoolModel b) => a.namaSekolah
+            .toLowerCase()
+            .compareTo(b.namaSekolah.toLowerCase()),
+      );
+    return List<SchoolModel>.unmodifiable(items);
+  }
 
   /// Daftar opsi filter wilayah (`Semua Lampung` + 15 Kabupaten/Kota Lampung).
   List<String> get availableKabupaten => LampungRegions.daftarFilterWilayah;
@@ -190,6 +204,9 @@ class SchoolProvider extends ChangeNotifier {
   /// Menandakan proses pemuatan daftar sekolah sedang berlangsung.
   bool get isLoadingSchools => _isLoadingSchools;
 
+  /// Menandakan proses simpan atau hapus sekolah oleh Admin sedang berlangsung.
+  bool get isSavingSchool => _isSavingSchool;
+
   /// Menandakan proses deteksi sinyal GPS sedang berlangsung.
   bool get isLoadingLocation => _isLoadingLocation;
 
@@ -292,6 +309,121 @@ class SchoolProvider extends ChangeNotifier {
 
     _selectedKabupaten = normalized;
     await loadSchools();
+  }
+
+  /// Memuat seluruh sekolah se-Lampung untuk kebutuhan Dashboard Admin tanpa
+  /// mengubah filter wilayah aktif pada halaman Beranda.
+  Future<void> loadAllSchoolsForAdmin({bool autoSeed = true}) async {
+    _isLoadingSchools = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final List<SchoolModel> loaded = await _firestoreService.fetchSchools(
+        kabupaten: filterSemuaLampung,
+        autoSeed: autoSeed,
+      );
+      _schoolCacheById
+        ..clear()
+        ..addEntries(
+          loaded.map(
+            (SchoolModel school) =>
+                MapEntry<String, SchoolModel>(school.idSchool, school),
+          ),
+        );
+
+      if (!isKabupatenFiltered) {
+        _schools
+          ..clear()
+          ..addAll(loaded);
+      } else {
+        final String target = _selectedKabupaten.toLowerCase();
+        _schools
+          ..clear()
+          ..addAll(
+            loaded.where(
+              (SchoolModel s) => s.kabupaten.trim().toLowerCase() == target,
+            ),
+          );
+      }
+      _sortSchoolsByDistance();
+      _syncComparedSchools();
+    } catch (error) {
+      _errorMessage = 'Gagal memuat seluruh data sekolah: $error';
+    } finally {
+      _isLoadingSchools = false;
+      notifyListeners();
+    }
+  }
+
+  /// Menambahkan atau memperbarui data sekolah ke [FirestoreService] sekaligus
+  /// menyinkronkan state daftar sekolah, cache lintas kabupaten, dan slot
+  /// komparasi secara real-time.
+  Future<SchoolModel?> saveSchool(SchoolModel school) async {
+    _isSavingSchool = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final SchoolModel saved = await _firestoreService.saveSchool(school);
+      _schoolCacheById[saved.idSchool] = saved;
+
+      final bool matchesActiveKabupaten = !isKabupatenFiltered ||
+          saved.kabupaten.trim().toLowerCase() ==
+              _selectedKabupaten.toLowerCase();
+      final int existingIndex = _schools.indexWhere(
+        (SchoolModel item) => item.idSchool == saved.idSchool,
+      );
+
+      if (matchesActiveKabupaten) {
+        if (existingIndex >= 0) {
+          _schools[existingIndex] = saved;
+        } else {
+          _schools.add(saved);
+        }
+      } else if (existingIndex >= 0) {
+        _schools.removeAt(existingIndex);
+      }
+
+      _sortSchoolsByDistance();
+      _syncComparedSchools();
+      return saved;
+    } catch (error) {
+      _errorMessage = 'Gagal menyimpan data sekolah: $error';
+      return null;
+    } finally {
+      _isSavingSchool = false;
+      notifyListeners();
+    }
+  }
+
+  /// Menghapus sekolah berdasarkan [idSchool] dari [FirestoreService] sekaligus
+  /// memperbarui state lokal, cache lintas kabupaten, dan daftar komparasi.
+  Future<bool> deleteSchool(String idSchool) async {
+    final String trimmedId = idSchool.trim();
+    if (trimmedId.isEmpty) return false;
+
+    _isSavingSchool = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _firestoreService.deleteSchool(trimmedId);
+      _schoolCacheById.remove(trimmedId);
+      _schools.removeWhere(
+        (SchoolModel item) => item.idSchool == trimmedId,
+      );
+      _comparedSchools.removeWhere(
+        (SchoolModel item) => item.idSchool == trimmedId,
+      );
+      return true;
+    } catch (error) {
+      _errorMessage = 'Gagal menghapus data sekolah: $error';
+      return false;
+    } finally {
+      _isSavingSchool = false;
+      notifyListeners();
+    }
   }
 
   /// Mencoba mengambil lokasi GPS perangkat. Jika berhasil, otomatis mendeteksi

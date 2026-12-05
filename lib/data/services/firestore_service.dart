@@ -33,6 +33,7 @@ class FirestoreService {
 
   // Penyimpanan in-memory lokal saat Firebase belum terkonfigurasi.
   final List<SchoolModel> _localSchools = <SchoolModel>[];
+  final Set<String> _deletedLocalSchoolIds = <String>{};
   final List<RegistrationDraftModel> _localRegistrations =
       <RegistrationDraftModel>[];
   bool _localSchoolsSeeded = false;
@@ -110,8 +111,13 @@ class FirestoreService {
       indexById[_localSchools[i].idSchool] = i;
     }
 
+    final int activeSeedCount = lampungSchoolsData
+        .where(
+          (SchoolModel seed) => !_deletedLocalSchoolIds.contains(seed.idSchool),
+        )
+        .length;
     final bool needsSync = !_localSchoolsSeeded ||
-        _localSchools.length < lampungSchoolsData.length ||
+        _localSchools.length < activeSeedCount ||
         _localSchools.any(
           (SchoolModel item) =>
               item.kabupaten.trim().isEmpty || item.fotoUtama.trim().isEmpty,
@@ -120,6 +126,7 @@ class FirestoreService {
     if (!needsSync) return;
 
     for (final SchoolModel seedSchool in lampungSchoolsData) {
+      if (_deletedLocalSchoolIds.contains(seedSchool.idSchool)) continue;
       final int? existingIdx = indexById[seedSchool.idSchool];
       if (existingIdx == null) {
         _localSchools.add(seedSchool);
@@ -249,8 +256,9 @@ class FirestoreService {
       if (autoSeed) {
         _syncLampungSchoolsLocal();
       }
-      final Iterable<SchoolModel> source =
-          _localSchools.isNotEmpty ? _localSchools : lampungSchoolsData;
+      final Iterable<SchoolModel> source = _localSchoolsSeeded
+          ? _localSchools
+          : (_localSchools.isNotEmpty ? _localSchools : lampungSchoolsData);
       return _filterLocalSchools(
         source,
         kabupaten: filterByKabupaten ? trimmedKabupaten : null,
@@ -345,15 +353,20 @@ class FirestoreService {
     return SchoolModel.fromFirestore(doc);
   }
 
-  /// Menambahkan atau memperbarui data sekolah pada koleksi `schools`.
-  Future<SchoolModel> upsertSchool(SchoolModel school) async {
+  /// Menambahkan atau memperbarui data sekolah pada koleksi `schools` (khusus
+  /// Admin / Operator Sekolah) menggunakan `idSchool` sebagai document ID.
+  ///
+  /// Apabila `school.idSchool` kosong, ID dokumen otomatis yang rapi (berbasis
+  /// slug nama sekolah + akhiran unik) akan dibuat secara otomatis.
+  Future<SchoolModel> saveSchool(SchoolModel school) async {
     final FirebaseFirestore? db = _db;
     final String resolvedId = school.idSchool.trim().isNotEmpty
         ? school.idSchool.trim()
-        : _generateId(db, schoolsCollection, 'local_sch');
+        : _generateReadableSchoolId(school);
     final SchoolModel savedSchool = school.copyWith(idSchool: resolvedId);
 
     if (db == null) {
+      _deletedLocalSchoolIds.remove(resolvedId);
       final int existingIndex = _localSchools.indexWhere(
         (SchoolModel item) => item.idSchool == resolvedId,
       );
@@ -372,6 +385,9 @@ class FirestoreService {
     return savedSchool;
   }
 
+  /// Alias kompatibilitas mundur yang mendelegasikan ke [saveSchool].
+  Future<SchoolModel> upsertSchool(SchoolModel school) => saveSchool(school);
+
   /// Menghapus dokumen sekolah berdasarkan [idSchool] dari koleksi `schools`.
   Future<void> deleteSchool(String idSchool) async {
     final String trimmedId = idSchool.trim();
@@ -379,6 +395,7 @@ class FirestoreService {
 
     final FirebaseFirestore? db = _db;
     if (db == null) {
+      _deletedLocalSchoolIds.add(trimmedId);
       _localSchools
           .removeWhere((SchoolModel item) => item.idSchool == trimmedId);
       return;
@@ -554,6 +571,61 @@ class FirestoreService {
     return RegistrationDraftModel.fromFirestore(updatedDoc);
   }
 
+  /// Memvalidasi draf PPDB Sandbox oleh Admin / Operator Sekolah pada koleksi
+  /// `ppdb_registrations`: memperbarui `statusSeleksi` (1–4) beserta field
+  /// opsional `catatanOperator` dan `validatedBy`.
+  Future<RegistrationDraftModel?> validateDraftByAdmin({
+    required String idRegistrasi,
+    required int statusSeleksi,
+    String? catatanOperator,
+    String? validatedBy,
+  }) async {
+    final String trimmedId = idRegistrasi.trim();
+    if (trimmedId.isEmpty) return null;
+
+    final int clampedStatus = statusSeleksi.clamp(
+      PpdbConstants.statusDrafTersimpan,
+      PpdbConstants.statusTerkirimSimulasi,
+    );
+    final String trimmedCatatan = catatanOperator?.trim() ?? '';
+    final String? resolvedCatatan =
+        trimmedCatatan.isNotEmpty ? trimmedCatatan : null;
+    final String trimmedValidatedBy = validatedBy?.trim() ?? '';
+
+    final FirebaseFirestore? db = _db;
+    if (db == null) {
+      final int index = _localRegistrations.indexWhere(
+        (RegistrationDraftModel item) => item.idRegistrasi == trimmedId,
+      );
+      if (index < 0) return null;
+
+      final RegistrationDraftModel current = _localRegistrations[index];
+      final RegistrationDraftModel updated = current.copyWith(
+        statusSeleksi: clampedStatus,
+        catatanOperator: resolvedCatatan,
+        clearCatatanOperator: resolvedCatatan == null,
+        validatedBy:
+            trimmedValidatedBy.isNotEmpty ? trimmedValidatedBy : null,
+      );
+      _localRegistrations[index] = updated;
+      return updated;
+    }
+
+    final DocumentReference<Map<String, dynamic>> docRef =
+        db.collection(registrationsCollection).doc(trimmedId);
+    final Map<String, dynamic> payload = <String, dynamic>{
+      'statusSeleksi': clampedStatus,
+      'catatanOperator': resolvedCatatan ?? FieldValue.delete(),
+      if (trimmedValidatedBy.isNotEmpty) 'validatedBy': trimmedValidatedBy,
+    };
+    await docRef.update(payload);
+
+    final DocumentSnapshot<Map<String, dynamic>> updatedDoc =
+        await docRef.get();
+    if (!updatedDoc.exists) return null;
+    return RegistrationDraftModel.fromFirestore(updatedDoc);
+  }
+
   /// Menghapus (Delete) draf simulasi pendaftaran berdasarkan [idRegistrasi].
   Future<void> deleteRegistrationDraft(String idRegistrasi) async {
     final String trimmedId = idRegistrasi.trim();
@@ -568,6 +640,22 @@ class FirestoreService {
     }
 
     await db.collection(registrationsCollection).doc(trimmedId).delete();
+  }
+
+  String _generateReadableSchoolId(SchoolModel school) {
+    final String rawSlug = school.namaSekolah
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    final String trimmedSlug =
+        rawSlug.length > 28 ? rawSlug.substring(0, 28) : rawSlug;
+    final String cleanSlug = trimmedSlug.replaceAll(RegExp(r'_+$'), '');
+
+    _localIdCounter += 1;
+    final String timestampSuffix =
+        DateTime.now().millisecondsSinceEpoch.toRadixString(36);
+    final String prefix = cleanSlug.isNotEmpty ? 'sch_$cleanSlug' : 'sch';
+    return '${prefix}_${timestampSuffix}_$_localIdCounter';
   }
 
   String _generateId(

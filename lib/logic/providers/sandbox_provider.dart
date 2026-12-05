@@ -26,6 +26,9 @@ class SandboxProvider extends ChangeNotifier {
       'Simulasi pendaftaran & penyimpanan berkas Cloud memerlukan akun '
       'Orang Tua / Wali atau Calon Siswa.';
 
+  static const String _adminOnlyMessage =
+      'Hanya akun Admin / Operator Sekolah yang berhak memvalidasi draf PPDB.';
+
   final FirestoreService _firestoreService;
 
   final List<RegistrationDraftModel> _drafts = <RegistrationDraftModel>[];
@@ -382,6 +385,64 @@ class SandboxProvider extends ChangeNotifier {
       idRegistrasi: idRegistrasi,
       statusSeleksi: nextStatus,
     );
+  }
+
+  /// Memvalidasi draf pendaftaran pendaftar oleh Admin / Operator Sekolah:
+  /// mengubah tahapan [statusSeleksi] (1–4) serta menyimpan [catatanOperator]
+  /// dan [validatedBy] secara real-time.
+  Future<RegistrationDraftModel?> validateDraftByAdmin({
+    required String idRegistrasi,
+    required int statusSeleksi,
+    String? catatanOperator,
+    String? validatedBy,
+  }) async {
+    if (_isBoundToAuth && (_activeUser == null || !_activeUser!.isAdmin)) {
+      _errorMessage = _adminOnlyMessage;
+      _notifySafely();
+      return null;
+    }
+
+    final String resolvedValidator = (validatedBy?.trim().isNotEmpty == true)
+        ? validatedBy!.trim()
+        : (_activeUser?.nama.trim().isNotEmpty == true
+            ? _activeUser!.nama.trim()
+            : (_activeUser?.email.trim().isNotEmpty == true
+                ? _activeUser!.email.trim()
+                : (_activeUser?.uid ?? '')));
+
+    _isSaving = true;
+    _errorMessage = null;
+    _notifySafely();
+
+    try {
+      final RegistrationDraftModel? updated =
+          await _firestoreService.validateDraftByAdmin(
+        idRegistrasi: idRegistrasi,
+        statusSeleksi: statusSeleksi,
+        catatanOperator: catatanOperator,
+        validatedBy: resolvedValidator.isNotEmpty ? resolvedValidator : null,
+      );
+
+      if (!_isDisposed && updated != null) {
+        final int index = _drafts.indexWhere(
+          (RegistrationDraftModel item) =>
+              item.idRegistrasi == updated.idRegistrasi,
+        );
+        if (index >= 0) {
+          _drafts[index] = updated;
+        } else {
+          _drafts.insert(0, updated);
+          _sortDraftsNewestFirst();
+        }
+      }
+      return updated;
+    } catch (error) {
+      _errorMessage = 'Gagal memvalidasi draf pendaftaran: $error';
+      return null;
+    } finally {
+      _isSaving = false;
+      _notifySafely();
+    }
   }
 
   /// Menghapus draf simulasi dengan [idRegistrasi] dari [FirestoreService]
