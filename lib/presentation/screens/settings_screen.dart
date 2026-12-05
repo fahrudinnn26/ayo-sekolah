@@ -4,6 +4,7 @@ import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/logic/providers/settings_provider.dart';
+import 'package:ayo_sekolah/presentation/screens/onboarding_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/app_logo_widget.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:flutter/services.dart';
@@ -80,6 +81,14 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _isClearingCache = false;
+
+  void _openOnboardingReplay() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => const OnboardingScreen(isReplay: true),
+      ),
+    );
+  }
 
   bool _hasConnectivityProvider(BuildContext context) {
     try {
@@ -745,6 +754,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: _showFaqSheet,
+                      ),
+                      const Divider(indent: 62, endIndent: 16),
+                      ListTile(
+                        key: const Key('settings_onboarding_tile'),
+                        leading: _TileIconBadge(
+                          icon: Icons.slideshow_rounded,
+                          color: colorScheme.primary,
+                          background: colorScheme.primaryContainer,
+                        ),
+                        title: const Text(
+                          'Lihat Panduan Awal (Onboarding)',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: const Text(
+                          'Buka ulang 3 slide pengenalan aplikasi',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: _openOnboardingReplay,
                       ),
                       const Divider(indent: 62, endIndent: 16),
                       ListTile(

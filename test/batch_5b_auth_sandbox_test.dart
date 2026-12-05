@@ -338,6 +338,7 @@ void main() {
 
         await tester.pumpWidget(
           AyoSekolahApp(
+            skipSplash: true,
             firestoreService: FirestoreService(forceLocalFallback: true),
             locationService: const _TestLocationService(),
             connectivityService: connectivity,
@@ -459,6 +460,7 @@ void main() {
 
         await tester.pumpWidget(
           AyoSekolahApp(
+            skipSplash: true,
             firestoreService: FirestoreService(forceLocalFallback: true),
             locationService: const _TestLocationService(),
             connectivityService: connectivity,
@@ -553,6 +555,7 @@ void main() {
 
         await tester.pumpWidget(
           AyoSekolahApp(
+            skipSplash: true,
             firestoreService: firestore,
             locationService: const _TestLocationService(),
             connectivityService: connectivity,

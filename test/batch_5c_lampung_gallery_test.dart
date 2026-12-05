@@ -434,6 +434,7 @@ void main() {
 
       await tester.pumpWidget(
         AyoSekolahApp(
+          skipSplash: true,
           firestoreService: FirestoreService(forceLocalFallback: true),
           locationService: const _DisabledGpsLocationService(),
           authService: authService,

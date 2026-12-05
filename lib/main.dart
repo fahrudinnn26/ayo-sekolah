@@ -12,6 +12,7 @@ import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/logic/providers/settings_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/auth_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/main_navigation_screen.dart';
+import 'package:ayo_sekolah/presentation/screens/splash_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -74,7 +75,12 @@ class AyoSekolahApp extends StatelessWidget {
     this.connectivityService,
     this.authService,
     this.settingsProvider,
+    this.skipSplash = false,
   });
+
+  /// Jika `true`, melewati [SplashScreen] & onboarding dan langsung membuka
+  /// [AuthGate] (dipakai widget test agar cepat dan bebas *pending timer*).
+  final bool skipSplash;
 
   final FirestoreService? firestoreService;
   final LocationService? locationService;
@@ -158,7 +164,11 @@ class AyoSekolahApp extends StatelessWidget {
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: activeSettings.themeMode,
-            home: const AuthGate(),
+            home: skipSplash
+                ? const AuthGate()
+                : SplashScreen(
+                    nextBuilder: (BuildContext _) => const AuthGate(),
+                  ),
           );
         },
       ),

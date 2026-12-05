@@ -209,6 +209,9 @@ class SettingsProvider extends ChangeNotifier {
     }
   }
 
+  /// Menandai onboarding sudah dilihat (`hasSeenOnboarding = true`).
+  Future<void> completeOnboarding() => setHasSeenOnboarding(true);
+
   void _notifySafely() {
     if (!_isDisposed) {
       notifyListeners();
