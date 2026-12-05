@@ -773,7 +773,7 @@ class ProfileScreen extends StatelessWidget {
 
           const SizedBox(height: 18),
           Text(
-            'Ayo Sekolah $kSettingsAppVersionLabel',
+            kSettingsAppVersionLabel,
             key: const Key('profile_version_footer'),
             textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall?.copyWith(

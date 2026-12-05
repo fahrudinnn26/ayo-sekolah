@@ -344,7 +344,11 @@ void main() {
       expect(find.text(kSettingsAppVersionLabel), findsOneWidget);
 
       // Tombol Bersihkan Cache Foto
-      await tester.tap(find.byKey(const Key('settings_clear_cache_tile')));
+      final Finder clearCacheTile =
+          find.byKey(const Key('settings_clear_cache_tile'));
+      await tester.ensureVisible(clearCacheTile);
+      await tester.pumpAndSettle();
+      await tester.tap(clearCacheTile);
       await tester.pumpAndSettle();
       expect(cacheClearedCalled, isTrue);
       expect(
@@ -353,7 +357,10 @@ void main() {
       );
 
       // Tombol Pusat Bantuan (FAQ) membuka 5 accordion
-      await tester.tap(find.byKey(const Key('settings_faq_tile')));
+      final Finder faqTile = find.byKey(const Key('settings_faq_tile'));
+      await tester.ensureVisible(faqTile);
+      await tester.pumpAndSettle();
+      await tester.tap(faqTile);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('settings_faq_sheet')), findsOneWidget);
       expect(kSettingsFaqItems.length, 5);
@@ -366,7 +373,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tombol Disclaimer PPDB
-      await tester.tap(find.byKey(const Key('settings_disclaimer_tile')));
+      final Finder disclaimerTile =
+          find.byKey(const Key('settings_disclaimer_tile'));
+      await tester.ensureVisible(disclaimerTile);
+      await tester.pumpAndSettle();
+      await tester.tap(disclaimerTile);
       await tester.pumpAndSettle();
       expect(
         find.byKey(const Key('settings_disclaimer_dialog')),

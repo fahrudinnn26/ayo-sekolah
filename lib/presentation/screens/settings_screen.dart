@@ -17,8 +17,10 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// Label versi resmi yang ditampilkan pada footer [SettingsScreen] & [ProfileScreen].
-const String kSettingsAppVersionLabel = 'v2.2.0 • Provinsi Lampung';
+/// Label versi resmi yang ditampilkan pada footer [SettingsScreen],
+/// [ProfileScreen], dan [DeveloperAboutScreen].
+const String kSettingsAppVersionLabel =
+    'Versi 2.2.0 (Rilis Final UAS • Provinsi Lampung)';
 
 /// Daftar 5 pertanyaan umum (FAQ) untuk Pusat Bantuan pada [SettingsScreen].
 const List<({String question, String answer})> kSettingsFaqItems =

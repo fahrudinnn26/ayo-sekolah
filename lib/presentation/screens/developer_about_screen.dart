@@ -468,7 +468,8 @@ class _DeveloperAboutScreenState extends State<DeveloperAboutScreen> {
 
           const SizedBox(height: 24),
           Text(
-            'Ayo Sekolah v2.2.0 • Provinsi Lampung',
+            'Versi 2.2.0 (Rilis Final UAS • Provinsi Lampung)',
+            key: const Key('developer_about_version_footer'),
             textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall?.copyWith(
               color: AppTheme.adaptiveTextHint(context),
