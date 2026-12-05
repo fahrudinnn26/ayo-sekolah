@@ -261,6 +261,35 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Memperbarui URL foto profil pengguna aktif di Firebase Auth (`photoURL`),
+  /// dokumen Firestore `users/{uid}` (`photoUrl`), serta state [currentUser].
+  /// Berikan string kosong (`''`) untuk menghapus foto profil.
+  /// Mengembalikan `true` jika berhasil.
+  Future<bool> updateProfilePhoto(String photoUrl) async {
+    final AppUserModel? user = _currentUser;
+    if (user == null || user.isGuest) {
+      _errorMessage = 'Ganti foto profil hanya tersedia untuk akun terdaftar.';
+      _notifySafely();
+      return false;
+    }
+    if (_isLoading) return false;
+    _startAuthAction();
+
+    try {
+      final String updatedUrl =
+          await _authService.updateProfilePhoto(photoUrl);
+      if (!_isDisposed && _currentUser?.uid == user.uid) {
+        _currentUser = _currentUser!.copyWith(photoUrl: updatedUrl);
+      }
+      return true;
+    } catch (error) {
+      _errorMessage = _extractErrorMessage(error);
+      return false;
+    } finally {
+      _finishAuthAction();
+    }
+  }
+
   /// Mengirim email tautan reset kata sandi ke [email].
   /// Mengembalikan `true` jika berhasil dikirim.
   Future<bool> sendPasswordResetEmail(String email) async {

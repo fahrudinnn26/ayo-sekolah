@@ -12,6 +12,9 @@ class CloudinaryConstants {
   /// Folder tujuan penyimpanan foto dokumentasi sekolah di Cloudinary.
   static const String folder = 'ayo_sekolah';
 
+  /// Folder tujuan penyimpanan foto profil pengguna di Cloudinary.
+  static const String avatarsFolder = '$folder/avatars';
+
   /// Endpoint REST API unggah gambar Cloudinary.
   static const String imageUploadUrl =
       'https://api.cloudinary.com/v1_1/$cloudName/image/upload';

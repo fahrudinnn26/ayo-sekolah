@@ -9,6 +9,7 @@ class AppUserModel {
     required this.nama,
     required this.email,
     required this.role,
+    this.photoUrl = '',
     this.bookmarks = const <String>[],
     required this.createdAt,
   });
@@ -40,10 +41,16 @@ class AppUserModel {
   /// Peran akun: `'tamu'`, `'orang_tua'`, `'siswa'`, atau `'admin'`.
   final String role;
 
+  /// URL foto profil pengguna (kosong `''` jika belum mengunggah foto).
+  final String photoUrl;
+
   /// Daftar `idSchool` sekolah impian yang disimpan (bookmark) pengguna.
   final List<String> bookmarks;
 
   final DateTime createdAt;
+
+  /// Bernilai `true` apabila pengguna memiliki URL foto profil aktif.
+  bool get hasPhoto => photoUrl.trim().isNotEmpty;
 
   /// Bernilai `true` apabila pengguna masuk sebagai tamu (tanpa akun terdaftar).
   bool get isGuest => role == roleTamu;
@@ -136,6 +143,7 @@ class AppUserModel {
       nama: resolvedNama,
       email: (map['email'] as String?)?.trim() ?? '',
       role: resolvedRole,
+      photoUrl: (map['photoUrl'] as String?)?.trim() ?? '',
       bookmarks: _parseBookmarks(map['bookmarks']),
       createdAt: _parseDateTime(map['createdAt']),
     );
@@ -148,6 +156,7 @@ class AppUserModel {
       'nama': nama,
       'email': email,
       'role': role,
+      'photoUrl': photoUrl.trim(),
       'bookmarks': _sanitizeBookmarks(bookmarks),
       'createdAt': Timestamp.fromDate(createdAt),
     };
@@ -159,6 +168,7 @@ class AppUserModel {
     String? nama,
     String? email,
     String? role,
+    String? photoUrl,
     List<String>? bookmarks,
     DateTime? createdAt,
   }) {
@@ -167,6 +177,7 @@ class AppUserModel {
       nama: nama ?? this.nama,
       email: email ?? this.email,
       role: role ?? this.role,
+      photoUrl: photoUrl != null ? photoUrl.trim() : this.photoUrl,
       bookmarks: bookmarks != null
           ? List<String>.unmodifiable(_sanitizeBookmarks(bookmarks))
           : this.bookmarks,
@@ -215,6 +226,7 @@ class AppUserModel {
         other.nama == nama &&
         other.email == email &&
         other.role == role &&
+        other.photoUrl == photoUrl &&
         listEquals(other.bookmarks, bookmarks) &&
         other.createdAt == createdAt;
   }
@@ -225,6 +237,7 @@ class AppUserModel {
         nama,
         email,
         role,
+        photoUrl,
         Object.hashAll(bookmarks),
         createdAt,
       );
@@ -232,6 +245,6 @@ class AppUserModel {
   @override
   String toString() {
     return 'AppUserModel(uid: $uid, nama: $nama, email: $email, '
-        'role: $role, bookmarks: ${bookmarks.length})';
+        'role: $role, hasPhoto: $hasPhoto, bookmarks: ${bookmarks.length})';
   }
 }

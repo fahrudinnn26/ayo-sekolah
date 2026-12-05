@@ -560,6 +560,91 @@ class AuthService {
     }
   }
 
+  /// Memperbarui foto profil pengguna aktif pada Firebase Auth (`photoURL`)
+  /// dan field `photoUrl` pada dokumen Firestore `users/{uid}` menggunakan
+  /// `SetOptions(merge: true)` (atau penyimpanan lokal pada mode fallback).
+  ///
+  /// Berikan string kosong (`''`) untuk menghapus foto profil.
+  Future<String> updateProfilePhoto(String photoUrl) async {
+    final String trimmedUrl = photoUrl.trim();
+    if (trimmedUrl.isNotEmpty) {
+      final Uri? parsed = Uri.tryParse(trimmedUrl);
+      final bool isValid = parsed != null &&
+          parsed.host.isNotEmpty &&
+          (parsed.scheme == 'http' || parsed.scheme == 'https');
+      if (!isValid) {
+        throw const AuthServiceException(
+          'URL foto profil tidak valid.',
+          code: 'invalid-photo-url',
+        );
+      }
+    }
+
+    final FirebaseAuth? auth = _auth;
+    if (auth == null) {
+      final AppUserModel? localUser = _localCurrentUser;
+      if (localUser == null || localUser.isGuest) {
+        throw const AuthServiceException(
+          'Ganti foto profil hanya tersedia untuk akun terdaftar.',
+          code: 'guest-not-allowed',
+        );
+      }
+      final AppUserModel updated = localUser.copyWith(photoUrl: trimmedUrl);
+      _localCurrentUser = updated;
+      _localProfilesByUid[updated.uid] = updated;
+      _emitLocalUser(updated);
+      return trimmedUrl;
+    }
+
+    final User? firebaseUser = auth.currentUser;
+    if (firebaseUser == null || firebaseUser.isAnonymous) {
+      throw const AuthServiceException(
+        'Ganti foto profil hanya tersedia untuk akun terdaftar.',
+        code: 'guest-not-allowed',
+      );
+    }
+
+    try {
+      await firebaseUser.updatePhotoURL(
+        trimmedUrl.isEmpty ? null : trimmedUrl,
+      );
+      final FirebaseFirestore? db = _db;
+      if (db != null) {
+        await db.collection(usersCollection).doc(firebaseUser.uid).set(
+          <String, dynamic>{'photoUrl': trimmedUrl},
+          SetOptions(merge: true),
+        );
+      }
+      return trimmedUrl;
+    } on AuthServiceException {
+      rethrow;
+    } on FirebaseAuthException catch (error) {
+      throw AuthServiceException(
+        mapFirebaseAuthError(error),
+        code: error.code,
+      );
+    } on FirebaseException catch (error) {
+      throw AuthServiceException(
+        mapFirestoreError(error),
+        code: error.code,
+      );
+    } on SocketException {
+      throw const AuthServiceException(
+        'Jaringan bermasalah. Periksa koneksi internet Anda lalu coba lagi.',
+        code: 'network-request-failed',
+      );
+    } on TimeoutException {
+      throw const AuthServiceException(
+        'Koneksi ke server melebihi batas waktu. Silakan coba lagi.',
+        code: 'timeout',
+      );
+    } catch (_) {
+      throw const AuthServiceException(
+        'Gagal memperbarui foto profil. Silakan coba beberapa saat lagi.',
+      );
+    }
+  }
+
   /// Mengirim tautan reset kata sandi ke [email] menggunakan Firebase Auth
   /// dengan penanganan error Bahasa Indonesia yang jelas.
   Future<void> sendPasswordResetEmail(String email) async {
@@ -761,6 +846,7 @@ class AuthService {
       nama: fallbackName,
       email: resolvedEmail,
       role: AppUserModel.roleOrangTua,
+      photoUrl: (firebaseUser.photoURL ?? '').trim(),
       bookmarks: const <String>[],
       createdAt: firebaseUser.metadata.creationTime ?? DateTime.now(),
     );

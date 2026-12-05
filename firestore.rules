@@ -34,16 +34,24 @@ service cloud.firestore {
         data.statusSeleksi <= 4;
     }
 
+    function isValidOptionalPhotoUrl(data) {
+      return !('photoUrl' in data) ||
+        (data.photoUrl is string && data.photoUrl.size() <= 1024);
+    }
+
     // =========================================================================
-    // Koleksi `users/{userId}` — Profil Pengguna & Bookmark Sekolah Impian
+    // Koleksi `users/{userId}` — Profil Pengguna, Foto Profil, & Bookmark
     // Catatan: Pendaftaran peran `admin` divalidasi kode akses demo pada klien
     // untuk kebutuhan lingkungan Firebase Spark (tanpa Cloud Functions).
+    // Pemilik akun terdaftar (`orang_tua`, `siswa`, `admin`) diizinkan
+    // memperbarui field `nama`, `photoUrl`, dan `bookmarks` (merge update).
     // =========================================================================
     match /users/{userId} {
       allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
       allow create, update: if isRegisteredUser() &&
         request.auth.uid == userId &&
-        request.resource.data.role in ['orang_tua', 'siswa', 'admin'];
+        request.resource.data.role in ['orang_tua', 'siswa', 'admin'] &&
+        isValidOptionalPhotoUrl(request.resource.data);
       allow delete: if isAdmin();
     }
 

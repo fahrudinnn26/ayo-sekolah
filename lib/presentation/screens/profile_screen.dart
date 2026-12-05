@@ -11,6 +11,8 @@ import 'package:ayo_sekolah/presentation/widgets/app_logo_widget.dart';
 import 'package:ayo_sekolah/presentation/widgets/app_page_route.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/cloud_status_badge.dart';
+import 'package:ayo_sekolah/presentation/widgets/profile_photo_helper.dart';
+import 'package:ayo_sekolah/presentation/widgets/user_avatar_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -233,17 +235,13 @@ class ProfileScreen extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
-                  CircleAvatar(
-                    radius: 28,
-                    backgroundColor: roleStyle.avatarBackground,
-                    child: Text(
-                      user.initials,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
+                  UserAvatarWidget(
+                    key: const Key('profile_user_avatar'),
+                    nama: user.nama,
+                    photoUrl: user.photoUrl,
+                    radius: 30,
+                    showEditBadge: !user.isGuest,
+                    onTap: () => showChangeProfilePhotoSheet(context),
                   ),
                   const SizedBox(width: 14),
                   Expanded(

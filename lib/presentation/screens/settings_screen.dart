@@ -7,6 +7,7 @@ import 'package:ayo_sekolah/logic/providers/settings_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/onboarding_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/app_logo_widget.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
+import 'package:ayo_sekolah/presentation/widgets/profile_photo_helper.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:material_ui/material_ui.dart';
@@ -629,6 +630,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     clipBehavior: Clip.antiAlias,
                     child: Column(
                       children: <Widget>[
+                        ListTile(
+                          key: const Key('settings_change_photo_tile'),
+                          enabled: !isAuthBusy,
+                          leading: _TileIconBadge(
+                            icon: Icons.photo_camera_outlined,
+                            color: AppTheme.adaptiveInfo(context),
+                            background: AppTheme.adaptiveInfoBg(context),
+                          ),
+                          title: const Text(
+                            'Ganti Foto Profil',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          subtitle: Text(
+                            currentUser.hasPhoto
+                                ? 'Ubah atau hapus foto profil'
+                                : 'Pasang foto dari galeri atau kamera',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => showChangeProfilePhotoSheet(context),
+                        ),
+                        const Divider(indent: 62, endIndent: 16),
                         ListTile(
                           key: const Key('settings_edit_name_tile'),
                           enabled: !isAuthBusy,
