@@ -7,6 +7,7 @@ import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
+import 'package:ayo_sekolah/presentation/widgets/premium_icon_badge.dart';
 import 'package:ayo_sekolah/presentation/widgets/user_avatar_widget.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -447,26 +448,12 @@ class _PhotoOptionTile extends StatelessWidget {
       child: ListTile(
         onTap: onTap,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        leading: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(11),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: gradientColors,
-            ),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: gradientColors.first.withValues(alpha: 0.25),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          alignment: Alignment.center,
-          child: Icon(icon, size: 20, color: Colors.white),
+        leading: PremiumIconBadge(
+          icon: icon,
+          gradientColors: gradientColors,
+          size: 40,
+          borderRadius: 11.5,
+          iconSize: 20,
         ),
         title: Text(
           title,
