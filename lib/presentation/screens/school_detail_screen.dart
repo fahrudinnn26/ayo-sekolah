@@ -90,6 +90,7 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
       latitude: widget.school.latitude,
       longitude: widget.school.longitude,
       label: widget.school.namaSekolah,
+      kabupaten: widget.school.kabupaten,
     );
 
     if (!mounted) return;
@@ -2186,6 +2187,7 @@ class _SchoolLocationFullMapScreenState
       latitude: widget.school.latitude,
       longitude: widget.school.longitude,
       label: widget.school.namaSekolah,
+      kabupaten: widget.school.kabupaten,
     );
 
     if (!mounted) return;

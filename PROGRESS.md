@@ -21,6 +21,7 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 - [x] **Fase 2 — Batch 8 (Sprint Minggu 8): Penguatan Firestore Security Rules, Audit AndroidManifest & Versi `v2.0.0+2`, Dokumentasi Repositori, & Build Release Final `AyoSekolah-v2.0-UAS.apk`** (Selesai — **Sprint Minggu 8 Tuntas**)
 - [x] **Revisi v2.1.0 — Batch 8A: Tile Peta Bebas API Key (OSM + Bersih + Satelit), Tema Deep Emerald & Slate (Light & Dark Mode) + Font Plus Jakarta Sans, & Menu Pengaturan Fungsional** (Selesai — Commit #34 s.d. #37)
 - [x] **Revisi v2.1.0 — Batch 8B: Logo Resmi Ayo Sekolah (Launcher + In-App), Animated Splash Screen & Onboarding 3 Slide, Animasi Hero/Shimmer/Pull-to-Refresh/Transisi Halus/Haptic Feedback, & Finalisasi Rilis `v2.1.0+3` (`v2.1-uas`)** (Selesai — Commit #38 s.d. #41)
+- [ ] **Upgrade Final v2.2.0 — Batch 9A: Audit Koordinat & Status Aktif 24 Sekolah Se-Lampung, Akurasi Rute Google Maps, Penghapusan Total Foto Stok/AI, & Foto Asli Cloudinary** (Berjalan — Commit #42)
 
 > **Catatan Progres Revisi v2.1.0 — Batch 8B (Selesai):** Empat commit atomik (#38 s.d. #41) menuntaskan seluruh polesan final UAS v2.1.0 tanpa menghapus fitur sebelumnya maupun menyentuh arsip `v1.0-uts` dan `v2.0-uas`: pemasangan logo resmi Ayo Sekolah sebagai Android Launcher Icon (`flutter_launcher_icons`) & widget `AppLogoWidget` di seluruh titik branding (Commit #38 — `9e1882b`), penambahan `SplashScreen` animasi berbasis `AnimationController` (bebas *pending timer*) & `OnboardingScreen` 3 slide perdana tersinkron ke `SettingsProvider.hasSeenOnboarding` + tombol putar ulang di Pengaturan (Commit #39 — `b4811f4`), penambahan animasi *Hero Photo* kartu → detail, `SchoolCardSkeleton` *Shimmer* adaptif Light/Dark, *Pull-to-Refresh*, transisi halaman halus (`AppPageRoute`), dan *Haptic Feedback* pada aksi penting (Commit #40 — `85ce907`), serta finalisasi versi `pubspec.yaml` ke `2.1.0+3`, pembaruan label versi `"Versi 2.1.0 (Rilis Final UAS • Provinsi Lampung)"` pada `ProfileScreen` & `SettingsScreen`, penambahan suite `test/batch_8b_polish_test.dart` (total 10 suite / 80 test cases lulus 100%), pembaruan `README.md` & `PROGRESS.md`, build `AyoSekolah-v2.1-UAS.apk`, dan tag rilis `v2.1-uas` (Commit #41).
 
@@ -576,6 +577,47 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 
 ---
 
+## Rincian Pekerjaan Upgrade Final v2.2.0 — Batch 9A
+
+### 1. Audit Status Aktif & Koordinat Presisi 24 Sekolah + Akurasi Rute Google Maps *(Commit #42)*
+- **Verifikasi 24 Sekolah Negeri Se-Lampung (`lib/data/seed/lampung_schools_data.dart`)**
+  - Seluruh **24 sekolah negeri** (mencakup 15 Kabupaten/Kota & 4 jenjang `SD`/`SMP`/`SMA`/`SMK`) diverifikasi **aktif** pada referensi resmi **Dapodik Kemendikdasmen** (NPSN 8 digit valid & sesuai wilayah) dan dicek silang dengan **OpenStreetMap Nominatim** (*search* & *reverse geocoding*).
+  - **24 dari 24 sekolah** mendapatkan pembaruan koordinat presisi (**22 sekolah** bergeser > 100 m; **19 sekolah** bergeser > 500 m). Koreksi alamat/kecamatan/situs resmi signifikan mencakup relokasi **SMPN 2 Bandar Lampung** ke Jl. Pramuka No. 108, Kec. Rajabasa (~5.457 m) dan koreksi kecamatan **SMAN 1 Metro** dari `Metro Pusat` ke `Metro Timur` (~2.537 m).
+
+| No | Sekolah | NPSN | Status | Koordinat Lama | Koordinat Baru | Pergeseran | Koreksi Lain |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | SMAN 2 Bandar Lampung | `10807063` | Aktif | `-5.4114, 105.2528` | `-5.426328, 105.255115` | ~1.680 m | Sumber OSM+Dapodik |
+| 2 | SMAN 9 Bandar Lampung | `10807070` | Aktif | `-5.4008, 105.2494` | `-5.3906, 105.2482` | ~1.142 m | Website → `smalan.sch.id` |
+| 3 | SMAN 1 Bandar Lampung | `10807020` | Aktif | `-5.4216, 105.2654` | `-5.421843, 105.265180` | ~36 m | Website → `www.smansa-bdl.sch.id` |
+| 4 | SMPN 1 Bandar Lampung | `10807198` | Aktif | `-5.4191, 105.2636` | `-5.421141, 105.264823` | ~264 m | Alamat No. 32 → No. 30 |
+| 5 | SMPN 2 Bandar Lampung | `10807209` | Aktif | `-5.4143, 105.2535` | `-5.3768, 105.2217` | ~5.457 m | Relokasi: Jl. Pramuka No. 108, Kec. `Rajabasa` |
+| 6 | SMPN 22 Bandar Lampung | `10807194` | Aktif | `-5.3672, 105.2432` | `-5.3729, 105.2398` | ~737 m | Website → `smpn22bdl.sch.id` |
+| 7 | SMKN 2 Bandar Lampung | `10807213` | Aktif | `-5.3646, 105.2464` | `-5.3643, 105.2459` | ~65 m | Penyempurnaan nama jalan (`Prof. Dr. Ir.`) |
+| 8 | SMKN 4 Bandar Lampung | `10807215` | Aktif | `-5.4241, 105.2630` | `-5.4236, 105.2621` | ~114 m | Tepat di pin OSM sekolah |
+| 9 | SDN 2 Rawa Laut | `10807481` | Aktif | `-5.4202, 105.2662` | `-5.4249, 105.2688` | ~597 m | Jl. Cendana No. 33 terverifikasi |
+| 10 | SDN 1 Sukarame | `10807528` | Aktif | `-5.3782, 105.2838` | `-5.3858, 105.2937` | ~1.384 m | Sumber Dapodik+OSM rev |
+| 11 | SMAN 1 Metro | `10807561` | Aktif | `-5.1145, 105.3082` | `-5.1085, 105.3303` | ~2.537 m | Kec. `Metro Pusat` → `Metro Timur` (Yosodadi) |
+| 12 | SMAN 1 Kalianda | `10800691` | Aktif | `-5.7302, 105.5988` | `-5.726551, 105.588417` | ~1.218 m | Tepat di pin OSM+Dapodik |
+| 13 | SMAN 1 Terbanggi Besar | `10802066` | Aktif | `-4.9225, 105.2118` | `-4.8982, 105.2116` | ~2.702 m | Tepat di pin OSM sekolah |
+| 14 | SMAN 1 Kotabumi | `10802955` | Aktif | `-4.8288, 104.8856` | `-4.8284, 104.8792` | ~711 m | Alamat → Jl. Ganesa No. 5A; web `smansatukotabumi.sch.id` |
+| 15 | SMAN 1 Sukadana | `10814058` | Aktif | `-5.0724, 105.5415` | `-5.0469, 105.5303` | ~3.095 m | Alamat → Jl. Ki Hajar Dewantara No. 1, Pasar Sukadana |
+| 16 | SMAN 1 Liwa | `10803533` | Aktif | `-5.0235, 104.0664` | `-5.0390, 104.0987` | ~3.971 m | Alamat → Jl. Piere Tendean No. 1/3, Way Empulau Ulu |
+| 17 | SMAN 1 Menggala | `10809290` | Aktif | `-4.4806, 105.2364` | `-4.491420, 105.231975` | ~1.299 m | Alamat → Jl. Cendana No. 5, Gunung Sakti (pin OSM tepat) |
+| 18 | SMAN 1 Tumijajar | `10809297` | Aktif | `-4.6365, 105.1302` | `-4.6350, 105.0742` | ~6.209 m | Alamat No. 1 → No. 92, Daya Murni |
+| 19 | SMAN 1 Kota Agung | `10805058` | Aktif | `-5.4904, 104.6215` | `-5.4893, 104.6234` | ~243 m | Alamat → Jl. Bhayangkara No. 77, Kuripan |
+| 20 | SMAN 1 Blambangan Umpu | `10806792` | Aktif | `-4.5214, 104.5342` | `-4.508802, 104.518277` | ~2.253 m | Alamat → Jl. Jenderal Sudirman KM. 1 |
+| 21 | SMAN 1 Gedong Tataan | `10800690` | Aktif | `-5.3862, 105.1095` | `-5.3829, 105.1045` | ~664 m | Alamat → Jl. Swadaya (Jl. Ahmad Yani), tepat pin OSM |
+| 22 | SMAN 1 Pringsewu | `10805055` | Aktif | `-5.3574, 104.9768` | `-5.350964, 104.968845` | ~1.135 m | Tepat di pin OSM+Dapodik |
+| 23 | SMAN 1 Tanjung Raya | `10804196` | Aktif | `-4.0318, 105.3395` | `-3.9750, 105.3464` | ~6.362 m | Alamat → Desa Brabasan (terverifikasi dekat pusat Brabasan) |
+| 24 | SMAN 1 Pesisir Tengah | `10803535` | Aktif | `-5.1912, 103.9348` | `-5.2018, 103.9434` | ~1.515 m | Alamat → Jl. Abdul Hamid Puncak Rawas; web `smansasinga.sch.id` |
+
+- **Akurasi Rute Google Maps (`lib/data/services/external_launcher_service.dart`, `school_detail_screen.dart`, `school_map_preview_sheet.dart`)**
+  - Memperbarui `buildGoogleMapsDirectionsUri` & `openGoogleMapsDirections` agar menerima parameter opsional `label` & `kabupaten`: bila `label` tersedia, `destination` memakai query ter-encode `'<label>, <kabupaten>'` (dengan akhiran `', Lampung'` jika belum termuat) agar Google Maps mengunci pin resmi gerbang sekolah, serta fallback otomatis ke `<lat>,<lng>` bila `label` kosong.
+  - Menambahkan `buildGoogleMapsSearchUri`, `openGoogleMapsLocationPin`, & `openSchoolLocationPin` (`https://www.google.com/maps/search/?api=1&query=...`) sekaligus menjadikannya fallback aman pada `openGoogleMapsDirections` bila tautan rute gagal dibuka.
+  - Memperbarui seluruh pemanggil di `SchoolDetailScreen`, `SchoolLocationFullMapScreen`, `SchoolMapPreviewSheet`, dan `openSchoolDirections` agar meneruskan `label: school.namaSekolah` dan `kabupaten: school.kabupaten`.
+
+---
+
 ## Daftar File Baru & Termodifikasi
 
 | Tahap | Status | Path File | Deskripsi |
@@ -725,6 +767,7 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 | v2.1.0 (8B) | Baru / Dimodifikasi | `lib/presentation/screens/splash_screen.dart`, `onboarding_screen.dart`, `main.dart`, & `settings_screen.dart` | Animated Splash Screen (tanpa *pending timer*), Onboarding 3 slide perdana + `hasSeenOnboarding`, & opsi putar ulang di Pengaturan |
 | v2.1.0 (8B) | Baru / Dimodifikasi | `lib/presentation/widgets/school_card_skeleton.dart`, `app_page_route.dart`, `school_card.dart`, `home_screen.dart`, `school_detail_screen.dart`, dll. | Hero photo, shimmer skeleton Light/Dark, pull-to-refresh, transisi halaman halus, & haptic feedback |
 | v2.1.0 (8B) | Baru / Dimodifikasi | `pubspec.yaml`, `profile_screen.dart`, `settings_screen.dart`, `test/batch_8b_polish_test.dart`, `README.md`, & `PROGRESS.md` | Finalisasi rilis `2.1.0+3`, pengujian lengkap Batch 8B (80 test cases), dokumentasi, build `AyoSekolah-v2.1-UAS.apk`, & tag `v2.1-uas` |
+| v2.2.0 (9A) | Dimodifikasi | `lib/data/seed/lampung_schools_data.dart`, `external_launcher_service.dart`, `school_detail_screen.dart`, `school_map_preview_sheet.dart`, `test/batch_6a_map_test.dart`, & `PROGRESS.md` | Verifikasi status aktif & koreksi koordinat/alamat 24 sekolah se-Lampung + rute Google Maps berbasis nama & wilayah dengan fallback pin `maps/search` |
 
 ---
 

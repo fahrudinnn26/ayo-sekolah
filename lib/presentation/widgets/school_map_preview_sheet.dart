@@ -107,6 +107,7 @@ class _SchoolMapPreviewSheetState extends State<SchoolMapPreviewSheet> {
       latitude: widget.school.latitude,
       longitude: widget.school.longitude,
       label: widget.school.namaSekolah,
+      kabupaten: widget.school.kabupaten,
     );
 
     if (!mounted) return;

@@ -60,8 +60,8 @@ class LampungSchoolsData {
       kabupaten: 'Kota Bandar Lampung',
       kecamatan: 'Tanjung Karang Pusat',
       npsn: '10807063',
-      latitude: -5.4114,
-      longitude: 105.2528,
+      latitude: -5.426328,
+      longitude: 105.255115,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 162,
@@ -116,8 +116,8 @@ class LampungSchoolsData {
       kabupaten: 'Kota Bandar Lampung',
       kecamatan: 'Tanjung Karang Barat',
       npsn: '10807070',
-      latitude: -5.4008,
-      longitude: 105.2494,
+      latitude: -5.3906,
+      longitude: 105.2482,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 150,
@@ -135,7 +135,7 @@ class LampungSchoolsData {
         'Kantin Sehat',
       ],
       urlPortalPpdb: portalPpdbLampungSmaSmk,
-      websiteResmi: 'https://sman9bdl.sch.id',
+      websiteResmi: 'https://smalan.sch.id',
       alamatPosko:
           'Gedung Sekretariat PPDB SMAN 9, Jl. Panglima Polim No. 18, Segala Mider, Kec. Tanjung Karang Barat, Kota Bandar Lampung',
       fotoUtama: _imgCampusHall,
@@ -172,8 +172,8 @@ class LampungSchoolsData {
       kabupaten: 'Kota Bandar Lampung',
       kecamatan: 'Enggal',
       npsn: '10807020',
-      latitude: -5.4216,
-      longitude: 105.2654,
+      latitude: -5.421843,
+      longitude: 105.265180,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 144,
@@ -191,7 +191,7 @@ class LampungSchoolsData {
         'Wi-Fi Area Sekolah',
       ],
       urlPortalPpdb: portalPpdbLampungSmaSmk,
-      websiteResmi: 'https://sman1bdl.sch.id',
+      websiteResmi: 'https://www.smansa-bdl.sch.id',
       alamatPosko:
           'Posko Verifikasi Berkas SMAN 1, Jl. Jenderal Sudirman No. 41, Rawa Laut, Kec. Enggal, Kota Bandar Lampung',
       fotoUtama: _imgCampusClassic,
@@ -228,8 +228,8 @@ class LampungSchoolsData {
       kabupaten: 'Kota Bandar Lampung',
       kecamatan: 'Enggal',
       npsn: '10807198',
-      latitude: -5.4191,
-      longitude: 105.2636,
+      latitude: -5.421141,
+      longitude: 105.264823,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 144,
@@ -249,7 +249,7 @@ class LampungSchoolsData {
       urlPortalPpdb: portalPpdbBandarLampungSdSmp,
       websiteResmi: 'https://smpn1bandarlampung.sch.id',
       alamatPosko:
-          'Posko Layanan PPDB SMPN 1, Jl. Mr. Gele Harun No. 32, Rawa Laut, Kec. Enggal, Kota Bandar Lampung',
+          'Posko Layanan PPDB SMPN 1, Jl. Mr. Gele Harun No. 30, Rawa Laut, Kec. Enggal, Kota Bandar Lampung',
       fotoUtama: _imgClassroom,
       isPhotoVerified: false,
       galeriFasilitas: <FacilityDocModel>[
@@ -282,10 +282,10 @@ class LampungSchoolsData {
       status: 'Negeri',
       akreditasi: 'A',
       kabupaten: 'Kota Bandar Lampung',
-      kecamatan: 'Tanjung Karang Pusat',
+      kecamatan: 'Rajabasa',
       npsn: '10807209',
-      latitude: -5.4143,
-      longitude: 105.2535,
+      latitude: -5.3768,
+      longitude: 105.2217,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 160,
@@ -305,7 +305,7 @@ class LampungSchoolsData {
       urlPortalPpdb: portalPpdbBandarLampungSdSmp,
       websiteResmi: 'https://smpn2bandarlampung.sch.id',
       alamatPosko:
-          'Loket Verifikasi PPDB SMPN 2, Jl. Khairil Anwar No. 79, Durian Payung, Kec. Tanjung Karang Pusat, Kota Bandar Lampung',
+          'Loket Verifikasi PPDB SMPN 2, Jl. Pramuka No. 108, Rajabasa Nunyai, Kec. Rajabasa, Kota Bandar Lampung',
       fotoUtama: _imgCampusModern,
       isPhotoVerified: false,
       galeriFasilitas: <FacilityDocModel>[
@@ -340,8 +340,8 @@ class LampungSchoolsData {
       kabupaten: 'Kota Bandar Lampung',
       kecamatan: 'Rajabasa',
       npsn: '10807194',
-      latitude: -5.3672,
-      longitude: 105.2432,
+      latitude: -5.3729,
+      longitude: 105.2398,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 144,
@@ -359,7 +359,7 @@ class LampungSchoolsData {
         'Kantin Sekolah',
       ],
       urlPortalPpdb: portalPpdbBandarLampungSdSmp,
-      websiteResmi: 'https://smpn22bandarlampung.sch.id',
+      websiteResmi: 'https://smpn22bdl.sch.id',
       alamatPosko:
           'Ruang Panitia PPDB SMPN 22, Jl. Zainal Abidin Pagar Alam No. 109, Gedong Meneng, Kec. Rajabasa, Kota Bandar Lampung',
       fotoUtama: _imgLearningRoom,
@@ -396,8 +396,8 @@ class LampungSchoolsData {
       kabupaten: 'Kota Bandar Lampung',
       kecamatan: 'Rajabasa',
       npsn: '10807213',
-      latitude: -5.3646,
-      longitude: 105.2464,
+      latitude: -5.3643,
+      longitude: 105.2459,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 60,
@@ -417,7 +417,7 @@ class LampungSchoolsData {
       urlPortalPpdb: portalPpdbLampungSmaSmk,
       websiteResmi: 'https://smkn2bdl.sch.id',
       alamatPosko:
-          'Gedung Utama Posko PPDB SMKN 2, Jl. Prof. Dr. Sumantri Brojonegoro No. 1, Gedong Meneng, Kec. Rajabasa, Kota Bandar Lampung',
+          'Gedung Utama Posko PPDB SMKN 2, Jl. Prof. Dr. Ir. Sumantri Brojonegoro No. 1, Gedong Meneng, Kec. Rajabasa, Kota Bandar Lampung',
       fotoUtama: _imgCampusHall,
       isPhotoVerified: false,
       galeriFasilitas: <FacilityDocModel>[
@@ -452,8 +452,8 @@ class LampungSchoolsData {
       kabupaten: 'Kota Bandar Lampung',
       kecamatan: 'Enggal',
       npsn: '10807215',
-      latitude: -5.4241,
-      longitude: 105.2630,
+      latitude: -5.4236,
+      longitude: 105.2621,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 55,
@@ -508,8 +508,8 @@ class LampungSchoolsData {
       kabupaten: 'Kota Bandar Lampung',
       kecamatan: 'Enggal',
       npsn: '10807481',
-      latitude: -5.4202,
-      longitude: 105.2662,
+      latitude: -5.4249,
+      longitude: 105.2688,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 84,
@@ -564,8 +564,8 @@ class LampungSchoolsData {
       kabupaten: 'Kota Bandar Lampung',
       kecamatan: 'Sukarame',
       npsn: '10807528',
-      latitude: -5.3782,
-      longitude: 105.2838,
+      latitude: -5.3858,
+      longitude: 105.2937,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 78,
@@ -617,10 +617,10 @@ class LampungSchoolsData {
       status: 'Negeri',
       akreditasi: 'A',
       kabupaten: 'Kota Metro',
-      kecamatan: 'Metro Pusat',
+      kecamatan: 'Metro Timur',
       npsn: '10807561',
-      latitude: -5.1145,
-      longitude: 105.3082,
+      latitude: -5.1085,
+      longitude: 105.3303,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 162,
@@ -640,7 +640,7 @@ class LampungSchoolsData {
       urlPortalPpdb: portalPpdbLampungSmaSmk,
       websiteResmi: 'https://sman1metro.sch.id',
       alamatPosko:
-          'Posko PPDB SMAN 1 Metro, Jl. Jend. AH Nasution No. 222, Kec. Metro Pusat, Kota Metro',
+          'Posko PPDB SMAN 1 Metro, Jl. Jend. AH Nasution No. 222, Yosodadi, Kec. Metro Timur, Kota Metro',
       fotoUtama: _imgCampusClassic,
       isPhotoVerified: false,
       galeriFasilitas: <FacilityDocModel>[
@@ -679,8 +679,8 @@ class LampungSchoolsData {
       kabupaten: 'Kabupaten Lampung Selatan',
       kecamatan: 'Kalianda',
       npsn: '10800691',
-      latitude: -5.7302,
-      longitude: 105.5988,
+      latitude: -5.726551,
+      longitude: 105.588417,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 156,
@@ -739,8 +739,8 @@ class LampungSchoolsData {
       kabupaten: 'Kabupaten Lampung Tengah',
       kecamatan: 'Terbanggi Besar',
       npsn: '10802066',
-      latitude: -4.9225,
-      longitude: 105.2118,
+      latitude: -4.8982,
+      longitude: 105.2116,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 160,
@@ -799,8 +799,8 @@ class LampungSchoolsData {
       kabupaten: 'Kabupaten Lampung Utara',
       kecamatan: 'Kotabumi Selatan',
       npsn: '10802955',
-      latitude: -4.8288,
-      longitude: 104.8856,
+      latitude: -4.8284,
+      longitude: 104.8792,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 144,
@@ -818,9 +818,9 @@ class LampungSchoolsData {
         'Masjid Sekolah',
       ],
       urlPortalPpdb: portalPpdbLampungSmaSmk,
-      websiteResmi: 'https://sman1kotabumi.sch.id',
+      websiteResmi: 'https://smansatukotabumi.sch.id',
       alamatPosko:
-          'Posko PPDB SMAN 1 Kotabumi, Jl. Pahlawan No. 10, Tanjung Aman, Kec. Kotabumi Selatan, Kab. Lampung Utara',
+          'Posko PPDB SMAN 1 Kotabumi, Jl. Ganesa No. 5A, Tanjung Aman, Kec. Kotabumi Selatan, Kab. Lampung Utara',
       fotoUtama: _imgCampusClassic,
       isPhotoVerified: false,
       galeriFasilitas: <FacilityDocModel>[
@@ -859,8 +859,8 @@ class LampungSchoolsData {
       kabupaten: 'Kabupaten Lampung Timur',
       kecamatan: 'Sukadana',
       npsn: '10814058',
-      latitude: -5.0724,
-      longitude: 105.5415,
+      latitude: -5.0469,
+      longitude: 105.5303,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 138,
@@ -880,7 +880,7 @@ class LampungSchoolsData {
       urlPortalPpdb: portalPpdbLampungSmaSmk,
       websiteResmi: 'https://sman1sukadana.sch.id',
       alamatPosko:
-          'Posko PPDB SMAN 1 Sukadana, Jl. Lintas Timur Sukadana, Kec. Sukadana, Kab. Lampung Timur',
+          'Posko PPDB SMAN 1 Sukadana, Jl. Ki Hajar Dewantara No. 1, Pasar Sukadana, Kec. Sukadana, Kab. Lampung Timur',
       fotoUtama: _imgCampusModern,
       isPhotoVerified: false,
       galeriFasilitas: <FacilityDocModel>[
@@ -919,8 +919,8 @@ class LampungSchoolsData {
       kabupaten: 'Kabupaten Lampung Barat',
       kecamatan: 'Balik Bukit',
       npsn: '10803533',
-      latitude: -5.0235,
-      longitude: 104.0664,
+      latitude: -5.0390,
+      longitude: 104.0987,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 140,
@@ -940,7 +940,7 @@ class LampungSchoolsData {
       urlPortalPpdb: portalPpdbLampungSmaSmk,
       websiteResmi: 'https://sman1liwa.sch.id',
       alamatPosko:
-          'Posko PPDB SMAN 1 Liwa, Jl. Raden Intan No. 79, Way Mengaku, Kec. Balik Bukit, Kab. Lampung Barat',
+          'Posko PPDB SMAN 1 Liwa, Jl. Piere Tendean No. 1/3, Way Empulau Ulu, Kec. Balik Bukit, Kab. Lampung Barat',
       fotoUtama: _imgCampusHall,
       isPhotoVerified: false,
       galeriFasilitas: <FacilityDocModel>[
@@ -979,8 +979,8 @@ class LampungSchoolsData {
       kabupaten: 'Kabupaten Tulang Bawang',
       kecamatan: 'Menggala',
       npsn: '10809290',
-      latitude: -4.4806,
-      longitude: 105.2364,
+      latitude: -4.491420,
+      longitude: 105.231975,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 132,
@@ -1000,7 +1000,7 @@ class LampungSchoolsData {
       urlPortalPpdb: portalPpdbLampungSmaSmk,
       websiteResmi: 'https://sman1menggala.sch.id',
       alamatPosko:
-          'Posko PPDB SMAN 1 Menggala, Jl. Cemara Gunung Sakti, Menggala Selatan, Kec. Menggala, Kab. Tulang Bawang',
+          'Posko PPDB SMAN 1 Menggala, Jl. Cendana No. 5, Gunung Sakti, Menggala Selatan, Kec. Menggala, Kab. Tulang Bawang',
       fotoUtama: _imgCampusClassic,
       isPhotoVerified: false,
       galeriFasilitas: <FacilityDocModel>[
@@ -1039,8 +1039,8 @@ class LampungSchoolsData {
       kabupaten: 'Kabupaten Tulang Bawang Barat',
       kecamatan: 'Tumijajar',
       npsn: '10809297',
-      latitude: -4.6365,
-      longitude: 105.1302,
+      latitude: -4.6350,
+      longitude: 105.0742,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 144,
@@ -1060,7 +1060,7 @@ class LampungSchoolsData {
       urlPortalPpdb: portalPpdbLampungSmaSmk,
       websiteResmi: 'https://sman1tumijajar.sch.id',
       alamatPosko:
-          'Posko PPDB SMAN 1 Tumijajar, Jl. Jenderal Sudirman No. 1, Daya Murni, Kec. Tumijajar, Kab. Tulang Bawang Barat',
+          'Posko PPDB SMAN 1 Tumijajar, Jl. Jenderal Sudirman No. 92, Daya Murni, Kec. Tumijajar, Kab. Tulang Bawang Barat',
       fotoUtama: _imgStudyCollab,
       isPhotoVerified: false,
       galeriFasilitas: <FacilityDocModel>[
@@ -1099,8 +1099,8 @@ class LampungSchoolsData {
       kabupaten: 'Kabupaten Tanggamus',
       kecamatan: 'Kota Agung',
       npsn: '10805058',
-      latitude: -5.4904,
-      longitude: 104.6215,
+      latitude: -5.4893,
+      longitude: 104.6234,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 148,
@@ -1120,7 +1120,7 @@ class LampungSchoolsData {
       urlPortalPpdb: portalPpdbLampungSmaSmk,
       websiteResmi: 'https://sman1kotaagung.sch.id',
       alamatPosko:
-          'Posko PPDB SMAN 1 Kota Agung, Jl. Raya Soekarno-Hatta, Kuripan, Kec. Kota Agung, Kab. Tanggamus',
+          'Posko PPDB SMAN 1 Kota Agung, Jl. Bhayangkara No. 77, Kuripan, Kec. Kota Agung, Kab. Tanggamus',
       fotoUtama: _imgCampusModern,
       isPhotoVerified: false,
       galeriFasilitas: <FacilityDocModel>[
@@ -1159,8 +1159,8 @@ class LampungSchoolsData {
       kabupaten: 'Kabupaten Way Kanan',
       kecamatan: 'Blambangan Umpu',
       npsn: '10806792',
-      latitude: -4.5214,
-      longitude: 104.5342,
+      latitude: -4.508802,
+      longitude: 104.518277,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 126,
@@ -1180,7 +1180,7 @@ class LampungSchoolsData {
       urlPortalPpdb: portalPpdbLampungSmaSmk,
       websiteResmi: '',
       alamatPosko:
-          'Posko PPDB SMAN 1 Blambangan Umpu, Jl. Jenderal Sudirman No. 12, Kec. Blambangan Umpu, Kab. Way Kanan',
+          'Posko PPDB SMAN 1 Blambangan Umpu, Jl. Jenderal Sudirman KM. 1, Blambangan Umpu, Kec. Blambangan Umpu, Kab. Way Kanan',
       fotoUtama: _imgCampusHall,
       isPhotoVerified: false,
       galeriFasilitas: <FacilityDocModel>[
@@ -1219,8 +1219,8 @@ class LampungSchoolsData {
       kabupaten: 'Kabupaten Pesawaran',
       kecamatan: 'Gedong Tataan',
       npsn: '10800690',
-      latitude: -5.3862,
-      longitude: 105.1095,
+      latitude: -5.3829,
+      longitude: 105.1045,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 150,
@@ -1240,7 +1240,7 @@ class LampungSchoolsData {
       urlPortalPpdb: portalPpdbLampungSmaSmk,
       websiteResmi: 'https://sman1gedongtataan.sch.id',
       alamatPosko:
-          'Posko PPDB SMAN 1 Gedong Tataan, Jl. Ahmad Yani No. 10, Sukaraja, Kec. Gedong Tataan, Kab. Pesawaran',
+          'Posko PPDB SMAN 1 Gedong Tataan, Jl. Swadaya (Jl. Ahmad Yani), Sukaraja, Kec. Gedong Tataan, Kab. Pesawaran',
       fotoUtama: _imgCampusClassic,
       isPhotoVerified: false,
       galeriFasilitas: <FacilityDocModel>[
@@ -1279,8 +1279,8 @@ class LampungSchoolsData {
       kabupaten: 'Kabupaten Pringsewu',
       kecamatan: 'Pringsewu',
       npsn: '10805055',
-      latitude: -5.3574,
-      longitude: 104.9768,
+      latitude: -5.350964,
+      longitude: 104.968845,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 162,
@@ -1339,8 +1339,8 @@ class LampungSchoolsData {
       kabupaten: 'Kabupaten Mesuji',
       kecamatan: 'Tanjung Raya',
       npsn: '10804196',
-      latitude: -4.0318,
-      longitude: 105.3395,
+      latitude: -3.9750,
+      longitude: 105.3464,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 120,
@@ -1360,7 +1360,7 @@ class LampungSchoolsData {
       urlPortalPpdb: portalPpdbLampungSmaSmk,
       websiteResmi: '',
       alamatPosko:
-          'Posko PPDB SMAN 1 Tanjung Raya, Jl. Poros Brabasan, Kec. Tanjung Raya, Kab. Mesuji',
+          'Posko PPDB SMAN 1 Tanjung Raya, Desa Brabasan, Kec. Tanjung Raya, Kab. Mesuji',
       fotoUtama: _imgLearningRoom,
       isPhotoVerified: false,
       galeriFasilitas: <FacilityDocModel>[
@@ -1399,8 +1399,8 @@ class LampungSchoolsData {
       kabupaten: 'Kabupaten Pesisir Barat',
       kecamatan: 'Pesisir Tengah',
       npsn: '10803535',
-      latitude: -5.1912,
-      longitude: 103.9348,
+      latitude: -5.2018,
+      longitude: 103.9434,
       kontakWa: '',
       kuota: <String, int>{
         PpdbConstants.jalurZonasi: 132,
@@ -1418,9 +1418,9 @@ class LampungSchoolsData {
         'Ruang Seni & UKS',
       ],
       urlPortalPpdb: portalPpdbLampungSmaSmk,
-      websiteResmi: 'https://sman1pesisirtengah.sch.id',
+      websiteResmi: 'https://www.smansasinga.sch.id',
       alamatPosko:
-          'Posko PPDB SMAN 1 Pesisir Tengah, Jl. Abdul Hamid, Pasar Krui, Kec. Pesisir Tengah, Kab. Pesisir Barat',
+          'Posko PPDB SMAN 1 Pesisir Tengah, Jl. Abdul Hamid Puncak Rawas, Rawas, Kec. Pesisir Tengah, Kab. Pesisir Barat',
       fotoUtama: _imgCampusHall,
       isPhotoVerified: false,
       galeriFasilitas: <FacilityDocModel>[

@@ -70,6 +70,7 @@ class _SpyDirectionsLauncherService extends ExternalLauncherService {
   double? lastLat;
   double? lastLng;
   String? lastLabel;
+  String? lastKabupaten;
   Uri? lastDirectionsUri;
 
   @override
@@ -77,14 +78,18 @@ class _SpyDirectionsLauncherService extends ExternalLauncherService {
     required double latitude,
     required double longitude,
     String? label,
+    String? kabupaten,
   }) async {
     directionsCallCount++;
     lastLat = latitude;
     lastLng = longitude;
     lastLabel = label;
+    lastKabupaten = kabupaten;
     lastDirectionsUri = buildGoogleMapsDirectionsUri(
       latitude: latitude,
       longitude: longitude,
+      label: label,
+      kabupaten: kabupaten,
     );
     return ExternalLaunchResult(
       success: true,
@@ -142,6 +147,40 @@ void main() {
       expect(
         uri.toString(),
         'https://www.google.com/maps/dir/?api=1&destination=-5.4216,105.2654&travelmode=driving',
+      );
+
+      final Uri? labeledUri = service.buildGoogleMapsDirectionsUri(
+        latitude: -5.4216,
+        longitude: 105.2654,
+        label: 'SMAN 1 Bandar Lampung',
+        kabupaten: 'Kota Bandar Lampung',
+      );
+      expect(labeledUri, isNotNull);
+      expect(
+        labeledUri.toString(),
+        'https://www.google.com/maps/dir/?api=1&destination=SMAN%201%20Bandar%20Lampung%2C%20Kota%20Bandar%20Lampung&travelmode=driving',
+      );
+
+      final Uri? metroUri = service.buildGoogleMapsDirectionsUri(
+        latitude: -5.1085,
+        longitude: 105.3303,
+        label: 'SMAN 1 Metro',
+        kabupaten: 'Kota Metro',
+      );
+      expect(metroUri, isNotNull);
+      expect(
+        metroUri?.queryParameters['destination'],
+        'SMAN 1 Metro, Kota Metro, Lampung',
+      );
+
+      final Uri? pinUri = service.buildGoogleMapsSearchUri(
+        latitude: -5.4216,
+        longitude: 105.2654,
+        exactCoordinatesOnly: true,
+      );
+      expect(
+        pinUri.toString(),
+        'https://www.google.com/maps/search/?api=1&query=-5.4216,105.2654',
       );
 
       expect(
@@ -385,9 +424,10 @@ void main() {
       expect(spyLauncher.lastLat, -5.1145);
       expect(spyLauncher.lastLng, 105.3082);
       expect(spyLauncher.lastLabel, 'SMAN 1 Metro');
+      expect(spyLauncher.lastKabupaten, 'Kota Metro');
       expect(
         spyLauncher.lastDirectionsUri.toString(),
-        'https://www.google.com/maps/dir/?api=1&destination=-5.1145,105.3082&travelmode=driving',
+        'https://www.google.com/maps/dir/?api=1&destination=SMAN%201%20Metro%2C%20Kota%20Metro%2C%20Lampung&travelmode=driving',
       );
 
       // Saat offline, Rute Google Maps ditahan dengan showOfflineWarning
@@ -581,6 +621,7 @@ void main() {
       expect(spyLauncher.lastLat, school.latitude);
       expect(spyLauncher.lastLng, school.longitude);
       expect(spyLauncher.lastLabel, school.namaSekolah);
+      expect(spyLauncher.lastKabupaten, school.kabupaten);
 
       // Offline -> ditahan oleh showOfflineWarning
       connectivityService.setOnline(false);

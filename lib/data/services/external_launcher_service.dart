@@ -276,39 +276,134 @@ class ExternalLauncherService {
     }
   }
 
+  bool _areCoordinatesValid(double latitude, double longitude) {
+    return latitude.isFinite &&
+        longitude.isFinite &&
+        latitude >= -90 &&
+        latitude <= 90 &&
+        longitude >= -180 &&
+        longitude <= 180;
+  }
+
+  String _formatMapsPlaceQuery({
+    required String label,
+    String? kabupaten,
+  }) {
+    final String trimmedLabel = label.trim();
+    final String trimmedKab = kabupaten?.trim() ?? '';
+    final String region = trimmedKab.isEmpty
+        ? 'Lampung'
+        : (trimmedKab.toLowerCase().contains('lampung')
+            ? trimmedKab
+            : '$trimmedKab, Lampung');
+    return '$trimmedLabel, $region';
+  }
+
   /// Membentuk [Uri] valid untuk tautan rute navigasi Google Maps
-  /// (`https://www.google.com/maps/dir/?api=1&destination=<lat>,<lng>&travelmode=driving`).
+  /// (`https://www.google.com/maps/dir/?api=1&destination=...&travelmode=driving`).
+  ///
+  /// Jika [label] (nama sekolah) diisi, `destination` memakai query
+  /// `'<label>, <kabupaten>'` (dengan akhiran `'Lampung'` bila belum termuat)
+  /// agar Google Maps langsung mengunci pin resmi gerbang sekolah. Apabila
+  /// [label] kosong, fallback otomatis ke koordinat `<lat>,<lng>`.
   Uri? buildGoogleMapsDirectionsUri({
     required double latitude,
     required double longitude,
+    String? label,
+    String? kabupaten,
   }) {
-    if (!latitude.isFinite ||
-        !longitude.isFinite ||
-        latitude < -90 ||
-        latitude > 90 ||
-        longitude < -180 ||
-        longitude > 180) {
+    if (!_areCoordinatesValid(latitude, longitude)) {
       return null;
     }
 
+    final String trimmedLabel = label?.trim() ?? '';
+    final String destination = trimmedLabel.isNotEmpty
+        ? Uri.encodeComponent(
+            _formatMapsPlaceQuery(
+              label: trimmedLabel,
+              kabupaten: kabupaten,
+            ),
+          )
+        : '$latitude,$longitude';
+
     return Uri.parse(
       'https://www.google.com/maps/dir/?api=1'
-      '&destination=$latitude,$longitude'
+      '&destination=$destination'
       '&travelmode=driving',
     );
   }
 
-  /// Membuka navigasi rute Google Maps menuju koordinat ([latitude], [longitude])
+  /// Membentuk [Uri] valid untuk membuka pin lokasi tepat pada Google Maps
+  /// (`https://www.google.com/maps/search/?api=1&query=...`).
+  ///
+  /// Secara default menggunakan koordinat presisi `<lat>,<lng>` bila
+  /// [exactCoordinatesOnly] bernilai `true` atau [label] kosong; selain itu
+  /// menggunakan query nama tempat + wilayah agar menampilkan kartu tempat resmi.
+  Uri? buildGoogleMapsSearchUri({
+    required double latitude,
+    required double longitude,
+    String? label,
+    String? kabupaten,
+    bool exactCoordinatesOnly = false,
+  }) {
+    if (!_areCoordinatesValid(latitude, longitude)) {
+      return null;
+    }
+
+    final String trimmedLabel = label?.trim() ?? '';
+    final String query = (!exactCoordinatesOnly && trimmedLabel.isNotEmpty)
+        ? Uri.encodeComponent(
+            _formatMapsPlaceQuery(
+              label: trimmedLabel,
+              kabupaten: kabupaten,
+            ),
+          )
+        : '$latitude,$longitude';
+
+    return Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=$query',
+    );
+  }
+
+  Future<bool> _tryLaunchMapsUri(Uri uri) async {
+    try {
+      final bool externalLaunched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (externalLaunched) return true;
+    } catch (_) {
+      // Lanjut mencoba LaunchMode.platformDefault.
+    }
+    try {
+      return await launchUrl(
+        uri,
+        mode: LaunchMode.platformDefault,
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Membuka navigasi rute Google Maps menuju sekolah/lokasi tujuan
   /// menggunakan `LaunchMode.externalApplication` dengan fallback aman ke
-  /// `LaunchMode.platformDefault` apabila aplikasi eksternal tidak merespons.
+  /// `LaunchMode.platformDefault` serta tautan pin lokasi tepat
+  /// (`https://www.google.com/maps/search/?api=1&query=<lat>,<lng>`).
+  ///
+  /// Jika [label] tersedia, rute memakai query nama tempat + [kabupaten] agar
+  /// Google Maps mengunci pin resmi gerbang sekolah, dan fallback ke koordinat
+  /// ([latitude], [longitude]) apabila [label] kosong.
   Future<ExternalLaunchResult> openGoogleMapsDirections({
     required double latitude,
     required double longitude,
     String? label,
+    String? kabupaten,
   }) async {
     final Uri? uri = buildGoogleMapsDirectionsUri(
       latitude: latitude,
       longitude: longitude,
+      label: label,
+      kabupaten: kabupaten,
     );
     final String targetLabel = (label != null && label.trim().isNotEmpty)
         ? label.trim()
@@ -321,52 +416,76 @@ class ExternalLauncherService {
       );
     }
 
-    try {
-      bool launched = await launchUrl(
-        uri,
-        mode: LaunchMode.externalApplication,
-      );
-      if (!launched) {
-        launched = await launchUrl(
-          uri,
-          mode: LaunchMode.platformDefault,
-        );
-      }
-      if (launched) {
-        return ExternalLaunchResult(
-          success: true,
-          message: 'Membuka rute Google Maps menuju $targetLabel.',
-          uri: uri,
-        );
-      }
+    if (await _tryLaunchMapsUri(uri)) {
       return ExternalLaunchResult(
-        success: false,
-        message:
-            'Tidak dapat membuka Google Maps atau browser untuk rute menuju $targetLabel.',
-        uri: uri,
-      );
-    } catch (_) {
-      try {
-        final bool fallbackLaunched = await launchUrl(
-          uri,
-          mode: LaunchMode.platformDefault,
-        );
-        if (fallbackLaunched) {
-          return ExternalLaunchResult(
-            success: true,
-            message: 'Membuka rute Google Maps menuju $targetLabel.',
-            uri: uri,
-          );
-        }
-      } catch (_) {
-        // Lanjut mengembalikan ExternalLaunchResult gagal secara aman.
-      }
-      return ExternalLaunchResult(
-        success: false,
-        message: 'Terjadi kendala saat membuka rute Google Maps.',
+        success: true,
+        message: 'Membuka rute Google Maps menuju $targetLabel.',
         uri: uri,
       );
     }
+
+    final Uri? fallbackPinUri = buildGoogleMapsSearchUri(
+      latitude: latitude,
+      longitude: longitude,
+      exactCoordinatesOnly: true,
+    );
+    if (fallbackPinUri != null && await _tryLaunchMapsUri(fallbackPinUri)) {
+      return ExternalLaunchResult(
+        success: true,
+        message: 'Membuka pin lokasi Google Maps untuk $targetLabel.',
+        uri: fallbackPinUri,
+      );
+    }
+
+    return ExternalLaunchResult(
+      success: false,
+      message:
+          'Tidak dapat membuka Google Maps atau browser untuk rute menuju $targetLabel.',
+      uri: uri,
+    );
+  }
+
+  /// Membuka pin lokasi tepat pada Google Maps
+  /// (`https://www.google.com/maps/search/?api=1&query=...`).
+  Future<ExternalLaunchResult> openGoogleMapsLocationPin({
+    required double latitude,
+    required double longitude,
+    String? label,
+    String? kabupaten,
+    bool exactCoordinatesOnly = true,
+  }) async {
+    final Uri? uri = buildGoogleMapsSearchUri(
+      latitude: latitude,
+      longitude: longitude,
+      label: label,
+      kabupaten: kabupaten,
+      exactCoordinatesOnly: exactCoordinatesOnly,
+    );
+    final String targetLabel = (label != null && label.trim().isNotEmpty)
+        ? label.trim()
+        : 'lokasi tujuan';
+
+    if (uri == null) {
+      return ExternalLaunchResult(
+        success: false,
+        message: 'Koordinat $targetLabel tidak valid untuk menampilkan pin peta.',
+      );
+    }
+
+    if (await _tryLaunchMapsUri(uri)) {
+      return ExternalLaunchResult(
+        success: true,
+        message: 'Membuka pin lokasi $targetLabel di Google Maps.',
+        uri: uri,
+      );
+    }
+
+    return ExternalLaunchResult(
+      success: false,
+      message:
+          'Tidak dapat membuka Google Maps atau browser untuk pin lokasi $targetLabel.',
+      uri: uri,
+    );
   }
 
   /// Helper praktis untuk membuka rute Google Maps menuju [school].
@@ -375,6 +494,21 @@ class ExternalLauncherService {
       latitude: school.latitude,
       longitude: school.longitude,
       label: school.namaSekolah,
+      kabupaten: school.kabupaten,
+    );
+  }
+
+  /// Helper praktis untuk membuka pin lokasi [school] pada Google Maps.
+  Future<ExternalLaunchResult> openSchoolLocationPin(
+    SchoolModel school, {
+    bool exactCoordinatesOnly = true,
+  }) {
+    return openGoogleMapsLocationPin(
+      latitude: school.latitude,
+      longitude: school.longitude,
+      label: school.namaSekolah,
+      kabupaten: school.kabupaten,
+      exactCoordinatesOnly: exactCoordinatesOnly,
     );
   }
 
