@@ -48,6 +48,10 @@ dependencies:
   cached_network_image: ^4.1.1
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
+  google_fonts: ^9.0.0
+  shared_preferences: ^2.5.6
+  shimmer: ^4.0.0
+  flutter_cache_manager: ^3.5.0
 
 dev_dependencies:
   flutter_test:
@@ -59,6 +63,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
