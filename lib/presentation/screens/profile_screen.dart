@@ -623,7 +623,7 @@ class ProfileScreen extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: const Text(
-                    'Versi 2.0-dev • Skala Provinsi Lampung',
+                    'Versi 2.0.0 (Rilis UAS • Provinsi Lampung)',
                   ),
                   trailing: CloudStatusBadge(
                     isCloudConnected: schoolProvider.isCloudConnected,

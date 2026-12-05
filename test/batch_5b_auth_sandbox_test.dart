@@ -578,7 +578,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Dewi Anggraini'), findsOneWidget);
         expect(
-          find.text('Versi 2.0-dev • Skala Provinsi Lampung'),
+          find.text('Versi 2.0.0 (Rilis UAS • Provinsi Lampung)'),
           findsOneWidget,
         );
         final Finder savedCard = find.byKey(

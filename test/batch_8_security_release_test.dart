@@ -11,6 +11,7 @@ import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/admin_dashboard_screen.dart';
+import 'package:ayo_sekolah/presentation/screens/profile_screen.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -211,5 +212,77 @@ void main() {
         );
       },
     );
+  });
+
+  group('Sprint Minggu 8 — Audit AndroidManifest & Versi Rilis v2.0.0', () {
+    test('pubspec.yaml menggunakan versi 2.0.0+2', () {
+      final String pubspec = File('pubspec.yaml').readAsStringSync();
+      expect(pubspec, contains('version: 2.0.0+2'));
+    });
+
+    test('AndroidManifest.xml memuat izin, label Ayo Sekolah, dan queries Android 11+', () {
+      final String manifest =
+          File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+      expect(manifest, contains('android.permission.INTERNET'));
+      expect(manifest, contains('android.permission.ACCESS_NETWORK_STATE'));
+      expect(manifest, contains('android.permission.ACCESS_FINE_LOCATION'));
+      expect(manifest, contains('android.permission.ACCESS_COARSE_LOCATION'));
+      expect(manifest, contains('android:label="Ayo Sekolah"'));
+      expect(manifest, contains('<queries>'));
+      expect(manifest, contains('android:scheme="https"'));
+      expect(manifest, contains('android:scheme="http"'));
+      expect(manifest, contains('android:host="wa.me"'));
+      expect(manifest, contains('android:scheme="whatsapp"'));
+      expect(manifest, contains('android:host="www.google.com"'));
+      expect(manifest, contains('android:scheme="geo"'));
+    });
+
+    testWidgets('ProfileScreen menampilkan label Versi 2.0.0 (Rilis UAS • Provinsi Lampung)', (
+      WidgetTester tester,
+    ) async {
+      final AuthService authService = AuthService(
+        forceLocalFallback: true,
+        initialLocalUser: AppUserModel(
+          uid: 'uid_versi_check',
+          nama: 'Rina Wali',
+          email: 'rina@example.com',
+          role: AppUserModel.roleOrangTua,
+          createdAt: DateTime(2026, 1, 1),
+        ),
+      );
+      final AuthProvider authProvider = AuthProvider(authService: authService);
+      final SchoolProvider schoolProvider = SchoolProvider(
+        firestoreService: FirestoreService(forceLocalFallback: true),
+      );
+
+      addTearDown(() {
+        authProvider.dispose();
+        authService.dispose();
+      });
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
+            ChangeNotifierProvider<SchoolProvider>.value(value: schoolProvider),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const ProfileScreen(enableNetworkTiles: false),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Versi 2.0.0 (Rilis UAS • Provinsi Lampung)'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        find.text('Versi 2.0.0 (Rilis UAS • Provinsi Lampung)'),
+        findsOneWidget,
+      );
+    });
   });
 }
