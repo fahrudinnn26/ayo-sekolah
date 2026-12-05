@@ -1,12 +1,15 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
+import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
 import 'package:ayo_sekolah/core/constants/ppdb_constants.dart';
 import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
 import 'package:ayo_sekolah/data/models/registration_draft_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/data/services/external_launcher_service.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
+import 'package:ayo_sekolah/presentation/screens/photo_gallery_viewer.dart';
 import 'package:ayo_sekolah/presentation/screens/tracking_sandbox_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
+import 'package:ayo_sekolah/presentation/widgets/school_photo_view.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -262,6 +265,26 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
     );
   }
 
+  void _openGalleryViewer(
+    List<FacilityDocModel> photos, {
+    int initialIndex = 0,
+  }) {
+    if (photos.isEmpty) return;
+    final bool isVerified = widget.school.isPhotoVerified ||
+        SchoolModel.isCloudinaryPhotoUrl(widget.school.fotoUtama);
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => PhotoGalleryViewer(
+          photos: photos,
+          initialIndex: initialIndex,
+          schoolName: widget.school.namaSekolah,
+          isSchoolPhotoVerified: isVerified,
+        ),
+      ),
+    );
+  }
+
   void _showSnackBar(String message, {bool isError = false}) {
     final ScaffoldMessengerState? messenger =
         ScaffoldMessenger.maybeOf(context);
@@ -287,6 +310,10 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
         HaversineCalculator.formatJarak(distanceMeters);
     final bool isCompared = schoolProvider.isSchoolCompared(school.idSchool);
     final bool isBookmarked = watchIsSchoolBookmarked(context, school.idSchool);
+    final bool isPhotoVerified = school.isPhotoVerified ||
+        SchoolModel.isCloudinaryPhotoUrl(school.fotoUtama);
+    final List<FacilityDocModel> galleryPhotos =
+        PhotoGalleryViewer.buildSchoolGallery(school);
 
     return Scaffold(
       appBar: AppBar(
@@ -322,6 +349,17 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
+            // 0. Hero Image Foto Utama Sekolah (ketuk untuk full-screen gallery)
+            _SchoolHeroPhotoBanner(
+              school: school,
+              isPhotoVerified: isPhotoVerified,
+              photoCount: galleryPhotos.length,
+              onTap: galleryPhotos.isNotEmpty
+                  ? () => _openGalleryViewer(galleryPhotos, initialIndex: 0)
+                  : null,
+            ),
+            const SizedBox(height: 12),
+
             // 1. Kartu Header Profil Utama
             _ProfileHeaderCard(
               school: school,
@@ -429,7 +467,28 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
             _QuotaAllocationGrid(school: school),
             const SizedBox(height: 20),
 
-            // 5. Daftar Fasilitas Sekolah (Wrap / Chip)
+            // 5. Galeri Dokumentasi Foto & Fasilitas Sekolah (horizontal carousel)
+            _SectionTitle(
+              title: 'Dokumentasi Foto & Fasilitas Sekolah',
+              subtitle:
+                  'Ketuk foto untuk membuka tampilan layar penuh & perbesar',
+              theme: theme,
+            ),
+            const SizedBox(height: 8),
+            _FacilityGalleryCarousel(
+              key: const Key('school_detail_gallery_section'),
+              facilities: school.galeriFasilitas,
+              onTapFacility: (FacilityDocModel doc) {
+                final int index = PhotoGalleryViewer.resolveInitialIndex(
+                  galleryPhotos,
+                  doc,
+                );
+                _openGalleryViewer(galleryPhotos, initialIndex: index);
+              },
+            ),
+            const SizedBox(height: 20),
+
+            // 6. Daftar Fasilitas Sekolah (Wrap / Chip — kompatibel matriks komparasi)
             _SectionTitle(
               title: 'Fasilitas Sekolah',
               subtitle: 'Sarana penunjang kegiatan belajar dan ekstrakurikuler',
@@ -558,7 +617,8 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                 SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    'Data pilot sampel UTS • Verifikasi data riil pada tahap lanjutan',
+                    'Cakupan 15 Kab/Kota Provinsi Lampung • '
+                    'Data dapat diperbarui real-time oleh Operator Sekolah',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11,
@@ -621,6 +681,18 @@ class _ProfileHeaderCard extends StatelessWidget {
                   backgroundColor: AppTheme.statusInfoBackground,
                   foregroundColor: AppTheme.statusInfo,
                 ),
+                _InfoTag(
+                  label: LampungRegions.shortLabel(school.kabupaten),
+                  icon: Icons.location_city_rounded,
+                  backgroundColor: AppTheme.surfaceBackground,
+                  foregroundColor: AppTheme.textSecondary,
+                ),
+                if (school.npsn.trim().isNotEmpty)
+                  _InfoTag(
+                    label: 'NPSN ${school.npsn}',
+                    backgroundColor: AppTheme.surfaceBackground,
+                    foregroundColor: AppTheme.textSecondary,
+                  ),
               ],
             ),
             const SizedBox(height: 12),
@@ -952,6 +1024,272 @@ class _QuotaJalurCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SchoolHeroPhotoBanner extends StatelessWidget {
+  const _SchoolHeroPhotoBanner({
+    required this.school,
+    required this.isPhotoVerified,
+    required this.photoCount,
+    this.onTap,
+  });
+
+  final SchoolModel school;
+  final bool isPhotoVerified;
+  final int photoCount;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const Key('school_detail_hero_photo'),
+        onTap: onTap,
+        child: SizedBox(
+          height: 204,
+          width: double.infinity,
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              SchoolPhotoView(
+                imageUrl: school.fotoUtama,
+                width: double.infinity,
+                height: 204,
+                fit: BoxFit.cover,
+                fallbackLabel: school.namaSekolah,
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: <Color>[
+                      Colors.black.withValues(alpha: 0.12),
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.62),
+                    ],
+                    stops: const <double>[0.0, 0.45, 1.0],
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 12,
+                child: Row(
+                  children: <Widget>[
+                    Flexible(
+                      child: Container(
+                        key: const Key('school_detail_photo_status_badge'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isPhotoVerified
+                              ? AppTheme.statusAman.withValues(alpha: 0.92)
+                              : const Color(0xFF0F172A).withValues(alpha: 0.78),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(
+                              isPhotoVerified
+                                  ? Icons.verified_rounded
+                                  : Icons.photo_library_outlined,
+                              size: 13,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                isPhotoVerified
+                                    ? 'Foto Cloudinary Terverifikasi'
+                                    : 'Dokumentasi Visual Awal',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (photoCount > 0) ...<Widget>[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            const Icon(
+                              Icons.fullscreen_rounded,
+                              size: 14,
+                              color: AppTheme.primaryDark,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '$photoCount foto',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.primaryDark,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FacilityGalleryCarousel extends StatelessWidget {
+  const _FacilityGalleryCarousel({
+    super.key,
+    required this.facilities,
+    required this.onTapFacility,
+  });
+
+  final List<FacilityDocModel> facilities;
+  final ValueChanged<FacilityDocModel> onTapFacility;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+
+    if (facilities.isEmpty) {
+      return Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: <Widget>[
+              const Icon(
+                Icons.photo_library_outlined,
+                color: AppTheme.textSecondary,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Belum ada galeri foto fasilitas untuk sekolah ini.',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: 198,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: facilities.length,
+        separatorBuilder: (BuildContext context, int index) =>
+            const SizedBox(width: 12),
+        itemBuilder: (BuildContext context, int index) {
+          final FacilityDocModel doc = facilities[index];
+          return SizedBox(
+            width: 224,
+            child: Card(
+              key: Key('school_detail_gallery_item_$index'),
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => onTapFacility(doc),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Stack(
+                      children: <Widget>[
+                        SchoolPhotoView(
+                          imageUrl: doc.fotoUrl,
+                          width: 224,
+                          height: 118,
+                          fit: BoxFit.cover,
+                          showFallbackLabel: false,
+                        ),
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: Container(
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.52),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(
+                              Icons.zoom_out_map_rounded,
+                              size: 14,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              doc.nama,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              doc.keterangan.isNotEmpty
+                                  ? doc.keterangan
+                                  : 'Ketuk untuk melihat foto layar penuh',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                height: 1.3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

@@ -1,14 +1,17 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
+import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
+import 'package:ayo_sekolah/presentation/widgets/school_photo_view.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// Kartu informasi sekolah Material Design 3 yang menampilkan profil ringkas,
-/// status zonasi (`ZonasiBadge`), informasi total kuota, serta tombol toggle
-/// "Bandingkan" yang terhubung langsung ke [SchoolProvider].
+/// Kartu informasi sekolah Material Design 3 modern dengan banner foto gedung
+/// (`fotoUtama`), lencana mengambang (Jenjang, Akreditasi, Kabupaten/Kota),
+/// tombol bookmark di pojok kanan atas foto, status zonasi (`ZonasiBadge`),
+/// ringkasan kuota/passing grade, serta tombol toggle "Bandingkan".
 class SchoolCard extends StatelessWidget {
   const SchoolCard({
     super.key,
@@ -21,33 +24,20 @@ class SchoolCard extends StatelessWidget {
   final double jarakMeter;
   final VoidCallback onTap;
 
+  static const double photoBannerHeight = 140.0;
+
   Color _jenjangBackgroundColor(String jenjang) {
     switch (jenjang.toUpperCase()) {
       case 'SD':
-        return const Color(0xFFE0F2FE);
+        return const Color(0xFF0284C7);
       case 'SMP':
-        return const Color(0xFFD6EEF5);
+        return AppTheme.primaryBlue;
       case 'SMA':
-        return const Color(0xFFD2F4EE);
+        return AppTheme.secondaryGreen;
       case 'SMK':
-        return const Color(0xFFEDE9FE);
+        return const Color(0xFF6D28D9);
       default:
-        return AppTheme.primaryContainer;
-    }
-  }
-
-  Color _jenjangForegroundColor(String jenjang) {
-    switch (jenjang.toUpperCase()) {
-      case 'SD':
-        return const Color(0xFF0369A1);
-      case 'SMP':
-        return AppTheme.primaryDark;
-      case 'SMA':
-        return AppTheme.secondaryDark;
-      case 'SMK':
-        return const Color(0xFF5B21B6);
-      default:
-        return AppTheme.primaryDark;
+        return AppTheme.primaryBlue;
     }
   }
 
@@ -82,9 +72,14 @@ class SchoolCard extends StatelessWidget {
       (SchoolProvider provider) => provider.isCompareFull,
     );
     final bool isBookmarked = watchIsSchoolBookmarked(context, school.idSchool);
+    final bool isPhotoVerified = school.isPhotoVerified ||
+        SchoolModel.isCloudinaryPhotoUrl(school.fotoUtama);
 
-    final Color jenjangBg = _jenjangBackgroundColor(school.jenjang);
-    final Color jenjangFg = _jenjangForegroundColor(school.jenjang);
+    final Color jenjangColor = _jenjangBackgroundColor(school.jenjang);
+    final String regionBadge = LampungRegions.shortLabel(school.kabupaten);
+    final String locationLine = school.kecamatan.trim().isNotEmpty
+        ? 'Kec. ${school.kecamatan} • ${school.status}'
+        : school.alamatPosko;
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -97,168 +92,241 @@ class SchoolCard extends StatelessWidget {
       ),
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              // Baris badge jenjang, status, akreditasi & tombol bookmark
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            // 1. Banner Foto Gedung Sekolah + Lencana Mengambang + Bookmark
+            SizedBox(
+              height: photoBannerHeight,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
                 children: <Widget>[
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: <Widget>[
-                          _MetaPill(
-                            label: school.jenjang,
-                            backgroundColor: jenjangBg,
-                            foregroundColor: jenjangFg,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          _MetaPill(
-                            label: school.status,
-                            backgroundColor: AppTheme.surfaceBackground,
-                            foregroundColor: AppTheme.textSecondary,
-                            borderColor: AppTheme.dividerColor,
-                          ),
-                          _MetaPill(
-                            label: 'Akreditasi ${school.akreditasi}',
-                            icon: Icons.verified_outlined,
-                            backgroundColor: AppTheme.statusInfoBackground,
-                            foregroundColor: AppTheme.statusInfo,
-                          ),
+                  SchoolPhotoView(
+                    imageUrl: school.fotoUtama,
+                    width: double.infinity,
+                    height: photoBannerHeight,
+                    fit: BoxFit.cover,
+                    showFallbackLabel: false,
+                  ),
+                  // Gradient halus atas & bawah agar badge selalu terbaca jelas
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: <Color>[
+                          Colors.black.withValues(alpha: 0.42),
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.56),
                         ],
+                        stops: const <double>[0.0, 0.45, 1.0],
                       ),
                     ),
                   ),
-                  IconButton(
-                    key: Key('school_card_bookmark_${school.idSchool}'),
-                    onPressed: () => handleToggleSchoolBookmark(context, school),
-                    tooltip: isBookmarked
-                        ? 'Hapus dari bookmark'
-                        : 'Simpan ke Sekolah Impian',
-                    padding: EdgeInsets.zero,
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(
-                      isBookmarked
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                      color: isBookmarked
-                          ? AppTheme.primaryBlue
-                          : AppTheme.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-
-              // Nama sekolah
-              Text(
-                school.namaSekolah,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 6),
-
-              // Ringkasan lokasi posko
-              Row(
-                children: <Widget>[
-                  const Icon(
-                    Icons.location_on_outlined,
-                    size: 16,
-                    color: AppTheme.textSecondary,
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      school.alamatPosko,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              // Badge indikator jarak & status zonasi
-              ZonasiBadge(jarakMeter: jarakMeter),
-              const SizedBox(height: 12),
-              const Divider(),
-              const SizedBox(height: 10),
-
-              // Baris bawah: Total Kuota & Tombol Toggle Bandingkan
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  // Pojok kiri atas: Badge Jenjang & Akreditasi
+                  Positioned(
+                    top: 10,
+                    left: 12,
+                    right: 60,
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
                       children: <Widget>[
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            const Icon(
-                              Icons.groups_2_outlined,
-                              size: 16,
-                              color: AppTheme.primaryBlue,
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                'Total Kuota: ${school.totalKuota} kursi',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  color: AppTheme.textPrimary,
-                                ),
-                              ),
-                            ),
-                          ],
+                        _FloatingPill(
+                          label: school.jenjang,
+                          backgroundColor: jenjangColor,
+                          foregroundColor: Colors.white,
+                          fontWeight: FontWeight.w800,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          school.passingGrade > 0
-                              ? 'Passing Grade: ${school.passingGrade.toStringAsFixed(1)}'
-                              : 'Seleksi utama via Zonasi & Afirmasi',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall,
+                        _FloatingPill(
+                          label: 'Akreditasi ${school.akreditasi}',
+                          icon: Icons.verified_rounded,
+                          backgroundColor:
+                              Colors.white.withValues(alpha: 0.94),
+                          foregroundColor: AppTheme.primaryDark,
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  _CompareToggleButton(
-                    isCompared: isCompared,
-                    isLimitReached: isCompareFull && !isCompared,
-                    onPressed: () => _handleToggleCompare(context),
+                  // Pojok kanan atas: Tombol Bookmark (touch target >= 48dp)
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: IconButton(
+                      key: Key('school_card_bookmark_${school.idSchool}'),
+                      onPressed: () =>
+                          handleToggleSchoolBookmark(context, school),
+                      tooltip: isBookmarked
+                          ? 'Hapus dari bookmark'
+                          : 'Simpan ke Sekolah Impian',
+                      icon: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          shape: BoxShape.circle,
+                          boxShadow: const <BoxShadow>[
+                            BoxShadow(
+                              color: Color(0x260F172A),
+                              blurRadius: 6,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        alignment: Alignment.center,
+                        child: Icon(
+                          isBookmarked
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_border_rounded,
+                          size: 20,
+                          color: isBookmarked
+                              ? AppTheme.primaryBlue
+                              : AppTheme.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Pojok kiri bawah: Badge Kabupaten/Kota (+ penanda foto verified)
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    bottom: 10,
+                    child: Row(
+                      children: <Widget>[
+                        Flexible(
+                          child: _FloatingPill(
+                            label: regionBadge,
+                            icon: Icons.location_on_rounded,
+                            backgroundColor:
+                                const Color(0xFF0F172A).withValues(alpha: 0.72),
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                        if (isPhotoVerified) ...<Widget>[
+                          const Spacer(),
+                          _FloatingPill(
+                            label: 'Terverifikasi',
+                            icon: Icons.cloud_done_rounded,
+                            backgroundColor:
+                                AppTheme.statusAman.withValues(alpha: 0.9),
+                            foregroundColor: Colors.white,
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+
+            // 2. Ringkasan Profil Sekolah yang Bersih & Lega
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    school.namaSekolah,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: <Widget>[
+                      const Icon(
+                        Icons.place_outlined,
+                        size: 15,
+                        color: AppTheme.textSecondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          locationLine,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+
+                  // Badge indikator jarak & status zonasi
+                  ZonasiBadge(jarakMeter: jarakMeter),
+                  const SizedBox(height: 12),
+                  const Divider(),
+                  const SizedBox(height: 10),
+
+                  // Baris bawah: Total Kuota & Tombol Toggle Bandingkan
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Icon(
+                                  Icons.groups_2_outlined,
+                                  size: 16,
+                                  color: AppTheme.primaryBlue,
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    'Total Kuota: ${school.totalKuota} kursi',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      color: AppTheme.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              school.passingGrade > 0
+                                  ? 'Passing Grade: ${school.passingGrade.toStringAsFixed(1)}'
+                                  : 'Seleksi utama via Zonasi & Afirmasi',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      _CompareToggleButton(
+                        isCompared: isCompared,
+                        isLimitReached: isCompareFull && !isCompared,
+                        onPressed: () => _handleToggleCompare(context),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _MetaPill extends StatelessWidget {
-  const _MetaPill({
+class _FloatingPill extends StatelessWidget {
+  const _FloatingPill({
     required this.label,
     required this.backgroundColor,
     required this.foregroundColor,
     this.icon,
-    this.borderColor,
     this.fontWeight = FontWeight.w600,
   });
 
@@ -266,7 +334,6 @@ class _MetaPill extends StatelessWidget {
   final Color backgroundColor;
   final Color foregroundColor;
   final IconData? icon;
-  final Color? borderColor;
   final FontWeight fontWeight;
 
   @override
@@ -276,22 +343,25 @@ class _MetaPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(8),
-        border: borderColor != null ? Border.all(color: borderColor!) : null,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           if (icon != null) ...<Widget>[
-            Icon(icon, size: 13, color: foregroundColor),
+            Icon(icon, size: 12, color: foregroundColor),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: fontWeight,
-              color: foregroundColor,
-              height: 1.2,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: fontWeight,
+                color: foregroundColor,
+                height: 1.2,
+              ),
             ),
           ),
         ],

@@ -99,7 +99,7 @@ void main() {
       expect(find.text('Komparasi'), findsOneWidget);
       expect(find.text('PPDB Sandbox'), findsOneWidget);
       expect(find.text('Profil'), findsOneWidget);
-      expect(find.text('Fallback Kecamatan'), findsOneWidget);
+      expect(find.text('Lokasi Manual'), findsOneWidget);
       expect(find.byKey(const Key('home_cloud_status_badge')), findsOneWidget);
       expect(
         find.descendant(
@@ -108,12 +108,12 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('10 sekolah ditemukan'), findsOneWidget);
+      expect(find.text('24 sekolah ditemukan'), findsOneWidget);
 
-      // 2. Verifikasi ModalBottomSheet pilih kecamatan manual
-      await tester.tap(find.text('Pilih Kecamatan'));
+      // 2. Verifikasi ModalBottomSheet pilih lokasi manual (Kecamatan & 15 Kab/Kota)
+      await tester.tap(find.text('Pilih Lokasi'));
       await tester.pumpAndSettle();
-      expect(find.text('Pilih Kecamatan Manual'), findsOneWidget);
+      expect(find.text('Pilih Lokasi Manual'), findsOneWidget);
       await tester.tap(find.text('Kecamatan Kedaton'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Kec. Kedaton'), findsOneWidget);
@@ -124,7 +124,7 @@ void main() {
       expect(find.text('2 sekolah ditemukan'), findsOneWidget);
       await tester.tap(find.widgetWithText(ChoiceChip, 'Semua'));
       await tester.pumpAndSettle();
-      expect(find.text('10 sekolah ditemukan'), findsOneWidget);
+      expect(find.text('24 sekolah ditemukan'), findsOneWidget);
 
       // 4. Pilih 1 sekolah untuk komparasi & buka Tab 2 lewat banner "Bandingkan"
       final Finder compareButton =
@@ -507,18 +507,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verifikasi label transparansi data pilot di Detail Sekolah
+      // Verifikasi label transparansi cakupan Provinsi Lampung di Detail Sekolah
       final Finder detailCaption =
           find.byKey(const Key('detail_pilot_data_caption'));
       await tester.scrollUntilVisible(
         detailCaption,
-        300,
+        400,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
       expect(
         find.text(
-          'Data pilot sampel UTS • Verifikasi data riil pada tahap lanjutan',
+          'Cakupan 15 Kab/Kota Provinsi Lampung • '
+          'Data dapat diperbarui real-time oleh Operator Sekolah',
         ),
         findsOneWidget,
       );
@@ -574,13 +575,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 1. Cek caption transparansi pilot di bagian bawah daftar sekolah Beranda
+      // 1. Cek caption transparansi cakupan Provinsi Lampung di bagian bawah Beranda
       final Finder homeScrollable = find.byType(Scrollable).first;
       final Finder homePilotCaption =
           find.byKey(const Key('home_pilot_data_caption'));
       await tester.scrollUntilVisible(
         homePilotCaption,
-        300,
+        600,
         scrollable: homeScrollable,
       );
       await tester.pumpAndSettle();

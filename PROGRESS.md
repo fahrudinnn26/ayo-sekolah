@@ -1,6 +1,6 @@
 # Progres Pengembangan — Ayo Sekolah
 
-Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, dan Simulasi PPDB Sandbox) untuk pilot wilayah **Kota Bandar Lampung**.
+Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokumentasi Foto & Galeri Fasilitas, serta Simulasi PPDB Sandbox) mencakup **15 Kabupaten/Kota Provinsi Lampung**.
 
 ---
 
@@ -14,6 +14,9 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, dan Simu
 - [x] **Tahap 6: Hotfix UTS — Perbaikan UI/UX, Pemangkasan Teks Duplikat, Pengamanan Demo WhatsApp, & Label Transparansi Pilot** (Selesai — Tag `v1.0-uts` pada commit `46e3d55`)
 - [x] **Fase 2 — Batch 5A: Fondasi UAS v2.0 (Arsip APK UTS, Tag `v1.0-uts`, Dependensi, Deteksi Offline Global, & CloudinaryService)** (Selesai)
 - [x] **Fase 2 — Batch 5B: Autentikasi Multi-Role, Tab Profil & Bookmark, serta Isolasi Draf PPDB Sandbox per Akun** (Selesai)
+- [x] **Fase 2 — Batch 5C: Ekspansi 15 Kabupaten/Kota Provinsi Lampung, Query Hemat Kuota Firestore, serta Dokumentasi Foto Sekolah & Galeri Fasilitas** (Selesai — **Sprint Minggu 5 Tuntas**)
+
+> **Catatan Progres Fase 2 — Batch 5C (Sprint Minggu 5 Tuntas):** Seluruh ekspansi skala Provinsi Lampung telah selesai dalam 4 commit atomik (#14 s.d. #17) tanpa menghapus fitur UTS maupun Batch 5A/5B: model `FacilityDocModel` & perluasan backward-compatible `SchoolModel` (`kabupaten`, `kecamatan`, `npsn`, `fotoUtama`, `galeriFasilitas`, `websiteResmi`, `isPhotoVerified` berbasis `res.cloudinary.com/x4dvinpt`), konstanta lengkap 15 Kabupaten/Kota di `lib/core/constants/lampung_regions.dart` + `findNearestKabupaten`, dataset **24 sekolah negeri** se-Lampung dengan NPSN resmi & `kontakWa` kosong aman + `syncLampungSchoolsV2()` (`SetOptions(merge: true)` yang mempertahankan data Admin & foto Cloudinary terverifikasi), query hemat kuota Firestore `fetchSchools({String? kabupaten})` (`.where('kabupaten', isEqualTo: ...).limit(50)` tanpa `.orderBy` / `.limit(100)` untuk `'Semua Lampung'`, sorting jarak di Dart, & fallback offline ke `lampungSchoolsData`), filter wilayah & pemilih lokasi manual 15 Kab/Kota + 7 Kecamatan Bandar Lampung di `HomeScreen`, serta banner foto gedung (`SchoolPhotoView` / `CachedNetworkImage`) pada `SchoolCard` dan *hero image* + *horizontal gallery carousel* + `PhotoGalleryViewer` layar penuh (*pinch-to-zoom* & swipe `PageView`) pada `SchoolDetailScreen`.
 
 > **Catatan Progres Fase 2 — Batch 5B:** Seluruh fitur autentikasi multi-role (`tamu`, `orang_tua`, `siswa`, `admin`), gerbang autentikasi `AuthGate`, layar `AuthScreen` (Masuk, Daftar Akun + kode akses operator `OPERATOR2026`, serta Masuk sebagai Tamu via anonymous auth), tab ke-4 **Profil & Bookmark** (`ProfileScreen`), tombol bookmark pada `SchoolCard` dan `SchoolDetailScreen` dengan dialog ramah tamu & proteksi offline, serta isolasi draf **PPDB Sandbox** per `userId` (`RegistrationDraftModel.userId` backward-compatible, query Firestore `.where('userId', isEqualTo: uid)` tanpa `.orderBy` + pengurutan sisi Dart agar bebas error Composite Index, mode pantau Admin, halaman info Tamu, dan sinkronisasi otomatis via `ChangeNotifierProxyProvider`) telah selesai diimplementasikan dalam 4 commit atomik (#10 s.d. #13) tanpa menghapus satu pun fitur UTS.
 
@@ -316,6 +319,47 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, dan Simu
 
 ---
 
+## Rincian Pekerjaan Fase 2 — Batch 5C (Ekspansi Provinsi Lampung, Query Hemat Kuota, & Galeri Foto — Sprint Minggu 5 Selesai)
+
+### 1. Skema Dokumentasi Foto & Konstanta 15 Kabupaten/Kota Lampung *(Commit #14 — `326429c`)*
+- **`lib/data/models/facility_doc_model.dart`** *(Baru)*
+  - Class `FacilityDocModel` (`nama`, `fotoUrl`, `keterangan`) lengkap dengan `fromMap`, `toMap`, `copyWith`, `==`/`hashCode`, dan getter `isCloudinaryVerified` (`res.cloudinary.com/x4dvinpt`).
+- **`lib/data/models/school_model.dart`** *(Dimodifikasi)*
+  - Mengekspor `FacilityDocModel` dan menambahkan 7 field baru secara backward-compatible: `kabupaten` (default `'Kota Bandar Lampung'`), `kecamatan`, `npsn`, `fotoUtama`, `galeriFasilitas`, `websiteResmi`, dan `isPhotoVerified` (deteksi otomatis bila URL mengandung `res.cloudinary.com/x4dvinpt`), sambil mempertahankan field `fasilitas` (`List<String>`) untuk matriks komparasi.
+- **`lib/core/constants/lampung_regions.dart`** *(Baru)*
+  - Daftar lengkap **15 Kabupaten/Kota di Provinsi Lampung** beserta ibu kota dan koordinat pusat wilayahnya, opsi filter `'Semua Lampung'`, helper `shortLabel`, serta `findNearestKabupaten(double lat, double lng)` berbasis `HaversineCalculator`.
+
+### 2. Dataset 24 Sekolah Negeri Se-Provinsi Lampung & Migrasi Firestore v2 *(Commit #15 — `053546a`)*
+- **`lib/data/seed/lampung_schools_data.dart`** *(Baru)*
+  - Menyediakan **24 sekolah negeri representatif** yang mencakup seluruh **15 Kabupaten/Kota** dan variasi jenjang `SD`, `SMP`, `SMA`, `SMK`: mempertahankan 10 `idSchool` Kota Bandar Lampung dari versi pilot UTS ditambah 14 sekolah negeri utama di 14 Kabupaten/Kota lainnya (`SMAN 1 Metro`, `SMAN 1 Kalianda`, `SMAN 1 Terbanggi Besar`, `SMAN 1 Kotabumi`, `SMAN 1 Sukadana`, `SMAN 1 Liwa`, `SMAN 1 Menggala`, `SMAN 1 Tumijajar`, `SMAN 1 Kota Agung`, `SMAN 1 Blambangan Umpu`, `SMAN 1 Gedong Tataan`, `SMAN 1 Pringsewu`, `SMAN 1 Tanjung Raya`, `SMAN 1 Pesisir Tengah`).
+  - Mengosongkan `kontakWa` (`''`) untuk mencegah salah kirim ke nomor acak/dummy, menyertakan NPSN resmi, URL portal PPDB & website sekolah, serta `fotoUtama` dan 3–4 item `galeriFasilitas` dengan URL Unsplash yang stabil sebagai dokumentasi visual awal.
+- **`lib/data/services/external_launcher_service.dart` & `lib/presentation/screens/school_detail_screen.dart`** *(Dimodifikasi)*
+  - Menambahkan `hasVerifiedWhatsAppNumber` dan `openSchoolWebsiteOrPortal`; saat `kontakWa` kosong, dialog konsultasi aman tetap menawarkan **Salin Pesan**, **Buka WhatsApp** (pilih kontak sendiri via `https://wa.me/?text=...`), dan **Situs/Portal Resmi**.
+- **`lib/data/services/firestore_service.dart` & `lib/main.dart`** *(Dimodifikasi)*
+  - Menambahkan `syncLampungSchoolsV2()` dengan `batch.set(..., SetOptions(merge: true))` otomatis bila jumlah dokumen `< 24` atau dokumen lama belum memiliki `kabupaten`/`fotoUtama`, tanpa menghapus data tambahan Admin dan tetap mempertahankan foto Cloudinary terverifikasi. Dipanggil saat startup di `main.dart` di dalam `unawaited` + `catchError`.
+
+### 3. Filter 15 Kabupaten/Kota Lampung & Query Hemat Kuota Firestore *(Commit #16 — `d4d8768`)*
+- **`lib/data/services/firestore_service.dart`** *(Dimodifikasi)*
+  - Menambahkan `fetchSchools({String? kabupaten})`: query `.where('kabupaten', isEqualTo: kabupaten).limit(50)` (tanpa `.orderBy` agar bebas error Composite Index) untuk kabupaten spesifik, `.limit(100)` untuk `'Semua Lampung'`, dan fallback aman ke `lampungSchoolsData` saat offline/belum tersinkronisasi.
+- **`lib/logic/providers/school_provider.dart`** *(Dimodifikasi)*
+  - Menambahkan state `selectedKabupaten`, getter `availableKabupaten`, `activeHeaderRegionLabel`, method `selectKabupaten(String)`, `setFallbackKabupaten(String)`, deteksi otomatis `detectedGpsKabupaten` saat GPS aktif, guard *race condition*, serta cache `_schoolCacheById` agar bookmark & komparasi lintas kabupaten tetap utuh.
+- **`lib/presentation/screens/home_screen.dart`** *(Dimodifikasi)*
+  - Subjudul header dinamis (`"Radar Zonasi • Provinsi Lampung"` / nama Kabupaten aktif), pemilih **Wilayah (15 Kab/Kota)** lengkap dengan pencarian cepat, `ModalBottomSheet` pilih lokasi manual (GPS + 7 Kecamatan Bandar Lampung + 15 Kab/Kota Lampung), serta caption transparansi baru skala Provinsi Lampung.
+
+### 4. Tampilan Foto Gedung di Beranda & Galeri Dokumentasi Fasilitas Full-Screen *(Commit #17)*
+- **`lib/presentation/widgets/school_photo_view.dart`** *(Baru)*
+  - Widget reusable berbasis `CachedNetworkImage` dengan placeholder lembut, ilustrasi fallback ikon gedung sekolah yang rapi saat URL kosong/offline/gagal muat, serta dukungan `borderRadius` dan `BoxFit`.
+- **`lib/presentation/screens/photo_gallery_viewer.dart`** *(Baru)*
+  - Layar galeri full-screen berlatar gelap dengan `PageView` geser kanan/kiri, `InteractiveViewer` (*pinch-to-zoom* 1x–4x & *double-tap reset*), indikator halaman (`1 / 4`), badge status foto, judul, keterangan, serta *dot indicator*.
+- **`lib/presentation/widgets/school_card.dart`** *(Dimodifikasi)*
+  - Banner foto gedung `fotoUtama` (tinggi `140dp`) di bagian atas kartu dengan lencana mengambang (Jenjang, Akreditasi, Kabupaten/Kota, dan penanda terverifikasi bila Cloudinary) serta tombol Bookmark di pojok kanan atas foto.
+- **`lib/presentation/screens/school_detail_screen.dart`** *(Dimodifikasi)*
+  - *Hero image* `fotoUtama` (tinggi `204dp`) yang dapat diketuk untuk membuka `PhotoGalleryViewer` dengan badge `"Foto Cloudinary Terverifikasi"` / `"Dokumentasi Visual Awal"`, tag kabupaten & NPSN, bagian **Dokumentasi Foto & Fasilitas Sekolah** berupa *horizontal gallery carousel*, serta pembaruan caption bawah.
+- **`test/widget_test.dart` & `test/batch_5c_lampung_gallery_test.dart`** *(Dimodifikasi / Baru)*
+  - Penyesuaian pengujian end-to-end dengan 24 sekolah & pemilih lokasi provinsi, serta penambahan suite unit & widget test untuk `FacilityDocModel`, `SchoolModel` backward-compatible, `LampungRegions`, 24 sekolah 15 Kab/Kota, `syncLampungSchoolsV2`, `fetchSchools`, filter kabupaten `SchoolProvider`/`HomeScreen`, `SchoolPhotoView`, `SchoolDetailScreen`, dan `PhotoGalleryViewer`.
+
+---
+
 ## Daftar File Baru & Termodifikasi
 
 | Tahap | Status | Path File | Deskripsi |
@@ -393,10 +437,26 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, dan Simu
 | Fase 2 (5B) | Dimodifikasi | `test/widget_test.dart` & `test/phase2_services_test.dart` | Penyesuaian `AuthGate` & verifikasi navigasi 4 tab |
 | Fase 2 (5B) | Baru | `test/batch_5b_auth_sandbox_test.dart` | Pengujian unit & widget autentikasi multi-role, bookmark, profil, & isolasi Sandbox |
 | Fase 2 (5B) | Diperbarui | `PROGRESS.md` | Dokumentasi lengkap penyelesaian Fase 2 Batch 5B (Commit #10 s.d. #13) |
+| Fase 2 (5C) | Baru | `lib/data/models/facility_doc_model.dart` | Model dokumentasi foto fasilitas sekolah (`nama`, `fotoUrl`, `keterangan`, `fromMap`/`toMap`) |
+| Fase 2 (5C) | Dimodifikasi | `lib/data/models/school_model.dart` | Ekspansi backward-compatible (`kabupaten`, `kecamatan`, `npsn`, `fotoUtama`, `galeriFasilitas`, `websiteResmi`, `isPhotoVerified`) |
+| Fase 2 (5C) | Baru | `lib/core/constants/lampung_regions.dart` | Konstanta 15 Kabupaten/Kota Provinsi Lampung, koordinat pusat, & `findNearestKabupaten` |
+| Fase 2 (5C) | Baru | `lib/data/seed/lampung_schools_data.dart` | Dataset 24 sekolah negeri se-Lampung (15 Kab/Kota, NPSN resmi, `kontakWa` kosong aman, foto & galeri awal) |
+| Fase 2 (5C) | Dimodifikasi | `lib/data/services/external_launcher_service.dart` | Penanganan aman `kontakWa` kosong (`hasVerifiedWhatsAppNumber` & `openSchoolWebsiteOrPortal`) |
+| Fase 2 (5C) | Dimodifikasi | `lib/data/services/firestore_service.dart` | Migrasi otomatis `syncLampungSchoolsV2()` (`merge: true`) & query hemat kuota `fetchSchools({String? kabupaten})` |
+| Fase 2 (5C) | Dimodifikasi | `lib/main.dart` | Memicu `syncLampungSchoolsV2()` secara aman (`unawaited` + `catchError`) saat startup |
+| Fase 2 (5C) | Dimodifikasi | `lib/logic/providers/school_provider.dart` | Filter `selectedKabupaten`, `selectKabupaten`, lokasi manual 15 Kab/Kota, deteksi GPS kabupaten, & cache lintas wilayah |
+| Fase 2 (5C) | Dimodifikasi | `lib/presentation/screens/home_screen.dart` | Header wilayah dinamis, pemilih filter 15 Kab/Kota, lokasi manual provinsi + 7 kecamatan BDL, & caption baru |
+| Fase 2 (5C) | Baru | `lib/presentation/widgets/school_photo_view.dart` | Widget reusable `CachedNetworkImage` dengan placeholder lembut & fallback ilustrasi gedung sekolah |
+| Fase 2 (5C) | Baru | `lib/presentation/screens/photo_gallery_viewer.dart` | Layar galeri dokumentasi full-screen (`PageView`, `InteractiveViewer` pinch-to-zoom, indikator `1 / N`, caption) |
+| Fase 2 (5C) | Dimodifikasi | `lib/presentation/widgets/school_card.dart` | Banner foto gedung `140dp` + lencana mengambang (Jenjang, Akreditasi, Kab/Kota) & tombol bookmark |
+| Fase 2 (5C) | Dimodifikasi | `lib/presentation/screens/school_detail_screen.dart` | Hero image `fotoUtama` + badge status foto, carousel galeri fasilitas, NPSN/wilayah, & dialog konsultasi aman |
+| Fase 2 (5C) | Dimodifikasi | `test/widget_test.dart` | Penyesuaian pengujian end-to-end dengan 24 sekolah & pemilih lokasi provinsi Lampung |
+| Fase 2 (5C) | Baru | `test/batch_5c_lampung_gallery_test.dart` | Pengujian unit & widget `FacilityDocModel`, `LampungRegions`, 24 sekolah, filter kabupaten, `SchoolPhotoView`, & galeri |
+| Fase 2 (5C) | Diperbarui | `PROGRESS.md` | Dokumentasi tuntasnya Fase 2 Batch 5C / Sprint Minggu 5 (Commit #14 s.d. #17) |
 
 ---
 
 ## Verifikasi
 
 - Analisis statis dijalankan dengan `flutter analyze` untuk memastikan 0 error dan 0 warning pada seluruh file proyek.
-- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh alur aplikasi UTS, layanan Fase 2 Batch 5A, serta autentikasi multi-role, bookmark, dan isolasi PPDB Sandbox Batch 5B lulus 100%.
+- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh alur aplikasi UTS, layanan Fase 2 Batch 5A, autentikasi & isolasi Sandbox Batch 5B, serta ekspansi 15 Kab/Kota, query hemat kuota, & galeri foto Batch 5C lulus 100%.
