@@ -1,6 +1,7 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/core/constants/ppdb_constants.dart';
 import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
+import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/data/models/registration_draft_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/data/services/external_launcher_service.dart';
@@ -14,27 +15,29 @@ import 'package:ayo_sekolah/presentation/widgets/cloud_status_badge.dart';
 import 'package:ayo_sekolah/presentation/widgets/interactive_tutorial_overlay.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:ayo_sekolah/presentation/widgets/premium_icon_badge.dart';
+import 'package:ayo_sekolah/presentation/widgets/role_profile_sheets.dart';
 import 'package:ayo_sekolah/presentation/widgets/sandbox_stepper_widget.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+AuthProvider? _authProviderInContext(
+  BuildContext context, {
+  bool listen = false,
+}) {
+  try {
+    return Provider.of<AuthProvider>(context, listen: listen);
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
+
 bool _isGuestInContext(BuildContext context, {bool listen = false}) {
   try {
     return listen
         ? context.select<AuthProvider, bool>((AuthProvider p) => p.isGuest)
         : context.read<AuthProvider>().isGuest;
-  } on ProviderNotFoundException {
-    return false;
-  }
-}
-
-bool _isAdminInContext(BuildContext context, {bool listen = false}) {
-  try {
-    return listen
-        ? context.select<AuthProvider, bool>((AuthProvider p) => p.isAdmin)
-        : context.read<AuthProvider>().isAdmin;
   } on ProviderNotFoundException {
     return false;
   }
@@ -169,6 +172,19 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
   final Map<String, Set<int>> _checkedDocsByDraftKey = <String, Set<int>>{};
   String? _updatingStatusDraftId;
   String? _launchingPortalDraftId;
+  bool _filterByActiveChild = false;
+
+  bool _draftMatchesChild(
+    RegistrationDraftModel draft,
+    ChildProfileModel child,
+  ) {
+    final String childNisn = child.nisn.trim();
+    if (childNisn.isNotEmpty && draft.nisn.trim() == childNisn) {
+      return true;
+    }
+    return draft.namaSiswa.trim().toLowerCase() ==
+        child.nama.trim().toLowerCase();
+  }
 
   /// Membuka modal formulir draf simulasi baru atau mode edit.
   Future<void> openDraftForm({
@@ -434,15 +450,32 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
   Widget build(BuildContext context) {
     final SandboxProvider sandboxProvider = context.watch<SandboxProvider>();
     final SchoolProvider schoolProvider = context.watch<SchoolProvider>();
-    final bool isGuest = _isGuestInContext(context, listen: true);
-    final bool isAdmin = _isAdminInContext(context, listen: true);
-    final List<RegistrationDraftModel> drafts = sandboxProvider.drafts;
+    final AuthProvider? authProvider =
+        _authProviderInContext(context, listen: true);
+    final AppUserModel? currentUser = authProvider?.currentUser;
+    final bool isGuest = currentUser?.isGuest ?? false;
+    final bool isAdmin = currentUser?.isAdmin ?? false;
+    final List<ChildProfileModel> parentChildren =
+        (currentUser != null && currentUser.isOrangTua)
+            ? currentUser.children
+            : const <ChildProfileModel>[];
+    final ChildProfileModel? activeChild = authProvider?.activeChild;
+    final bool isChildFilterApplied =
+        _filterByActiveChild && activeChild != null && parentChildren.isNotEmpty;
+    final List<RegistrationDraftModel> allDrafts = sandboxProvider.drafts;
+    final List<RegistrationDraftModel> drafts = isChildFilterApplied
+        ? allDrafts
+            .where(
+              (RegistrationDraftModel d) => _draftMatchesChild(d, activeChild),
+            )
+            .toList()
+        : allDrafts;
 
     final String appBarSubtitle = isGuest
         ? 'Masuk akun untuk menyimpan simulasi'
         : (isAdmin
-            ? 'Mode Admin • ${drafts.length} draf'
-            : '${drafts.length} draf tersimpan');
+            ? 'Mode Admin • ${allDrafts.length} draf'
+            : '${allDrafts.length} draf tersimpan');
 
     return Scaffold(
       appBar: AppBar(
@@ -513,16 +546,81 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
                     projectId: sandboxProvider.firebaseProjectId,
                     isAdminMode: isAdmin,
                   ),
+                  if (parentChildren.isNotEmpty && authProvider != null) ...<Widget>[
+                    const SizedBox(height: 12),
+                    _SandboxChildFilterBar(
+                      children: parentChildren,
+                      activeChildId: activeChild?.id,
+                      filterByActiveChild: _filterByActiveChild,
+                      onSelectAll: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _filterByActiveChild = false);
+                      },
+                      onSelectChild: (ChildProfileModel child) {
+                        HapticFeedback.selectionClick();
+                        authProvider.selectActiveChild(child.id);
+                        setState(() => _filterByActiveChild = true);
+                      },
+                      onManage: () => showManageChildrenSheet(context),
+                    ),
+                  ],
                   const SizedBox(height: 14),
 
                   // 2. Konten Daftar Draf (Loading / Error / Empty / Data)
-                  if (sandboxProvider.isLoading && drafts.isEmpty)
+                  if (sandboxProvider.isLoading && allDrafts.isEmpty)
                     const _LoadingDraftsView()
                   else if (sandboxProvider.errorMessage != null &&
-                      drafts.isEmpty)
+                      allDrafts.isEmpty)
                     _ErrorDraftsView(
                       message: sandboxProvider.errorMessage!,
                       onRetry: sandboxProvider.loadDrafts,
+                    )
+                  else if (isChildFilterApplied &&
+                      drafts.isEmpty &&
+                      allDrafts.isNotEmpty)
+                    Card(
+                      key: const Key('sandbox_child_empty_filter_card'),
+                      margin: EdgeInsets.zero,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          children: <Widget>[
+                            Text(
+                              'Belum ada draf atas nama ${activeChild.nama}',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Tekan Simulasi Baru untuk mengisi data ${activeChild.nama} secara otomatis.',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            const SizedBox(height: 12),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              alignment: WrapAlignment.center,
+                              children: <Widget>[
+                                FilledButton.icon(
+                                  onPressed: () => openDraftForm(),
+                                  icon: const Icon(Icons.add_rounded, size: 18),
+                                  label: Text('Simulasi ${activeChild.nama}'),
+                                ),
+                                OutlinedButton(
+                                  onPressed: () => setState(
+                                    () => _filterByActiveChild = false,
+                                  ),
+                                  child: const Text('Tampilkan Semua'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
                     )
                   else if (drafts.isEmpty)
                     _EmptyDraftsView(
@@ -592,6 +690,146 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
                 ],
               ),
             ),
+    );
+  }
+}
+
+class _SandboxChildFilterBar extends StatelessWidget {
+  const _SandboxChildFilterBar({
+    required this.children,
+    required this.activeChildId,
+    required this.filterByActiveChild,
+    required this.onSelectAll,
+    required this.onSelectChild,
+    required this.onManage,
+  });
+
+  final List<ChildProfileModel> children;
+  final String? activeChildId;
+  final bool filterByActiveChild;
+  final VoidCallback onSelectAll;
+  final ValueChanged<ChildProfileModel> onSelectChild;
+  final VoidCallback onManage;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+
+    return Container(
+      key: const Key('sandbox_child_selector_bar'),
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colorScheme.outlineVariant),
+        boxShadow: AppTheme.adaptiveCardShadow(context),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(
+                Icons.family_restroom_rounded,
+                size: 16,
+                color: colorScheme.primary,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Filter / Pilih Anak',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                key: const Key('sandbox_manage_children_button'),
+                onPressed: onManage,
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  minimumSize: const Size(0, 32),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                icon: const Icon(Icons.add_rounded, size: 15),
+                label: const Text(
+                  'Kelola',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: ChoiceChip(
+                    key: const Key('sandbox_child_filter_all'),
+                    label: const Text('Semua'),
+                    selected: !filterByActiveChild,
+                    showCheckmark: false,
+                    visualDensity: VisualDensity.compact,
+                    backgroundColor: AppTheme.adaptiveSubtleSurface(context),
+                    selectedColor: colorScheme.primary,
+                    side: BorderSide(
+                      color: !filterByActiveChild
+                          ? colorScheme.primary
+                          : colorScheme.outlineVariant,
+                    ),
+                    labelStyle: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: !filterByActiveChild
+                          ? colorScheme.onPrimary
+                          : colorScheme.onSurface,
+                    ),
+                    onSelected: (_) => onSelectAll(),
+                  ),
+                ),
+                ...children.map((ChildProfileModel child) {
+                  final bool isFiltered =
+                      filterByActiveChild && child.id == activeChildId;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ChoiceChip(
+                      key: Key('sandbox_child_chip_${child.id}'),
+                      label: Text('${child.nama} • ${child.jenjangTujuan}'),
+                      selected: isFiltered,
+                      showCheckmark: false,
+                      visualDensity: VisualDensity.compact,
+                      backgroundColor: AppTheme.adaptiveSubtleSurface(context),
+                      selectedColor: colorScheme.primary,
+                      side: BorderSide(
+                        color: isFiltered
+                            ? colorScheme.primary
+                            : colorScheme.outlineVariant,
+                      ),
+                      labelStyle: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: isFiltered
+                            ? colorScheme.onPrimary
+                            : colorScheme.onSurface,
+                      ),
+                      onSelected: (_) => onSelectChild(child),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1162,6 +1400,7 @@ class _SandboxDraftFormSheetState extends State<_SandboxDraftFormSheet> {
 
   String? _selectedSchoolId;
   late String _selectedJalur;
+  String? _autoFillSourceLabel;
   bool _isSubmitting = false;
 
   bool get _isEditMode => widget.existingDraft != null;
@@ -1172,15 +1411,40 @@ class _SandboxDraftFormSheetState extends State<_SandboxDraftFormSheet> {
     final RegistrationDraftModel? draft = widget.existingDraft;
     final SchoolProvider schoolProvider = context.read<SchoolProvider>();
     final List<SchoolModel> allSchools = schoolProvider.allSchools;
+    final AuthProvider? authProvider = _authProviderInContext(context);
+    final AppUserModel? user = authProvider?.currentUser;
 
-    _namaSiswaController = TextEditingController(
-      text: draft?.namaSiswa ?? '',
-    );
-    _nisnController = TextEditingController(
-      text: draft?.nisn ?? '',
-    );
+    String initialNama = draft?.namaSiswa ?? '';
+    String initialNisn = draft?.nisn ?? '';
+    double? defaultRapor = draft?.rataRataRapor ?? widget.initialRapor;
 
-    final double? defaultRapor = draft?.rataRataRapor ?? widget.initialRapor;
+    if (draft == null && user != null && !user.isGuest) {
+      if (user.isOrangTua && authProvider?.activeChild != null) {
+        final ChildProfileModel child = authProvider!.activeChild!;
+        initialNama = child.nama;
+        initialNisn = child.nisn;
+        defaultRapor ??= child.nilaiRapor;
+        _autoFillSourceLabel =
+            'Profil ${child.nama} (${child.jenjangTujuan})';
+      } else if (user.isSiswa) {
+        final String trimmedNama = user.nama.trim();
+        if (trimmedNama.isNotEmpty &&
+            trimmedNama != 'Pengguna' &&
+            trimmedNama != 'Tamu') {
+          initialNama = trimmedNama;
+        }
+        initialNisn = user.nisn;
+        defaultRapor ??= user.nilaiRapor;
+        if (initialNama.isNotEmpty ||
+            initialNisn.isNotEmpty ||
+            user.nilaiRapor != null) {
+          _autoFillSourceLabel = 'Data Akademik Saya';
+        }
+      }
+    }
+
+    _namaSiswaController = TextEditingController(text: initialNama);
+    _nisnController = TextEditingController(text: initialNisn);
     _raporController = TextEditingController(
       text: defaultRapor != null ? defaultRapor.toStringAsFixed(1) : '',
     );
@@ -1335,6 +1599,41 @@ class _SandboxDraftFormSheetState extends State<_SandboxDraftFormSheet> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+              if (!_isEditMode && _autoFillSourceLabel != null) ...<Widget>[
+                const SizedBox(height: 6),
+                Container(
+                  key: const Key('sandbox_autofill_badge'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer
+                        .withValues(alpha: 0.65),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.auto_fix_high_rounded,
+                        size: 15,
+                        color: theme.colorScheme.onPrimaryContainer,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Terisi otomatis dari $_autoFillSourceLabel • tetap bisa diedit',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 14),
 
               // 1. Pilihan Sekolah Tujuan

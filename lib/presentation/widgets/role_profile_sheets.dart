@@ -288,6 +288,12 @@ Future<bool> pickAndSaveHomeLocationViaMap(
 
   if (!context.mounted) return saved;
   if (saved) {
+    schoolProvider.setSavedHomeLocation(
+      lat: picked.latitude,
+      lng: picked.longitude,
+      label: label,
+      activateNow: true,
+    );
     HapticFeedback.lightImpact();
     _showRoleProfileSnackBar(
       context,
@@ -348,6 +354,12 @@ Future<bool> saveCurrentGpsAsHomeLocation(
   if (!context.mounted) return saved;
 
   if (saved) {
+    schoolProvider.setSavedHomeLocation(
+      lat: lat,
+      lng: lng,
+      label: label,
+      activateNow: true,
+    );
     HapticFeedback.lightImpact();
     _showRoleProfileSnackBar(
       context,
@@ -424,6 +436,16 @@ Future<bool> showEditHomeLabelDialog(BuildContext context) async {
   );
   if (!context.mounted) return saved;
   if (saved) {
+    try {
+      context.read<SchoolProvider>().setSavedHomeLocation(
+            lat: user.homeLat!,
+            lng: user.homeLng!,
+            label: nextLabel,
+            activateNow: true,
+          );
+    } on ProviderNotFoundException {
+      // Aman bila dijalankan terpisah tanpa SchoolProvider.
+    }
     _showRoleProfileSnackBar(
       context,
       'Label lokasi rumah diperbarui.',
@@ -689,11 +711,11 @@ class _StudentAcademicFormSheetState extends State<_StudentAcademicFormSheet> {
               const SizedBox(height: 6),
 
               // Syarat Jalur Khusus
-              Container(
-                decoration: BoxDecoration(
-                  color: AppTheme.adaptiveSubtleSurface(context),
+              Material(
+                color: AppTheme.adaptiveSubtleSurface(context),
+                shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                  border: Border.all(color: colorScheme.outlineVariant),
+                  side: BorderSide(color: colorScheme.outlineVariant),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Column(
@@ -1062,11 +1084,11 @@ class _ChildProfileFormSheetState extends State<_ChildProfileFormSheet> {
               const SizedBox(height: 6),
 
               // Toggle Afirmasi & Mutasi
-              Container(
-                decoration: BoxDecoration(
-                  color: AppTheme.adaptiveSubtleSurface(context),
+              Material(
+                color: AppTheme.adaptiveSubtleSurface(context),
+                shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                  border: Border.all(color: colorScheme.outlineVariant),
+                  side: BorderSide(color: colorScheme.outlineVariant),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Column(

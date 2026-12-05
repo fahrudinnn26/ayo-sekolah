@@ -239,6 +239,12 @@ class HomeScreenState extends State<HomeScreen> {
 
   Future<void> _handleRefreshList(SchoolProvider provider) async {
     HapticFeedback.selectionClick();
+    // Jika pengguna memakai titik rumah tersimpan, muat ulang sekolah saja
+    // agar titik acuan rumah tidak tertimpa GPS otomatis.
+    if (provider.isUsingSavedHome) {
+      await provider.loadSchools();
+      return;
+    }
     // Segarkan data sekolah (Firestore) sekaligus lokasi GPS.
     await Future.wait<void>(<Future<void>>[
       provider.loadSchools(),
@@ -511,6 +517,56 @@ class HomeScreenState extends State<HomeScreen> {
                     controller: scrollController,
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     children: <Widget>[
+                      if (provider.hasSavedHomeLocation) ...<Widget>[
+                        ListTile(
+                          key: const Key('location_picker_saved_home_tile'),
+                          selected: provider.isUsingSavedHome,
+                          selectedTileColor: theme.colorScheme.primaryContainer
+                              .withValues(alpha: 0.42),
+                          leading: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: provider.isUsingSavedHome
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(
+                              Icons.home_rounded,
+                              color: provider.isUsingSavedHome
+                                  ? theme.colorScheme.onPrimary
+                                  : theme.colorScheme.onPrimaryContainer,
+                              size: 20,
+                            ),
+                          ),
+                          title: const Text(
+                            'Rumah Tersimpan',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          subtitle: Text(
+                            '${provider.savedHomeLabel} '
+                            '(${provider.savedHomeLocation!.latitude.toStringAsFixed(4)}, '
+                            '${provider.savedHomeLocation!.longitude.toStringAsFixed(4)})',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: provider.isUsingSavedHome
+                              ? Icon(
+                                  Icons.check_circle_rounded,
+                                  color: theme.colorScheme.primary,
+                                )
+                              : const Icon(Icons.chevron_right_rounded),
+                          onTap: () {
+                            provider.useSavedHomeLocation();
+                            Navigator.of(sheetContext).pop();
+                            _showLocationChangedSnackBar(
+                              'Lokasi diubah ke Rumah Tersimpan • '
+                              '${provider.savedHomeLabel}.',
+                            );
+                          },
+                        ),
+                        const Divider(indent: 16, endIndent: 16),
+                      ],
                       ListTile(
                         leading: Container(
                           padding: const EdgeInsets.all(8),
@@ -553,6 +609,7 @@ class HomeScreenState extends State<HomeScreen> {
                           final String kecamatan = entry.key;
                           final KoordinatLokasi coord = entry.value;
                           final bool isSelected = !provider.isUsingGps &&
+                              !provider.isUsingSavedHome &&
                               provider.selectedManualKecamatan == kecamatan;
 
                           final ColorScheme cs = theme.colorScheme;
@@ -608,6 +665,7 @@ class HomeScreenState extends State<HomeScreen> {
                       ),
                       ...lampungRegions.map((LampungRegion region) {
                         final bool isSelected = !provider.isUsingGps &&
+                            !provider.isUsingSavedHome &&
                             provider.selectedManualKecamatan == null &&
                             provider.selectedManualKabupaten == region.nama;
 
@@ -1264,8 +1322,9 @@ class _CompactLocationBar extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
     final bool isGps = provider.isUsingGps;
+    final bool isSavedHome = provider.isUsingSavedHome;
     final bool isCloud = provider.isCloudConnected;
-    final Color gpsDotColor = isGps
+    final Color gpsDotColor = (isGps || isSavedHome)
         ? AppTheme.adaptiveAman(context)
         : AppTheme.adaptiveWaspada(context);
     final Color cloudDotColor = isCloud
@@ -1313,9 +1372,11 @@ class _CompactLocationBar extends StatelessWidget {
                           ),
                           alignment: Alignment.center,
                           child: Icon(
-                            isGps
-                                ? Icons.gps_fixed_rounded
-                                : Icons.place_rounded,
+                            isSavedHome
+                                ? Icons.home_rounded
+                                : (isGps
+                                    ? Icons.gps_fixed_rounded
+                                    : Icons.place_rounded),
                             size: 17,
                             color: isGps
                                 ? AppTheme.adaptiveSecondaryText(context)
@@ -1356,7 +1417,9 @@ class _CompactLocationBar extends StatelessWidget {
                                 children: <Widget>[
                                   _StatusDotLabel(
                                     dotColor: gpsDotColor,
-                                    label: isGps ? 'GPS Aktif' : 'Manual',
+                                    label: isSavedHome
+                                        ? 'Rumah'
+                                        : (isGps ? 'GPS Aktif' : 'Manual'),
                                     textColor: gpsDotColor,
                                   ),
                                   Padding(

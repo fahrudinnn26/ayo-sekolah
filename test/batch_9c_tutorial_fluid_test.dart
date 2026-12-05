@@ -633,18 +633,18 @@ void main() {
     });
   });
 
-  group('Batch 9C — Konsistensi Versi Final v2.2.0+4', () {
+  group('Batch 9C — Konsistensi Versi Final v2.2.1+5', () {
     const String expectedVersionText =
-        'Versi 2.2.0 (Rilis Final UAS • Provinsi Lampung)';
+        'Versi 2.2.1 (Rilis Final UAS • Provinsi Lampung)';
 
-    test('pubspec.yaml memakai version: 2.2.0+4', () {
+    test('pubspec.yaml memakai version: 2.2.1+5', () {
       final String content = File('pubspec.yaml').readAsStringSync();
-      expect(content, contains('version: 2.2.0+4'));
+      expect(content, contains('version: 2.2.1+5'));
       expect(kSettingsAppVersionLabel, expectedVersionText);
     });
 
     testWidgets(
-      'ProfileScreen, SettingsScreen, dan DeveloperAboutScreen menampilkan teks versi final v2.2.0',
+      'ProfileScreen, SettingsScreen, dan DeveloperAboutScreen menampilkan teks versi final v2.2.1',
       (WidgetTester tester) async {
         final SettingsProvider settings = SettingsProvider();
         await settings.initialize();

@@ -2,11 +2,14 @@ import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/core/constants/ppdb_constants.dart';
 import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
 import 'package:ayo_sekolah/core/utils/smart_pathway_advisor.dart';
+import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
+import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/interactive_tutorial_overlay.dart';
 import 'package:ayo_sekolah/presentation/widgets/premium_icon_badge.dart';
+import 'package:ayo_sekolah/presentation/widgets/role_profile_sheets.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,6 +56,7 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
   bool _memilikiDokumenAfirmasi = false;
   bool _memilikiSuratMutasi = false;
   String? _selectedDropdownSchoolId;
+  String? _lastSyncedProfileToken;
 
   late final TextEditingController _raporController;
 
@@ -62,6 +66,79 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
     _raporController = TextEditingController(
       text: _rataRataRapor.toStringAsFixed(1),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final AuthProvider? authProvider = _watchAuthSafely(context);
+    _syncAcademicProfileFromAuth(authProvider);
+  }
+
+  AuthProvider? _watchAuthSafely(BuildContext context) {
+    try {
+      return Provider.of<AuthProvider>(context);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  void _applyAdvisorInputs({
+    required double rapor,
+    required bool isAfirmasi,
+    required bool isMutasi,
+  }) {
+    final double clamped = rapor.clamp(0.0, 100.0);
+    _rataRataRapor = clamped;
+    _memilikiDokumenAfirmasi = isAfirmasi;
+    _memilikiSuratMutasi = isMutasi;
+    final String formatted = clamped.toStringAsFixed(1);
+    if (_raporController.text != formatted) {
+      _raporController.value = TextEditingValue(
+        text: formatted,
+        selection: TextSelection.collapsed(offset: formatted.length),
+      );
+    }
+  }
+
+  void _syncAcademicProfileFromAuth(AuthProvider? authProvider) {
+    final AppUserModel? user = authProvider?.currentUser;
+    if (user == null || user.isGuest || user.isAdmin) {
+      _lastSyncedProfileToken = null;
+      return;
+    }
+
+    if (user.isOrangTua) {
+      final ChildProfileModel? child = authProvider?.activeChild;
+      if (child == null) {
+        _lastSyncedProfileToken = null;
+        return;
+      }
+      final String token =
+          'child::${user.uid}::${child.id}::${child.nilaiRapor}::'
+          '${child.isAfirmasi}::${child.isMutasi}';
+      if (_lastSyncedProfileToken == token) return;
+      _lastSyncedProfileToken = token;
+      _applyAdvisorInputs(
+        rapor: child.nilaiRapor,
+        isAfirmasi: child.isAfirmasi,
+        isMutasi: child.isMutasi,
+      );
+      return;
+    }
+
+    if (user.isSiswa && user.hasStudentAcademicProfile) {
+      final double rapor = user.nilaiRapor ?? _defaultRataRataRapor;
+      final String token =
+          'siswa::${user.uid}::$rapor::${user.isAfirmasi}::${user.isMutasi}';
+      if (_lastSyncedProfileToken == token) return;
+      _lastSyncedProfileToken = token;
+      _applyAdvisorInputs(
+        rapor: rapor,
+        isAfirmasi: user.isAfirmasi,
+        isMutasi: user.isMutasi,
+      );
+    }
   }
 
   @override
@@ -224,6 +301,20 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final SchoolProvider provider = context.watch<SchoolProvider>();
+    final AuthProvider? authProvider = _watchAuthSafely(context);
+    final AppUserModel? currentUser = authProvider?.currentUser;
+    final List<ChildProfileModel> parentChildren =
+        (currentUser != null && currentUser.isOrangTua)
+            ? currentUser.children
+            : const <ChildProfileModel>[];
+    final ChildProfileModel? activeChild = authProvider?.activeChild;
+    final String? autoFillNote = (activeChild != null)
+        ? 'Terisi dari profil ${activeChild.nama} • bisa digeser manual'
+        : (currentUser != null &&
+                currentUser.isSiswa &&
+                currentUser.hasStudentAcademicProfile)
+            ? 'Terisi dari Data Akademik Saya • bisa digeser manual'
+            : null;
     final List<SchoolModel> comparedSchools = provider.comparedSchools;
 
     final SchoolModel? fallbackAdvisorSchool =
@@ -273,6 +364,24 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
         children: <Widget>[
+          // Pemilih Anak cepat (khusus akun Orang Tua yang memiliki daftar anak)
+          if (parentChildren.isNotEmpty && authProvider != null) ...<Widget>[
+            _ChildSelectorBar(
+              barKey: const Key('compare_child_selector_bar'),
+              manageButtonKey: const Key('compare_manage_children_button'),
+              chipKeyPrefix: 'compare_child_chip',
+              title: 'Pilih Anak',
+              children: parentChildren,
+              activeChildId: activeChild?.id,
+              onSelectChild: (ChildProfileModel child) {
+                HapticFeedback.selectionClick();
+                authProvider.selectActiveChild(child.id);
+              },
+              onManage: () => showManageChildrenSheet(context),
+            ),
+            const SizedBox(height: 14),
+          ],
+
           // ===================================================================
           // BAGIAN 1: KOMPARASI SEKOLAH (RINGKAS TANPA TEKS INSTRUKSI)
           // ===================================================================
@@ -368,6 +477,7 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
             raporController: _raporController,
             memilikiDokumenAfirmasi: _memilikiDokumenAfirmasi,
             memilikiSuratMutasi: _memilikiSuratMutasi,
+            autoFillNote: autoFillNote,
             onSliderChanged: _onRaporSliderChanged,
             onTextChanged: _onRaporTextChanged,
             onTextEditingComplete: _syncRaporTextOnComplete,
@@ -493,6 +603,122 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
                 ],
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChildSelectorBar extends StatelessWidget {
+  const _ChildSelectorBar({
+    required this.barKey,
+    required this.manageButtonKey,
+    required this.chipKeyPrefix,
+    required this.title,
+    required this.children,
+    required this.activeChildId,
+    required this.onSelectChild,
+    required this.onManage,
+  });
+
+  final Key barKey;
+  final Key manageButtonKey;
+  final String chipKeyPrefix;
+  final String title;
+  final List<ChildProfileModel> children;
+  final String? activeChildId;
+  final ValueChanged<ChildProfileModel> onSelectChild;
+  final VoidCallback onManage;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+
+    return Container(
+      key: barKey,
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colorScheme.outlineVariant),
+        boxShadow: AppTheme.adaptiveCardShadow(context),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(
+                Icons.family_restroom_rounded,
+                size: 16,
+                color: colorScheme.primary,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                key: manageButtonKey,
+                onPressed: onManage,
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  minimumSize: const Size(0, 32),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                icon: const Icon(Icons.add_rounded, size: 15),
+                label: const Text(
+                  'Kelola',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: children.map((ChildProfileModel child) {
+                final bool selected = child.id == activeChildId;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: ChoiceChip(
+                    key: Key('${chipKeyPrefix}_${child.id}'),
+                    label: Text('${child.nama} • ${child.jenjangTujuan}'),
+                    selected: selected,
+                    showCheckmark: false,
+                    visualDensity: VisualDensity.compact,
+                    backgroundColor: AppTheme.adaptiveSubtleSurface(context),
+                    selectedColor: colorScheme.primary,
+                    side: BorderSide(
+                      color: selected
+                          ? colorScheme.primary
+                          : colorScheme.outlineVariant,
+                    ),
+                    labelStyle: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: selected
+                          ? colorScheme.onPrimary
+                          : colorScheme.onSurface,
+                    ),
+                    onSelected: (_) => onSelectChild(child),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
         ],
       ),
     );
@@ -1358,6 +1584,7 @@ class _AdvisorInputCard extends StatelessWidget {
     required this.onTextEditingComplete,
     required this.onAfirmasiChanged,
     required this.onMutasiChanged,
+    this.autoFillNote,
     this.fallbackSchoolSelector,
   });
 
@@ -1370,6 +1597,7 @@ class _AdvisorInputCard extends StatelessWidget {
   final VoidCallback onTextEditingComplete;
   final ValueChanged<bool> onAfirmasiChanged;
   final ValueChanged<bool> onMutasiChanged;
+  final String? autoFillNote;
   final Widget? fallbackSchoolSelector;
 
   @override
@@ -1404,6 +1632,20 @@ class _AdvisorInputCard extends StatelessWidget {
                           color: AppTheme.textSecondary,
                         ),
                       ),
+                      if (autoFillNote != null) ...<Widget>[
+                        const SizedBox(height: 2),
+                        Text(
+                          autoFillNote!,
+                          key: const Key('advisor_autofill_note'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

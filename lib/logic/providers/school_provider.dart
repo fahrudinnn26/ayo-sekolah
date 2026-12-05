@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
 import 'package:ayo_sekolah/core/constants/ppdb_constants.dart';
 import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
 import 'package:ayo_sekolah/core/utils/smart_pathway_advisor.dart';
+import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/data/seed/lampung_schools_data.dart';
 import 'package:ayo_sekolah/data/services/firestore_service.dart';
@@ -56,6 +59,12 @@ class SchoolProvider extends ChangeNotifier {
   String _searchQuery = '';
 
   KoordinatLokasi _currentLocation;
+  KoordinatLokasi? _savedHomeLocation;
+  String _savedHomeLabel = '';
+  bool _isUsingSavedHome = false;
+  bool _hasSyncedAuthOnce = false;
+  String? _syncedHomeUserKey;
+  bool _isDisposed = false;
   String _selectedFallbackKecamatan;
   String? _selectedManualKecamatan;
   String _selectedManualKabupaten;
@@ -160,13 +169,31 @@ class SchoolProvider extends ChangeNotifier {
   /// Bernilai `true` jika lokasi aktif berasal dari GPS perangkat.
   bool get isUsingGps => _isUsingGps;
 
+  /// Koordinat titik rumah tersimpan milik akun Siswa / Orang Tua (jika ada).
+  KoordinatLokasi? get savedHomeLocation => _savedHomeLocation;
+
+  /// Label singkat titik rumah tersimpan milik akun Siswa / Orang Tua.
+  String get savedHomeLabel => _savedHomeLabel;
+
+  /// Bernilai `true` jika pengguna memiliki titik lokasi rumah tersimpan.
+  bool get hasSavedHomeLocation => _savedHomeLocation != null;
+
+  /// Bernilai `true` jika titik acuan jarak saat ini memakai rumah tersimpan.
+  bool get isUsingSavedHome =>
+      _isUsingSavedHome && _savedHomeLocation != null;
+
   /// Bernilai `true` jika titik manual saat ini berupa detail Kecamatan di
   /// Kota Bandar Lampung.
   bool get isUsingKecamatanFallback =>
-      !_isUsingGps && _selectedManualKecamatan != null;
+      !_isUsingGps && !isUsingSavedHome && _selectedManualKecamatan != null;
 
   /// Judul lokasi aktif ringkas untuk kartu lokasi di `HomeScreen`.
   String get activeLocationTitle {
+    if (isUsingSavedHome) {
+      return _savedHomeLabel.isNotEmpty
+          ? 'Rumah Tersimpan • $_savedHomeLabel'
+          : 'Rumah Tersimpan';
+    }
     if (_isUsingGps) {
       return _detectedGpsKabupaten != null
           ? 'GPS • $_detectedGpsKabupaten'
@@ -185,6 +212,11 @@ class SchoolProvider extends ChangeNotifier {
 
   /// Label ringkas sumber lokasi aktif untuk ditampilkan pada UI detail.
   String get locationLabel {
+    if (isUsingSavedHome) {
+      return _savedHomeLabel.isNotEmpty
+          ? 'Rumah Tersimpan • $_savedHomeLabel'
+          : 'Rumah Tersimpan';
+    }
     if (_isUsingGps) {
       return _detectedGpsKabupaten != null
           ? 'GPS Perangkat ($_detectedGpsKabupaten)'
@@ -256,9 +288,143 @@ class SchoolProvider extends ChangeNotifier {
     return _schoolCacheById[idSchool];
   }
 
+  /// Menyinkronkan titik lokasi rumah tersimpan dari akun **Calon Siswa** atau
+  /// **Orang Tua / Wali** (`AuthProvider.currentUser`).
+  ///
+  /// Jika pengguna memiliki `homeLat`/`homeLng` valid dan berubah (login atau
+  /// baru disimpan), titik rumah otomatis dijadikan titik acuan jarak di
+  /// Beranda (`"Rumah Tersimpan • ..."`). Pengguna tetap dapat beralih ke GPS
+  /// atau pilih kabupaten/kecamatan kapan saja.
+  void syncWithAuthUser(
+    AppUserModel? user, {
+    bool scheduleAsync = true,
+  }) {
+    if (_isDisposed) return;
+
+    final bool eligibleHome = user != null &&
+        (user.isSiswa || user.isOrangTua) &&
+        user.hasHomeLocation;
+    final String? nextKey = eligibleHome
+        ? '${user.uid}::${user.homeLat}::${user.homeLng}::${user.homeLabel.trim()}'
+        : null;
+
+    if (_hasSyncedAuthOnce && _syncedHomeUserKey == nextKey) {
+      return;
+    }
+    _hasSyncedAuthOnce = true;
+    _syncedHomeUserKey = nextKey;
+
+    if (eligibleHome) {
+      final double lat = user.homeLat!;
+      final double lng = user.homeLng!;
+      final String resolvedLabel = _resolveHomeLabel(lat, lng, user.homeLabel);
+      _savedHomeLocation = KoordinatLokasi(latitude: lat, longitude: lng);
+      _savedHomeLabel = resolvedLabel;
+      _isUsingSavedHome = true;
+      _isUsingGps = false;
+      _detectedGpsKabupaten = null;
+      _currentLocation = _savedHomeLocation!;
+      _locationMessage =
+          'Menggunakan titik rumah tersimpan ($resolvedLabel).';
+      _sortSchoolsByDistance();
+      if (scheduleAsync) {
+        scheduleMicrotask(_notifySafely);
+      } else {
+        _notifySafely();
+      }
+      return;
+    }
+
+    if (_savedHomeLocation != null || _isUsingSavedHome) {
+      final bool wasUsingHome = _isUsingSavedHome;
+      _savedHomeLocation = null;
+      _savedHomeLabel = '';
+      _isUsingSavedHome = false;
+      if (wasUsingHome && !_isUsingGps) {
+        _currentLocation = _selectedManualKecamatan != null
+            ? PpdbConstants.getKoordinatFallback(_selectedManualKecamatan!)
+            : LampungRegions.getKoordinat(_selectedManualKabupaten);
+        _sortSchoolsByDistance();
+      }
+      if (scheduleAsync) {
+        scheduleMicrotask(_notifySafely);
+      } else {
+        _notifySafely();
+      }
+    }
+  }
+
+  /// Menyimpan titik lokasi rumah ke state provider dan opsional langsung
+  /// mengaktifkannya sebagai titik acuan jarak Beranda.
+  void setSavedHomeLocation({
+    required double lat,
+    required double lng,
+    required String label,
+    bool activateNow = true,
+  }) {
+    if (!lat.isFinite || !lng.isFinite) return;
+    final String resolvedLabel = _resolveHomeLabel(lat, lng, label);
+    _savedHomeLocation = KoordinatLokasi(latitude: lat, longitude: lng);
+    _savedHomeLabel = resolvedLabel;
+    if (activateNow) {
+      _isUsingSavedHome = true;
+      _isUsingGps = false;
+      _detectedGpsKabupaten = null;
+      _currentLocation = _savedHomeLocation!;
+      _locationMessage =
+          'Menggunakan titik rumah tersimpan ($resolvedLabel).';
+      _sortSchoolsByDistance();
+    }
+    _notifySafely();
+  }
+
+  /// Mengaktifkan kembali titik lokasi rumah tersimpan sebagai titik acuan
+  /// jarak di Beranda (bila tersedia).
+  void useSavedHomeLocation() {
+    if (_savedHomeLocation == null) return;
+    _isUsingSavedHome = true;
+    _isUsingGps = false;
+    _detectedGpsKabupaten = null;
+    _currentLocation = _savedHomeLocation!;
+    _locationMessage =
+        'Menggunakan titik rumah tersimpan ($_savedHomeLabel).';
+    _sortSchoolsByDistance();
+    _notifySafely();
+  }
+
+  /// Menghapus cache titik lokasi rumah tersimpan di provider.
+  void clearSavedHomeLocation() {
+    if (_savedHomeLocation == null && !_isUsingSavedHome) return;
+    final bool wasUsingHome = _isUsingSavedHome;
+    _savedHomeLocation = null;
+    _savedHomeLabel = '';
+    _isUsingSavedHome = false;
+    if (wasUsingHome && !_isUsingGps) {
+      _currentLocation = _selectedManualKecamatan != null
+          ? PpdbConstants.getKoordinatFallback(_selectedManualKecamatan!)
+          : LampungRegions.getKoordinat(_selectedManualKabupaten);
+      _sortSchoolsByDistance();
+    }
+    _notifySafely();
+  }
+
+  String _resolveHomeLabel(double lat, double lng, String rawLabel) {
+    final String trimmed = rawLabel.trim();
+    if (trimmed.isNotEmpty) return trimmed;
+    return LampungRegions.shortLabel(
+      LampungRegions.findNearestKabupaten(lat, lng),
+    );
+  }
+
   /// Menginisialisasi data sekolah dan mendeteksi lokasi GPS (dengan fallback
-  /// otomatis ke titik manual apabila GPS nonaktif atau izin ditolak).
+  /// otomatis ke titik rumah tersimpan atau titik manual apabila GPS nonaktif
+  /// atau izin ditolak). Bila titik rumah tersimpan sudah aktif, jarak langsung
+  /// dihitung dari rumah tanpa menimpanya secara diam-diam.
   Future<void> initialize() async {
+    if (isUsingSavedHome) {
+      await loadSchools();
+      return;
+    }
     await Future.wait<void>(<Future<void>>[
       loadSchools(),
       detectUserLocation().then((_) {}),
@@ -517,6 +683,7 @@ class SchoolProvider extends ChangeNotifier {
     if (result.isSuccess && result.koordinat != null) {
       _currentLocation = result.koordinat!;
       _isUsingGps = true;
+      _isUsingSavedHome = false;
       _detectedGpsKabupaten = LampungRegions.findNearestKabupaten(
         _currentLocation.latitude,
         _currentLocation.longitude,
@@ -525,16 +692,21 @@ class SchoolProvider extends ChangeNotifier {
           'Lokasi GPS terdeteksi di sekitar $_detectedGpsKabupaten.';
     } else {
       _detectedGpsKabupaten = null;
-      _currentLocation = _selectedManualKecamatan != null
-          ? PpdbConstants.getKoordinatFallback(_selectedManualKecamatan!)
-          : LampungRegions.getKoordinat(_selectedManualKabupaten);
       _isUsingGps = false;
+      if (_isUsingSavedHome && _savedHomeLocation != null) {
+        _currentLocation = _savedHomeLocation!;
+      } else {
+        _isUsingSavedHome = false;
+        _currentLocation = _selectedManualKecamatan != null
+            ? PpdbConstants.getKoordinatFallback(_selectedManualKecamatan!)
+            : LampungRegions.getKoordinat(_selectedManualKabupaten);
+      }
       _locationMessage = result.pesan;
     }
 
     _sortSchoolsByDistance();
     _isLoadingLocation = false;
-    notifyListeners();
+    _notifySafely();
     return result;
   }
 
@@ -549,11 +721,12 @@ class SchoolProvider extends ChangeNotifier {
     _detectedGpsKabupaten = null;
     _currentLocation = resolved.koordinat;
     _isUsingGps = false;
+    _isUsingSavedHome = false;
     _locationMessage =
         'Menggunakan titik acuan ${resolved.nama} (${resolved.ibukota}).';
 
     _sortSchoolsByDistance();
-    notifyListeners();
+    _notifySafely();
   }
 
   /// Mengatur lokasi pengguna menggunakan titik koordinat fallback kecamatan
@@ -571,11 +744,12 @@ class SchoolProvider extends ChangeNotifier {
     _detectedGpsKabupaten = null;
     _currentLocation = PpdbConstants.getKoordinatFallback(resolvedKecamatan);
     _isUsingGps = false;
+    _isUsingSavedHome = false;
     _locationMessage =
         'Menggunakan titik acuan Kecamatan $resolvedKecamatan, Bandar Lampung.';
 
     _sortSchoolsByDistance();
-    notifyListeners();
+    _notifySafely();
   }
 
   /// Mengatur koordinat lokasi pengguna secara manual dan mengurutkan ulang sekolah.
@@ -586,6 +760,7 @@ class SchoolProvider extends ChangeNotifier {
   }) {
     _currentLocation = koordinat;
     _isUsingGps = isGps;
+    _isUsingSavedHome = false;
     _detectedGpsKabupaten = isGps
         ? LampungRegions.findNearestKabupaten(
             koordinat.latitude,
@@ -596,7 +771,7 @@ class SchoolProvider extends ChangeNotifier {
       _locationMessage = message;
     }
     _sortSchoolsByDistance();
-    notifyListeners();
+    _notifySafely();
   }
 
   /// Mengubah filter jenjang aktif (`Semua`, `SD`, `SMP`, `SMA`, atau `SMK`).
@@ -768,5 +943,17 @@ class SchoolProvider extends ChangeNotifier {
     _comparedSchools
       ..clear()
       ..addAll(synced.take(maxCompareSchools));
+  }
+
+  void _notifySafely() {
+    if (!_isDisposed) {
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
   }
 }

@@ -135,11 +135,24 @@ class AyoSekolahApp extends StatelessWidget {
             authService: context.read<AuthService>(),
           ),
         ),
-        ChangeNotifierProvider<SchoolProvider>(
+        ChangeNotifierProxyProvider<AuthProvider, SchoolProvider>(
           create: (BuildContext context) => SchoolProvider(
             firestoreService: context.read<FirestoreService>(),
             locationService: locationService,
           ),
+          update: (
+            BuildContext context,
+            AuthProvider authProvider,
+            SchoolProvider? previous,
+          ) {
+            final SchoolProvider schoolProvider = previous ??
+                SchoolProvider(
+                  firestoreService: context.read<FirestoreService>(),
+                  locationService: locationService,
+                );
+            schoolProvider.syncWithAuthUser(authProvider.currentUser);
+            return schoolProvider;
+          },
         ),
         ChangeNotifierProxyProvider<AuthProvider, SandboxProvider>(
           create: (BuildContext context) => SandboxProvider(

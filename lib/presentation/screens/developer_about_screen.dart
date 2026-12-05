@@ -13,7 +13,7 @@ const String kDeveloperGithubUrl = 'https://github.com/fahrudinnn26';
 const String kDeveloperGithubLabel = 'github.com/fahrudinnn26';
 
 /// Halaman **Tentang Pengembang** (`DeveloperAboutScreen`) yang menampilkan:
-/// 1. **Hero Card Identitas Aplikasi** (`AppLogoWidget`, nama, versi `v2.2.0`,
+/// 1. **Hero Card Identitas Aplikasi** (`AppLogoWidget`, nama, versi `v2.2.1`,
 ///    dan misi singkat aplikasi).
 /// 2. **Kartu Profil Pengembang** (**Muhammad Fahrudin**, NPM `2413025036`,
 ///    Program Studi Pendidikan Teknologi Informasi Angkatan 2024, FKIP
@@ -468,7 +468,7 @@ class _DeveloperAboutScreenState extends State<DeveloperAboutScreen> {
 
           const SizedBox(height: 24),
           Text(
-            'Versi 2.2.0 (Rilis Final UAS • Provinsi Lampung)',
+            'Versi 2.2.1 (Rilis Final UAS • Provinsi Lampung)',
             key: const Key('developer_about_version_footer'),
             textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall?.copyWith(
@@ -606,7 +606,7 @@ class _AppIdentityHeroCard extends StatelessWidget {
                         ),
                       ),
                       child: const Text(
-                        'v2.2.0',
+                        'v2.2.1',
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
