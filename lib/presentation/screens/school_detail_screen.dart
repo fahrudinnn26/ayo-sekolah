@@ -1,5 +1,6 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
+import 'package:ayo_sekolah/core/constants/map_tile_constants.dart';
 import 'package:ayo_sekolah/core/constants/ppdb_constants.dart';
 import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
 import 'package:ayo_sekolah/data/models/registration_draft_model.dart';
@@ -55,6 +56,7 @@ class SchoolDetailScreen extends StatefulWidget {
 
 class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
   int _selectedTabIndex = 0;
+  MapLayerType? _selectedMapLayer;
   bool _isLaunchingWa = false;
   bool _isLaunchingPortal = false;
   bool _isLaunchingDirections = false;
@@ -115,6 +117,7 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
           userLat: schoolProvider.currentLocation.latitude,
           userLng: schoolProvider.currentLocation.longitude,
           distanceMeters: distanceMeters,
+          initialLayer: _selectedMapLayer,
           launcherService: widget.launcherService,
           enableNetworkTiles: widget.enableNetworkTiles,
         ),
@@ -568,6 +571,11 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                             locationLabel: schoolProvider.locationLabel,
                             distanceMeters: distanceMeters,
                             formattedDistance: formattedDistance,
+                            activeMapLayer: _selectedMapLayer ??
+                                MapTileConstants.defaultLayer,
+                            onMapLayerChanged: (MapLayerType layer) {
+                              setState(() => _selectedMapLayer = layer);
+                            },
                             enableNetworkTiles: widget.enableNetworkTiles,
                             isLaunchingDirections: _isLaunchingDirections,
                             onOpenWebsite: _handleOpenWebsite,
@@ -1067,6 +1075,8 @@ class _OverviewAndMapTab extends StatelessWidget {
     required this.locationLabel,
     required this.distanceMeters,
     required this.formattedDistance,
+    required this.activeMapLayer,
+    required this.onMapLayerChanged,
     required this.enableNetworkTiles,
     required this.isLaunchingDirections,
     required this.onOpenWebsite,
@@ -1080,6 +1090,8 @@ class _OverviewAndMapTab extends StatelessWidget {
   final String locationLabel;
   final double distanceMeters;
   final String formattedDistance;
+  final MapLayerType activeMapLayer;
+  final ValueChanged<MapLayerType> onMapLayerChanged;
   final bool enableNetworkTiles;
   final bool isLaunchingDirections;
   final VoidCallback onOpenWebsite;
@@ -1172,11 +1184,13 @@ class _OverviewAndMapTab extends StatelessWidget {
                         initialCenterLat: school.latitude,
                         initialCenterLng: school.longitude,
                         initialZoom: 15.0,
+                        initialLayer: activeMapLayer,
                         enableNetworkTiles: enableNetworkTiles,
                         showZonasiCircles: true,
                         showUserMarker: true,
                         showLegend: false,
                         showControls: false,
+                        showLayerSwitcher: false,
                         showAttribution: false,
                         interactive: false,
                         highlightedSchoolId: school.idSchool,
@@ -1191,6 +1205,27 @@ class _OverviewAndMapTab extends StatelessWidget {
                             splashColor:
                                 AppTheme.primaryBlue.withValues(alpha: 0.1),
                           ),
+                        ),
+                      ),
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: IgnorePointer(
+                          child: MapAttributionBadge(
+                            key: const Key('mini_map_attribution'),
+                            attribution: activeMapLayer.attribution,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: MapLayerSwitcherButton(
+                          key: const Key('mini_map_layer_button'),
+                          activeLayer: activeMapLayer,
+                          onSelected: onMapLayerChanged,
+                          size: 36,
+                          optionKeyPrefix: 'mini_map_layer_option',
                         ),
                       ),
                       Positioned(
@@ -2063,6 +2098,7 @@ class SchoolLocationFullMapScreen extends StatefulWidget {
     required this.userLat,
     required this.userLng,
     required this.distanceMeters,
+    this.initialLayer,
     this.launcherService = const ExternalLauncherService(),
     this.enableNetworkTiles = true,
   });
@@ -2071,6 +2107,7 @@ class SchoolLocationFullMapScreen extends StatefulWidget {
   final double userLat;
   final double userLng;
   final double distanceMeters;
+  final MapLayerType? initialLayer;
   final ExternalLauncherService launcherService;
   final bool enableNetworkTiles;
 
@@ -2191,6 +2228,7 @@ class _SchoolLocationFullMapScreenState
               initialCenterLat: school.latitude,
               initialCenterLng: school.longitude,
               initialZoom: 15.5,
+              initialLayer: widget.initialLayer,
               enableNetworkTiles: widget.enableNetworkTiles,
               showZonasiCircles: true,
               showUserMarker: true,

@@ -1,5 +1,6 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
+import 'package:ayo_sekolah/core/constants/map_tile_constants.dart';
 import 'package:ayo_sekolah/data/services/location_service.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_map_widget.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -7,7 +8,8 @@ import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:material_ui/material_ui.dart';
 
 /// Layar pemilih titik koordinat peta interaktif berbasis `flutter_map`
-/// (OpenStreetMap / CartoDB Voyager) & `latlong2` untuk Admin / Operator.
+/// (OpenStreetMap resmi, Esri World Street Map, & Satelit Esri) bebas API Key
+/// dengan `latlong2` untuk Admin / Operator.
 ///
 /// Menampilkan pin penanda tetap di tengah layar yang nilainya otomatis
 /// diperbarui secara real-time saat peta digeser atau diketuk, dilengkapi
@@ -22,6 +24,7 @@ class MapLocationPickerScreen extends StatefulWidget {
     this.initialLat = _defaultBandarLampungLat,
     this.initialLng = _defaultBandarLampungLng,
     this.initialZoom = 15.0,
+    this.initialLayer,
     this.enableNetworkTiles = true,
     this.title = 'Pilih Koordinat Sekolah',
     this.locationService = const LocationService(),
@@ -41,7 +44,10 @@ class MapLocationPickerScreen extends StatefulWidget {
   /// Level zoom awal peta.
   final double initialZoom;
 
-  /// Mengaktifkan pemuatan ubin peta jaringan (`TileLayer` CartoDB Voyager).
+  /// Layer ubin peta awal (default [MapTileConstants.defaultLayer]).
+  final MapLayerType? initialLayer;
+
+  /// Mengaktifkan pemuatan ubin peta jaringan (`TileLayer` bebas API Key).
   /// Setel ke `false` pada pengujian widget agar aman tanpa akses HTTP.
   final bool enableNetworkTiles;
 
@@ -59,6 +65,7 @@ class MapLocationPickerScreen extends StatefulWidget {
 class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
   late final MapController _mapController;
   late LatLng _selectedPoint;
+  late MapLayerType _activeLayer;
   bool _isMapReady = false;
   bool _isDragging = false;
   bool _isLocatingGps = false;
@@ -67,6 +74,7 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
   void initState() {
     super.initState();
     _mapController = MapController();
+    _activeLayer = widget.initialLayer ?? MapTileConstants.defaultLayer;
     _selectedPoint = LatLng(
       _sanitizeLat(widget.initialLat),
       _sanitizeLng(widget.initialLng),
@@ -242,10 +250,10 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
                     children: <Widget>[
                       if (widget.enableNetworkTiles && isOnline)
                         TileLayer(
-                          urlTemplate: ZonasiMapWidget.tileUrlTemplate,
-                          subdomains: ZonasiMapWidget.tileSubdomains,
+                          key: ValueKey<MapLayerType>(_activeLayer),
+                          urlTemplate: _activeLayer.urlTemplate,
                           userAgentPackageName:
-                              ZonasiMapWidget.userAgentPackageName,
+                              MapTileConstants.userAgentPackageName,
                           evictErrorTileStrategy:
                               EvictErrorTileStrategy.notVisibleRespectMargin,
                           errorTileCallback: (
@@ -329,67 +337,68 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
                     ),
                   ),
 
-                  // Atribusi OSM / CARTO
+                  // Atribusi dinamis sesuai layer peta aktif
                   Positioned(
                     left: 10,
                     bottom: 10,
                     child: IgnorePointer(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.86),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: AppTheme.dividerColor),
-                        ),
-                        child: const Text(
-                          '© OSM • CARTO',
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w500,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
+                      child: MapAttributionBadge(
+                        key: const Key('map_picker_attribution'),
+                        attribution: _activeLayer.attribution,
                       ),
                     ),
                   ),
 
-                  // Kontrol Zoom In / Zoom Out
+                  // Kontrol Layers + Zoom In / Zoom Out
                   Positioned(
                     right: 12,
                     bottom: 12,
-                    child: Material(
-                      color: Colors.white.withValues(alpha: 0.96),
-                      elevation: 2,
-                      shadowColor: const Color(0x330F172A),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: const BorderSide(color: AppTheme.dividerColor),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          _ZoomIconButton(
-                            key: const Key('map_picker_zoom_in'),
-                            icon: Icons.add_rounded,
-                            tooltip: 'Perbesar peta',
-                            onTap: () => _handleZoomBy(1.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        MapLayerSwitcherButton(
+                          key: const Key('map_picker_layer_button'),
+                          activeLayer: _activeLayer,
+                          size: 44,
+                          optionKeyPrefix: 'map_picker_layer_option',
+                          onSelected: (MapLayerType layer) {
+                            setState(() => _activeLayer = layer);
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        Material(
+                          color: Colors.white.withValues(alpha: 0.96),
+                          elevation: 2,
+                          shadowColor: const Color(0x330F172A),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side:
+                                const BorderSide(color: AppTheme.dividerColor),
                           ),
-                          const SizedBox(
-                            width: 44,
-                            child: Divider(height: 1, thickness: 1),
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              _ZoomIconButton(
+                                key: const Key('map_picker_zoom_in'),
+                                icon: Icons.add_rounded,
+                                tooltip: 'Perbesar peta',
+                                onTap: () => _handleZoomBy(1.0),
+                              ),
+                              const SizedBox(
+                                width: 44,
+                                child: Divider(height: 1, thickness: 1),
+                              ),
+                              _ZoomIconButton(
+                                key: const Key('map_picker_zoom_out'),
+                                icon: Icons.remove_rounded,
+                                tooltip: 'Perkecil peta',
+                                onTap: () => _handleZoomBy(-1.0),
+                              ),
+                            ],
                           ),
-                          _ZoomIconButton(
-                            key: const Key('map_picker_zoom_out'),
-                            icon: Icons.remove_rounded,
-                            tooltip: 'Perkecil peta',
-                            onTap: () => _handleZoomBy(-1.0),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

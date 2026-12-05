@@ -1,4 +1,5 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
+import 'package:ayo_sekolah/core/constants/map_tile_constants.dart';
 import 'package:ayo_sekolah/core/constants/ppdb_constants.dart';
 import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
@@ -12,19 +13,21 @@ import 'package:provider/provider.dart';
 const String kMapOfflineOverlayMessage =
     'Mode Offline — Peta membutuhkan koneksi internet untuk memuat ubin peta';
 
-/// Widget peta interaktif **Radar Zonasi** berbasis `flutter_map` (OpenStreetMap /
-/// CartoDB Voyager) dan `latlong2`.
+/// Widget peta interaktif **Radar Zonasi** berbasis `flutter_map` (OpenStreetMap
+/// resmi, Esri World Street Map, & Citra Satelit Esri World Imagery) bebas API
+/// Key dengan `latlong2`.
 ///
 /// Fitur utama:
-/// - `TileLayer` CartoDB Voyager bergaya bersih mirip Google Maps, dibungkus
-///   parameter [enableNetworkTiles] agar aman saat pengujian widget tanpa
-///   koneksi internet nyata.
+/// - `TileLayer` multi-layer ([MapLayerType.osm], [MapLayerType.street],
+///   [MapLayerType.satellite]), dibungkus parameter [enableNetworkTiles] agar
+///   aman saat pengujian widget tanpa koneksi internet nyata.
 /// - `CircleLayer` radius **800 m** (hijau — *Sangat Aman*) dan **1.500 m**
 ///   (oranye — *Waspada*) dengan `useRadiusInMeter: true` berpusat di
 ///   ([userLat], [userLng]).
 /// - `MarkerLayer` titik lokasi aktif pengguna serta pin sekolah adaptif
 ///   sesuai status zonasi lengkap dengan label ringkas jenjang (`SD`/`SMP`/`SMA`/`SMK`).
-/// - Kontrol mengambang: legenda mini di pojok kiri atas, tombol **Zoom In (+)**,
+/// - Kontrol mengambang: legenda mini di pojok kiri atas, tombol **Layers**
+///   (pengalih Peta Jalan / Peta Bersih / Satelit), **Zoom In (+)**,
 ///   **Zoom Out (-)**, dan **Fokus Lokasi Saya (Recenter)** di pojok kanan bawah.
 /// - Overlay informatif otomatis saat `ConnectivityProvider.isOnline == false`.
 class ZonasiMapWidget extends StatefulWidget {
@@ -41,11 +44,14 @@ class ZonasiMapWidget extends StatefulWidget {
     this.recenterZoom = 14.0,
     this.minZoom = 6.5,
     this.maxZoom = 18.0,
+    this.initialLayer,
+    this.onLayerChanged,
     this.enableNetworkTiles = true,
     this.showZonasiCircles = true,
     this.showUserMarker = true,
     this.showLegend = true,
     this.showControls = true,
+    this.showLayerSwitcher = true,
     this.showAttribution = true,
     this.interactive = true,
     this.highlightedSchoolId,
@@ -54,15 +60,12 @@ class ZonasiMapWidget extends StatefulWidget {
     this.onTapMap,
   });
 
-  /// Template URL ubin peta CartoDB Voyager (gaya bersih mirip Google Maps).
-  static const String tileUrlTemplate =
-      'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
-
-  /// Daftar subdomain resmi CartoDB Voyager.
-  static const List<String> tileSubdomains = <String>['a', 'b', 'c', 'd'];
+  /// Template URL ubin peta bawaan (OpenStreetMap resmi, tanpa subdomain).
+  static const String tileUrlTemplate = MapTileConstants.osmUrlTemplate;
 
   /// User-Agent package name aplikasi sesuai `applicationId` Android.
-  static const String userAgentPackageName = 'com.ayosekolah.ayo_sekolah';
+  static const String userAgentPackageName =
+      MapTileConstants.userAgentPackageName;
 
   /// Radius lingkaran zonasi **Sangat Aman** dalam meter (`800 m`).
   static const double safeZoneRadiusMeters =
@@ -105,6 +108,12 @@ class ZonasiMapWidget extends StatefulWidget {
   /// Batas zoom maksimal.
   final double maxZoom;
 
+  /// Layer ubin peta awal (jika `null`, menggunakan [MapTileConstants.defaultLayer]).
+  final MapLayerType? initialLayer;
+
+  /// Callback opsional ketika pengguna mengganti mode tampilan peta.
+  final ValueChanged<MapLayerType>? onLayerChanged;
+
   /// Mengaktifkan pemuatan ubin peta jaringan (`TileLayer`).
   ///
   /// Setel ke `false` pada `flutter test` agar tidak memicu request HTTP nyata.
@@ -119,10 +128,13 @@ class ZonasiMapWidget extends StatefulWidget {
   /// Menampilkan legenda mini (`<=800m`, `<=1.5km`, `>1.5km`) di pojok kiri atas.
   final bool showLegend;
 
-  /// Menampilkan tombol kontrol Zoom In (+), Zoom Out (-), dan Recenter.
+  /// Menampilkan tombol kontrol Layers, Zoom In (+), Zoom Out (-), dan Recenter.
   final bool showControls;
 
-  /// Menampilkan atribusi ringkas OpenStreetMap / CARTO di pojok kiri bawah.
+  /// Menampilkan tombol pengalih mode peta (OSM / Bersih / Satelit) di atas zoom.
+  final bool showLayerSwitcher;
+
+  /// Menampilkan atribusi penyedia ubin peta aktif di pojok kiri bawah.
   final bool showAttribution;
 
   /// Mengaktifkan gesture pan/pinch-zoom pada peta.
@@ -171,6 +183,29 @@ class ZonasiMapWidget extends StatefulWidget {
 class _ZonasiMapWidgetState extends State<ZonasiMapWidget> {
   MapController? _internalController;
   bool _isMapReady = false;
+  late MapLayerType _activeLayer;
+
+  @override
+  void initState() {
+    super.initState();
+    _activeLayer = widget.initialLayer ?? MapTileConstants.defaultLayer;
+  }
+
+  @override
+  void didUpdateWidget(covariant ZonasiMapWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialLayer != null &&
+        widget.initialLayer != oldWidget.initialLayer &&
+        widget.initialLayer != _activeLayer) {
+      _activeLayer = widget.initialLayer!;
+    }
+  }
+
+  void _selectLayer(MapLayerType layer) {
+    if (_activeLayer == layer) return;
+    setState(() => _activeLayer = layer);
+    widget.onLayerChanged?.call(layer);
+  }
 
   MapController get _controller {
     if (widget.mapController != null) {
@@ -333,9 +368,9 @@ class _ZonasiMapWidgetState extends State<ZonasiMapWidget> {
             children: <Widget>[
               if (widget.enableNetworkTiles && isOnline)
                 TileLayer(
-                  urlTemplate: ZonasiMapWidget.tileUrlTemplate,
-                  subdomains: ZonasiMapWidget.tileSubdomains,
-                  userAgentPackageName: ZonasiMapWidget.userAgentPackageName,
+                  key: ValueKey<MapLayerType>(_activeLayer),
+                  urlTemplate: _activeLayer.urlTemplate,
+                  userAgentPackageName: MapTileConstants.userAgentPackageName,
                   evictErrorTileStrategy:
                       EvictErrorTileStrategy.notVisibleRespectMargin,
                   errorTileCallback: (
@@ -359,42 +394,28 @@ class _ZonasiMapWidgetState extends State<ZonasiMapWidget> {
               ),
             ),
 
-          // Atribusi ringkas pojok kiri bawah
+          // Atribusi ringkas pojok kiri bawah sesuai layer aktif
           if (widget.showAttribution && widget.showControls)
             Positioned(
               left: 10,
               bottom: 10,
               child: IgnorePointer(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.84),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: AppTheme.dividerColor.withValues(alpha: 0.9),
-                    ),
-                  ),
-                  child: const Text(
-                    '© OSM • CARTO',
-                    style: TextStyle(
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
+                child: MapAttributionBadge(
+                  key: const Key('zonasi_map_attribution'),
+                  attribution: _activeLayer.attribution,
                 ),
               ),
             ),
 
-          // Tombol kontrol Zoom In (+), Zoom Out (-), & Recenter pojok kanan bawah
+          // Tombol kontrol Layers, Zoom In (+), Zoom Out (-), & Recenter pojok kanan bawah
           if (widget.showControls)
             Positioned(
               right: 10,
               bottom: 10,
               child: _MapFloatingControls(
+                activeLayer: _activeLayer,
+                showLayerSwitcher: widget.showLayerSwitcher,
+                onLayerSelected: _selectLayer,
                 onZoomIn: () => _handleZoomBy(1.0),
                 onZoomOut: () => _handleZoomBy(-1.0),
                 onRecenter: _handleRecenter,
@@ -684,13 +705,189 @@ class _LegendDot extends StatelessWidget {
   }
 }
 
+/// Tombol mengambang pengalih mode tampilan peta (**Peta Jalan (OSM)**,
+/// **Peta Bersih**, & **Satelit**) yang konsisten di seluruh layar peta.
+class MapLayerSwitcherButton extends StatelessWidget {
+  const MapLayerSwitcherButton({
+    super.key,
+    required this.activeLayer,
+    required this.onSelected,
+    this.size = 42,
+    this.optionKeyPrefix = 'map_layer_option',
+  });
+
+  final MapLayerType activeLayer;
+  final ValueChanged<MapLayerType> onSelected;
+  final double size;
+  final String optionKeyPrefix;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final bool isDark = theme.brightness == Brightness.dark;
+    final Color surfaceColor =
+        (isDark ? colorScheme.surface : Colors.white).withValues(alpha: 0.96);
+
+    return Material(
+      color: surfaceColor,
+      elevation: 2,
+      shadowColor: const Color(0x330F172A),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: PopupMenuButton<MapLayerType>(
+        tooltip: 'Ganti tampilan peta (${activeLayer.label})',
+        initialValue: activeLayer,
+        onSelected: onSelected,
+        position: PopupMenuPosition.over,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: colorScheme.outlineVariant),
+        ),
+        itemBuilder: (BuildContext menuContext) {
+          return MapLayerType.values.map((MapLayerType layer) {
+            final bool isSelected = layer == activeLayer;
+            return PopupMenuItem<MapLayerType>(
+              key: Key('${optionKeyPrefix}_${layer.storageKey}'),
+              value: layer,
+              child: Row(
+                children: <Widget>[
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? colorScheme.primary.withValues(alpha: 0.14)
+                          : colorScheme.surfaceContainerHighest
+                              .withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      layer.icon,
+                      size: 18,
+                      color: isSelected
+                          ? colorScheme.primary
+                          : colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          layer.menuLabel,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight:
+                                isSelected ? FontWeight.w700 : FontWeight.w600,
+                            color: isSelected
+                                ? colorScheme.primary
+                                : colorScheme.onSurface,
+                          ),
+                        ),
+                        Text(
+                          layer.attribution,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (isSelected) ...<Widget>[
+                    const SizedBox(width: 8),
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: 18,
+                      color: colorScheme.primary,
+                    ),
+                  ],
+                ],
+              ),
+            );
+          }).toList();
+        },
+        child: Semantics(
+          button: true,
+          label: 'Ganti tampilan peta, aktif: ${activeLayer.label}',
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Icon(
+              Icons.layers_rounded,
+              size: size < 38 ? 18 : 20,
+              color: activeLayer == MapLayerType.osm
+                  ? colorScheme.onSurface
+                  : colorScheme.primary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Badge atribusi ringkas penyedia ubin peta yang tampil di sudut peta.
+class MapAttributionBadge extends StatelessWidget {
+  const MapAttributionBadge({
+    super.key,
+    required this.attribution,
+  });
+
+  final String attribution;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final bool isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: (isDark ? colorScheme.surface : Colors.white)
+            .withValues(alpha: 0.86),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.9),
+        ),
+      ),
+      child: Text(
+        attribution,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 9.5,
+          fontWeight: FontWeight.w500,
+          color: colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
 class _MapFloatingControls extends StatelessWidget {
   const _MapFloatingControls({
+    required this.activeLayer,
+    required this.showLayerSwitcher,
+    required this.onLayerSelected,
     required this.onZoomIn,
     required this.onZoomOut,
     required this.onRecenter,
   });
 
+  final MapLayerType activeLayer;
+  final bool showLayerSwitcher;
+  final ValueChanged<MapLayerType> onLayerSelected;
   final VoidCallback onZoomIn;
   final VoidCallback onZoomOut;
   final VoidCallback onRecenter;
@@ -700,6 +897,15 @@ class _MapFloatingControls extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (showLayerSwitcher) ...<Widget>[
+          MapLayerSwitcherButton(
+            key: const Key('zonasi_map_layer_button'),
+            activeLayer: activeLayer,
+            onSelected: onLayerSelected,
+            size: 42,
+          ),
+          const SizedBox(height: 8),
+        ],
         Material(
           color: Colors.white.withValues(alpha: 0.96),
           elevation: 2,
