@@ -66,6 +66,7 @@ class SchoolProvider extends ChangeNotifier {
 
   bool _isLoadingSchools = false;
   bool _isSavingSchool = false;
+  bool _isSyncingSchools = false;
   bool _isLoadingLocation = false;
   String? _errorMessage;
   int _loadRequestId = 0;
@@ -206,6 +207,10 @@ class SchoolProvider extends ChangeNotifier {
 
   /// Menandakan proses simpan atau hapus sekolah oleh Admin sedang berlangsung.
   bool get isSavingSchool => _isSavingSchool;
+
+  /// Menandakan proses sinkronisasi eksplisit 24 sekolah Lampung (Admin)
+  /// sedang berlangsung.
+  bool get isSyncingSchools => _isSyncingSchools;
 
   /// Menandakan proses deteksi sinyal GPS sedang berlangsung.
   bool get isLoadingLocation => _isLoadingLocation;
@@ -352,6 +357,77 @@ class SchoolProvider extends ChangeNotifier {
       _errorMessage = 'Gagal memuat seluruh data sekolah: $error';
     } finally {
       _isLoadingSchools = false;
+      notifyListeners();
+    }
+  }
+
+  /// Memicu sinkronisasi eksplisit dataset **24 sekolah negeri se-Provinsi
+  /// Lampung (v2)** ke Firestore oleh Admin / Operator Sekolah, lalu memuat
+  /// ulang seluruh daftar sekolah agar UI langsung mutakhir.
+  ///
+  /// Mengembalikan [SchoolSyncResult] jika berhasil, atau `null` bila gagal
+  /// (misalnya ditolak `permission-denied` atau kendala jaringan) dengan pesan
+  /// terisi pada [errorMessage].
+  Future<SchoolSyncResult?> syncLampungSchoolsV2ForAdmin() async {
+    if (_isSyncingSchools) return null;
+
+    _isSyncingSchools = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _firestoreService.syncLampungSchoolsV2(
+        rethrowPermissionDenied: true,
+      );
+      final SchoolSyncResult? serviceResult = _firestoreService.lastSyncResult;
+      final List<SchoolModel> loaded = await _firestoreService.fetchSchools(
+        kabupaten: filterSemuaLampung,
+        autoSeed: false,
+      );
+
+      _schoolCacheById
+        ..clear()
+        ..addEntries(
+          loaded.map(
+            (SchoolModel school) =>
+                MapEntry<String, SchoolModel>(school.idSchool, school),
+          ),
+        );
+
+      if (!isKabupatenFiltered) {
+        _schools
+          ..clear()
+          ..addAll(loaded);
+      } else {
+        final String target = _selectedKabupaten.toLowerCase();
+        _schools
+          ..clear()
+          ..addAll(
+            loaded.where(
+              (SchoolModel s) => s.kabupaten.trim().toLowerCase() == target,
+            ),
+          );
+      }
+      _sortSchoolsByDistance();
+      _syncComparedSchools();
+
+      return SchoolSyncResult(
+        syncedSeedCount:
+            serviceResult?.syncedSeedCount ?? lampungSchoolsData.length,
+        totalSchoolCount: loaded.length,
+        alreadyUpToDate: serviceResult?.alreadyUpToDate ?? false,
+      );
+    } catch (error) {
+      if (FirestoreService.isPermissionDeniedError(error)) {
+        _errorMessage =
+            'Akses sinkronisasi ditolak Firestore Rules. Pastikan akun Anda '
+            'memiliki peran Admin pada koleksi users.';
+      } else {
+        _errorMessage = 'Gagal menyinkronkan data sekolah Lampung: $error';
+      }
+      return null;
+    } finally {
+      _isSyncingSchools = false;
       notifyListeners();
     }
   }

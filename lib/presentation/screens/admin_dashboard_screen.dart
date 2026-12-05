@@ -5,6 +5,7 @@ import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/data/models/registration_draft_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/data/services/cloudinary_service.dart';
+import 'package:ayo_sekolah/data/services/firestore_service.dart';
 import 'package:ayo_sekolah/data/services/location_service.dart';
 import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
@@ -134,6 +135,36 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       if (!sandboxProvider.hasLoadedOnce && !sandboxProvider.isLoading)
         sandboxProvider.loadDrafts(),
     ]);
+  }
+
+  Future<void> _handleSyncLampungSchools() async {
+    if (!_isOnlineInContext()) {
+      await showOfflineWarning(
+        context,
+        actionName: 'Sinkronkan 24 Sekolah Lampung',
+      );
+      return;
+    }
+
+    final SchoolProvider schoolProvider = context.read<SchoolProvider>();
+    final SchoolSyncResult? result =
+        await schoolProvider.syncLampungSchoolsV2ForAdmin();
+    if (!mounted) return;
+
+    if (result != null) {
+      final String message = result.alreadyUpToDate
+          ? 'Seluruh ${result.syncedSeedCount} sekolah Lampung sudah tersinkron '
+              '(total ${result.totalSchoolCount} sekolah di direktori).'
+          : 'Berhasil menyinkronkan ${result.syncedSeedCount} sekolah Lampung '
+              '(total ${result.totalSchoolCount} sekolah di direktori).';
+      _showSnackBar(message);
+    } else {
+      _showSnackBar(
+        schoolProvider.errorMessage ??
+            'Gagal menyinkronkan 24 sekolah Lampung.',
+        isError: true,
+      );
+    }
   }
 
   Future<void> _openSchoolForm({SchoolModel? existingSchool}) async {
@@ -460,7 +491,43 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
+
+            // Tombol sinkronisasi eksplisit 24 sekolah Lampung (khusus Admin)
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                key: const Key('admin_sync_schools_button'),
+                onPressed: schoolProvider.isSyncingSchools ||
+                        schoolProvider.isSavingSchool
+                    ? null
+                    : _handleSyncLampungSchools,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppTheme.primaryBlue,
+                  backgroundColor: Colors.white,
+                  side: const BorderSide(color: AppTheme.borderColor),
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                icon: schoolProvider.isSyncingSchools
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppTheme.primaryBlue,
+                        ),
+                      )
+                    : const Icon(Icons.cloud_sync_outlined, size: 19),
+                label: Text(
+                  schoolProvider.isSyncingSchools
+                      ? 'Menyinkronkan data sekolah...'
+                      : 'Sinkronkan 24 Sekolah Lampung',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
 
             // Kolom pencarian & filter Kabupaten/Kota
             TextField(

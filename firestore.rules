@@ -1,0 +1,95 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // =========================================================================
+    // Helper Functions — Ayo Sekolah v2.0 (Role-Based Security Rules)
+    // =========================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isRegisteredUser() {
+      return isSignedIn() &&
+        request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isAdmin() {
+      return isRegisteredUser() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isValidPpdbDraft(data) {
+      return data.namaSiswa is string &&
+        data.namaSiswa.trim().size() > 0 &&
+        data.nisn is string &&
+        data.nisn.matches('^[0-9]{10}$') &&
+        data.rataRataRapor is number &&
+        data.rataRataRapor >= 0 &&
+        data.rataRataRapor <= 100 &&
+        data.statusSeleksi is int &&
+        data.statusSeleksi >= 1 &&
+        data.statusSeleksi <= 4;
+    }
+
+    // =========================================================================
+    // Koleksi `users/{userId}` — Profil Pengguna & Bookmark Sekolah Impian
+    // Catatan: Pendaftaran peran `admin` divalidasi kode akses demo pada klien
+    // untuk kebutuhan lingkungan Firebase Spark (tanpa Cloud Functions).
+    // =========================================================================
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update: if isRegisteredUser() &&
+        request.auth.uid == userId &&
+        request.resource.data.role in ['orang_tua', 'siswa', 'admin'];
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // Koleksi `schools/{schoolId}` — Direktori Sekolah Se-Provinsi Lampung
+    // =========================================================================
+    match /schools/{schoolId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // Koleksi `ppdb_registrations/{draftId}` — Draf Simulasi PPDB Sandbox
+    // =========================================================================
+    match /ppdb_registrations/{draftId} {
+      allow read: if isAdmin() ||
+        (isRegisteredUser() && resource.data.userId == request.auth.uid);
+
+      allow create: if isRegisteredUser() &&
+        request.resource.data.userId == request.auth.uid &&
+        isValidPpdbDraft(request.resource.data);
+
+      allow update: if isAdmin() ||
+        (isRegisteredUser() &&
+          resource.data.userId == request.auth.uid &&
+          request.resource.data.userId == request.auth.uid &&
+          request.resource.data.nisn is string &&
+          request.resource.data.nisn.matches('^[0-9]{10}$') &&
+          request.resource.data.rataRataRapor is number &&
+          request.resource.data.rataRataRapor >= 0 &&
+          request.resource.data.rataRataRapor <= 100 &&
+          request.resource.data.statusSeleksi is int &&
+          request.resource.data.statusSeleksi >= 1 &&
+          request.resource.data.statusSeleksi <= 4 &&
+          request.resource.data.namaSiswa is string &&
+          request.resource.data.namaSiswa.trim().size() > 0);
+
+      allow delete: if isAdmin() ||
+        (isRegisteredUser() && resource.data.userId == request.auth.uid);
+    }
+
+    // =========================================================================
+    // Default Deny — Blokir seluruh koleksi lain yang tidak terdaftar
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
