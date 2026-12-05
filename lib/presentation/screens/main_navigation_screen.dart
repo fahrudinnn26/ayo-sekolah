@@ -1,10 +1,12 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
+import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/compare_advisor_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/home_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/tracking_sandbox_screen.dart';
+import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -35,6 +37,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      context.read<ConnectivityProvider>().initialize();
       final SchoolProvider schoolProvider = context.read<SchoolProvider>();
       if (schoolProvider.allSchools.isEmpty &&
           !schoolProvider.isLoadingSchools) {
@@ -70,6 +73,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isOnline = context.select<ConnectivityProvider, bool>(
+      (ConnectivityProvider provider) => provider.isOnline,
+    );
     final int comparedCount = context.select<SchoolProvider, int>(
       (SchoolProvider provider) => provider.comparedCount,
     );
@@ -94,9 +100,20 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     ];
 
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: pages,
+      body: Column(
+        children: <Widget>[
+          const OfflineBanner(),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: !isOnline,
+              child: IndexedStack(
+                index: _selectedIndex,
+                children: pages,
+              ),
+            ),
+          ),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,

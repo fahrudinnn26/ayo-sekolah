@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
+import 'package:ayo_sekolah/data/services/connectivity_service.dart';
 import 'package:ayo_sekolah/data/services/firestore_service.dart';
 import 'package:ayo_sekolah/data/services/location_service.dart';
+import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/main_navigation_screen.dart';
@@ -57,15 +59,25 @@ class AyoSekolahApp extends StatelessWidget {
     super.key,
     this.firestoreService,
     this.locationService,
+    this.connectivityService,
   });
 
   final FirestoreService? firestoreService;
   final LocationService? locationService;
+  final ConnectivityService? connectivityService;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider<ConnectivityService>(
+          create: (_) => connectivityService ?? ConnectivityService(),
+        ),
+        ChangeNotifierProvider<ConnectivityProvider>(
+          create: (BuildContext context) => ConnectivityProvider(
+            connectivityService: context.read<ConnectivityService>(),
+          ),
+        ),
         Provider<FirestoreService>(
           create: (_) => firestoreService ?? FirestoreService(),
         ),
