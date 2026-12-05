@@ -6,6 +6,7 @@ import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/admin_dashboard_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/school_detail_screen.dart';
+import 'package:ayo_sekolah/presentation/screens/settings_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/cloud_status_badge.dart';
 import 'package:material_ui/material_ui.dart';
@@ -95,6 +96,14 @@ class ProfileScreen extends StatelessWidget {
         builder: (BuildContext routeContext) => AdminDashboardScreen(
           enableNetworkTiles: enableNetworkTiles,
         ),
+      ),
+    );
+  }
+
+  void _openSettings(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext routeContext) => const SettingsScreen(),
       ),
     );
   }
@@ -202,6 +211,14 @@ class ProfileScreen extends StatelessWidget {
             ),
           ],
         ),
+        actions: <Widget>[
+          IconButton(
+            key: const Key('profile_settings_appbar_button'),
+            tooltip: 'Pengaturan',
+            onPressed: () => _openSettings(context),
+            icon: const Icon(Icons.settings_outlined),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
@@ -609,7 +626,43 @@ class ProfileScreen extends StatelessWidget {
 
           const SizedBox(height: 22),
 
-          // 5. Bagian Info Aplikasi
+          // 5. Menu Pengaturan Aplikasi
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              key: const Key('profile_settings_menu_tile'),
+              onTap: () => _openSettings(context),
+              leading: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.settings_rounded,
+                  size: 20,
+                  color: colorScheme.onPrimaryContainer,
+                ),
+              ),
+              title: const Text(
+                'Pengaturan Aplikasi',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'Tema terang/gelap, peta default, akun, cache & FAQ',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          // 6. Bagian Info Aplikasi
           Text(
             'Info Aplikasi',
             style: theme.textTheme.titleMedium?.copyWith(

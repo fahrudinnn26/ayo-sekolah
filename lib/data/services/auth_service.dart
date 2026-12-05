@@ -63,6 +63,10 @@ class AuthService {
   AppUserModel? _localCurrentUser;
   int _localUserCounter = 0;
 
+  /// Catatan email reset kata sandi pada mode fallback lokal (untuk pengujian).
+  @visibleForTesting
+  final List<String> localSentPasswordResetEmails = <String>[];
+
   // Cache sementara untuk mencegah race condition antara authStateChanges
   // dan penulisan dokumen Firestore saat registrasi akun baru.
   final Map<String, AppUserModel> _pendingProfilesByUid =
@@ -475,12 +479,139 @@ class AuthService {
     }
   }
 
+  /// Memperbarui nama tampilan profil pengguna aktif di Firebase Auth
+  /// (`displayName`) dan field `nama` pada dokumen Firestore `users/{uid}`
+  /// (atau penyimpanan lokal pada mode fallback).
+  Future<String> updateDisplayName(String newName) async {
+    final String trimmedName = newName.trim();
+    if (trimmedName.isEmpty) {
+      throw const AuthServiceException(
+        'Nama profil tidak boleh kosong.',
+        code: 'invalid-name',
+      );
+    }
+    if (trimmedName.length < 2) {
+      throw const AuthServiceException(
+        'Nama profil minimal terdiri dari 2 karakter.',
+        code: 'invalid-name',
+      );
+    }
+
+    final FirebaseAuth? auth = _auth;
+    if (auth == null) {
+      final AppUserModel? localUser = _localCurrentUser;
+      if (localUser == null || localUser.isGuest) {
+        throw const AuthServiceException(
+          'Ubah nama profil hanya tersedia untuk akun terdaftar.',
+          code: 'guest-not-allowed',
+        );
+      }
+      final AppUserModel updated = localUser.copyWith(nama: trimmedName);
+      _localCurrentUser = updated;
+      _localProfilesByUid[updated.uid] = updated;
+      _emitLocalUser(updated);
+      return trimmedName;
+    }
+
+    final User? firebaseUser = auth.currentUser;
+    if (firebaseUser == null || firebaseUser.isAnonymous) {
+      throw const AuthServiceException(
+        'Ubah nama profil hanya tersedia untuk akun terdaftar.',
+        code: 'guest-not-allowed',
+      );
+    }
+
+    try {
+      await firebaseUser.updateDisplayName(trimmedName);
+      final FirebaseFirestore? db = _db;
+      if (db != null) {
+        await db.collection(usersCollection).doc(firebaseUser.uid).set(
+          <String, dynamic>{'nama': trimmedName},
+          SetOptions(merge: true),
+        );
+      }
+      return trimmedName;
+    } on AuthServiceException {
+      rethrow;
+    } on FirebaseAuthException catch (error) {
+      throw AuthServiceException(
+        mapFirebaseAuthError(error),
+        code: error.code,
+      );
+    } on FirebaseException catch (error) {
+      throw AuthServiceException(
+        mapFirestoreError(error),
+        code: error.code,
+      );
+    } on SocketException {
+      throw const AuthServiceException(
+        'Jaringan bermasalah. Periksa koneksi internet Anda lalu coba lagi.',
+        code: 'network-request-failed',
+      );
+    } on TimeoutException {
+      throw const AuthServiceException(
+        'Koneksi ke server melebihi batas waktu. Silakan coba lagi.',
+        code: 'timeout',
+      );
+    } catch (_) {
+      throw const AuthServiceException(
+        'Gagal memperbarui nama profil. Silakan coba beberapa saat lagi.',
+      );
+    }
+  }
+
+  /// Mengirim tautan reset kata sandi ke [email] menggunakan Firebase Auth
+  /// dengan penanganan error Bahasa Indonesia yang jelas.
+  Future<void> sendPasswordResetEmail(String email) async {
+    final String normalizedEmail = email.trim();
+    if (normalizedEmail.isEmpty ||
+        !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(normalizedEmail)) {
+      throw const AuthServiceException(
+        'Format alamat email tidak valid.',
+        code: 'invalid-email',
+      );
+    }
+
+    final FirebaseAuth? auth = _auth;
+    if (auth == null) {
+      localSentPasswordResetEmails.add(normalizedEmail);
+      return;
+    }
+
+    try {
+      await auth.sendPasswordResetEmail(email: normalizedEmail);
+    } on FirebaseAuthException catch (error) {
+      throw AuthServiceException(
+        mapFirebaseAuthError(error),
+        code: error.code,
+      );
+    } on SocketException {
+      throw const AuthServiceException(
+        'Jaringan bermasalah. Periksa koneksi internet Anda lalu coba lagi.',
+        code: 'network-request-failed',
+      );
+    } on TimeoutException {
+      throw const AuthServiceException(
+        'Koneksi ke server melebihi batas waktu. Silakan coba lagi.',
+        code: 'timeout',
+      );
+    } catch (_) {
+      throw const AuthServiceException(
+        'Gagal mengirim email reset kata sandi. Silakan coba lagi.',
+      );
+    }
+  }
+
   /// Memetakan kode error `FirebaseAuthException` ke pesan Bahasa Indonesia
   /// yang jelas bagi pengguna.
   static String mapFirebaseAuthError(FirebaseAuthException error) {
     switch (error.code) {
       case 'invalid-email':
         return 'Format alamat email tidak valid.';
+      case 'missing-email':
+        return 'Alamat email wajib diisi terlebih dahulu.';
+      case 'requires-recent-login':
+        return 'Demi keamanan, silakan masuk ulang terlebih dahulu lalu coba lagi.';
       case 'weak-password':
         return 'Password terlalu lemah. Gunakan minimal 6 karakter.';
       case 'email-already-in-use':

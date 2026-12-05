@@ -543,7 +543,7 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: textPrimary,
-        contentTextStyle: textTheme.bodySmall?.copyWith(
+        contentTextStyle: const TextStyle(
           fontSize: 13.5,
           color: Colors.white,
           fontWeight: FontWeight.w500,
@@ -850,7 +850,7 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: darkSurfaceElevated,
-        contentTextStyle: textTheme.bodySmall?.copyWith(
+        contentTextStyle: const TextStyle(
           fontSize: 13.5,
           color: darkTextPrimary,
           fontWeight: FontWeight.w500,

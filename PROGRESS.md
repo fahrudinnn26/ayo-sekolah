@@ -19,6 +19,9 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 - [x] **Fase 2 — Batch 6B: Dashboard Admin / Operator Sekolah (CRUD Sekolah Se-Lampung, Map Coordinate Picker, Upload Foto Gedung & Fasilitas via Cloudinary, & Validasi Draf PPDB Sandbox)** (Selesai — **Sprint Minggu 6 Tuntas**)
 - [x] **Fase 2 — Batch 7 (Sprint Minggu 7): Redesign UI/UX Menyeluruh — Penyederhanaan Teks, Visual Modern Play-Store Grade, Tab Ringkas, & Expandable Cards** (Selesai — **Sprint Minggu 7 Tuntas**)
 - [x] **Fase 2 — Batch 8 (Sprint Minggu 8): Penguatan Firestore Security Rules, Audit AndroidManifest & Versi `v2.0.0+2`, Dokumentasi Repositori, & Build Release Final `AyoSekolah-v2.0-UAS.apk`** (Selesai — **Sprint Minggu 8 Tuntas**)
+- [x] **Revisi v2.1.0 — Batch 8A: Tile Peta Bebas API Key (OSM + Bersih + Satelit), Tema Deep Emerald & Slate (Light & Dark Mode) + Font Plus Jakarta Sans, & Menu Pengaturan Fungsional** (Selesai — Commit #34 s.d. #37)
+
+> **Catatan Progres Revisi v2.1.0 — Batch 8A (Selesai):** Empat commit atomik (#34 s.d. #37) diselesaikan tanpa menghapus fitur UTS maupun Sprint 5–8: penambahan dependensi `google_fonts`, `shared_preferences`, `shimmer`, `flutter_cache_manager`, & `flutter_launcher_icons` (Commit #34 — `0758de7`), penggantian seluruh tile `basemaps.cartocdn.com` menjadi `MapLayerType` bebas API Key (**Peta Jalan OSM** tanpa `subdomains`, **Peta Bersih Esri** `{z}/{y}/{x}`, & **Satelit Esri** `{z}/{y}/{x}`) dilengkapi tombol mengambang **Layers** dan label atribusi dinamis di `ZonasiMapWidget`, mini-map & peta penuh `SchoolDetailScreen`, serta `MapLocationPickerScreen` (Commit #35 — `ea0ce97`), implementasi `SettingsProvider` berbasis `shared_preferences` (dengan fallback in-memory aman untuk `flutter test`), tema baru **Deep Emerald & Slate** (`lightTheme` `#065F46`/`#F8FAFC` & `darkTheme` `#10B981`/`#0B1120`) dengan font **Plus Jakarta Sans**, sinkronisasi default layer peta ke `SettingsProvider`, & audit kontras Dark Mode menyeluruh pada layar-layar utama (Commit #36 — `f110b86`), serta penambahan `updateDisplayName` & `sendPasswordResetEmail` pada `AuthService`/`AuthProvider`, halaman `SettingsScreen` 4 bagian (**Tampilan & Peta**, **Akun & Keamanan**, **Penyimpanan & Data**, **Bantuan & Informasi** — FAQ 5 accordion, Disclaimer PPDB, & versi `Ayo Sekolah v2.1.0 • Provinsi Lampung`), integrasi ikon gerigi AppBar & kartu menu pada `ProfileScreen`, `test/flutter_test_config.dart`, dan suite `test/batch_8a_settings_theme_map_test.dart` (Commit #37).
 
 > **Rekapitulasi Penyelesaian Fase 2 (UAS v2.0):** Seluruh **Sprint Minggu 5, 6, 7, dan 8 telah rampung 100%** tanpa menghapus satu pun fitur UTS (`v1.0-uts`) maupun menyentuh folder backup `C:\src\AyoSekolah_Releases\v1.0-uts\`.
 
@@ -524,6 +527,52 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 
 ---
 
+## Rincian Pekerjaan Revisi v2.1.0 — Batch 8A (Peta Bebas API Key, Tema Deep Emerald & Slate, & Pengaturan)
+
+### 1. Penambahan Dependensi Tipografi, Preferensi, Animasi, & Cache *(Commit #34 — `0758de7`)*
+- **`pubspec.yaml`, `pubspec.lock`, & registrant plugin** *(Dimodifikasi)*
+  - Menambahkan dependensi kompatibel Dart `^3.14.0` / Flutter `3.50.0` dengan 0 konflik:
+    - `google_fonts: ^9.0.0`
+    - `shared_preferences: ^2.5.6`
+    - `shimmer: ^4.0.0`
+    - `flutter_cache_manager: ^3.5.0`
+    - `flutter_launcher_icons: ^0.14.4` (`dev_dependencies`)
+
+### 2. Tile Peta Bebas API Key & Switcher Mode Peta *(Commit #35 — `ea0ce97`)*
+- **`lib/core/constants/map_tile_constants.dart`** *(Baru)*
+  - Enum `MapLayerType` dengan 3 pilihan 100% gratis tanpa API Key:
+    1. `osm` (**Peta Jalan**): `https://tile.openstreetmap.org/{z}/{x}/{y}.png` (tanpa `subdomains`), atribusi `© OpenStreetMap contributors`.
+    2. `street` (**Peta Bersih**): `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}`, atribusi `© Esri, HERE, Garmin`.
+    3. `satellite` (**Satelit**): `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}`, atribusi `© Esri, Maxar, Earthstar`.
+  - Konstanta `MapTileConstants.userAgentPackageName = 'com.ayosekolah.ayo_sekolah'`.
+- **`lib/presentation/widgets/zonasi_map_widget.dart`, `lib/presentation/screens/school_detail_screen.dart`, & `lib/presentation/screens/map_location_picker_screen.dart`** *(Dimodifikasi)*
+  - Menghapus seluruh referensi `basemaps.cartocdn.com` dan `subdomains`.
+  - Menambahkan widget reusable `MapLayerSwitcherButton` (ikon **Layers** di sisi kanan peta, di atas tombol zoom) dan `MapAttributionBadge` dinamis pada peta utama `ZonasiMapWidget`, mini-map & peta layar penuh `SchoolDetailScreen`, serta `MapLocationPickerScreen`.
+
+### 3. Tema Deep Emerald & Slate (Light + Dark Mode), Plus Jakarta Sans, & `SettingsProvider` *(Commit #36 — `f110b86`)*
+- **`lib/logic/providers/settings_provider.dart`** *(Baru)*
+  - `ChangeNotifier` berbasis `shared_preferences` (dengan fallback in-memory aman untuk unit/widget test & guard race condition) yang menyimpan dan memuat `themeMode` (default `ThemeMode.system`), `defaultMapLayer` (default `MapLayerType.osm`), dan `hasSeenOnboarding` (untuk Batch 8B).
+- **`lib/core/constants/app_theme.dart`** *(Dimodifikasi)*
+  - Identitas visual baru **Deep Emerald & Slate** + tipografi `GoogleFonts.plusJakartaSansTextTheme`:
+    - **Light Theme:** Primary `#065F46`, Secondary `#10B981`, Highlight `#F59E0B`, Error `#DC2626`, Scaffold `#F8FAFC`, Card `#FFFFFF`, Border `#E2E8F0`, Text `#0F172A` / `#475569`.
+    - **Dark Theme:** Primary `#10B981`, Secondary `#34D399`, Highlight `#FBBF24`, Error `#F87171`, Scaffold `#0B1120`, Card `#111827`, Elevated `#1E293B`, Border `#334155`, Text `#F8FAFC` / `#94A3B8`.
+  - Menambahkan helper warna adaptif `AppTheme.adaptive*` dengan tetap mempertahankan alias warna lama secara backward-compatible.
+- **`lib/main.dart` & audit kontras Dark Mode** *(Dimodifikasi)*
+  - Mendaftarkan `SettingsProvider` di `MultiProvider`, menghubungkan `MaterialApp` (`theme`, `darkTheme`, `themeMode`), menghubungkan layer default `ZonasiMapWidget` / mini-map / `MapLocationPickerScreen` ke `SettingsProvider.defaultMapLayer`, serta mengaudit kontras Dark Mode pada `HomeScreen`, `SchoolCard`, `SchoolDetailScreen`, `CompareAdvisorScreen`, `TrackingSandboxScreen`, `ProfileScreen`, `AuthScreen`, `AdminDashboardScreen`, `SchoolMapPreviewSheet`, `ZonasiBadge`, `CloudStatusBadge`, dan `SandboxStepperWidget`.
+
+### 4. Halaman Pengaturan (`SettingsScreen`) Fungsional, Integrasi Profil, & Pengujian *(Commit #37)*
+- **`lib/data/services/auth_service.dart` & `lib/logic/providers/auth_provider.dart`** *(Dimodifikasi)*
+  - Menambahkan `updateDisplayName(String newName)` (memperbarui Firebase Auth `displayName`, field `nama` pada `users/{uid}`, & state lokal `currentUser` termasuk mode fallback lokal).
+  - Menambahkan `sendPasswordResetEmail(String email)` dengan validasi email & pemetaan error Bahasa Indonesia.
+- **`lib/presentation/screens/settings_screen.dart`** *(Baru)*
+  - Halaman Pengaturan 4 bagian: **Tampilan & Peta** (Tema *Terang* / *Gelap* / *Ikuti Sistem* real-time & Peta Default *Peta Jalan OSM* / *Peta Bersih* / *Satelit*), **Akun & Keamanan** (Ubah Nama Profil & Reset Kata Sandi berproteksi offline, khusus non-Tamu), **Penyimpanan & Data** (*Bersihkan Cache Foto* via `DefaultCacheManager().emptyCache()` & `PaintingBinding.instance.imageCache.clear()`), serta **Bantuan & Informasi** (*Pusat Bantuan FAQ* 5 accordion, *Disclaimer PPDB*, & *Versi Aplikasi* `Ayo Sekolah v2.1.0 • Provinsi Lampung`).
+- **`lib/presentation/screens/profile_screen.dart`** *(Dimodifikasi)*
+  - Menambahkan ikon gerigi **Pengaturan** di `AppBar` dan kartu/tile menu **Pengaturan Aplikasi** menuju `SettingsScreen`.
+- **`test/flutter_test_config.dart`, `test/batch_8a_settings_theme_map_test.dart`, & `test/batch_7_ui_redesign_test.dart`** *(Baru / Dimodifikasi)*
+  - Menetapkan `GoogleFonts.config.allowRuntimeFetching = false;` dan mock `SharedPreferences` global untuk `flutter test`, memperbarui assertion latar `#F8FAFC` pada `batch_7_ui_redesign_test.dart`, serta menambahkan 8 kasus uji baru pada `test/batch_8a_settings_theme_map_test.dart`.
+
+---
+
 ## Daftar File Baru & Termodifikasi
 
 | Tahap | Status | Path File | Deskripsi |
@@ -657,10 +706,22 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 | Fase 2 (8) | Dimodifikasi | `lib/presentation/screens/profile_screen.dart` | Pembaruan label versi menjadi `"Versi 2.0.0 (Rilis UAS • Provinsi Lampung)"` |
 | Fase 2 (8) | Baru / Dimodifikasi | `test/batch_8_security_release_test.dart` & `batch_5b_*` | Uji `firestore.rules`, `permission-denied`, sync Admin, audit manifest, & versi `2.0.0+2` |
 | Fase 2 (8) | Diperbarui | `README.md` & `PROGRESS.md` | Dokumentasi repositori lengkap v2.0 & rekapitulasi akhir Sprint Minggu 5–8 |
+| v2.1.0 (8A) | Dimodifikasi | `pubspec.yaml` & `pubspec.lock` | Menambahkan `google_fonts`, `shared_preferences`, `shimmer`, `flutter_cache_manager`, & dev `flutter_launcher_icons` |
+| v2.1.0 (8A) | Baru | `lib/core/constants/map_tile_constants.dart` | Enum `MapLayerType` bebas API Key (`osm`, `street`, `satellite`) & konstanta `MapTileConstants` |
+| v2.1.0 (8A) | Dimodifikasi | `lib/presentation/widgets/zonasi_map_widget.dart` | Hapus tile Carto, tambah `MapLayerSwitcherButton`, `MapAttributionBadge`, sync `SettingsProvider`, & dukungan Dark Mode |
+| v2.1.0 (8A) | Dimodifikasi | `lib/presentation/screens/school_detail_screen.dart` & `map_location_picker_screen.dart` | Integrasi `MapLayerType`, tombol Layers, atribusi dinamis, & audit kontras Dark Mode |
+| v2.1.0 (8A) | Baru | `lib/logic/providers/settings_provider.dart` | `ChangeNotifier` preferensi `themeMode`, `defaultMapLayer`, & `hasSeenOnboarding` (`shared_preferences` + fallback in-memory) |
+| v2.1.0 (8A) | Dimodifikasi | `lib/core/constants/app_theme.dart` | Redesign tema **Deep Emerald & Slate** (`lightTheme` & `darkTheme`) + `GoogleFonts.plusJakartaSansTextTheme` |
+| v2.1.0 (8A) | Dimodifikasi | `lib/main.dart` & layar utama | Registrasi `SettingsProvider`, wiring `themeMode`/`darkTheme`, & audit Dark Mode (`HomeScreen`, `SchoolCard`, `CompareAdvisorScreen`, `TrackingSandboxScreen`, `ProfileScreen`, `AuthScreen`, `AdminDashboardScreen`, `SchoolMapPreviewSheet`, `ZonasiBadge`, `CloudStatusBadge`, `SandboxStepperWidget`) |
+| v2.1.0 (8A) | Dimodifikasi | `lib/data/services/auth_service.dart` & `lib/logic/providers/auth_provider.dart` | Menambahkan `updateDisplayName` & `sendPasswordResetEmail` dengan error Bahasa Indonesia |
+| v2.1.0 (8A) | Baru | `lib/presentation/screens/settings_screen.dart` | Layar Pengaturan 4 bagian (Tampilan & Peta, Akun & Keamanan, Cache Foto, FAQ 5 accordion, Disclaimer, Versi v2.1.0) |
+| v2.1.0 (8A) | Dimodifikasi | `lib/presentation/screens/profile_screen.dart` | Menambahkan ikon gerigi `AppBar` & kartu menu **Pengaturan Aplikasi** menuju `SettingsScreen` |
+| v2.1.0 (8A) | Baru / Dimodifikasi | `test/flutter_test_config.dart`, `test/batch_8a_settings_theme_map_test.dart`, & `test/batch_7_ui_redesign_test.dart` | Menonaktifkan runtime fetching `google_fonts` di test & suite uji lengkap Batch 8A |
+| v2.1.0 (8A) | Diperbarui | `PROGRESS.md` | Dokumentasi penyelesaian Revisi v2.1.0 — Batch 8A (Commit #34 s.d. #37) |
 
 ---
 
 ## Verifikasi
 
 - Analisis statis dijalankan dengan `flutter analyze` untuk memastikan 0 error dan 0 warning pada seluruh file proyek.
-- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh 8 suite uji (**64 test cases**) — mencakup alur UTS, Batch 5A, 5B, 5C, 6A, 6B, redesign UI/UX Sprint Minggu 7, serta keamanan Firestore, audit manifest, & versi `2.0.0+2` Sprint Minggu 8 — lulus 100%.
+- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh 9 suite uji (**72 test cases**) — mencakup alur UTS, Batch 5A, 5B, 5C, 6A, 6B, redesign UI/UX Sprint Minggu 7, keamanan Firestore & rilis v2.0.0 Sprint Minggu 8, serta tile peta bebas API Key, tema Deep Emerald & Slate (Light/Dark), `SettingsProvider`, dan `SettingsScreen` Batch 8A — lulus 100%.

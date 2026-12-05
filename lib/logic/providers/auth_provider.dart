@@ -234,6 +234,50 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Memperbarui nama tampilan profil pengguna aktif di Firebase Auth,
+  /// koleksi Firestore `users/{uid}`, serta state lokal [currentUser].
+  /// Mengembalikan `true` jika berhasil.
+  Future<bool> updateDisplayName(String newName) async {
+    final AppUserModel? user = _currentUser;
+    if (user == null || user.isGuest) {
+      _errorMessage = 'Ubah nama profil hanya tersedia untuk akun terdaftar.';
+      _notifySafely();
+      return false;
+    }
+    if (_isLoading) return false;
+    _startAuthAction();
+
+    try {
+      final String updatedName = await _authService.updateDisplayName(newName);
+      if (!_isDisposed && _currentUser?.uid == user.uid) {
+        _currentUser = _currentUser!.copyWith(nama: updatedName);
+      }
+      return true;
+    } catch (error) {
+      _errorMessage = _extractErrorMessage(error);
+      return false;
+    } finally {
+      _finishAuthAction();
+    }
+  }
+
+  /// Mengirim email tautan reset kata sandi ke [email].
+  /// Mengembalikan `true` jika berhasil dikirim.
+  Future<bool> sendPasswordResetEmail(String email) async {
+    if (_isLoading) return false;
+    _startAuthAction();
+
+    try {
+      await _authService.sendPasswordResetEmail(email);
+      return true;
+    } catch (error) {
+      _errorMessage = _extractErrorMessage(error);
+      return false;
+    } finally {
+      _finishAuthAction();
+    }
+  }
+
   /// Menghapus pesan galat terakhir pada state provider.
   void clearError() {
     if (_errorMessage == null) return;
