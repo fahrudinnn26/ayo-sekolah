@@ -11,7 +11,9 @@ import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/cloud_status_badge.dart';
+import 'package:ayo_sekolah/presentation/widgets/interactive_tutorial_overlay.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
+import 'package:ayo_sekolah/presentation/widgets/premium_icon_badge.dart';
 import 'package:ayo_sekolah/presentation/widgets/sandbox_stepper_widget.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
 import 'package:flutter/services.dart';
@@ -384,6 +386,42 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
     );
   }
 
+  void _showSandboxQuickHelp() {
+    HapticFeedback.selectionClick();
+    showQuickHelpSheet(
+      context,
+      sheetKey: const Key('sandbox_help_sheet'),
+      title: 'Cara Pakai Simulasi Daftar',
+      subtitle: '3 langkah latihan sebelum daftar resmi',
+      badge: const PremiumIconBadge.blue(
+        icon: Icons.assignment_turned_in_rounded,
+        size: 42,
+        borderRadius: 12,
+        iconSize: 21,
+      ),
+      steps: const <QuickHelpStep>[
+        QuickHelpStep(
+          title: 'Buat draf latihan baru',
+          description:
+              'Ketuk tombol Simulasi Baru di kanan bawah, lalu isi nama siswa, '
+              'NISN 10 angka, sekolah tujuan, dan nilai rapor.',
+        ),
+        QuickHelpStep(
+          title: 'Cek kelengkapan berkas',
+          description:
+              'Buka daftar berkas pada kartu draf dan centang dokumen yang '
+              'sudah siap di rumah sesuai jalur yang dipilih.',
+        ),
+        QuickHelpStep(
+          title: 'Daftar di portal resmi',
+          description:
+              'Halaman ini hanya latihan mandiri. Setelah data dan berkas '
+              'lengkap, ketuk Buka Portal Resmi PPDB untuk daftar resmi.',
+        ),
+      ],
+    );
+  }
+
   Future<void> _handleGuestGoToAuth() async {
     try {
       await context.read<AuthProvider>().logout();
@@ -422,6 +460,14 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
             ),
           ],
         ),
+        actions: <Widget>[
+          IconButton(
+            key: const Key('sandbox_help_button'),
+            onPressed: _showSandboxQuickHelp,
+            tooltip: 'Cara pakai halaman ini',
+            icon: const Icon(Icons.help_outline_rounded),
+          ),
+        ],
       ),
       floatingActionButton: isGuest
           ? null

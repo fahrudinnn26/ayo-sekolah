@@ -11,10 +11,15 @@ class SettingsProvider extends ChangeNotifier {
     ThemeMode initialThemeMode = ThemeMode.system,
     MapLayerType initialDefaultMapLayer = MapTileConstants.defaultLayer,
     bool initialHasSeenOnboarding = false,
+    Iterable<String> initialSeenTutorialUids = const <String>[],
   })  : _prefs = preferences,
         _themeMode = initialThemeMode,
         _defaultMapLayer = initialDefaultMapLayer,
-        _hasSeenOnboarding = initialHasSeenOnboarding {
+        _hasSeenOnboarding = initialHasSeenOnboarding,
+        _seenTutorialUids = initialSeenTutorialUids
+            .map((String uid) => uid.trim())
+            .where((String uid) => uid.isNotEmpty)
+            .toSet() {
     if (_prefs != null) {
       _readFromPreferences(_prefs!);
       _isLoaded = true;
@@ -32,10 +37,15 @@ class SettingsProvider extends ChangeNotifier {
   static const String hasSeenOnboardingStorageKey =
       'ayo_sekolah_has_seen_onboarding';
 
+  /// Kunci penyimpanan daftar UID akun yang sudah melihat tutorial interaktif.
+  static const String seenTutorialUidsStorageKey = 'seen_app_tutorial_uids';
+
   SharedPreferences? _prefs;
   ThemeMode _themeMode;
   MapLayerType _defaultMapLayer;
   bool _hasSeenOnboarding;
+  Set<String> _seenTutorialUids;
+  bool _requestReplayTutorial = false;
   bool _isLoaded = false;
   bool _isUsingInMemoryFallback = false;
   bool _isDisposed = false;
@@ -44,6 +54,8 @@ class SettingsProvider extends ChangeNotifier {
   bool _themeModeDirty = false;
   bool _defaultMapLayerDirty = false;
   bool _hasSeenOnboardingDirty = false;
+  final Set<String> _dirtyAddedTutorialUids = <String>{};
+  final Set<String> _dirtyRemovedTutorialUids = <String>{};
 
   /// Mode tema aktif aplikasi (`ThemeMode.system`, `light`, atau `dark`).
   ThemeMode get themeMode => _themeMode;
@@ -53,6 +65,14 @@ class SettingsProvider extends ChangeNotifier {
 
   /// Menandakan apakah pengguna sudah melihat layar onboarding (Batch 8B).
   bool get hasSeenOnboarding => _hasSeenOnboarding;
+
+  /// Daftar UID akun (read-only) yang telah menyelesaikan/melewati tutorial.
+  Set<String> get seenTutorialUids =>
+      Set<String>.unmodifiable(_seenTutorialUids);
+
+  /// Flag satu kali pakai agar `MainNavigationScreen` langsung kembali ke
+  /// Beranda dan memutar ulang tur sorot interaktif.
+  bool get requestReplayTutorial => _requestReplayTutorial;
 
   /// Bernilai `true` setelah inisialisasi awal selesai dijalankan.
   bool get isLoaded => _isLoaded;
@@ -141,6 +161,16 @@ class SettingsProvider extends ChangeNotifier {
         _hasSeenOnboarding = storedOnboarding;
       }
     }
+    final List<String>? storedTutorialUids =
+        prefs.getStringList(seenTutorialUidsStorageKey);
+    if (storedTutorialUids != null) {
+      _seenTutorialUids = <String>{
+        ...storedTutorialUids
+            .map((String uid) => uid.trim())
+            .where((String uid) => uid.isNotEmpty),
+        ..._dirtyAddedTutorialUids,
+      }..removeAll(_dirtyRemovedTutorialUids);
+    }
   }
 
   Future<SharedPreferences?> _ensurePrefsSafely() async {
@@ -211,6 +241,73 @@ class SettingsProvider extends ChangeNotifier {
 
   /// Menandai onboarding sudah dilihat (`hasSeenOnboarding = true`).
   Future<void> completeOnboarding() => setHasSeenOnboarding(true);
+
+  /// Mengembalikan `true` jika akun dengan [uid] sudah pernah melihat atau
+  /// melewati tutorial interaktif aplikasi; `false` jika baru pertama masuk.
+  bool hasSeenTutorialForUser(String uid) {
+    final String normalized = uid.trim();
+    if (normalized.isEmpty) return true;
+    return _seenTutorialUids.contains(normalized);
+  }
+
+  /// Menandai akun [uid] telah menyelesaikan atau melewati tutorial interaktif
+  /// sehingga login berikutnya pada akun yang sama tidak menampilkannya lagi.
+  Future<void> markTutorialSeenForUser(String uid) async {
+    final String normalized = uid.trim();
+    if (normalized.isEmpty) return;
+
+    _dirtyRemovedTutorialUids.remove(normalized);
+    _dirtyAddedTutorialUids.add(normalized);
+    final bool changed = _seenTutorialUids.add(normalized);
+    if (changed) {
+      _notifySafely();
+    }
+
+    await _persistSeenTutorialUids();
+  }
+
+  /// Mereset status tutorial akun [uid] agar dapat tampil ulang otomatis saat
+  /// diperlukan.
+  Future<void> resetTutorialForUser(String uid) async {
+    final String normalized = uid.trim();
+    if (normalized.isEmpty) return;
+
+    _dirtyAddedTutorialUids.remove(normalized);
+    _dirtyRemovedTutorialUids.add(normalized);
+    final bool changed = _seenTutorialUids.remove(normalized);
+    if (changed) {
+      _notifySafely();
+    }
+
+    await _persistSeenTutorialUids();
+  }
+
+  /// Memicu pemutaran ulang tutorial sorot 4 langkah di Beranda secara instan
+  /// (misal dari tombol **Ulangi Tutorial Aplikasi** di Profil/Pengaturan).
+  void triggerReplayTutorial() {
+    _requestReplayTutorial = true;
+    _notifySafely();
+  }
+
+  /// Mengonsumsi flag [requestReplayTutorial] setelah tur mulai diputar.
+  void consumeReplayTutorialRequest({bool notify = true}) {
+    if (!_requestReplayTutorial) return;
+    _requestReplayTutorial = false;
+    if (notify) {
+      _notifySafely();
+    }
+  }
+
+  Future<void> _persistSeenTutorialUids() async {
+    final SharedPreferences? prefs = await _ensurePrefsSafely();
+    if (prefs == null) return;
+    try {
+      final List<String> serialized = _seenTutorialUids.toList()..sort();
+      await prefs.setStringList(seenTutorialUidsStorageKey, serialized);
+    } catch (error) {
+      debugPrint('Gagal menyimpan status tutorial per akun: $error');
+    }
+  }
 
   void _notifySafely() {
     if (!_isDisposed) {

@@ -36,6 +36,8 @@ class HomeScreen extends StatefulWidget {
     this.initialViewMode = HomeViewMode.list,
     this.enableNetworkTiles = true,
     this.launcherService = const ExternalLauncherService(),
+    this.searchFilterTutorialKey,
+    this.viewModeToggleTutorialKey,
   });
 
   /// Callback untuk langsung berpindah ke tab Komparasi.
@@ -55,11 +57,19 @@ class HomeScreen extends StatefulWidget {
   /// Layanan peluncur tautan eksternal untuk rute Google Maps dari preview peta.
   final ExternalLauncherService launcherService;
 
+  /// `GlobalKey` opsional untuk menyorot pencarian & filter wilayah pada tur.
+  final GlobalKey? searchFilterTutorialKey;
+
+  /// `GlobalKey` opsional untuk menyorot toggle **Daftar | Peta** pada tur.
+  final GlobalKey? viewModeToggleTutorialKey;
+
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<HomeScreen> createState() => HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+/// State publik [HomeScreen] agar [MainNavigationScreen] dapat memastikan
+/// tampilan kembali ke mode daftar saat memutar ulang tutorial interaktif.
+class HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   final MapController _mapController = MapController();
 
@@ -188,6 +198,17 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
     }
+  }
+
+  /// Memastikan halaman Beranda berada pada mode daftar (dipakai saat replay tur).
+  void showListViewMode() {
+    if (!mounted || _viewMode == HomeViewMode.list) return;
+    setState(() {
+      _viewMode = HomeViewMode.list;
+      _isMapReady = false;
+      _pendingCameraCenter = null;
+      _pendingCameraZoom = null;
+    });
   }
 
   void _setViewMode(HomeViewMode mode, SchoolProvider provider) {
@@ -716,65 +737,78 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         SizedBox(height: isMapMode ? 8 : 10),
 
-        // 2. Baris Pencarian + Toggle Daftar | Peta
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            Expanded(
-              child: TextField(
-                controller: _searchController,
-                textInputAction: TextInputAction.search,
-                onChanged: provider.setSearchQuery,
-                style: const TextStyle(fontSize: 13.5),
-                decoration: InputDecoration(
-                  hintText: 'Cari sekolah / NPSN...',
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 13,
+        // 2 & 3. Baris Pencarian + Toggle Daftar | Peta + Strip Filter Wilayah
+        KeyedSubtree(
+          key: widget.searchFilterTutorialKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      textInputAction: TextInputAction.search,
+                      onChanged: provider.setSearchQuery,
+                      style: const TextStyle(fontSize: 13.5),
+                      decoration: InputDecoration(
+                        hintText: 'Cari sekolah / NPSN...',
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 13,
+                        ),
+                        prefixIcon: Icon(
+                          Icons.search_rounded,
+                          size: 20,
+                          color: colorScheme.primary,
+                        ),
+                        prefixIconConstraints: const BoxConstraints(
+                          minWidth: 40,
+                          minHeight: AppTheme.minTouchTargetSize,
+                        ),
+                        suffixIcon: provider.searchQuery.isNotEmpty
+                            ? IconButton(
+                                onPressed: () {
+                                  _searchController.clear();
+                                  provider.setSearchQuery('');
+                                },
+                                tooltip: 'Hapus pencarian',
+                                icon: const Icon(Icons.close_rounded, size: 18),
+                              )
+                            : null,
+                      ),
+                    ),
                   ),
-                  prefixIcon: Icon(
-                    Icons.search_rounded,
-                    size: 20,
-                    color: colorScheme.primary,
+                  const SizedBox(width: 8),
+                  KeyedSubtree(
+                    key: widget.viewModeToggleTutorialKey,
+                    child: _ViewModeToggle(
+                      selectedMode: _viewMode,
+                      onChanged: (HomeViewMode mode) =>
+                          _setViewMode(mode, provider),
+                    ),
                   ),
-                  prefixIconConstraints: const BoxConstraints(
-                    minWidth: 40,
-                    minHeight: AppTheme.minTouchTargetSize,
-                  ),
-                  suffixIcon: provider.searchQuery.isNotEmpty
-                      ? IconButton(
-                          onPressed: () {
-                            _searchController.clear();
-                            provider.setSearchQuery('');
-                          },
-                          tooltip: 'Hapus pencarian',
-                          icon: const Icon(Icons.close_rounded, size: 18),
-                        )
-                      : null,
+                ],
+              ),
+              const SizedBox(height: 6),
+
+              // 3. Strip Horizontal Filter Wilayah (15 Kab/Kota) + Jenjang
+              SizedBox(
+                height: AppTheme.minTouchTargetSize,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: filterChips.length,
+                  separatorBuilder: (BuildContext context, int index) =>
+                      const SizedBox(width: 6),
+                  itemBuilder: (BuildContext context, int index) {
+                    return Center(child: filterChips[index]);
+                  },
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            _ViewModeToggle(
-              selectedMode: _viewMode,
-              onChanged: (HomeViewMode mode) => _setViewMode(mode, provider),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-
-        // 3. Strip Horizontal Filter Wilayah (15 Kab/Kota) + Jenjang
-        SizedBox(
-          height: AppTheme.minTouchTargetSize,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: filterChips.length,
-            separatorBuilder: (BuildContext context, int index) =>
-                const SizedBox(width: 6),
-            itemBuilder: (BuildContext context, int index) {
-              return Center(child: filterChips[index]);
-            },
+            ],
           ),
         ),
       ],

@@ -4,6 +4,7 @@ import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
+import 'package:ayo_sekolah/logic/providers/settings_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/admin_dashboard_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/school_detail_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/settings_screen.dart';
@@ -31,6 +32,7 @@ class ProfileScreen extends StatelessWidget {
     super.key,
     this.onBackToHome,
     this.onStartSandboxSimulation,
+    this.onReplayTutorial,
     this.enableNetworkTiles = true,
   });
 
@@ -40,6 +42,10 @@ class ProfileScreen extends StatelessWidget {
   /// Callback saat pengguna menekan "Simulasi Daftar" pada halaman detail
   /// sekolah yang dibuka dari daftar tersimpan.
   final ValueChanged<SchoolModel>? onStartSandboxSimulation;
+
+  /// Callback opsional untuk langsung kembali ke Beranda dan memutar ulang
+  /// tutorial sorot 4 langkah.
+  final VoidCallback? onReplayTutorial;
 
   /// Mengaktifkan pemuatan ubin peta jaringan saat membuka layar turunan
   /// (misal [AdminDashboardScreen] / [SchoolDetailScreen]).
@@ -128,9 +134,31 @@ class ProfileScreen extends StatelessWidget {
   void _openSettings(BuildContext context) {
     Navigator.of(context).push(
       AppPageRoute<void>(
-        builder: (BuildContext routeContext) => const SettingsScreen(),
+        builder: (BuildContext routeContext) => SettingsScreen(
+          onReplayTutorial: onReplayTutorial != null
+              ? () {
+                  if (Navigator.of(routeContext).canPop()) {
+                    Navigator.of(routeContext).pop();
+                  }
+                  onReplayTutorial!();
+                }
+              : null,
+        ),
       ),
     );
+  }
+
+  void _handleReplayTutorial(BuildContext context) {
+    if (onReplayTutorial != null) {
+      onReplayTutorial!();
+      return;
+    }
+    try {
+      context.read<SettingsProvider>().triggerReplayTutorial();
+    } on ProviderNotFoundException {
+      // Aman bila ProfileScreen dijalankan terpisah tanpa SettingsProvider.
+    }
+    onBackToHome?.call();
   }
 
   Future<void> _confirmLogout(BuildContext context, AppUserModel user) async {
@@ -446,6 +474,31 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 subtitle: const Text(
                   'Tema, peta, akun',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const Divider(indent: 66, endIndent: 14),
+              ListTile(
+                key: const Key('profile_replay_tutorial_tile'),
+                onTap: () => _handleReplayTutorial(context),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                leading: const PremiumIconBadge.teal(
+                  icon: Icons.tour_rounded,
+                ),
+                title: const Text(
+                  'Ulangi Tutorial Aplikasi',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+                ),
+                subtitle: const Text(
+                  'Tur singkat 4 fitur utama',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

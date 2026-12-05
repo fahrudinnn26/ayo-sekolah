@@ -4,6 +4,8 @@ import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
 import 'package:ayo_sekolah/core/utils/smart_pathway_advisor.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
+import 'package:ayo_sekolah/presentation/widgets/interactive_tutorial_overlay.dart';
+import 'package:ayo_sekolah/presentation/widgets/premium_icon_badge.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -95,6 +97,42 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
         selection: TextSelection.collapsed(offset: formatted.length),
       );
     }
+  }
+
+  void _showCompareQuickHelp() {
+    HapticFeedback.selectionClick();
+    showQuickHelpSheet(
+      context,
+      sheetKey: const Key('compare_help_sheet'),
+      title: 'Cara Pakai Bandingkan & Peluang',
+      subtitle: '3 langkah singkat cek pilihan sekolah',
+      badge: const PremiumIconBadge.emerald(
+        icon: Icons.compare_arrows_rounded,
+        size: 42,
+        borderRadius: 12,
+        iconSize: 21,
+      ),
+      steps: const <QuickHelpStep>[
+        QuickHelpStep(
+          title: 'Pilih sampai 2 sekolah',
+          description:
+              'Ketuk tombol Pilih Sekolah di halaman ini, atau tandai langsung '
+              'dari daftar sekolah di Beranda.',
+        ),
+        QuickHelpStep(
+          title: 'Masukkan nilai rapor',
+          description:
+              'Geser atau ketik rata-rata nilai rapor anak, lalu nyalakan '
+              'pilihan KIP/PKH atau surat pindah tugas bila ada.',
+        ),
+        QuickHelpStep(
+          title: 'Lihat jalur paling cocok',
+          description:
+              'Tanda hijau menunjukkan nilai yang lebih unggul. Ketuk tombol '
+              'Simulasi untuk latihan daftar lewat jalur terbaik.',
+        ),
+      ],
+    );
   }
 
   void _showSnackBar(String message, {bool isError = false}) {
@@ -214,6 +252,12 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
           ],
         ),
         actions: <Widget>[
+          IconButton(
+            key: const Key('compare_help_button'),
+            onPressed: _showCompareQuickHelp,
+            tooltip: 'Cara pakai halaman ini',
+            icon: const Icon(Icons.help_outline_rounded),
+          ),
           if (comparedSchools.isNotEmpty)
             IconButton(
               onPressed: () {

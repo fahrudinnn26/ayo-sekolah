@@ -72,6 +72,7 @@ class SettingsScreen extends StatefulWidget {
     super.key,
     this.onClearCache,
     this.onOpenDeveloperAbout,
+    this.onReplayTutorial,
   });
 
   /// Callback opsional pengganti pembersihan cache disk (untuk pengujian).
@@ -79,6 +80,9 @@ class SettingsScreen extends StatefulWidget {
 
   /// Callback opsional saat menu **Tentang Pengembang** diketuk.
   final VoidCallback? onOpenDeveloperAbout;
+
+  /// Callback opsional saat menu **Ulangi Tutorial Aplikasi** diketuk.
+  final VoidCallback? onReplayTutorial;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -93,6 +97,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
         builder: (BuildContext _) => const OnboardingScreen(isReplay: true),
       ),
     );
+  }
+
+  void _handleReplayTutorial() {
+    HapticFeedback.selectionClick();
+    if (widget.onReplayTutorial != null) {
+      widget.onReplayTutorial!();
+      return;
+    }
+    final SettingsProvider settings = context.read<SettingsProvider>();
+    final NavigatorState navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    }
+    settings.triggerReplayTutorial();
   }
 
   void _openDeveloperAbout() {
@@ -730,6 +748,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       title: 'Pusat Bantuan (FAQ)',
                       subtitle: 'Sekolah terdekat, peluang & simulasi',
                       onTap: _showFaqSheet,
+                    ),
+                    const Divider(indent: 66, endIndent: 14),
+                    _SettingsMenuTile(
+                      tileKey: const Key('settings_replay_tutorial_tile'),
+                      badge: const PremiumIconBadge.teal(
+                        icon: Icons.tour_rounded,
+                      ),
+                      title: 'Ulangi Tutorial Aplikasi',
+                      subtitle: 'Putar ulang tur sorot 4 fitur utama',
+                      onTap: _handleReplayTutorial,
                     ),
                     const Divider(indent: 66, endIndent: 14),
                     _SettingsMenuTile(

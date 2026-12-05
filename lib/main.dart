@@ -76,11 +76,18 @@ class AyoSekolahApp extends StatelessWidget {
     this.authService,
     this.settingsProvider,
     this.skipSplash = false,
+    this.enableAutoTutorial,
   });
 
   /// Jika `true`, melewati [SplashScreen] & onboarding dan langsung membuka
   /// [AuthGate] (dipakai widget test agar cepat dan bebas *pending timer*).
   final bool skipSplash;
+
+  /// Mengatur pemicu otomatis tutorial sorot 4 langkah per akun.
+  /// Secara default bernilai `true` saat [skipSplash] `false` (mode produksi)
+  /// dan `false` saat [skipSplash] `true` agar test integrasi lama tidak
+  /// terhalang overlay (bisa dioverride eksplisit menjadi `true`).
+  final bool? enableAutoTutorial;
 
   final FirestoreService? firestoreService;
   final LocationService? locationService;
@@ -165,9 +172,13 @@ class AyoSekolahApp extends StatelessWidget {
             darkTheme: AppTheme.darkTheme,
             themeMode: activeSettings.themeMode,
             home: skipSplash
-                ? const AuthGate()
+                ? AuthGate(
+                    enableAutoTutorial: enableAutoTutorial ?? false,
+                  )
                 : SplashScreen(
-                    nextBuilder: (BuildContext _) => const AuthGate(),
+                    nextBuilder: (BuildContext _) => AuthGate(
+                      enableAutoTutorial: enableAutoTutorial ?? true,
+                    ),
                   ),
           );
         },
@@ -181,7 +192,13 @@ class AyoSekolahApp extends StatelessWidget {
 /// - Menampilkan [AuthScreen] bila `currentUser == null`.
 /// - Menampilkan [MainNavigationScreen] bila sudah login (termasuk Tamu).
 class AuthGate extends StatefulWidget {
-  const AuthGate({super.key});
+  const AuthGate({
+    super.key,
+    this.enableAutoTutorial = true,
+  });
+
+  /// Diteruskan ke [MainNavigationScreen.enableAutoTutorial].
+  final bool enableAutoTutorial;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -237,6 +254,8 @@ class _AuthGateState extends State<AuthGate> {
       return const AuthScreen();
     }
 
-    return const MainNavigationScreen();
+    return MainNavigationScreen(
+      enableAutoTutorial: widget.enableAutoTutorial,
+    );
   }
 }
