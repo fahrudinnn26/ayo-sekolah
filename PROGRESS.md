@@ -15,6 +15,9 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 - [x] **Fase 2 — Batch 5A: Fondasi UAS v2.0 (Arsip APK UTS, Tag `v1.0-uts`, Dependensi, Deteksi Offline Global, & CloudinaryService)** (Selesai)
 - [x] **Fase 2 — Batch 5B: Autentikasi Multi-Role, Tab Profil & Bookmark, serta Isolasi Draf PPDB Sandbox per Akun** (Selesai)
 - [x] **Fase 2 — Batch 5C: Ekspansi 15 Kabupaten/Kota Provinsi Lampung, Query Hemat Kuota Firestore, serta Dokumentasi Foto Sekolah & Galeri Fasilitas** (Selesai — **Sprint Minggu 5 Tuntas**)
+- [x] **Fase 2 — Batch 6A: Peta Interaktif Radar Zonasi (OpenStreetMap / CartoDB Voyager), Lingkaran Radius 800 m & 1.500 m, Mini-Map Detail, & Navigasi Rute Google Maps** (Selesai)
+
+> **Catatan Progres Fase 2 — Batch 6A (Sprint Minggu 6):** Seluruh fitur peta interaktif radar zonasi telah selesai dalam 4 commit atomik (#18 s.d. #21) tanpa menghapus fitur UTS maupun Batch 5A/5B/5C: penambahan dependensi `flutter_map` (`^8.4.0`) & `latlong2` (`^0.10.1`) dengan 0 konflik, layanan navigasi rute `ExternalLauncherService.openGoogleMapsDirections` (`https://www.google.com/maps/dir/?api=1&destination=<lat>,<lng>&travelmode=driving` + fallback aman), widget `ZonasiMapWidget` berbasis ubin CartoDB Voyager dengan parameter `enableNetworkTiles` ramah `flutter test`, `CircleLayer` radius `800 m` (hijau — *Sangat Aman*) & `1.500 m` (oranye — *Waspada*) dengan `useRadiusInMeter: true`, marker lokasi aktif pengguna & pin sekolah adaptif berlabel jenjang, legenda mini + kontrol Zoom In/Out/Recenter, overlay otomatis mode offline, *Modal Bottom Sheet* pratinjau sekolah (`SchoolMapPreviewSheet`), toggle **Daftar | Peta** (`SegmentedButton`) di `HomeScreen` lengkap dengan pergeseran kamera otomatis saat filter Kabupaten/Kota berubah, serta kartu **Lokasi & Peta Sekolah** berisi *mini-map* (`175dp`), tombol **"Perbesar Peta"** (`SchoolLocationFullMapScreen`), dan tombol **"Arahkan via Google Maps"** berproteksi offline pada `SchoolDetailScreen`.
 
 > **Catatan Progres Fase 2 — Batch 5C (Sprint Minggu 5 Tuntas):** Seluruh ekspansi skala Provinsi Lampung telah selesai dalam 4 commit atomik (#14 s.d. #17) tanpa menghapus fitur UTS maupun Batch 5A/5B: model `FacilityDocModel` & perluasan backward-compatible `SchoolModel` (`kabupaten`, `kecamatan`, `npsn`, `fotoUtama`, `galeriFasilitas`, `websiteResmi`, `isPhotoVerified` berbasis `res.cloudinary.com/x4dvinpt`), konstanta lengkap 15 Kabupaten/Kota di `lib/core/constants/lampung_regions.dart` + `findNearestKabupaten`, dataset **24 sekolah negeri** se-Lampung dengan NPSN resmi & `kontakWa` kosong aman + `syncLampungSchoolsV2()` (`SetOptions(merge: true)` yang mempertahankan data Admin & foto Cloudinary terverifikasi), query hemat kuota Firestore `fetchSchools({String? kabupaten})` (`.where('kabupaten', isEqualTo: ...).limit(50)` tanpa `.orderBy` / `.limit(100)` untuk `'Semua Lampung'`, sorting jarak di Dart, & fallback offline ke `lampungSchoolsData`), filter wilayah & pemilih lokasi manual 15 Kab/Kota + 7 Kecamatan Bandar Lampung di `HomeScreen`, serta banner foto gedung (`SchoolPhotoView` / `CachedNetworkImage`) pada `SchoolCard` dan *hero image* + *horizontal gallery carousel* + `PhotoGalleryViewer` layar penuh (*pinch-to-zoom* & swipe `PageView`) pada `SchoolDetailScreen`.
 
@@ -346,7 +349,7 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 - **`lib/presentation/screens/home_screen.dart`** *(Dimodifikasi)*
   - Subjudul header dinamis (`"Radar Zonasi • Provinsi Lampung"` / nama Kabupaten aktif), pemilih **Wilayah (15 Kab/Kota)** lengkap dengan pencarian cepat, `ModalBottomSheet` pilih lokasi manual (GPS + 7 Kecamatan Bandar Lampung + 15 Kab/Kota Lampung), serta caption transparansi baru skala Provinsi Lampung.
 
-### 4. Tampilan Foto Gedung di Beranda & Galeri Dokumentasi Fasilitas Full-Screen *(Commit #17)*
+### 4. Tampilan Foto Gedung di Beranda & Galeri Dokumentasi Fasilitas Full-Screen *(Commit #17 — `4741314`)*
 - **`lib/presentation/widgets/school_photo_view.dart`** *(Baru)*
   - Widget reusable berbasis `CachedNetworkImage` dengan placeholder lembut, ilustrasi fallback ikon gedung sekolah yang rapi saat URL kosong/offline/gagal muat, serta dukungan `borderRadius` dan `BoxFit`.
 - **`lib/presentation/screens/photo_gallery_viewer.dart`** *(Baru)*
@@ -357,6 +360,37 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
   - *Hero image* `fotoUtama` (tinggi `204dp`) yang dapat diketuk untuk membuka `PhotoGalleryViewer` dengan badge `"Foto Cloudinary Terverifikasi"` / `"Dokumentasi Visual Awal"`, tag kabupaten & NPSN, bagian **Dokumentasi Foto & Fasilitas Sekolah** berupa *horizontal gallery carousel*, serta pembaruan caption bawah.
 - **`test/widget_test.dart` & `test/batch_5c_lampung_gallery_test.dart`** *(Dimodifikasi / Baru)*
   - Penyesuaian pengujian end-to-end dengan 24 sekolah & pemilih lokasi provinsi, serta penambahan suite unit & widget test untuk `FacilityDocModel`, `SchoolModel` backward-compatible, `LampungRegions`, 24 sekolah 15 Kab/Kota, `syncLampungSchoolsV2`, `fetchSchools`, filter kabupaten `SchoolProvider`/`HomeScreen`, `SchoolPhotoView`, `SchoolDetailScreen`, dan `PhotoGalleryViewer`.
+
+---
+
+## Rincian Pekerjaan Fase 2 — Batch 6A (Peta Interaktif Radar Zonasi & Navigasi Rute Google Maps — Sprint Minggu 6)
+
+### 1. Dependensi Peta & Peluncur Rute Google Maps *(Commit #18 — `10e2223`)*
+- **`pubspec.yaml` & `pubspec.lock`** *(Dimodifikasi)*
+  - Menambahkan `flutter_map: ^8.4.0` dan `latlong2: ^0.10.1` (0 konflik dependensi pada Flutter `3.50.0` / Dart `3.14.0`).
+- **`lib/data/services/external_launcher_service.dart`** *(Dimodifikasi)*
+  - Menambahkan `buildGoogleMapsDirectionsUri`, `openGoogleMapsDirections({required double latitude, required double longitude, String? label})`, dan helper `openSchoolDirections` yang membuka `https://www.google.com/maps/dir/?api=1&destination=$latitude,$longitude&travelmode=driving` dengan `LaunchMode.externalApplication` serta fallback aman ke `LaunchMode.platformDefault` dan validasi rentang koordinat.
+
+### 2. Widget Peta Interaktif Radar Zonasi *(Commit #19 — `ddab14b`)*
+- **`lib/presentation/widgets/zonasi_map_widget.dart`** *(Baru)*
+  - Menggunakan `TileLayer` CartoDB Voyager (`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png`, subdomains `a`–`d`, `userAgentPackageName: 'com.ayosekolah.ayo_sekolah'`) yang dibungkus parameter opsional `bool enableNetworkTiles = true` agar aman pada `flutter test` tanpa koneksi internet nyata.
+  - Menampilkan `CircleLayer` (`useRadiusInMeter: true`) berpusat di lokasi aktif pengguna: radius **800 m** (hijau transparan, `Colors.green.withValues(alpha: 0.14)`) untuk zona *Sangat Aman* dan radius **1.500 m** (oranye transparan, `Colors.orange.withValues(alpha: 0.10)`) untuk zona *Waspada*.
+  - Menampilkan `MarkerLayer` titik lokasi pengguna (lingkaran biru ber-pinggiran putih + ikon lokasi) dan pin sekolah warna adaptif sesuai status zonasi (hijau/oranye/merah) berlabel ringkas jenjang (`SD`/`SMP`/`SMA`/`SMK`) dengan callback `onSchoolSelected`.
+  - Menyediakan legenda mini di pojok kiri atas (`<=800m`, `<=1.5km`, `>1.5km`), tombol **Zoom In (+)**, **Zoom Out (-)**, & **Fokus Lokasi Saya (Recenter)** di pojok kanan bawah, serta overlay ringan otomatis saat `ConnectivityProvider.isOnline == false` (*"Mode Offline — Peta membutuhkan koneksi internet untuk memuat ubin peta"*).
+
+### 3. Toggle Daftar / Peta di Beranda & Preview Bottom Sheet Sekolah *(Commit #20 — `3f7c532`)*
+- **`lib/presentation/widgets/school_map_preview_sheet.dart`** *(Baru)*
+  - Widget `SchoolMapPreviewSheet` dan helper `showSchoolMapPreviewSheet` yang tampil sebagai *Modal Bottom Sheet* saat pin sekolah diketuk: memuat *thumbnail* foto gedung (`SchoolPhotoView`), nama sekolah, badge jenjang/akreditasi/kabupaten, jarak Haversine + `ZonasiBadge`, total kuota kursi, serta tombol **"Detail Sekolah"** dan **"Rute Google Maps"** (dilengkapi proteksi cek offline via `ConnectivityProvider` + `showOfflineWarning`).
+- **`lib/presentation/screens/home_screen.dart`** *(Dimodifikasi)*
+  - Menambahkan enum `HomeViewMode` dan kontrol **Toggle Tampilan: Daftar | Peta** berbasis `SegmentedButton` di area kontrol atas Beranda.
+  - Pada mode **Peta**, menampilkan panel kontrol ringkas + `ZonasiMapWidget` berbasis `provider.filteredSchools` (tersaring oleh Kabupaten/Kota, Jenjang, dan kata kunci pencarian), menggeser kamera otomatis ke pusat kabupaten/kota terpilih atau sekolah hasil filter dengan zoom proporsional (`~11–13`) saat filter wilayah berubah, dan membuka `SchoolMapPreviewSheet` saat pin diketuk.
+
+### 4. Mini-Map Lokasi di Detail Sekolah & Verifikasi Tes Batch 6A *(Commit #21)*
+- **`lib/presentation/screens/school_detail_screen.dart` & `lib/presentation/screens/home_screen.dart`** *(Dimodifikasi)*
+  - Mengintegrasikan kartu **Lokasi & Peta Sekolah** (menyatu rapi dengan Alamat Posko Verifikasi) berisi *mini-map* sudut membulat setinggi `175dp` berpusat di koordinat sekolah dengan pin sekolah & badge jarak Haversine, tombol **"Arahkan via Google Maps"** berproteksi cek offline (`ConnectivityProvider`), serta tombol **"Perbesar Peta"** untuk membuka `SchoolLocationFullMapScreen` (layar penuh interaktif dengan tombol fokus sekolah, kontrol zoom/recenter, dan navigasi rute).
+  - Meneruskan parameter `enableNetworkTiles` & `launcherService` dari `HomeScreen` ke `SchoolDetailScreen`.
+- **`test/batch_6a_map_test.dart`** *(Baru)*
+  - Pengujian unit & widget mencakup URI rute Google Maps, render & interaksi `ZonasiMapWidget` (`enableNetworkTiles: false`, lingkaran radius 800 m & 1.500 m, legenda, zoom/recenter, ketuk marker, & overlay offline), `SchoolMapPreviewSheet` (online & offline), toggle **Daftar | Peta** + auto-pan kamera Kabupaten/Kota pada `HomeScreen`, serta mini-map, **Perbesar Peta**, & **Arahkan via Google Maps** pada `SchoolDetailScreen`.
 
 ---
 
@@ -453,10 +487,18 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 | Fase 2 (5C) | Dimodifikasi | `test/widget_test.dart` | Penyesuaian pengujian end-to-end dengan 24 sekolah & pemilih lokasi provinsi Lampung |
 | Fase 2 (5C) | Baru | `test/batch_5c_lampung_gallery_test.dart` | Pengujian unit & widget `FacilityDocModel`, `LampungRegions`, 24 sekolah, filter kabupaten, `SchoolPhotoView`, & galeri |
 | Fase 2 (5C) | Diperbarui | `PROGRESS.md` | Dokumentasi tuntasnya Fase 2 Batch 5C / Sprint Minggu 5 (Commit #14 s.d. #17) |
+| Fase 2 (6A) | Dimodifikasi | `pubspec.yaml` & `pubspec.lock` | Menambahkan dependensi `flutter_map: ^8.4.0` dan `latlong2: ^0.10.1` |
+| Fase 2 (6A) | Dimodifikasi | `lib/data/services/external_launcher_service.dart` | Menambahkan `buildGoogleMapsDirectionsUri`, `openGoogleMapsDirections`, & `openSchoolDirections` |
+| Fase 2 (6A) | Baru | `lib/presentation/widgets/zonasi_map_widget.dart` | Widget peta radar zonasi CartoDB Voyager, radius 800 m & 1.500 m, marker adaptif, legenda, zoom/recenter, & overlay offline |
+| Fase 2 (6A) | Baru | `lib/presentation/widgets/school_map_preview_sheet.dart` | Modal bottom sheet pratinjau sekolah dari pin peta + tombol Detail Sekolah & Rute Google Maps (cek offline) |
+| Fase 2 (6A) | Dimodifikasi | `lib/presentation/screens/home_screen.dart` | Toggle Daftar \| Peta (`SegmentedButton`), integrasi filter aktif, & auto-pan kamera per Kabupaten/Kota |
+| Fase 2 (6A) | Dimodifikasi | `lib/presentation/screens/school_detail_screen.dart` | Kartu Lokasi & Peta Sekolah (*mini-map* `175dp`), tombol Arahkan via Google Maps (cek offline), & `SchoolLocationFullMapScreen` |
+| Fase 2 (6A) | Baru | `test/batch_6a_map_test.dart` | Suite unit & widget test lengkap Batch 6A (`enableNetworkTiles: false`) |
+| Fase 2 (6A) | Diperbarui | `PROGRESS.md` | Dokumentasi tuntasnya Fase 2 Batch 6A / Sprint Minggu 6 (Commit #18 s.d. #21) |
 
 ---
 
 ## Verifikasi
 
 - Analisis statis dijalankan dengan `flutter analyze` untuk memastikan 0 error dan 0 warning pada seluruh file proyek.
-- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh alur aplikasi UTS, layanan Fase 2 Batch 5A, autentikasi & isolasi Sandbox Batch 5B, serta ekspansi 15 Kab/Kota, query hemat kuota, & galeri foto Batch 5C lulus 100%.
+- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh alur aplikasi UTS, layanan Fase 2 Batch 5A, autentikasi & isolasi Sandbox Batch 5B, ekspansi 15 Kab/Kota & galeri foto Batch 5C, serta peta interaktif radar zonasi & rute Google Maps Batch 6A lulus 100%.

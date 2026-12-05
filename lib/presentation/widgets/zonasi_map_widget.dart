@@ -262,7 +262,7 @@ class _ZonasiMapWidgetState extends State<ZonasiMapWidget> {
       markers.add(
         Marker(
           point: LatLng(school.latitude, school.longitude),
-          width: isHighlighted ? 68 : 60,
+          width: isHighlighted ? 88 : 78,
           height: isHighlighted ? 56 : 48,
           alignment: Alignment.bottomCenter,
           child: _SchoolPinMarker(
@@ -526,28 +526,31 @@ class _SchoolPinMarker extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(
-                      Icons.location_on_rounded,
-                      size: isHighlighted ? 14 : 12,
-                      color: Colors.white,
-                    ),
-                    const SizedBox(width: 2),
-                    Text(
-                      jenjangLabel,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: TextStyle(
-                        fontSize: isHighlighted ? 10.5 : 9.5,
-                        fontWeight: FontWeight.w800,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(
+                        Icons.location_on_rounded,
+                        size: isHighlighted ? 14 : 12,
                         color: Colors.white,
-                        height: 1.0,
-                        letterSpacing: 0.2,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 2),
+                      Text(
+                        jenjangLabel,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          fontSize: isHighlighted ? 10.5 : 9.5,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          height: 1.0,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               CustomPaint(

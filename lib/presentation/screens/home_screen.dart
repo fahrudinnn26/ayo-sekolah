@@ -252,6 +252,8 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (BuildContext context) => SchoolDetailScreen(
           school: school,
           onStartSandboxSimulation: widget.onStartSandboxSimulation,
+          launcherService: widget.launcherService,
+          enableNetworkTiles: widget.enableNetworkTiles,
         ),
       ),
     );
@@ -1119,14 +1121,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         _buildJenjangFilterRow(provider),
                         const SizedBox(height: 10),
 
-                        // 4b. Toggle Tampilan Daftar | Peta
-                        _ViewModeToggle(
-                          selectedMode: _viewMode,
-                          onChanged: (HomeViewMode mode) =>
-                              _setViewMode(mode, provider),
-                        ),
-                        const SizedBox(height: 12),
-
                         if (provider.isLoadingSchools &&
                             provider.allSchools.isNotEmpty) ...<Widget>[
                           ClipRRect(
@@ -1140,33 +1134,60 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: 10),
                         ],
 
-                        // 5. Bar Ringkasan Jumlah & Urutan
+                        // 5. Bar Ringkasan Jumlah, Urutan, & Toggle Daftar | Peta
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: <Widget>[
                             Expanded(
-                              child: Text(
-                                '${schools.length} sekolah ditemukan',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleSmall
-                                    ?.copyWith(color: AppTheme.textPrimary),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Text(
+                                    '${schools.length} sekolah ditemukan',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(color: AppTheme.textPrimary),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      const Icon(
+                                        Icons.near_me_outlined,
+                                        size: 13,
+                                        color: AppTheme.secondaryGreen,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          'Urut: Terdekat',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(
+                                                fontSize: 11.5,
+                                                color: AppTheme.secondaryDark,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
-                            const Icon(
-                              Icons.near_me_outlined,
-                              size: 15,
-                              color: AppTheme.secondaryGreen,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Urut: Terdekat',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(
-                                    color: AppTheme.secondaryDark,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                            const SizedBox(width: 8),
+                            _ViewModeToggle(
+                              selectedMode: _viewMode,
+                              compact: true,
+                              onChanged: (HomeViewMode mode) =>
+                                  _setViewMode(mode, provider),
                             ),
                           ],
                         ),
