@@ -1,6 +1,8 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/core/constants/ppdb_constants.dart';
+import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
+import 'package:ayo_sekolah/data/services/auth_service.dart';
 import 'package:ayo_sekolah/data/services/external_launcher_service.dart';
 import 'package:ayo_sekolah/data/services/firestore_service.dart';
 import 'package:ayo_sekolah/data/services/location_service.dart';
@@ -61,24 +63,42 @@ class _FakeExternalLauncherService extends ExternalLauncherService {
   }
 }
 
+AuthService _createSignedInSiswaAuthService() {
+  return AuthService(
+    forceLocalFallback: true,
+    initialLocalUser: AppUserModel(
+      uid: 'test_siswa_uts',
+      nama: 'Budi Uji',
+      email: 'budi.uji@example.com',
+      role: AppUserModel.roleSiswa,
+      createdAt: DateTime(2026, 1, 1),
+    ),
+  );
+}
+
 void main() {
   testWidgets(
     'Alur lengkap Ayo Sekolah: Beranda, Komparasi & Smart Advisor, Detail, dan PPDB Sandbox CRUD',
     (WidgetTester tester) async {
+      final AuthService authService = _createSignedInSiswaAuthService();
+      addTearDown(authService.dispose);
+
       await tester.pumpWidget(
         AyoSekolahApp(
           firestoreService: FirestoreService(forceLocalFallback: true),
           locationService: const _FallbackLocationService(),
+          authService: authService,
         ),
       );
       await tester.pumpAndSettle();
 
-      // 1. Verifikasi AppBar, lokasi fallback default, dan 3 tab Material 3
+      // 1. Verifikasi AppBar, lokasi fallback default, dan 4 tab Material 3
       expect(find.text('Ayo Sekolah'), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
       expect(find.text('Beranda'), findsOneWidget);
       expect(find.text('Komparasi'), findsOneWidget);
       expect(find.text('PPDB Sandbox'), findsOneWidget);
+      expect(find.text('Profil'), findsOneWidget);
       expect(find.text('Fallback Kecamatan'), findsOneWidget);
       expect(find.byKey(const Key('home_cloud_status_badge')), findsOneWidget);
       expect(
@@ -542,10 +562,14 @@ void main() {
   testWidgets(
     'Hotfix UTS: Label transparansi pilot di Beranda & FAB Sandbox tidak menimpa tombol Buka Portal Resmi',
     (WidgetTester tester) async {
+      final AuthService authService = _createSignedInSiswaAuthService();
+      addTearDown(authService.dispose);
+
       await tester.pumpWidget(
         AyoSekolahApp(
           firestoreService: FirestoreService(forceLocalFallback: true),
           locationService: const _FallbackLocationService(),
+          authService: authService,
         ),
       );
       await tester.pumpAndSettle();

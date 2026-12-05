@@ -14,6 +14,7 @@ class RegistrationDraftModel {
     required this.jarakMeter,
     required this.statusSeleksi,
     required this.createdAt,
+    this.userId,
   }) : assert(
           statusSeleksi >= PpdbConstants.statusDrafTersimpan &&
               statusSeleksi <= PpdbConstants.statusTerkirimSimulasi,
@@ -40,6 +41,10 @@ class RegistrationDraftModel {
   final int statusSeleksi;
 
   final DateTime createdAt;
+
+  /// UID pemilik draf dari Firebase Auth. Bersifat opsional (`null`) agar
+  /// dokumen lama (sebelum Batch 5B) tetap dapat dibaca tanpa error.
+  final String? userId;
 
   /// Label status seleksi yang mudah dibaca untuk ditampilkan di UI.
   String get statusSeleksiLabel =>
@@ -69,6 +74,9 @@ class RegistrationDraftModel {
       PpdbConstants.statusTerkirimSimulasi,
     );
 
+    final String rawUserId = (map['userId'] as String?)?.trim() ?? '';
+    final String? resolvedUserId = rawUserId.isNotEmpty ? rawUserId : null;
+
     return RegistrationDraftModel(
       idRegistrasi: resolvedId,
       idSchool: (map['idSchool'] as String?) ?? '',
@@ -80,11 +88,13 @@ class RegistrationDraftModel {
       jarakMeter: _parseDouble(map['jarakMeter']),
       statusSeleksi: parsedStatus,
       createdAt: _parseDateTime(map['createdAt']),
+      userId: resolvedUserId,
     );
   }
 
   /// Mengonversi [RegistrationDraftModel] ke [Map] untuk disimpan ke Cloud Firestore.
   Map<String, dynamic> toMap() {
+    final String trimmedUserId = userId?.trim() ?? '';
     return <String, dynamic>{
       'idRegistrasi': idRegistrasi,
       'idSchool': idSchool,
@@ -96,6 +106,7 @@ class RegistrationDraftModel {
       'jarakMeter': jarakMeter,
       'statusSeleksi': statusSeleksi,
       'createdAt': Timestamp.fromDate(createdAt),
+      if (trimmedUserId.isNotEmpty) 'userId': trimmedUserId,
     };
   }
 
@@ -111,6 +122,7 @@ class RegistrationDraftModel {
     double? jarakMeter,
     int? statusSeleksi,
     DateTime? createdAt,
+    String? userId,
   }) {
     return RegistrationDraftModel(
       idRegistrasi: idRegistrasi ?? this.idRegistrasi,
@@ -123,6 +135,7 @@ class RegistrationDraftModel {
       jarakMeter: jarakMeter ?? this.jarakMeter,
       statusSeleksi: statusSeleksi ?? this.statusSeleksi,
       createdAt: createdAt ?? this.createdAt,
+      userId: userId ?? this.userId,
     );
   }
 
@@ -159,7 +172,8 @@ class RegistrationDraftModel {
         other.rataRataRapor == rataRataRapor &&
         other.jarakMeter == jarakMeter &&
         other.statusSeleksi == statusSeleksi &&
-        other.createdAt == createdAt;
+        other.createdAt == createdAt &&
+        other.userId == userId;
   }
 
   @override
@@ -174,12 +188,13 @@ class RegistrationDraftModel {
         jarakMeter,
         statusSeleksi,
         createdAt,
+        userId,
       );
 
   @override
   String toString() {
     return 'RegistrationDraftModel(idRegistrasi: $idRegistrasi, '
-        'namaSiswa: $namaSiswa, namaSekolah: $namaSekolah, '
+        'userId: $userId, namaSiswa: $namaSiswa, namaSekolah: $namaSekolah, '
         'jalurPilihan: $jalurPilihan, statusSeleksi: $statusSeleksi)';
   }
 }

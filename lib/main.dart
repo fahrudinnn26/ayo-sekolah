@@ -105,10 +105,22 @@ class AyoSekolahApp extends StatelessWidget {
             locationService: locationService,
           ),
         ),
-        ChangeNotifierProvider<SandboxProvider>(
+        ChangeNotifierProxyProvider<AuthProvider, SandboxProvider>(
           create: (BuildContext context) => SandboxProvider(
             firestoreService: context.read<FirestoreService>(),
           ),
+          update: (
+            BuildContext context,
+            AuthProvider authProvider,
+            SandboxProvider? previous,
+          ) {
+            final SandboxProvider sandbox = previous ??
+                SandboxProvider(
+                  firestoreService: context.read<FirestoreService>(),
+                );
+            sandbox.syncWithAuthUser(authProvider.currentUser);
+            return sandbox;
+          },
         ),
       ],
       child: MaterialApp(

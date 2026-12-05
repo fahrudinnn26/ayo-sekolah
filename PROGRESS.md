@@ -13,6 +13,9 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, dan Simu
 - [x] **Tahap 5: Integrasi Gradle Firebase Android, Seeding Otomatis Cloud Firestore, & Indikator Status Koneksi Cloud** (Selesai)
 - [x] **Tahap 6: Hotfix UTS — Perbaikan UI/UX, Pemangkasan Teks Duplikat, Pengamanan Demo WhatsApp, & Label Transparansi Pilot** (Selesai — Tag `v1.0-uts` pada commit `46e3d55`)
 - [x] **Fase 2 — Batch 5A: Fondasi UAS v2.0 (Arsip APK UTS, Tag `v1.0-uts`, Dependensi, Deteksi Offline Global, & CloudinaryService)** (Selesai)
+- [x] **Fase 2 — Batch 5B: Autentikasi Multi-Role, Tab Profil & Bookmark, serta Isolasi Draf PPDB Sandbox per Akun** (Selesai)
+
+> **Catatan Progres Fase 2 — Batch 5B:** Seluruh fitur autentikasi multi-role (`tamu`, `orang_tua`, `siswa`, `admin`), gerbang autentikasi `AuthGate`, layar `AuthScreen` (Masuk, Daftar Akun + kode akses operator `OPERATOR2026`, serta Masuk sebagai Tamu via anonymous auth), tab ke-4 **Profil & Bookmark** (`ProfileScreen`), tombol bookmark pada `SchoolCard` dan `SchoolDetailScreen` dengan dialog ramah tamu & proteksi offline, serta isolasi draf **PPDB Sandbox** per `userId` (`RegistrationDraftModel.userId` backward-compatible, query Firestore `.where('userId', isEqualTo: uid)` tanpa `.orderBy` + pengurutan sisi Dart agar bebas error Composite Index, mode pantau Admin, halaman info Tamu, dan sinkronisasi otomatis via `ChangeNotifierProxyProvider`) telah selesai diimplementasikan dalam 4 commit atomik (#10 s.d. #13) tanpa menghapus satu pun fitur UTS.
 
 > **Catatan Progres Fase 2 — Batch 5A:** Pengembangan inkremental menuju **UAS v2.0** resmi dimulai tanpa menghapus fitur UTS yang sudah berjalan. Backup rilis `AyoSekolah-Beta-UTS.apk` telah diamankan di luar repo (`C:\src\AyoSekolah_Releases\v1.0-uts\AyoSekolah-Beta-UTS.apk`, jalur fallback karena drive `D:\` tidak tersedia), checkpoint kode dikunci dengan tag `v1.0-uts` di GitHub, 5 dependensi Fase 2 ditambahkan (`firebase_auth`, `connectivity_plus`, `http`, `image_picker`, `cached_network_image`), layanan deteksi internet real-time + `OfflineBanner` global + helper `showOfflineWarning` terpasang di `MainNavigationScreen`, serta layanan unggah dokumentasi foto sekolah via **Cloudinary** (`CloudinaryConstants` & `CloudinaryService`) siap dipakai pada batch berikutnya.
 
@@ -255,7 +258,7 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, dan Simu
   - Mendaftarkan `ConnectivityService` dan `ConnectivityProvider` pada `MultiProvider` serta menambahkan parameter injeksi opsional `connectivityService` di `AyoSekolahApp`.
   - Memasang `OfflineBanner` di bagian atas `MainNavigationScreen` dengan `MediaQuery.removePadding(removeTop: !isOnline)` agar tampil konsisten di seluruh tab tanpa celah status bar ganda.
 
-### 4. Layanan Upload Dokumentasi Foto Cloudinary *(Commit #9)*
+### 4. Layanan Upload Dokumentasi Foto Cloudinary *(Commit #9 — `c652af0`)*
 - **`lib/core/constants/cloudinary_constants.dart`** *(Baru)*
   - Menyimpan konfigurasi Cloudinary: `cloudName = 'x4dvinpt'`, `uploadPreset = 'ayo_sekolah_upload'`, `folder = 'ayo_sekolah'`, endpoint `imageUploadUrl` / `imageUploadUri`, serta batas ukuran maksimal `10 MB`.
 - **`lib/data/services/cloudinary_service.dart`** *(Baru)*
@@ -263,6 +266,53 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, dan Simu
   - Dilengkapi pengecekan koneksi pra-unggah melalui `ConnectivityService`, validasi file kosong/ukuran > 10 MB, timeout `30` detik, serta `CloudinaryUploadException` dengan pesan Bahasa Indonesia yang jelas saat offline, timeout, gagal jaringan, atau ditolak server.
 - **`test/phase2_services_test.dart`** *(Baru)*
   - Pengujian unit & widget untuk `ConnectivityService` (termasuk kasus Wi-Fi tanpa internet), `ConnectivityProvider`, `OfflineBanner` di seluruh tab `MainNavigationScreen`, `showOfflineWarning` (SnackBar & AlertDialog), `CloudinaryConstants`, serta `CloudinaryService` (sukses multipart upload, offline, HTTP error, dan file kosong).
+
+---
+
+## Rincian Pekerjaan Fase 2 — Batch 5B (Autentikasi Multi-Role, Profil & Bookmark, & Isolasi Sandbox)
+
+### 1. Model User, AuthService, & AuthProvider *(Commit #10 — `6157693`)*
+- **`lib/data/models/app_user_model.dart`** *(Baru)*
+  - Class `AppUserModel` dengan field `uid`, `nama`, `email`, `role` (`'tamu'`, `'orang_tua'`, `'siswa'`, `'admin'`), `bookmarks` (`List<String>` berisi `idSchool`), dan `createdAt` (`DateTime`).
+  - Dilengkapi getter `isGuest`, `isAdmin`, `roleLabel`, `initials`, factory `AppUserModel.guest`, `fromFirestore`, `fromMap`, `toMap`, `copyWith`, serta sanitasi/deduplikasi bookmark.
+- **`lib/data/services/auth_service.dart`** *(Baru)*
+  - Layanan autentikasi berbasis `firebase_auth` dan `cloud_firestore` (koleksi `users`) lengkap dengan konstanta `operatorAccessCode = 'OPERATOR2026'`, mode fallback lokal in-memory untuk pengujian tanpa inisialisasi Firebase, serta proteksi *race condition* saat penulisan dokumen profil registrasi baru.
+  - Menyediakan `signInWithEmail` (dengan pembuatan fallback profil dasar jika dokumen `users/{uid}` belum ada), `registerWithEmail` (wajib validasi `accessCode == 'OPERATOR2026'` untuk peran `admin`), `signInAsGuest` (`signInAnonymously()`), `signOut`, `fetchUserProfile`, `updateBookmarks`, dan pemetaan pesan error `FirebaseAuthException` / `FirebaseException` berbahasa Indonesia.
+- **`lib/logic/providers/auth_provider.dart`** *(Baru)*
+  - `ChangeNotifier` yang memantau `authStateChanges`, menyimpan `currentUser`, `isInitializing`, `isLoading`, dan `errorMessage`, serta menyediakan `login`, `register`, `loginAsGuest`, `logout`, dan `toggleBookmark(schoolId)` (optimistic update + rollback aman bila gagal).
+- **`lib/main.dart`** *(Dimodifikasi)*
+  - Mendaftarkan `AuthService` dan `AuthProvider` ke `MultiProvider` serta menambahkan parameter injeksi opsional `authService` pada `AyoSekolahApp`.
+
+### 2. Halaman Login/Register Multi-Role & AuthGate *(Commit #11 — `cb9c294`)*
+- **`lib/presentation/screens/auth_screen.dart`** *(Baru)*
+  - Tampilan Material 3 yang bersih dan lega selaras dengan `AppTheme`: header berlogo **"Ayo Sekolah"** dan subjudul *"Direktori & Simulasi PPDB Provinsi Lampung"*, toggle **Masuk** / **Daftar Akun**, validasi input Email/Password (dengan tombol show/hide), pilihan peran berbentuk `ChoiceChip` (*Orang Tua / Wali*, *Calon Siswa*, *Admin / Operator*), kolom kondisional **Kode Akses Operator** dengan helper `"Kode demo operator: OPERATOR2026"`, pembatas `"atau"`, serta tombol sekunder **"Masuk sebagai Tamu (Tanpa Daftar)"**.
+  - Memasang `OfflineBanner` di bagian atas layar serta menahan aksi Masuk/Daftar/Tamu saat offline dengan memanggil `showOfflineWarning(context)`.
+- **`lib/main.dart`** *(Dimodifikasi)*
+  - Menambahkan widget `AuthGate` sebagai `home` dari `AyoSekolahApp`: menampilkan indikator loading ringan saat inisialisasi sesi awal, `AuthScreen` bila `currentUser == null`, dan `MainNavigationScreen` bila sudah login (termasuk Tamu).
+
+### 3. Tab Ke-4 (Profil & Bookmark) & Integrasi Bookmark Sekolah *(Commit #12 — `8c88aee`)*
+- **`lib/presentation/widgets/bookmark_action_helper.dart`** *(Baru)*
+  - Helper terpusat untuk status bookmark aman (`watchIsSchoolBookmarked`), dialog ramah akun Tamu (`showGuestAccountRequiredDialog`), dan aksi `handleToggleSchoolBookmark` dengan proteksi mode Tamu & offline (`showOfflineWarning`).
+- **`lib/presentation/screens/profile_screen.dart`** *(Baru)*
+  - Menampilkan kartu identitas pengguna (avatar inisial, nama, email / `"Akses Tanpa Akun"` untuk Tamu, dan lencana warna sesuai peran), kartu ajakan **"Masuk / Daftar Akun"** khusus Tamu, kartu khusus **"Panel Admin / Operator Sekolah"** (membuka dialog informasi kesiapan modul Sprint Minggu 6), daftar **Sekolah Impian (Bookmark)** yang membuka `SchoolDetailScreen` saat diketuk, **Info Aplikasi** (*Versi 2.0-dev • Skala Provinsi Lampung*), serta tombol **Keluar Akun** dengan dialog konfirmasi.
+- **`lib/presentation/widgets/school_card.dart` & `lib/presentation/screens/school_detail_screen.dart`** *(Dimodifikasi)*
+  - Menambahkan tombol ikon bookmark (`Icons.bookmark_rounded` / `Icons.bookmark_border_rounded`) yang terhubung ke `handleToggleSchoolBookmark`.
+- **`lib/presentation/screens/main_navigation_screen.dart`** *(Dimodifikasi)*
+  - Memperbarui `NavigationBar` menjadi 4 tab: **Beranda**, **Komparasi**, **PPDB Sandbox**, dan **Profil** (dengan badge jumlah bookmark untuk akun terdaftar).
+
+### 4. Isolasi PPDB Sandbox per Akun (`userId`) & Proteksi Aksi Tamu/Offline *(Commit #13)*
+- **`lib/data/models/registration_draft_model.dart`** *(Dimodifikasi)*
+  - Menambahkan field opsional `userId` (`String?`) secara backward-compatible agar dokumen lama tanpa `userId` tetap dapat dibaca tanpa error.
+- **`lib/data/services/firestore_service.dart` & `lib/logic/providers/sandbox_provider.dart`** *(Dimodifikasi)*
+  - Menambahkan filter opsional `userId` pada `getRegistrationDrafts({String? userId})` dengan query Firestore `.where('userId', isEqualTo: uid)` **tanpa** `.orderBy(...)` dan pengurutan `createdAt` menurun di sisi Dart agar terbebas dari error Composite Index (`FAILED_PRECONDITION`).
+  - Menghubungkan `SandboxProvider` ke `AuthProvider` melalui `ChangeNotifierProxyProvider<AuthProvider, SandboxProvider>` di `lib/main.dart` (`syncWithAuthUser`) agar data draf otomatis di-refresh saat ganti akun/peran (tanpa reload berlebihan saat mengubah bookmark).
+  - Akun `orang_tua`/`siswa` menyimpan & melihat draf miliknya sendiri; `admin` memuat seluruh draf `ppdb_registrations` (mempertahankan `userId` pemilik asli saat menyunting); `tamu` diblokir dari penyimpanan draf Cloud.
+- **`lib/presentation/screens/tracking_sandbox_screen.dart`** *(Dimodifikasi)*
+  - Menampilkan badge **`"Mode Pantau Admin"`** dan info pemilik akun pada kartu draf saat login sebagai `admin`.
+  - Menampilkan halaman informasi ramah dengan tombol **"Masuk / Daftar Sekarang"** saat login sebagai `tamu`, menyembunyikan FAB, serta memproteksi `openDraftForm` / `showSandboxDraftFormSheet` (termasuk pintasan lintas layar).
+  - Menambahkan cek `ConnectivityProvider.isOnline` dengan `showOfflineWarning(context)` pada seluruh aksi **simpan**, **edit**, **update tahap stepper**, dan **hapus draf**.
+- **`test/widget_test.dart`, `test/phase2_services_test.dart`, & `test/batch_5b_auth_sandbox_test.dart`** *(Dimodifikasi / Baru)*
+  - Menyesuaikan pengujian eksisting dengan `AuthGate` & navigasi 4 tab serta menambahkan pengujian unit & widget menyeluruh untuk seluruh fitur Batch 5B.
 
 ---
 
@@ -326,10 +376,27 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, dan Simu
 | Fase 2 (5A) | Baru | `lib/data/services/cloudinary_service.dart` | Layanan unggah foto `XFile` ke Cloudinary via `http.MultipartRequest` mengembalikan `secure_url` |
 | Fase 2 (5A) | Baru | `test/phase2_services_test.dart` | Pengujian unit & widget untuk deteksi offline, `OfflineBanner`, dan `CloudinaryService` |
 | Fase 2 (5A) | Diperbarui | `PROGRESS.md` | Dokumentasi awal Fase 2 Batch 5A (backup APK, tag `v1.0-uts`, & 3 commit atomik) |
+| Fase 2 (5B) | Baru | `lib/data/models/app_user_model.dart` | Model pengguna multi-role (`tamu`, `orang_tua`, `siswa`, `admin`) & daftar `bookmarks` |
+| Fase 2 (5B) | Baru | `lib/data/services/auth_service.dart` | Layanan Firebase Auth & Firestore `users`, kode `OPERATOR2026`, fallback lokal, & error Bahasa Indonesia |
+| Fase 2 (5B) | Baru | `lib/logic/providers/auth_provider.dart` | `ChangeNotifier` autentikasi (`authStateChanges`, login/register/guest/logout, `toggleBookmark`) |
+| Fase 2 (5B) | Baru | `lib/presentation/screens/auth_screen.dart` | Halaman Masuk/Daftar multi-role Material 3, tombol Tamu, `OfflineBanner`, & proteksi offline |
+| Fase 2 (5B) | Baru | `lib/presentation/widgets/bookmark_action_helper.dart` | Helper bookmark aman + dialog ramah akun Tamu & peringatan offline |
+| Fase 2 (5B) | Baru | `lib/presentation/screens/profile_screen.dart` | Tab ke-4: Profil identitas, lencana peran, kartu Admin/Tamu, daftar Sekolah Impian, & Keluar Akun |
+| Fase 2 (5B) | Dimodifikasi | `lib/presentation/widgets/school_card.dart` | Menambahkan tombol ikon bookmark pada kartu sekolah |
+| Fase 2 (5B) | Dimodifikasi | `lib/presentation/screens/school_detail_screen.dart` | Menambahkan tombol ikon bookmark di `AppBar` detail sekolah |
+| Fase 2 (5B) | Dimodifikasi | `lib/presentation/screens/main_navigation_screen.dart` | Memperbarui `NavigationBar` menjadi 4 tab (`Beranda`, `Komparasi`, `PPDB Sandbox`, `Profil`) |
+| Fase 2 (5B) | Dimodifikasi | `lib/main.dart` | Registrasi `AuthProvider`, `AuthGate`, & `ChangeNotifierProxyProvider` untuk `SandboxProvider` |
+| Fase 2 (5B) | Dimodifikasi | `lib/data/models/registration_draft_model.dart` | Menambahkan field opsional `userId` (`String?`) backward-compatible |
+| Fase 2 (5B) | Dimodifikasi | `lib/data/services/firestore_service.dart` | Filter `userId` tanpa `.orderBy` Firestore + sorting menurun di sisi Dart |
+| Fase 2 (5B) | Dimodifikasi | `lib/logic/providers/sandbox_provider.dart` | Isolasi draf per `userId`, mode pantau Admin, blokir Tamu, & `syncWithAuthUser` |
+| Fase 2 (5B) | Dimodifikasi | `lib/presentation/screens/tracking_sandbox_screen.dart` | Halaman info Tamu, badge `"Mode Pantau Admin"`, & proteksi offline pada CRUD/stepper |
+| Fase 2 (5B) | Dimodifikasi | `test/widget_test.dart` & `test/phase2_services_test.dart` | Penyesuaian `AuthGate` & verifikasi navigasi 4 tab |
+| Fase 2 (5B) | Baru | `test/batch_5b_auth_sandbox_test.dart` | Pengujian unit & widget autentikasi multi-role, bookmark, profil, & isolasi Sandbox |
+| Fase 2 (5B) | Diperbarui | `PROGRESS.md` | Dokumentasi lengkap penyelesaian Fase 2 Batch 5B (Commit #10 s.d. #13) |
 
 ---
 
 ## Verifikasi
 
 - Analisis statis dijalankan dengan `flutter analyze` untuk memastikan 0 error dan 0 warning pada seluruh file proyek.
-- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh alur aplikasi UTS dan layanan baru Fase 2 Batch 5A lulus 100%.
+- Pengujian otomatis dijalankan dengan `flutter test` untuk memverifikasi seluruh alur aplikasi UTS, layanan Fase 2 Batch 5A, serta autentikasi multi-role, bookmark, dan isolasi PPDB Sandbox Batch 5B lulus 100%.

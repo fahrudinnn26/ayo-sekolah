@@ -1,22 +1,55 @@
+import 'dart:async';
+
 import 'package:ayo_sekolah/core/constants/ppdb_constants.dart';
+import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/data/models/registration_draft_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/data/services/firestore_service.dart';
 import 'package:flutter/foundation.dart';
 
 /// State provider untuk mengelola daftar draf simulasi pendaftaran PPDB Sandbox
-/// (`RegistrationDraftModel`) yang terhubung ke [FirestoreService].
+/// (`RegistrationDraftModel`) yang terhubung ke [FirestoreService] dengan
+/// isolasi data per akun (`userId`) dan mode pantau untuk Admin / Operator.
 class SandboxProvider extends ChangeNotifier {
   SandboxProvider({
     FirestoreService? firestoreService,
-  }) : _firestoreService = firestoreService ?? FirestoreService();
+    AppUserModel? initialUser,
+  }) : _firestoreService = firestoreService ?? FirestoreService() {
+    if (initialUser != null) {
+      _isBoundToAuth = true;
+      _activeUser = initialUser;
+      _syncedUserKey = _buildUserKey(initialUser);
+    }
+  }
+
+  static const String _guestBlockedMessage =
+      'Simulasi pendaftaran & penyimpanan berkas Cloud memerlukan akun '
+      'Orang Tua / Wali atau Calon Siswa.';
 
   final FirestoreService _firestoreService;
 
   final List<RegistrationDraftModel> _drafts = <RegistrationDraftModel>[];
+  AppUserModel? _activeUser;
+  String? _syncedUserKey;
+  bool _isBoundToAuth = false;
+  bool _hasLoadedOnce = false;
   bool _isLoading = false;
   bool _isSaving = false;
+  bool _isDisposed = false;
+  int _loadSequence = 0;
   String? _errorMessage;
+
+  /// Pengguna aktif yang sedang tersinkronisasi dengan [SandboxProvider].
+  AppUserModel? get activeUser => _activeUser;
+
+  /// Bernilai `true` apabila pengguna aktif berstatus Tamu.
+  bool get isGuestMode => _activeUser?.isGuest ?? false;
+
+  /// Bernilai `true` apabila pengguna aktif berstatus Admin / Operator.
+  bool get isAdminMode => _activeUser?.isAdmin ?? false;
+
+  /// Bernilai `true` bila daftar draf sudah pernah dimuat untuk pengguna aktif.
+  bool get hasLoadedOnce => _hasLoadedOnce;
 
   /// Seluruh daftar draf pendaftaran simulasi, terurut dari yang terbaru.
   List<RegistrationDraftModel> get drafts =>
@@ -43,6 +76,64 @@ class SandboxProvider extends ChangeNotifier {
   /// Mengembalikan `projectId` Firebase aktif jika terhubung ke Cloud.
   String? get firebaseProjectId => _firestoreService.firebaseProjectId;
 
+  static String? _buildUserKey(AppUserModel? user) {
+    if (user == null) return null;
+    return '${user.uid}::${user.role}';
+  }
+
+  /// Menyinkronkan [SandboxProvider] setiap kali `AuthProvider.currentUser`
+  /// berubah (misalnya saat login, logout, atau berganti akun Siswa ke Admin).
+  ///
+  /// Perubahan bookmark saja tidak memicu muat ulang karena hanya membandingkan
+  /// `uid` dan `role`.
+  void syncWithAuthUser(
+    AppUserModel? user, {
+    bool scheduleAsync = true,
+  }) {
+    if (_isDisposed) return;
+
+    final String? nextKey = _buildUserKey(user);
+    final bool wasBound = _isBoundToAuth;
+    _isBoundToAuth = true;
+
+    if (wasBound && _syncedUserKey == nextKey) {
+      _activeUser = user;
+      return;
+    }
+
+    _syncedUserKey = nextKey;
+    _activeUser = user;
+    _loadSequence += 1;
+    final bool hadData = _drafts.isNotEmpty || _errorMessage != null;
+    _drafts.clear();
+    _errorMessage = null;
+
+    if (user == null || user.isGuest) {
+      _isLoading = false;
+      _hasLoadedOnce = true;
+      if (hadData) {
+        if (scheduleAsync) {
+          scheduleMicrotask(_notifySafely);
+        } else {
+          _notifySafely();
+        }
+      }
+      return;
+    }
+
+    _isLoading = true;
+    _hasLoadedOnce = false;
+    final int scheduledToken = _loadSequence;
+    if (scheduleAsync) {
+      scheduleMicrotask(() {
+        if (_isDisposed || _loadSequence != scheduledToken) return;
+        unawaited(loadDrafts());
+      });
+    } else {
+      unawaited(loadDrafts());
+    }
+  }
+
   /// Memfilter daftar draf berdasarkan tahapan [statusSeleksi] (1–4).
   List<RegistrationDraftModel> draftsByStatus(int statusSeleksi) {
     return List<RegistrationDraftModel>.unmodifiable(
@@ -60,50 +151,99 @@ class SandboxProvider extends ChangeNotifier {
     return null;
   }
 
-  /// Memuat ulang seluruh daftar draf pendaftaran dari [FirestoreService].
+  /// Memuat ulang daftar draf pendaftaran dari [FirestoreService] sesuai peran:
+  /// - `orang_tua` / `siswa`: hanya draf dengan `userId == currentUser.uid`
+  ///   (diurutkan `createdAt` menurun di sisi Dart).
+  /// - `admin`: seluruh dokumen pada koleksi `ppdb_registrations`.
+  /// - `tamu` / belum login (saat terikat auth): daftar kosong.
   Future<void> loadDrafts() async {
+    if (_isDisposed) return;
+
+    final int requestToken = ++_loadSequence;
+    final AppUserModel? user = _activeUser;
+
+    if (_isBoundToAuth && (user == null || user.isGuest)) {
+      _drafts.clear();
+      _errorMessage = null;
+      _isLoading = false;
+      _hasLoadedOnce = true;
+      _notifySafely();
+      return;
+    }
+
+    final String? filterUserId =
+        (user != null && !user.isAdmin) ? user.uid : null;
+
     _isLoading = true;
     _errorMessage = null;
-    notifyListeners();
+    _notifySafely();
 
     try {
-      final List<RegistrationDraftModel> loaded =
-          await _firestoreService.getRegistrationDrafts();
+      final List<RegistrationDraftModel> loaded = await _firestoreService
+          .getRegistrationDrafts(userId: filterUserId);
+      if (_isDisposed || requestToken != _loadSequence) return;
       _drafts
         ..clear()
         ..addAll(loaded);
       _sortDraftsNewestFirst();
+      _hasLoadedOnce = true;
     } catch (error) {
+      if (_isDisposed || requestToken != _loadSequence) return;
       _errorMessage = 'Gagal memuat daftar draf simulasi: $error';
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!_isDisposed && requestToken == _loadSequence) {
+        _isLoading = false;
+        _notifySafely();
+      }
     }
   }
 
   /// Menambahkan draf pendaftaran baru dari objek [RegistrationDraftModel]
   /// ke [FirestoreService] dan memperbarui state lokal.
   Future<RegistrationDraftModel?> addDraft(RegistrationDraftModel draft) async {
+    if (_isBoundToAuth && (_activeUser == null || _activeUser!.isGuest)) {
+      _errorMessage = _guestBlockedMessage;
+      _notifySafely();
+      return null;
+    }
+
+    final AppUserModel? user = _activeUser;
+    final String? resolvedUserId;
+    if (user == null) {
+      resolvedUserId = draft.userId;
+    } else if (user.isAdmin) {
+      resolvedUserId = (draft.userId?.trim().isNotEmpty == true)
+          ? draft.userId!.trim()
+          : user.uid;
+    } else {
+      resolvedUserId = user.uid;
+    }
+
+    final RegistrationDraftModel preparedDraft =
+        draft.copyWith(userId: resolvedUserId);
+
     _isSaving = true;
     _errorMessage = null;
-    notifyListeners();
+    _notifySafely();
 
     try {
       final RegistrationDraftModel created =
-          await _firestoreService.createRegistrationDraft(draft);
+          await _firestoreService.createRegistrationDraft(preparedDraft);
+      if (_isDisposed) return created;
       _drafts.removeWhere(
         (RegistrationDraftModel item) =>
             item.idRegistrasi == created.idRegistrasi,
       );
       _drafts.insert(0, created);
       _sortDraftsNewestFirst();
+      _hasLoadedOnce = true;
       return created;
     } catch (error) {
       _errorMessage = 'Gagal menyimpan draf pendaftaran: $error';
       return null;
     } finally {
       _isSaving = false;
-      notifyListeners();
+      _notifySafely();
     }
   }
 
@@ -117,6 +257,7 @@ class SandboxProvider extends ChangeNotifier {
     required double rataRataRapor,
     required double jarakMeter,
     int statusSeleksi = PpdbConstants.statusDrafTersimpan,
+    String? userId,
   }) {
     final int clampedStatus = statusSeleksi.clamp(
       PpdbConstants.statusDrafTersimpan,
@@ -134,6 +275,7 @@ class SandboxProvider extends ChangeNotifier {
       jarakMeter: jarakMeter,
       statusSeleksi: clampedStatus,
       createdAt: DateTime.now(),
+      userId: userId ?? _activeUser?.uid,
     );
 
     return addDraft(newDraft);
@@ -143,13 +285,26 @@ class SandboxProvider extends ChangeNotifier {
   Future<RegistrationDraftModel?> updateDraft(
     RegistrationDraftModel updatedDraft,
   ) async {
+    if (_isBoundToAuth && (_activeUser == null || _activeUser!.isGuest)) {
+      _errorMessage = _guestBlockedMessage;
+      _notifySafely();
+      return null;
+    }
+
+    final AppUserModel? user = _activeUser;
+    final RegistrationDraftModel preparedDraft =
+        (user != null && !user.isAdmin && (updatedDraft.userId == null))
+            ? updatedDraft.copyWith(userId: user.uid)
+            : updatedDraft;
+
     _isSaving = true;
     _errorMessage = null;
-    notifyListeners();
+    _notifySafely();
 
     try {
       final RegistrationDraftModel saved =
-          await _firestoreService.updateRegistrationDraft(updatedDraft);
+          await _firestoreService.updateRegistrationDraft(preparedDraft);
+      if (_isDisposed) return saved;
       final int index = _drafts.indexWhere(
         (RegistrationDraftModel item) =>
             item.idRegistrasi == saved.idRegistrasi,
@@ -166,7 +321,7 @@ class SandboxProvider extends ChangeNotifier {
       return null;
     } finally {
       _isSaving = false;
-      notifyListeners();
+      _notifySafely();
     }
   }
 
@@ -175,9 +330,15 @@ class SandboxProvider extends ChangeNotifier {
     required String idRegistrasi,
     required int statusSeleksi,
   }) async {
+    if (_isBoundToAuth && (_activeUser == null || _activeUser!.isGuest)) {
+      _errorMessage = _guestBlockedMessage;
+      _notifySafely();
+      return null;
+    }
+
     _isSaving = true;
     _errorMessage = null;
-    notifyListeners();
+    _notifySafely();
 
     try {
       final RegistrationDraftModel? updated =
@@ -186,7 +347,7 @@ class SandboxProvider extends ChangeNotifier {
         statusSeleksi: statusSeleksi,
       );
 
-      if (updated != null) {
+      if (!_isDisposed && updated != null) {
         final int index = _drafts.indexWhere(
           (RegistrationDraftModel item) =>
               item.idRegistrasi == updated.idRegistrasi,
@@ -201,7 +362,7 @@ class SandboxProvider extends ChangeNotifier {
       return null;
     } finally {
       _isSaving = false;
-      notifyListeners();
+      _notifySafely();
     }
   }
 
@@ -226,22 +387,30 @@ class SandboxProvider extends ChangeNotifier {
   /// Menghapus draf simulasi dengan [idRegistrasi] dari [FirestoreService]
   /// dan daftar lokal.
   Future<bool> deleteDraft(String idRegistrasi) async {
+    if (_isBoundToAuth && (_activeUser == null || _activeUser!.isGuest)) {
+      _errorMessage = _guestBlockedMessage;
+      _notifySafely();
+      return false;
+    }
+
     _isSaving = true;
     _errorMessage = null;
-    notifyListeners();
+    _notifySafely();
 
     try {
       await _firestoreService.deleteRegistrationDraft(idRegistrasi);
-      _drafts.removeWhere(
-        (RegistrationDraftModel item) => item.idRegistrasi == idRegistrasi,
-      );
+      if (!_isDisposed) {
+        _drafts.removeWhere(
+          (RegistrationDraftModel item) => item.idRegistrasi == idRegistrasi,
+        );
+      }
       return true;
     } catch (error) {
       _errorMessage = 'Gagal menghapus draf pendaftaran: $error';
       return false;
     } finally {
       _isSaving = false;
-      notifyListeners();
+      _notifySafely();
     }
   }
 
@@ -249,7 +418,7 @@ class SandboxProvider extends ChangeNotifier {
   void clearError() {
     if (_errorMessage == null) return;
     _errorMessage = null;
-    notifyListeners();
+    _notifySafely();
   }
 
   void _sortDraftsNewestFirst() {
@@ -257,5 +426,17 @@ class SandboxProvider extends ChangeNotifier {
       (RegistrationDraftModel a, RegistrationDraftModel b) =>
           b.createdAt.compareTo(a.createdAt),
     );
+  }
+
+  void _notifySafely() {
+    if (!_isDisposed) {
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
   }
 }

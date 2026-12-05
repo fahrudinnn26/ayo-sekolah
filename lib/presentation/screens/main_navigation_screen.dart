@@ -47,7 +47,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         schoolProvider.initialize();
       }
       final SandboxProvider sandboxProvider = context.read<SandboxProvider>();
-      if (sandboxProvider.drafts.isEmpty && !sandboxProvider.isLoading) {
+      if (!sandboxProvider.isGuestMode &&
+          !sandboxProvider.isLoading &&
+          !sandboxProvider.hasLoadedOnce) {
         sandboxProvider.loadDrafts();
       }
     });

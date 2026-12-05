@@ -240,27 +240,47 @@ class FirestoreService {
     return savedDraft;
   }
 
-  /// Membaca (Read) seluruh draf simulasi pendaftaran dari `ppdb_registrations`,
-  /// diurutkan dari waktu pembuatan terbaru.
-  Future<List<RegistrationDraftModel>> getRegistrationDrafts() async {
+  /// Membaca (Read) draf simulasi pendaftaran dari `ppdb_registrations`,
+  /// diurutkan dari waktu pembuatan terbaru di sisi Dart.
+  ///
+  /// Jika [userId] diisi (untuk peran `orang_tua` / `siswa`), hanya draf milik
+  /// pengguna tersebut yang dimuat menggunakan `.where('userId', isEqualTo: ...)`
+  /// TANPA `.orderBy(...)` pada query Firestore agar tidak memicu kebutuhan
+  /// Composite Index (`FAILED_PRECONDITION`). Jika [userId] `null` (misalnya
+  /// mode pantau Admin), seluruh dokumen akan dimuat.
+  Future<List<RegistrationDraftModel>> getRegistrationDrafts({
+    String? userId,
+  }) async {
+    final String trimmedUserId = userId?.trim() ?? '';
     final FirebaseFirestore? db = _db;
     if (db == null) {
+      final Iterable<RegistrationDraftModel> filtered = trimmedUserId.isNotEmpty
+          ? _localRegistrations.where(
+              (RegistrationDraftModel item) => item.userId == trimmedUserId,
+            )
+          : _localRegistrations;
       final List<RegistrationDraftModel> sorted =
-          List<RegistrationDraftModel>.from(_localRegistrations)
+          List<RegistrationDraftModel>.from(filtered)
             ..sort((RegistrationDraftModel a, RegistrationDraftModel b) =>
                 b.createdAt.compareTo(a.createdAt));
       return List<RegistrationDraftModel>.unmodifiable(sorted);
     }
 
-    final QuerySnapshot<Map<String, dynamic>> snapshot = await db
-        .collection(registrationsCollection)
-        .orderBy('createdAt', descending: true)
-        .get();
+    final CollectionReference<Map<String, dynamic>> colRef =
+        db.collection(registrationsCollection);
+    final QuerySnapshot<Map<String, dynamic>> snapshot =
+        trimmedUserId.isNotEmpty
+            ? await colRef.where('userId', isEqualTo: trimmedUserId).get()
+            : await colRef.get();
 
-    return snapshot.docs
+    final List<RegistrationDraftModel> drafts = snapshot.docs
         .map((QueryDocumentSnapshot<Map<String, dynamic>> doc) =>
             RegistrationDraftModel.fromFirestore(doc))
-        .toList();
+        .toList()
+      ..sort((RegistrationDraftModel a, RegistrationDraftModel b) =>
+          b.createdAt.compareTo(a.createdAt));
+
+    return List<RegistrationDraftModel>.unmodifiable(drafts);
   }
 
   /// Membaca (Read) satu draf simulasi pendaftaran berdasarkan [idRegistrasi].

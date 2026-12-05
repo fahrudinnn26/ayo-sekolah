@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/core/constants/cloudinary_constants.dart';
+import 'package:ayo_sekolah/data/models/app_user_model.dart';
+import 'package:ayo_sekolah/data/services/auth_service.dart';
 import 'package:ayo_sekolah/data/services/cloudinary_service.dart';
 import 'package:ayo_sekolah/data/services/connectivity_service.dart';
 import 'package:ayo_sekolah/data/services/firestore_service.dart';
@@ -146,13 +148,27 @@ void main() {
       (WidgetTester tester) async {
         final _FakeConnectivityService fakeService =
             _FakeConnectivityService(onlineValue: false);
-        addTearDown(fakeService.dispose);
+        final AuthService authService = AuthService(
+          forceLocalFallback: true,
+          initialLocalUser: AppUserModel(
+            uid: 'offline_test_user',
+            nama: 'Rina Wali',
+            email: 'rina@example.com',
+            role: AppUserModel.roleOrangTua,
+            createdAt: DateTime(2026, 1, 1),
+          ),
+        );
+        addTearDown(() async {
+          authService.dispose();
+          await fakeService.dispose();
+        });
 
         await tester.pumpWidget(
           AyoSekolahApp(
             firestoreService: FirestoreService(forceLocalFallback: true),
             locationService: const _OfflineFallbackLocationService(),
             connectivityService: fakeService,
+            authService: authService,
           ),
         );
         await tester.pumpAndSettle();
@@ -161,12 +177,16 @@ void main() {
         expect(find.text(kOfflineBannerMessage), findsOneWidget);
         expect(find.text('Cek Ulang'), findsOneWidget);
 
-        // Tetap tampil saat pindah ke tab Komparasi & PPDB Sandbox
+        // Tetap tampil saat pindah ke tab Komparasi, PPDB Sandbox, & Profil
         await tester.tap(find.text('Komparasi'));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('offline_banner')), findsOneWidget);
 
         await tester.tap(find.text('PPDB Sandbox'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('offline_banner')), findsOneWidget);
+
+        await tester.tap(find.text('Profil'));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('offline_banner')), findsOneWidget);
 

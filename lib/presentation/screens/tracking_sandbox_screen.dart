@@ -5,27 +5,85 @@ import 'package:ayo_sekolah/data/models/registration_draft_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/data/services/external_launcher_service.dart';
 import 'package:ayo_sekolah/data/services/sample_schools_data.dart';
+import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
+import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
+import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/cloud_status_badge.dart';
+import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:ayo_sekolah/presentation/widgets/sandbox_stepper_widget.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+bool _isGuestInContext(BuildContext context, {bool listen = false}) {
+  try {
+    return listen
+        ? context.select<AuthProvider, bool>((AuthProvider p) => p.isGuest)
+        : context.read<AuthProvider>().isGuest;
+  } on ProviderNotFoundException {
+    return false;
+  }
+}
+
+bool _isAdminInContext(BuildContext context, {bool listen = false}) {
+  try {
+    return listen
+        ? context.select<AuthProvider, bool>((AuthProvider p) => p.isAdmin)
+        : context.read<AuthProvider>().isAdmin;
+  } on ProviderNotFoundException {
+    return false;
+  }
+}
+
+bool _isOnlineInContext(BuildContext context) {
+  try {
+    return context.read<ConnectivityProvider>().isOnline;
+  } on ProviderNotFoundException {
+    return true;
+  }
+}
+
+Future<void> _showGuestSandboxDialog(BuildContext context) {
+  return showGuestAccountRequiredDialog(
+    context,
+    featureName: 'PPDB Sandbox',
+    description:
+        'Simulasi pendaftaran dan penyimpanan berkas Cloud memerlukan akun '
+        'Orang Tua / Wali atau Calon Siswa. Masuk atau daftar sekarang untuk '
+        'mulai membuat draf simulasi.',
+  );
+}
+
 /// Membuka modal formulir pembuatan (Create) atau penyuntingan (Edit) draf
 /// simulasi pendaftaran PPDB Sandbox.
 ///
 /// Mengembalikan [RegistrationDraftModel] yang berhasil disimpan atau `null`
-/// jika pengguna membatalkan modal.
+/// jika pengguna membatalkan modal atau diblokir oleh proteksi tamu/offline.
 Future<RegistrationDraftModel?> showSandboxDraftFormSheet(
   BuildContext context, {
   RegistrationDraftModel? existingDraft,
   SchoolModel? preselectedSchool,
   String? initialJalur,
   double? initialRapor,
-}) {
+}) async {
+  if (_isGuestInContext(context)) {
+    await _showGuestSandboxDialog(context);
+    return null;
+  }
+
+  if (!_isOnlineInContext(context)) {
+    await showOfflineWarning(
+      context,
+      actionName: existingDraft != null
+          ? 'Edit Draf Simulasi'
+          : 'Simpan Draf Simulasi',
+    );
+    return null;
+  }
+
   return showModalBottomSheet<RegistrationDraftModel>(
     context: context,
     isScrollControlled: true,
@@ -119,6 +177,20 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
     double? initialRapor,
   }) async {
     if (!mounted) return;
+    if (_isGuestInContext(context)) {
+      await _showGuestSandboxDialog(context);
+      return;
+    }
+    if (!_isOnlineInContext(context)) {
+      await showOfflineWarning(
+        context,
+        actionName: existingDraft != null
+            ? 'Edit Draf Simulasi'
+            : 'Simpan Draf Simulasi',
+      );
+      return;
+    }
+
     final SchoolProvider schoolProvider = context.read<SchoolProvider>();
     if (schoolProvider.allSchools.isEmpty && !schoolProvider.isLoadingSchools) {
       await schoolProvider.loadSchools();
@@ -169,6 +241,18 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
     int newStatus,
   ) async {
     if (_updatingStatusDraftId != null) return;
+    if (_isGuestInContext(context)) {
+      await _showGuestSandboxDialog(context);
+      return;
+    }
+    if (!_isOnlineInContext(context)) {
+      await showOfflineWarning(
+        context,
+        actionName: 'Perbarui Tahap Simulasi',
+      );
+      return;
+    }
+
     setState(() => _updatingStatusDraftId = draft.idRegistrasi);
 
     final SandboxProvider sandboxProvider = context.read<SandboxProvider>();
@@ -192,6 +276,18 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
   }
 
   Future<void> _confirmAndDeleteDraft(RegistrationDraftModel draft) async {
+    if (_isGuestInContext(context)) {
+      await _showGuestSandboxDialog(context);
+      return;
+    }
+    if (!_isOnlineInContext(context)) {
+      await showOfflineWarning(
+        context,
+        actionName: 'Hapus Draf Simulasi',
+      );
+      return;
+    }
+
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) {
@@ -222,6 +318,13 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
     );
 
     if (confirmed != true || !mounted) return;
+    if (!_isOnlineInContext(context)) {
+      await showOfflineWarning(
+        context,
+        actionName: 'Hapus Draf Simulasi',
+      );
+      return;
+    }
 
     final SandboxProvider sandboxProvider = context.read<SandboxProvider>();
     final bool deleted = await sandboxProvider.deleteDraft(draft.idRegistrasi);
@@ -282,11 +385,27 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
     );
   }
 
+  Future<void> _handleGuestGoToAuth() async {
+    try {
+      await context.read<AuthProvider>().logout();
+    } on ProviderNotFoundException {
+      // Abaikan bila layar dijalankan terpisah tanpa AuthProvider.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final SandboxProvider sandboxProvider = context.watch<SandboxProvider>();
     final SchoolProvider schoolProvider = context.watch<SchoolProvider>();
+    final bool isGuest = _isGuestInContext(context, listen: true);
+    final bool isAdmin = _isAdminInContext(context, listen: true);
     final List<RegistrationDraftModel> drafts = sandboxProvider.drafts;
+
+    final String appBarSubtitle = isGuest
+        ? 'Masuk akun untuk simulasi & simpan Cloud'
+        : (isAdmin
+            ? 'Mode Pantau Admin • ${drafts.length} draf pendaftar'
+            : 'Simulasi Mandiri & Kesiapan Berkas • ${drafts.length} draf');
 
     return Scaffold(
       appBar: AppBar(
@@ -295,7 +414,7 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
           children: <Widget>[
             const Text('PPDB Sandbox'),
             Text(
-              'Simulasi Mandiri & Kesiapan Berkas • ${drafts.length} draf',
+              appBarSubtitle,
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
@@ -305,100 +424,129 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('sandbox_new_simulation_fab'),
-        onPressed: () => openDraftForm(),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Simulasi Baru'),
-      ),
-      body: RefreshIndicator(
-        color: AppTheme.primaryBlue,
-        onRefresh: sandboxProvider.loadDrafts,
-        child: ListView(
-          key: const Key('sandbox_draft_list_view'),
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            16,
-            16,
-            16,
-            112 + MediaQuery.paddingOf(context).bottom,
-          ),
-          children: <Widget>[
-            // 1. Banner Edukatif PPDB Sandbox
-            _SandboxEducationalBanner(
-              isCloudConnected: sandboxProvider.isCloudConnected,
-              projectId: sandboxProvider.firebaseProjectId,
+      floatingActionButton: isGuest
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('sandbox_new_simulation_fab'),
+              onPressed: () => openDraftForm(),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Simulasi Baru'),
             ),
-            const SizedBox(height: 14),
-
-            // 2. Konten Daftar Draf (Loading / Error / Empty / Data)
-            if (sandboxProvider.isLoading && drafts.isEmpty)
-              const _LoadingDraftsView()
-            else if (sandboxProvider.errorMessage != null && drafts.isEmpty)
-              _ErrorDraftsView(
-                message: sandboxProvider.errorMessage!,
-                onRetry: sandboxProvider.loadDrafts,
-              )
-            else if (drafts.isEmpty)
-              _EmptyDraftsView(
-                onCreateFirst: () => openDraftForm(),
-                onExploreSchools: widget.onBackToHome,
-              )
-            else ...<Widget>[
-              Row(
+      body: isGuest
+          ? ListView(
+              key: const Key('sandbox_guest_list_view'),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+              children: <Widget>[
+                _SandboxEducationalBanner(
+                  isCloudConnected: sandboxProvider.isCloudConnected,
+                  projectId: sandboxProvider.firebaseProjectId,
+                  isAdminMode: false,
+                ),
+                const SizedBox(height: 16),
+                _GuestSandboxInfoCard(
+                  onLoginPressed: _handleGuestGoToAuth,
+                  onExploreSchools: widget.onBackToHome,
+                ),
+              ],
+            )
+          : RefreshIndicator(
+              color: AppTheme.primaryBlue,
+              onRefresh: sandboxProvider.loadDrafts,
+              child: ListView(
+                key: const Key('sandbox_draft_list_view'),
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  16,
+                  16,
+                  112 + MediaQuery.paddingOf(context).bottom,
+                ),
                 children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      'Daftar Draf Simulasi (${drafts.length})',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                  // 1. Banner Edukatif PPDB Sandbox
+                  _SandboxEducationalBanner(
+                    isCloudConnected: sandboxProvider.isCloudConnected,
+                    projectId: sandboxProvider.firebaseProjectId,
+                    isAdminMode: isAdmin,
+                  ),
+                  const SizedBox(height: 14),
+
+                  // 2. Konten Daftar Draf (Loading / Error / Empty / Data)
+                  if (sandboxProvider.isLoading && drafts.isEmpty)
+                    const _LoadingDraftsView()
+                  else if (sandboxProvider.errorMessage != null &&
+                      drafts.isEmpty)
+                    _ErrorDraftsView(
+                      message: sandboxProvider.errorMessage!,
+                      onRetry: sandboxProvider.loadDrafts,
+                    )
+                  else if (drafts.isEmpty)
+                    _EmptyDraftsView(
+                      isAdminMode: isAdmin,
+                      onCreateFirst: () => openDraftForm(),
+                      onExploreSchools: widget.onBackToHome,
+                    )
+                  else ...<Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            isAdmin
+                                ? 'Semua Draf Pendaftar (${drafts.length})'
+                                : 'Daftar Draf Simulasi (${drafts.length})',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                           ),
-                    ),
-                  ),
-                  const Icon(
-                    Icons.schedule_rounded,
-                    size: 15,
-                    color: AppTheme.textSecondary,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Terbaru',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w600,
                         ),
-                  ),
+                        const Icon(
+                          Icons.schedule_rounded,
+                          size: 15,
+                          color: AppTheme.textSecondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Terbaru',
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    ...drafts.map((RegistrationDraftModel draft) {
+                      final SchoolModel? school =
+                          schoolProvider.getSchoolById(draft.idSchool);
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: _DraftSandboxCard(
+                          key: ValueKey<String>(draft.idRegistrasi),
+                          draft: draft,
+                          school: school,
+                          showOwnerInfo: isAdmin,
+                          checkedDocIndices: _getCheckedIndices(draft),
+                          isUpdatingStatus:
+                              _updatingStatusDraftId == draft.idRegistrasi,
+                          isLaunchingPortal:
+                              _launchingPortalDraftId == draft.idRegistrasi,
+                          onToggleChecklist: (int docIndex) =>
+                              _toggleChecklistItem(draft, docIndex),
+                          onStatusChanged: (int newStatus) =>
+                              _handleUpdateStatus(draft, newStatus),
+                          onEdit: () => openDraftForm(existingDraft: draft),
+                          onDelete: () => _confirmAndDeleteDraft(draft),
+                          onOpenPortal: () =>
+                              _handleOpenOfficialPortal(draft, school),
+                        ),
+                      );
+                    }),
+                  ],
                 ],
               ),
-              const SizedBox(height: 10),
-              ...drafts.map((RegistrationDraftModel draft) {
-                final SchoolModel? school =
-                    schoolProvider.getSchoolById(draft.idSchool);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: _DraftSandboxCard(
-                    key: ValueKey<String>(draft.idRegistrasi),
-                    draft: draft,
-                    school: school,
-                    checkedDocIndices: _getCheckedIndices(draft),
-                    isUpdatingStatus:
-                        _updatingStatusDraftId == draft.idRegistrasi,
-                    isLaunchingPortal:
-                        _launchingPortalDraftId == draft.idRegistrasi,
-                    onToggleChecklist: (int docIndex) =>
-                        _toggleChecklistItem(draft, docIndex),
-                    onStatusChanged: (int newStatus) =>
-                        _handleUpdateStatus(draft, newStatus),
-                    onEdit: () => openDraftForm(existingDraft: draft),
-                    onDelete: () => _confirmAndDeleteDraft(draft),
-                    onOpenPortal: () =>
-                        _handleOpenOfficialPortal(draft, school),
-                  ),
-                );
-              }),
-            ],
-          ],
-        ),
-      ),
+            ),
     );
   }
 }
@@ -407,10 +555,12 @@ class _SandboxEducationalBanner extends StatelessWidget {
   const _SandboxEducationalBanner({
     required this.isCloudConnected,
     this.projectId,
+    this.isAdminMode = false,
   });
 
   final bool isCloudConnected;
   final String? projectId;
+  final bool isAdminMode;
 
   @override
   Widget build(BuildContext context) {
@@ -462,6 +612,41 @@ class _SandboxEducationalBanner extends StatelessWidget {
                       isCloudConnected: isCloudConnected,
                       projectId: projectId,
                     ),
+                    if (isAdminMode)
+                      Container(
+                        key: const Key('sandbox_admin_mode_badge'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.statusWaspadaBackground,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color:
+                                AppTheme.statusWaspada.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(
+                              Icons.admin_panel_settings_rounded,
+                              size: 13,
+                              color: AppTheme.statusWaspada,
+                            ),
+                            SizedBox(width: 4),
+                            Text(
+                              'Mode Pantau Admin',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.statusWaspada,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -497,10 +682,12 @@ class _DraftSandboxCard extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onOpenPortal,
+    this.showOwnerInfo = false,
   });
 
   final RegistrationDraftModel draft;
   final SchoolModel? school;
+  final bool showOwnerInfo;
   final Set<int> checkedDocIndices;
   final bool isUpdatingStatus;
   final bool isLaunchingPortal;
@@ -713,6 +900,20 @@ class _DraftSandboxCard extends StatelessWidget {
                     'Dibuat pada ${_formatDateTime(draft.createdAt)}',
                     style: theme.textTheme.labelSmall,
                   ),
+                  if (showOwnerInfo) ...<Widget>[
+                    const SizedBox(height: 4),
+                    Text(
+                      draft.userId != null && draft.userId!.isNotEmpty
+                          ? 'Akun pendaftar: ${draft.userId}'
+                          : 'Draf lama (tanpa ID akun)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppTheme.statusWaspada,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -971,6 +1172,20 @@ class _SandboxDraftFormSheetState extends State<_SandboxDraftFormSheet> {
 
   Future<void> _handleSubmit() async {
     if (_isSubmitting) return;
+    if (_isGuestInContext(context)) {
+      await _showGuestSandboxDialog(context);
+      return;
+    }
+    if (!_isOnlineInContext(context)) {
+      await showOfflineWarning(
+        context,
+        actionName: _isEditMode
+            ? 'Perbarui Draf Simulasi'
+            : 'Simpan Draf Simulasi',
+        useDialog: true,
+      );
+      return;
+    }
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final SchoolProvider schoolProvider = context.read<SchoolProvider>();
@@ -1463,14 +1678,102 @@ class _ErrorDraftsView extends StatelessWidget {
   }
 }
 
+class _GuestSandboxInfoCard extends StatelessWidget {
+  const _GuestSandboxInfoCard({
+    required this.onLoginPressed,
+    this.onExploreSchools,
+  });
+
+  final VoidCallback onLoginPressed;
+  final VoidCallback? onExploreSchools;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+
+    return Card(
+      key: const Key('sandbox_guest_info_view'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: <Widget>[
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                color: AppTheme.primaryContainer,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.lock_person_outlined,
+                size: 40,
+                color: AppTheme.primaryDark,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Masuk untuk Menggunakan PPDB Sandbox',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Simulasi pendaftaran mandiri, checklist kesiapan berkas, dan '
+              'penyimpanan draf ke Cloud memerlukan akun Orang Tua / Wali atau '
+              'Calon Siswa agar data Anda tersimpan aman dan terpisah per akun.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppTheme.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                key: const Key('sandbox_guest_login_button'),
+                onPressed: onLoginPressed,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppTheme.primaryBlue,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(50),
+                ),
+                icon: const Icon(Icons.login_rounded),
+                label: const Text('Masuk / Daftar Sekarang'),
+              ),
+            ),
+            if (onExploreSchools != null) ...<Widget>[
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: onExploreSchools,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  icon: const Icon(Icons.explore_outlined),
+                  label: const Text('Kembali Jelajahi Sekolah'),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _EmptyDraftsView extends StatelessWidget {
   const _EmptyDraftsView({
     required this.onCreateFirst,
     this.onExploreSchools,
+    this.isAdminMode = false,
   });
 
   final VoidCallback onCreateFirst;
   final VoidCallback? onExploreSchools;
+  final bool isAdminMode;
 
   @override
   Widget build(BuildContext context) {
@@ -1504,9 +1807,12 @@ class _EmptyDraftsView extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Mulai buat draf simulasi pendaftaran untuk menghitung jarak '
-              'zonasi otomatis, memeriksa daftar berkas wajib per jalur, dan '
-              'melacak progres kesiapan 4 tahap sebelum mendaftar resmi.',
+              isAdminMode
+                  ? 'Belum ada draf simulasi pendaftaran dari Orang Tua atau '
+                      'Calon Siswa pada koleksi Cloud saat ini.'
+                  : 'Mulai buat draf simulasi pendaftaran untuk menghitung jarak '
+                      'zonasi otomatis, memeriksa daftar berkas wajib per jalur, dan '
+                      'melacak progres kesiapan 4 tahap sebelum mendaftar resmi.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: AppTheme.textSecondary,
