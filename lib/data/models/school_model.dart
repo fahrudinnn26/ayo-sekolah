@@ -1,7 +1,12 @@
+import 'package:ayo_sekolah/core/constants/cloudinary_constants.dart';
+import 'package:ayo_sekolah/data/models/facility_doc_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
-/// Model data sekolah untuk direktori dan rekomendasi PPDB Ayo Sekolah.
+export 'package:ayo_sekolah/data/models/facility_doc_model.dart';
+
+/// Model data sekolah untuk direktori, dokumentasi visual, dan rekomendasi
+/// PPDB Ayo Sekolah se-Provinsi Lampung.
 class SchoolModel {
   const SchoolModel({
     required this.idSchool,
@@ -17,7 +22,29 @@ class SchoolModel {
     required this.fasilitas,
     required this.urlPortalPpdb,
     required this.alamatPosko,
+    this.kabupaten = defaultKabupaten,
+    this.kecamatan = '',
+    this.npsn = '',
+    this.fotoUtama = '',
+    this.galeriFasilitas = const <FacilityDocModel>[],
+    this.websiteResmi = '',
+    this.isPhotoVerified = false,
   });
+
+  /// Nilai default wilayah kabupaten/kota untuk kompatibilitas dokumen lama.
+  static const String defaultKabupaten = 'Kota Bandar Lampung';
+
+  /// Prefix host Cloudinary terverifikasi proyek Ayo Sekolah.
+  static const String verifiedCloudinaryHostPath =
+      'res.cloudinary.com/${CloudinaryConstants.cloudName}';
+
+  /// Memeriksa apakah [url] merupakan foto yang diunggah melalui akun
+  /// Cloudinary resmi proyek (`res.cloudinary.com/x4dvinpt`).
+  static bool isCloudinaryPhotoUrl(String url) {
+    final String normalized = url.trim().toLowerCase();
+    if (normalized.isEmpty) return false;
+    return normalized.contains(verifiedCloudinaryHostPath.toLowerCase());
+  }
 
   final String idSchool;
   final String namaSekolah;
@@ -41,6 +68,28 @@ class SchoolModel {
   final String urlPortalPpdb;
   final String alamatPosko;
 
+  /// Nama Kabupaten/Kota di Provinsi Lampung (default `'Kota Bandar Lampung'`).
+  final String kabupaten;
+
+  /// Nama Kecamatan tempat sekolah berada.
+  final String kecamatan;
+
+  /// Nomor Pokok Sekolah Nasional (NPSN).
+  final String npsn;
+
+  /// URL foto utama gedung sekolah.
+  final String fotoUtama;
+
+  /// Daftar dokumentasi foto fasilitas sekolah.
+  final List<FacilityDocModel> galeriFasilitas;
+
+  /// URL situs web resmi sekolah (opsional).
+  final String websiteResmi;
+
+  /// Bernilai `true` apabila foto sekolah terverifikasi diunggah lewat
+  /// Cloudinary (`res.cloudinary.com/x4dvinpt`).
+  final bool isPhotoVerified;
+
   /// Total keseluruhan kuota dari seluruh jalur PPDB pada sekolah ini.
   int get totalKuota =>
       kuota.values.fold<int>(0, (int sum, int jumlah) => sum + jumlah);
@@ -54,6 +103,10 @@ class SchoolModel {
   }
 
   /// Membuat [SchoolModel] dari [Map] key-value dengan fallback [documentId].
+  ///
+  /// Backward-compatible: dokumen lama tanpa field baru (`kabupaten`,
+  /// `kecamatan`, `npsn`, `fotoUtama`, `galeriFasilitas`, `websiteResmi`,
+  /// `isPhotoVerified`) tetap terbaca aman menggunakan nilai default.
   factory SchoolModel.fromMap(
     Map<String, dynamic> map, {
     String? documentId,
@@ -81,6 +134,32 @@ class SchoolModel {
       }
     }
 
+    final List<FacilityDocModel> parsedGaleri = <FacilityDocModel>[];
+    final Object? rawGaleri = map['galeriFasilitas'];
+    if (rawGaleri is Iterable) {
+      for (final Object? item in rawGaleri) {
+        if (item is Map) {
+          final Map<String, dynamic> normalizedItem = <String, dynamic>{};
+          item.forEach((Object? key, Object? value) {
+            if (key != null) {
+              normalizedItem[key.toString()] = value;
+            }
+          });
+          parsedGaleri.add(FacilityDocModel.fromMap(normalizedItem));
+        }
+      }
+    }
+
+    final String rawKabupaten = _parseString(map['kabupaten']);
+    final String resolvedKabupaten =
+        rawKabupaten.isNotEmpty ? rawKabupaten : defaultKabupaten;
+    final String parsedFotoUtama = _parseString(map['fotoUtama']);
+
+    final Object? rawIsPhotoVerified = map['isPhotoVerified'];
+    final bool parsedIsPhotoVerified = rawIsPhotoVerified is bool
+        ? rawIsPhotoVerified
+        : isCloudinaryPhotoUrl(parsedFotoUtama);
+
     return SchoolModel(
       idSchool: resolvedId,
       namaSekolah: (map['namaSekolah'] as String?) ?? '',
@@ -95,6 +174,13 @@ class SchoolModel {
       fasilitas: parsedFasilitas,
       urlPortalPpdb: (map['urlPortalPpdb'] as String?) ?? '',
       alamatPosko: (map['alamatPosko'] as String?) ?? '',
+      kabupaten: resolvedKabupaten,
+      kecamatan: _parseString(map['kecamatan']),
+      npsn: _parseString(map['npsn']),
+      fotoUtama: parsedFotoUtama,
+      galeriFasilitas: parsedGaleri,
+      websiteResmi: _parseString(map['websiteResmi']),
+      isPhotoVerified: parsedIsPhotoVerified,
     );
   }
 
@@ -114,6 +200,15 @@ class SchoolModel {
       'fasilitas': List<String>.from(fasilitas),
       'urlPortalPpdb': urlPortalPpdb,
       'alamatPosko': alamatPosko,
+      'kabupaten': kabupaten,
+      'kecamatan': kecamatan,
+      'npsn': npsn,
+      'fotoUtama': fotoUtama,
+      'galeriFasilitas': galeriFasilitas
+          .map((FacilityDocModel item) => item.toMap())
+          .toList(),
+      'websiteResmi': websiteResmi,
+      'isPhotoVerified': isPhotoVerified,
     };
   }
 
@@ -132,6 +227,13 @@ class SchoolModel {
     List<String>? fasilitas,
     String? urlPortalPpdb,
     String? alamatPosko,
+    String? kabupaten,
+    String? kecamatan,
+    String? npsn,
+    String? fotoUtama,
+    List<FacilityDocModel>? galeriFasilitas,
+    String? websiteResmi,
+    bool? isPhotoVerified,
   }) {
     return SchoolModel(
       idSchool: idSchool ?? this.idSchool,
@@ -147,7 +249,20 @@ class SchoolModel {
       fasilitas: fasilitas ?? List<String>.from(this.fasilitas),
       urlPortalPpdb: urlPortalPpdb ?? this.urlPortalPpdb,
       alamatPosko: alamatPosko ?? this.alamatPosko,
+      kabupaten: kabupaten ?? this.kabupaten,
+      kecamatan: kecamatan ?? this.kecamatan,
+      npsn: npsn ?? this.npsn,
+      fotoUtama: fotoUtama ?? this.fotoUtama,
+      galeriFasilitas:
+          galeriFasilitas ?? List<FacilityDocModel>.from(this.galeriFasilitas),
+      websiteResmi: websiteResmi ?? this.websiteResmi,
+      isPhotoVerified: isPhotoVerified ?? this.isPhotoVerified,
     );
+  }
+
+  static String _parseString(Object? value) {
+    if (value == null) return '';
+    return value.toString().trim();
   }
 
   static double _parseDouble(Object? value) {
@@ -178,11 +293,18 @@ class SchoolModel {
         other.passingGrade == passingGrade &&
         listEquals(other.fasilitas, fasilitas) &&
         other.urlPortalPpdb == urlPortalPpdb &&
-        other.alamatPosko == alamatPosko;
+        other.alamatPosko == alamatPosko &&
+        other.kabupaten == kabupaten &&
+        other.kecamatan == kecamatan &&
+        other.npsn == npsn &&
+        other.fotoUtama == fotoUtama &&
+        listEquals(other.galeriFasilitas, galeriFasilitas) &&
+        other.websiteResmi == websiteResmi &&
+        other.isPhotoVerified == isPhotoVerified;
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll(<Object?>[
         idSchool,
         namaSekolah,
         jenjang,
@@ -192,17 +314,26 @@ class SchoolModel {
         longitude,
         kontakWa,
         Object.hashAllUnordered(
-          kuota.entries.map((MapEntry<String, int> e) => Object.hash(e.key, e.value)),
+          kuota.entries
+              .map((MapEntry<String, int> e) => Object.hash(e.key, e.value)),
         ),
         passingGrade,
         Object.hashAll(fasilitas),
         urlPortalPpdb,
         alamatPosko,
-      );
+        kabupaten,
+        kecamatan,
+        npsn,
+        fotoUtama,
+        Object.hashAll(galeriFasilitas),
+        websiteResmi,
+        isPhotoVerified,
+      ]);
 
   @override
   String toString() {
     return 'SchoolModel(idSchool: $idSchool, namaSekolah: $namaSekolah, '
-        'jenjang: $jenjang, status: $status, akreditasi: $akreditasi)';
+        'jenjang: $jenjang, kabupaten: $kabupaten, status: $status, '
+        'akreditasi: $akreditasi)';
   }
 }
