@@ -276,6 +276,108 @@ class ExternalLauncherService {
     }
   }
 
+  /// Membentuk [Uri] valid untuk tautan rute navigasi Google Maps
+  /// (`https://www.google.com/maps/dir/?api=1&destination=<lat>,<lng>&travelmode=driving`).
+  Uri? buildGoogleMapsDirectionsUri({
+    required double latitude,
+    required double longitude,
+  }) {
+    if (!latitude.isFinite ||
+        !longitude.isFinite ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180) {
+      return null;
+    }
+
+    return Uri.parse(
+      'https://www.google.com/maps/dir/?api=1'
+      '&destination=$latitude,$longitude'
+      '&travelmode=driving',
+    );
+  }
+
+  /// Membuka navigasi rute Google Maps menuju koordinat ([latitude], [longitude])
+  /// menggunakan `LaunchMode.externalApplication` dengan fallback aman ke
+  /// `LaunchMode.platformDefault` apabila aplikasi eksternal tidak merespons.
+  Future<ExternalLaunchResult> openGoogleMapsDirections({
+    required double latitude,
+    required double longitude,
+    String? label,
+  }) async {
+    final Uri? uri = buildGoogleMapsDirectionsUri(
+      latitude: latitude,
+      longitude: longitude,
+    );
+    final String targetLabel = (label != null && label.trim().isNotEmpty)
+        ? label.trim()
+        : 'lokasi tujuan';
+
+    if (uri == null) {
+      return ExternalLaunchResult(
+        success: false,
+        message: 'Koordinat $targetLabel tidak valid untuk navigasi peta.',
+      );
+    }
+
+    try {
+      bool launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        launched = await launchUrl(
+          uri,
+          mode: LaunchMode.platformDefault,
+        );
+      }
+      if (launched) {
+        return ExternalLaunchResult(
+          success: true,
+          message: 'Membuka rute Google Maps menuju $targetLabel.',
+          uri: uri,
+        );
+      }
+      return ExternalLaunchResult(
+        success: false,
+        message:
+            'Tidak dapat membuka Google Maps atau browser untuk rute menuju $targetLabel.',
+        uri: uri,
+      );
+    } catch (_) {
+      try {
+        final bool fallbackLaunched = await launchUrl(
+          uri,
+          mode: LaunchMode.platformDefault,
+        );
+        if (fallbackLaunched) {
+          return ExternalLaunchResult(
+            success: true,
+            message: 'Membuka rute Google Maps menuju $targetLabel.',
+            uri: uri,
+          );
+        }
+      } catch (_) {
+        // Lanjut mengembalikan ExternalLaunchResult gagal secara aman.
+      }
+      return ExternalLaunchResult(
+        success: false,
+        message: 'Terjadi kendala saat membuka rute Google Maps.',
+        uri: uri,
+      );
+    }
+  }
+
+  /// Helper praktis untuk membuka rute Google Maps menuju [school].
+  Future<ExternalLaunchResult> openSchoolDirections(SchoolModel school) {
+    return openGoogleMapsDirections(
+      latitude: school.latitude,
+      longitude: school.longitude,
+      label: school.namaSekolah,
+    );
+  }
+
   /// Memeriksa apakah [school] memiliki nomor WhatsApp resmi valid (>= 10 digit).
   bool hasVerifiedWhatsAppNumber(SchoolModel school) {
     return normalizeWhatsAppNumber(school.kontakWa).length >= 10;
