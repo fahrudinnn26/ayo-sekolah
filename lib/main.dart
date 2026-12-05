@@ -9,6 +9,7 @@ import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
+import 'package:ayo_sekolah/presentation/screens/auth_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/main_navigation_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -114,8 +115,71 @@ class AyoSekolahApp extends StatelessWidget {
         title: 'Ayo Sekolah',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
-        home: const MainNavigationScreen(),
+        home: const AuthGate(),
       ),
     );
+  }
+}
+
+/// Gerbang autentikasi utama aplikasi yang mengarahkan pengguna secara otomatis:
+/// - Menampilkan loading ringan saat [AuthProvider] masih inisialisasi awal.
+/// - Menampilkan [AuthScreen] bila `currentUser == null`.
+/// - Menampilkan [MainNavigationScreen] bila sudah login (termasuk Tamu).
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key});
+
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ConnectivityProvider>().initialize();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AuthProvider authProvider = context.watch<AuthProvider>();
+
+    if (authProvider.isInitializing) {
+      return const Scaffold(
+        key: Key('auth_gate_loading'),
+        backgroundColor: AppTheme.surfaceBackground,
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(
+                Icons.school_rounded,
+                size: 48,
+                color: AppTheme.primaryBlue,
+              ),
+              SizedBox(height: 16),
+              CircularProgressIndicator(color: AppTheme.primaryBlue),
+              SizedBox(height: 14),
+              Text(
+                'Menyiapkan sesi akun...',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppTheme.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (authProvider.currentUser == null) {
+      return const AuthScreen();
+    }
+
+    return const MainNavigationScreen();
   }
 }
