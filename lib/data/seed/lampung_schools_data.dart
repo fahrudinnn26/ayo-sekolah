@@ -9,8 +9,11 @@ import 'package:ayo_sekolah/data/models/school_model.dart';
 ///   agar proses `merge` Firestore (`syncLampungSchoolsV2`) berjalan mulus.
 /// - Mengosongkan `kontakWa` (`''`) untuk sekolah yang belum memiliki nomor WA
 ///   resmi terverifikasi demi mencegah salah kirim ke nomor acak.
-/// - Menggunakan foto dokumentasi visual awal Unsplash yang stabil dan dapat
-///   diganti langsung oleh Admin/Operator via Cloudinary pada Sprint Minggu 6.
+/// - Menggunakan **hanya foto asli sekolah** yang diverifikasi dari sumber
+///   publik resmi (`*.sch.id` / Wikimedia Commons) dan diunggah ke Cloudinary
+///   (`res.cloudinary.com/x4dvinpt`). Sekolah yang belum memiliki foto asli
+///   dibiarkan kosong (`fotoUtama: ''`, `galeriFasilitas: const []`,
+///   `isPhotoVerified: false`) tanpa foto stok maupun gambar generik AI.
 class LampungSchoolsData {
   LampungSchoolsData._();
 
@@ -21,30 +24,6 @@ class LampungSchoolsData {
   /// URL portal resmi PPDB jenjang SD/SMP Kota Bandar Lampung.
   static const String portalPpdbBandarLampungSdSmp =
       'https://bandarlampung.siap-ppdb.com';
-
-  // URL foto edukasi & arsitektur sekolah Unsplash yang stabil (seed awal).
-  static const String _imgCampusModern =
-      'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=900&q=80';
-  static const String _imgCampusClassic =
-      'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=900&q=80';
-  static const String _imgCampusHall =
-      'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=900&q=80';
-  static const String _imgClassroom =
-      'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=900&q=80';
-  static const String _imgLearningRoom =
-      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=80';
-  static const String _imgLibraryGrand =
-      'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=900&q=80';
-  static const String _imgLibraryBooks =
-      'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=900&q=80';
-  static const String _imgScienceLab =
-      'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=900&q=80';
-  static const String _imgComputerLab =
-      'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=900&q=80';
-  static const String _imgSportsCourt =
-      'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=900&q=80';
-  static const String _imgStudyCollab =
-      'https://images.unsplash.com/photo-1571260899304-425eee4c7efc?auto=format&fit=crop&w=900&q=80';
 
   /// Daftar lengkap 24 sekolah negeri se-Provinsi Lampung (15 Kabupaten/Kota).
   static const List<SchoolModel> schools = <SchoolModel>[
@@ -82,28 +61,30 @@ class LampungSchoolsData {
       websiteResmi: 'https://smandabdl.sch.id',
       alamatPosko:
           'Ruang Posko PPDB SMAN 2, Jl. Amir Hamzah No. 01, Gotong Royong, Kec. Tanjung Karang Pusat, Kota Bandar Lampung',
-      fotoUtama: _imgCampusModern,
-      isPhotoVerified: false,
+      fotoUtama:
+          'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496580/ayo_sekolah/schools/jpmvqfufjtncliqwjnfy.webp',
+      isPhotoVerified: true,
       galeriFasilitas: <FacilityDocModel>[
         FacilityDocModel(
-          nama: 'Gedung Utama Sekolah',
-          fotoUrl: _imgCampusModern,
-          keterangan: 'Area gedung utama SMAN 2 Bandar Lampung dan posko verifikasi PPDB.',
+          nama: 'Papan Nama & Gedung Utama',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496580/ayo_sekolah/schools/jpmvqfufjtncliqwjnfy.webp',
+          keterangan:
+              'Area depan dan gedung utama SMAN 2 Bandar Lampung (sumber resmi smandabdl.sch.id).',
         ),
         FacilityDocModel(
-          nama: 'Laboratorium Komputer & CBT',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Sarana praktik TIK dan ujian berbasis komputer berjaringan.',
+          nama: 'Taman & Fasad Gedung Sekolah',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496582/ayo_sekolah/schools/bzcpu0iistpzqngfxd8s.webp',
+          keterangan:
+              'Lingkungan taman asri dan fasad gedung berornamen Siger Lampung di SMAN 2 Bandar Lampung.',
         ),
         FacilityDocModel(
-          nama: 'Perpustakaan Digital',
-          fotoUrl: _imgLibraryGrand,
-          keterangan: 'Koleksi buku pelajaran, referensi olimpiade, dan ruang baca tenang.',
-        ),
-        FacilityDocModel(
-          nama: 'Lapangan Basket & Futsal',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Fasilitas olahraga luar ruang untuk pembelajaran PJOK dan ekstrakurikuler.',
+          nama: 'Masjid Nurul Hidayah & Halaman',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496584/ayo_sekolah/schools/fghcjwl0h7at5hge0ge7.webp',
+          keterangan:
+              'Masjid sekolah dan halaman parkir/upacara SMAN 2 Bandar Lampung.',
         ),
       ],
     ),
@@ -138,30 +119,9 @@ class LampungSchoolsData {
       websiteResmi: 'https://smalan.sch.id',
       alamatPosko:
           'Gedung Sekretariat PPDB SMAN 9, Jl. Panglima Polim No. 18, Segala Mider, Kec. Tanjung Karang Barat, Kota Bandar Lampung',
-      fotoUtama: _imgCampusHall,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Gedung Utama & Halaman',
-          fotoUrl: _imgCampusHall,
-          keterangan: 'Kompleks ruang belajar dan sekretariat PPDB SMAN 9 Bandar Lampung.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium IPA Terpadu',
-          fotoUrl: _imgScienceLab,
-          keterangan: 'Ruang praktikum Fisika, Kimia, dan Biologi dengan perangkat standar.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan Sekolah',
-          fotoUrl: _imgLibraryBooks,
-          keterangan: 'Ruang literasi ber-AC dengan koleksi buku terakreditasi A.',
-        ),
-        FacilityDocModel(
-          nama: 'Lapangan Olahraga',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Arena basket, voli, dan kegiatan upacara sekolah.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
     SchoolModel(
       idSchool: 'sch_sman1_bdl',
@@ -194,30 +154,9 @@ class LampungSchoolsData {
       websiteResmi: 'https://www.smansa-bdl.sch.id',
       alamatPosko:
           'Posko Verifikasi Berkas SMAN 1, Jl. Jenderal Sudirman No. 41, Rawa Laut, Kec. Enggal, Kota Bandar Lampung',
-      fotoUtama: _imgCampusClassic,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Gedung Sekolah',
-          fotoUrl: _imgCampusClassic,
-          keterangan: 'Fasad lingkungan belajar SMAN 1 Bandar Lampung di kawasan Enggal.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium IPA',
-          fotoUrl: _imgScienceLab,
-          keterangan: 'Fasilitas eksperimen sains untuk kelas X hingga XII.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium Komputer',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Ruang praktik informatika dan asesmen nasional berbasis komputer.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan & Ruang Baca',
-          fotoUrl: _imgLibraryGrand,
-          keterangan: 'Pojok baca nyaman untuk diskusi dan tugas mandiri siswa.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
     SchoolModel(
       idSchool: 'sch_smpn1_bdl',
@@ -247,33 +186,12 @@ class LampungSchoolsData {
         'Ruang UKS',
       ],
       urlPortalPpdb: portalPpdbBandarLampungSdSmp,
-      websiteResmi: 'https://smpn1bandarlampung.sch.id',
+      websiteResmi: 'https://www.smpn1-bandarlampung.sch.id',
       alamatPosko:
           'Posko Layanan PPDB SMPN 1, Jl. Mr. Gele Harun No. 30, Rawa Laut, Kec. Enggal, Kota Bandar Lampung',
-      fotoUtama: _imgClassroom,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Ruang Kelas Utama',
-          fotoUrl: _imgClassroom,
-          keterangan: 'Ruang belajar kondusif dengan pencahayaan alami di SMPN 1.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium TIK',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Ruang komputer untuk literasi digital dan ANBK.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan Sekolah',
-          fotoUrl: _imgLibraryBooks,
-          keterangan: 'Koleksi buku pelajaran, fiksi edukatif, dan ensiklopedia siswa.',
-        ),
-        FacilityDocModel(
-          nama: 'Lapangan Olahraga',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Area olahraga dan pembinaan ekstrakurikuler basket serta voli.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
     SchoolModel(
       idSchool: 'sch_smpn2_bdl',
@@ -306,28 +224,16 @@ class LampungSchoolsData {
       websiteResmi: 'https://smpn2bandarlampung.sch.id',
       alamatPosko:
           'Loket Verifikasi PPDB SMPN 2, Jl. Pramuka No. 108, Rajabasa Nunyai, Kec. Rajabasa, Kota Bandar Lampung',
-      fotoUtama: _imgCampusModern,
-      isPhotoVerified: false,
+      fotoUtama:
+          'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496587/ayo_sekolah/schools/yi2mvlg0bn5ehjpjxdwx.jpg',
+      isPhotoVerified: true,
       galeriFasilitas: <FacilityDocModel>[
         FacilityDocModel(
-          nama: 'Gedung Sekolah & Loket PPDB',
-          fotoUrl: _imgCampusModern,
-          keterangan: 'Kawasan gedung utama SMPN 2 di Tanjung Karang Pusat.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium IPA & Bahasa',
-          fotoUrl: _imgScienceLab,
-          keterangan: 'Sarana praktikum sains terpadu untuk tingkat SMP.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan Digital',
-          fotoUrl: _imgLibraryGrand,
-          keterangan: 'Ruang baca modern pendukung gerakan literasi sekolah.',
-        ),
-        FacilityDocModel(
-          nama: 'Ruang Kolaborasi Siswa',
-          fotoUrl: _imgStudyCollab,
-          keterangan: 'Area diskusi kelompok dan persiapan kompetisi akademik.',
+          nama: 'Gedung Utama & Lapangan Basket',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496587/ayo_sekolah/schools/yi2mvlg0bn5ehjpjxdwx.jpg',
+          keterangan:
+              'Kompleks gedung tiga lantai dan lapangan basket SMPN 2 Bandar Lampung (Wikimedia Commons).',
         ),
       ],
     ),
@@ -362,30 +268,9 @@ class LampungSchoolsData {
       websiteResmi: 'https://smpn22bdl.sch.id',
       alamatPosko:
           'Ruang Panitia PPDB SMPN 22, Jl. Zainal Abidin Pagar Alam No. 109, Gedong Meneng, Kec. Rajabasa, Kota Bandar Lampung',
-      fotoUtama: _imgLearningRoom,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Ruang Belajar SMPN 22',
-          fotoUrl: _imgLearningRoom,
-          keterangan: 'Suasana pembelajaran aktif dan interaktif di kawasan Rajabasa.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium Komputer',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Unit komputer untuk praktik informatika dan simulasi ujian.',
-        ),
-        FacilityDocModel(
-          nama: 'Pojok Literasi & Perpustakaan',
-          fotoUrl: _imgLibraryBooks,
-          keterangan: 'Fasilitas peminjaman buku dan area baca siswa.',
-        ),
-        FacilityDocModel(
-          nama: 'Lapangan Futsal & Basket',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Lapangan olahraga aktif untuk kegiatan kesiswaan.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
     SchoolModel(
       idSchool: 'sch_smkn2_bdl',
@@ -418,30 +303,9 @@ class LampungSchoolsData {
       websiteResmi: 'https://smkn2bdl.sch.id',
       alamatPosko:
           'Gedung Utama Posko PPDB SMKN 2, Jl. Prof. Dr. Ir. Sumantri Brojonegoro No. 1, Gedong Meneng, Kec. Rajabasa, Kota Bandar Lampung',
-      fotoUtama: _imgCampusHall,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Gedung Utama Vokasi',
-          fotoUrl: _imgCampusHall,
-          keterangan: 'Area kampus teknik SMKN 2 Bandar Lampung di Rajabasa.',
-        ),
-        FacilityDocModel(
-          nama: 'Lab TKJ & Rekayasa Perangkat Lunak',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Laboratorium pemrograman, jaringan komputer, dan sertifikasi IT.',
-        ),
-        FacilityDocModel(
-          nama: 'Workshop & Lab Pengujian',
-          fotoUrl: _imgScienceLab,
-          keterangan: 'Ruang praktik terapan untuk kompetensi keahlian teknik.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan Teknis',
-          fotoUrl: _imgLibraryGrand,
-          keterangan: 'Referensi buku kejuruan dan panduan praktik industri.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
     SchoolModel(
       idSchool: 'sch_smkn4_bdl',
@@ -471,33 +335,12 @@ class LampungSchoolsData {
         'Bursa Kerja Khusus (BKK)',
       ],
       urlPortalPpdb: portalPpdbLampungSmaSmk,
-      websiteResmi: 'https://smkn4bdl.sch.id',
+      websiteResmi: 'https://www.smkn4-bdl.sch.id',
       alamatPosko:
           'Posko Verifikasi PPDB SMKN 4, Jl. Hos Cokroaminoto No. 102, Enggal, Kec. Enggal, Kota Bandar Lampung',
-      fotoUtama: _imgStudyCollab,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Area Simulasi Bisnis & Perkantoran',
-          fotoUrl: _imgStudyCollab,
-          keterangan: 'Ruang kolaborasi bisnis, akuntansi, dan layanan publik.',
-        ),
-        FacilityDocModel(
-          nama: 'Lab Komputer & DKV',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Studio komputer desain komunikasi visual dan sistem informasi.',
-        ),
-        FacilityDocModel(
-          nama: 'Gedung Sekolah Enggal',
-          fotoUrl: _imgCampusModern,
-          keterangan: 'Lokasi strategis di pusat Kota Bandar Lampung.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan & Ruang Referensi',
-          fotoUrl: _imgLibraryBooks,
-          keterangan: 'Koleksi literatur bisnis, pariwisata, dan ekonomi kreatif.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
     SchoolModel(
       idSchool: 'sch_sdn2_rawalaut',
@@ -530,30 +373,9 @@ class LampungSchoolsData {
       websiteResmi: '',
       alamatPosko:
           'Ruang Guru & Posko PPDB SDN 2 Rawa Laut, Jl. Cendana No. 33, Rawa Laut, Kec. Enggal, Kota Bandar Lampung',
-      fotoUtama: _imgClassroom,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Ruang Kelas Ramah Anak',
-          fotoUrl: _imgClassroom,
-          keterangan: 'Kelas bersih, tertata, dan nyaman untuk siswa sekolah dasar.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan & Taman Baca',
-          fotoUrl: _imgLibraryBooks,
-          keterangan: 'Buku cerita bergambar dan modul literasi dasar anak.',
-        ),
-        FacilityDocModel(
-          nama: 'Ruang Pembelajaran Aktif',
-          fotoUrl: _imgLearningRoom,
-          keterangan: 'Pendampingan belajar interaktif bersama guru kelas.',
-        ),
-        FacilityDocModel(
-          nama: 'Halaman Olahraga & Bermain',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Area aktivitas fisik pagi dan upacara bendera.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
     SchoolModel(
       idSchool: 'sch_sdn1_sukarame',
@@ -586,25 +408,9 @@ class LampungSchoolsData {
       websiteResmi: '',
       alamatPosko:
           'Sekretariat PPDB SDN 1 Sukarame, Jl. Letkol Endro Suratmin, Sukarame, Kec. Sukarame, Kota Bandar Lampung',
-      fotoUtama: _imgLearningRoom,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Ruang Kelas Nyaman',
-          fotoUrl: _imgLearningRoom,
-          keterangan: 'Ruang kelas dasar yang terang dengan ventilasi baik.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan Anak',
-          fotoUrl: _imgLibraryBooks,
-          keterangan: 'Ruang baca tematik untuk menumbuhkan minat baca sejak dini.',
-        ),
-        FacilityDocModel(
-          nama: 'Halaman Upacara & Bermain',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Area terbuka aman untuk bermain dan olahraga siswa.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
 
     // =========================================================================
@@ -641,30 +447,9 @@ class LampungSchoolsData {
       websiteResmi: 'https://sman1metro.sch.id',
       alamatPosko:
           'Posko PPDB SMAN 1 Metro, Jl. Jend. AH Nasution No. 222, Yosodadi, Kec. Metro Timur, Kota Metro',
-      fotoUtama: _imgCampusClassic,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Gedung Sekolah SMAN 1 Metro',
-          fotoUrl: _imgCampusClassic,
-          keterangan: 'Kompleks utama SMA unggulan di pusat Kota Pendidikan Metro.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium IPA',
-          fotoUrl: _imgScienceLab,
-          keterangan: 'Fasilitas praktikum Fisika, Kimia, dan Biologi.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium Komputer',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Sarana pembelajaran informatika dan CBT.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan Sekolah',
-          fotoUrl: _imgLibraryGrand,
-          keterangan: 'Koleksi referensi akademik lengkap bagi pelajar Kota Metro.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
 
     // =========================================================================
@@ -698,33 +483,12 @@ class LampungSchoolsData {
         'Kantin Sehat & UKS',
       ],
       urlPortalPpdb: portalPpdbLampungSmaSmk,
-      websiteResmi: 'https://sman1kalianda.sch.id',
+      websiteResmi: 'https://smansakalianda.sch.id',
       alamatPosko:
           'Posko PPDB SMAN 1 Kalianda, Jl. Kolonel Makmun Rasyid No. 149, Way Urang, Kec. Kalianda, Kab. Lampung Selatan',
-      fotoUtama: _imgCampusModern,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Gedung Utama SMAN 1 Kalianda',
-          fotoUrl: _imgCampusModern,
-          keterangan: 'Lingkungan belajar utama di ibu kota Kabupaten Lampung Selatan.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium Komputer',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Ruang praktik komputer untuk pembelajaran dan ANBK.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan & Literasi',
-          fotoUrl: _imgLibraryBooks,
-          keterangan: 'Ruang baca tenang dengan koleksi buku kurikulum terbaru.',
-        ),
-        FacilityDocModel(
-          nama: 'Lapangan Olahraga',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Sarana olahraga basket, voli, dan futsal siswa.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
 
     // =========================================================================
@@ -758,33 +522,12 @@ class LampungSchoolsData {
         'Masjid Sekolah',
       ],
       urlPortalPpdb: portalPpdbLampungSmaSmk,
-      websiteResmi: 'https://sman1terbanggibesar.sch.id',
+      websiteResmi: 'https://smansa-gibes.sch.id',
       alamatPosko:
           'Posko PPDB SMAN 1 Terbanggi Besar, Jl. Jend. Ahmad Yani No. 1, Poncowati, Kec. Terbanggi Besar, Kab. Lampung Tengah',
-      fotoUtama: _imgCampusHall,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Gedung Sekolah',
-          fotoUrl: _imgCampusHall,
-          keterangan: 'Kawasan sekolah negeri unggulan di Kabupaten Lampung Tengah.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium IPA',
-          fotoUrl: _imgScienceLab,
-          keterangan: 'Ruang praktikum sains untuk mendukung riset siswa.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan Digital',
-          fotoUrl: _imgLibraryGrand,
-          keterangan: 'Perpustakaan luas dengan akses katalog bacaan lengkap.',
-        ),
-        FacilityDocModel(
-          nama: 'Lapangan Olahraga',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Lapangan multifungsi untuk PJOK dan kejuaraan pelajar.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
 
     // =========================================================================
@@ -821,28 +564,16 @@ class LampungSchoolsData {
       websiteResmi: 'https://smansatukotabumi.sch.id',
       alamatPosko:
           'Posko PPDB SMAN 1 Kotabumi, Jl. Ganesa No. 5A, Tanjung Aman, Kec. Kotabumi Selatan, Kab. Lampung Utara',
-      fotoUtama: _imgCampusClassic,
-      isPhotoVerified: false,
+      fotoUtama:
+          'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496590/ayo_sekolah/schools/t9v7sdsmrvhpjluu7mpp.jpg',
+      isPhotoVerified: true,
       galeriFasilitas: <FacilityDocModel>[
         FacilityDocModel(
-          nama: 'Gedung Utama Kotabumi',
-          fotoUrl: _imgCampusClassic,
-          keterangan: 'Gedung sekolah dan layanan informasi PPDB di Lampung Utara.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium Komputer',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Fasilitas pembelajaran TIK dan ujian berbasis komputer.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan Sekolah',
-          fotoUrl: _imgLibraryBooks,
-          keterangan: 'Ruang baca siswa dengan koleksi literatur nasional.',
-        ),
-        FacilityDocModel(
-          nama: 'Lapangan Olahraga',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Arena basket dan voli sekolah.',
+          nama: 'Gedung & Halaman Sekolah',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496590/ayo_sekolah/schools/t9v7sdsmrvhpjluu7mpp.jpg',
+          keterangan:
+              'Dokumentasi gedung utama dan halaman SMAN 1 Kotabumi (sumber resmi smansatukotabumi.sch.id).',
         ),
       ],
     ),
@@ -881,30 +612,9 @@ class LampungSchoolsData {
       websiteResmi: 'https://sman1sukadana.sch.id',
       alamatPosko:
           'Posko PPDB SMAN 1 Sukadana, Jl. Ki Hajar Dewantara No. 1, Pasar Sukadana, Kec. Sukadana, Kab. Lampung Timur',
-      fotoUtama: _imgCampusModern,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Gedung Sekolah Sukadana',
-          fotoUrl: _imgCampusModern,
-          keterangan: 'Gedung utama dan ruang pelayanan pendaftaran PPDB.',
-        ),
-        FacilityDocModel(
-          nama: 'Ruang Kelas Interaktif',
-          fotoUrl: _imgClassroom,
-          keterangan: 'Ruang kelas bersih dan nyaman untuk kegiatan belajar.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium IPA',
-          fotoUrl: _imgScienceLab,
-          keterangan: 'Sarana praktikum mata pelajaran sains.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan Sekolah',
-          fotoUrl: _imgLibraryGrand,
-          keterangan: 'Ruang koleksi buku paket dan bahan bacaan siswa.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
 
     // =========================================================================
@@ -941,30 +651,9 @@ class LampungSchoolsData {
       websiteResmi: 'https://sman1liwa.sch.id',
       alamatPosko:
           'Posko PPDB SMAN 1 Liwa, Jl. Piere Tendean No. 1/3, Way Empulau Ulu, Kec. Balik Bukit, Kab. Lampung Barat',
-      fotoUtama: _imgCampusHall,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Gedung Utama SMAN 1 Liwa',
-          fotoUrl: _imgCampusHall,
-          keterangan: 'Lingkungan sekolah asri di dataran tinggi Liwa, Lampung Barat.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium Komputer',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Fasilitas pembelajaran digital dan simulasi ujian.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan & Ruang Baca',
-          fotoUrl: _imgLibraryBooks,
-          keterangan: 'Koleksi buku pelajaran dan pojok literasi pelajar.',
-        ),
-        FacilityDocModel(
-          nama: 'Lapangan Olahraga',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Area olahraga terbuka untuk kegiatan ekstrakurikuler.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
 
     // =========================================================================
@@ -1001,28 +690,23 @@ class LampungSchoolsData {
       websiteResmi: 'https://sman1menggala.sch.id',
       alamatPosko:
           'Posko PPDB SMAN 1 Menggala, Jl. Cendana No. 5, Gunung Sakti, Menggala Selatan, Kec. Menggala, Kab. Tulang Bawang',
-      fotoUtama: _imgCampusClassic,
-      isPhotoVerified: false,
+      fotoUtama:
+          'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496592/ayo_sekolah/schools/vw0ufqoz4qm0pbasbhrx.jpg',
+      isPhotoVerified: true,
       galeriFasilitas: <FacilityDocModel>[
         FacilityDocModel(
-          nama: 'Gedung Sekolah Menggala',
-          fotoUrl: _imgCampusClassic,
-          keterangan: 'Kompleks belajar utama di pusat Kabupaten Tulang Bawang.',
+          nama: 'Gerbang Utama SMAN 1 Menggala',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496592/ayo_sekolah/schools/vw0ufqoz4qm0pbasbhrx.jpg',
+          keterangan:
+              'Gerbang masuk resmi SMAN 1 Menggala, Gunung Sakti (sumber resmi sman1menggala.sch.id).',
         ),
         FacilityDocModel(
-          nama: 'Laboratorium IPA',
-          fotoUrl: _imgScienceLab,
-          keterangan: 'Ruang praktik sains dilengkapi alat peraga laboratorium.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium Komputer',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Ruang praktik TIK dan pelaksanaan ANBK.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan Sekolah',
-          fotoUrl: _imgLibraryGrand,
-          keterangan: 'Sarana penunjang literasi dan tugas ilmiah siswa.',
+          nama: 'Tampak Udara Kompleks Sekolah',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496594/ayo_sekolah/schools/lqecwwnfgpm915mlezie.jpg',
+          keterangan:
+              'Foto udara keseluruhan gedung belajar, halaman parkir, dan lapangan SMAN 1 Menggala.',
         ),
       ],
     ),
@@ -1061,28 +745,16 @@ class LampungSchoolsData {
       websiteResmi: 'https://sman1tumijajar.sch.id',
       alamatPosko:
           'Posko PPDB SMAN 1 Tumijajar, Jl. Jenderal Sudirman No. 92, Daya Murni, Kec. Tumijajar, Kab. Tulang Bawang Barat',
-      fotoUtama: _imgStudyCollab,
-      isPhotoVerified: false,
+      fotoUtama:
+          'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496596/ayo_sekolah/schools/iapysgikcyxmdmyy7hak.jpg',
+      isPhotoVerified: true,
       galeriFasilitas: <FacilityDocModel>[
         FacilityDocModel(
-          nama: 'Area Belajar & Kolaborasi',
-          fotoUrl: _imgStudyCollab,
-          keterangan: 'Suasana belajar kolaboratif di SMAN 1 Tumijajar, Tubaba.',
-        ),
-        FacilityDocModel(
-          nama: 'Gedung Utama Sekolah',
-          fotoUrl: _imgCampusModern,
-          keterangan: 'Gedung sekolah dan pusat layanan informasi PPDB.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium Komputer',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Laboratorium TIK untuk menunjang kompetensi digital siswa.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan Modern',
-          fotoUrl: _imgLibraryBooks,
-          keterangan: 'Ruang baca nyaman dengan koleksi buku ajar dan referensi.',
+          nama: 'Gedung Utama SMAN 1 Tumijajar',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496596/ayo_sekolah/schools/iapysgikcyxmdmyy7hak.jpg',
+          keterangan:
+              'Gedung tiga lantai utama SMAN 1 Tumijajar, Daya Murni (sumber resmi sman1tumijajar.sch.id).',
         ),
       ],
     ),
@@ -1121,30 +793,9 @@ class LampungSchoolsData {
       websiteResmi: 'https://sman1kotaagung.sch.id',
       alamatPosko:
           'Posko PPDB SMAN 1 Kota Agung, Jl. Bhayangkara No. 77, Kuripan, Kec. Kota Agung, Kab. Tanggamus',
-      fotoUtama: _imgCampusModern,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Gedung Utama SMAN 1 Kota Agung',
-          fotoUrl: _imgCampusModern,
-          keterangan: 'Pusat pendidikan menengah unggulan di Kabupaten Tanggamus.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium IPA',
-          fotoUrl: _imgScienceLab,
-          keterangan: 'Ruang praktikum sains untuk pembelajaran berbasis eksperimen.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan Sekolah',
-          fotoUrl: _imgLibraryGrand,
-          keterangan: 'Ruang baca dengan koleksi buku akademik dan literasi umum.',
-        ),
-        FacilityDocModel(
-          nama: 'Lapangan Olahraga',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Sarana kebugaran dan pembinaan olahraga pelajar.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
 
     // =========================================================================
@@ -1181,30 +832,9 @@ class LampungSchoolsData {
       websiteResmi: '',
       alamatPosko:
           'Posko PPDB SMAN 1 Blambangan Umpu, Jl. Jenderal Sudirman KM. 1, Blambangan Umpu, Kec. Blambangan Umpu, Kab. Way Kanan',
-      fotoUtama: _imgCampusHall,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Gedung Sekolah Blambangan Umpu',
-          fotoUrl: _imgCampusHall,
-          keterangan: 'Area sekolah negeri di ibu kota Kabupaten Way Kanan.',
-        ),
-        FacilityDocModel(
-          nama: 'Ruang Kelas Pembelajaran',
-          fotoUrl: _imgClassroom,
-          keterangan: 'Kelas kondusif dan rapi untuk proses belajar mengajar.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium Komputer',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Ruang praktik komputer dan asesmen digital.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan Sekolah',
-          fotoUrl: _imgLibraryBooks,
-          keterangan: 'Fasilitas bacaan siswa dan referensi tugas sekolah.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
 
     // =========================================================================
@@ -1241,30 +871,9 @@ class LampungSchoolsData {
       websiteResmi: 'https://sman1gedongtataan.sch.id',
       alamatPosko:
           'Posko PPDB SMAN 1 Gedong Tataan, Jl. Swadaya (Jl. Ahmad Yani), Sukaraja, Kec. Gedong Tataan, Kab. Pesawaran',
-      fotoUtama: _imgCampusClassic,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Gedung Utama Gedong Tataan',
-          fotoUrl: _imgCampusClassic,
-          keterangan: 'Kompleks utama SMA unggulan di Kabupaten Pesawaran.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium Komputer & CBT',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Sarana ujian berbasis komputer dan praktik informatika.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium IPA',
-          fotoUrl: _imgScienceLab,
-          keterangan: 'Ruang eksperimen Fisika, Kimia, dan Biologi.',
-        ),
-        FacilityDocModel(
-          nama: 'Lapangan Olahraga',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Lapangan basket dan futsal untuk kegiatan kesiswaan.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
 
     // =========================================================================
@@ -1298,31 +907,26 @@ class LampungSchoolsData {
         'Wi-Fi Area Sekolah',
       ],
       urlPortalPpdb: portalPpdbLampungSmaSmk,
-      websiteResmi: 'https://sman1pringsewu.sch.id',
+      websiteResmi: 'https://smansapringsewu.sch.id',
       alamatPosko:
           'Posko PPDB SMAN 1 Pringsewu, Jl. Olahraga No. 1, Pringsewu Barat, Kec. Pringsewu, Kab. Pringsewu',
-      fotoUtama: _imgCampusModern,
-      isPhotoVerified: false,
+      fotoUtama:
+          'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496598/ayo_sekolah/schools/ny5rpqhvhtfixduzk8cf.jpg',
+      isPhotoVerified: true,
       galeriFasilitas: <FacilityDocModel>[
         FacilityDocModel(
-          nama: 'Gedung Sekolah SMAN 1 Pringsewu',
-          fotoUrl: _imgCampusModern,
-          keterangan: 'Lingkungan akademik favorit di pusat Kabupaten Pringsewu.',
+          nama: 'Panggung Utama & Lingkungan Sekolah',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496598/ayo_sekolah/schools/ny5rpqhvhtfixduzk8cf.jpg',
+          keterangan:
+              'Area panggung utama dan dewan guru SMAN 1 Pringsewu (sumber resmi smansapringsewu.sch.id).',
         ),
         FacilityDocModel(
-          nama: 'Perpustakaan Sekolah',
-          fotoUrl: _imgLibraryGrand,
-          keterangan: 'Ruang baca terakreditasi A dengan koleksi buku olimpiade.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium IPA',
-          fotoUrl: _imgScienceLab,
-          keterangan: 'Laboratorium sains pendukung prestasi akademik siswa.',
-        ),
-        FacilityDocModel(
-          nama: 'Lapangan Olahraga',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Fasilitas olahraga lengkap di kawasan Jl. Olahraga.',
+          nama: 'Lapangan Upacara & Kegiatan Siswa',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496600/ayo_sekolah/schools/whd5eafcgg4h4fropknz.jpg',
+          keterangan:
+              'Halaman terbuka dan pendopo kegiatan bersama siswa SMAN 1 Pringsewu.',
         ),
       ],
     ),
@@ -1361,30 +965,9 @@ class LampungSchoolsData {
       websiteResmi: '',
       alamatPosko:
           'Posko PPDB SMAN 1 Tanjung Raya, Desa Brabasan, Kec. Tanjung Raya, Kab. Mesuji',
-      fotoUtama: _imgLearningRoom,
+      fotoUtama: '',
       isPhotoVerified: false,
-      galeriFasilitas: <FacilityDocModel>[
-        FacilityDocModel(
-          nama: 'Ruang Belajar Tanjung Raya',
-          fotoUrl: _imgLearningRoom,
-          keterangan: 'Fasilitas pembelajaran siswa di Kabupaten Mesuji.',
-        ),
-        FacilityDocModel(
-          nama: 'Laboratorium Komputer',
-          fotoUrl: _imgComputerLab,
-          keterangan: 'Ruang komputer untuk praktik TIK dan ujian daring.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan Sekolah',
-          fotoUrl: _imgLibraryBooks,
-          keterangan: 'Koleksi buku pelajaran dan literasi umum.',
-        ),
-        FacilityDocModel(
-          nama: 'Lapangan Olahraga',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Area olahraga dan kegiatan upacara sekolah.',
-        ),
-      ],
+      galeriFasilitas: <FacilityDocModel>[],
     ),
 
     // =========================================================================
@@ -1421,28 +1004,23 @@ class LampungSchoolsData {
       websiteResmi: 'https://www.smansasinga.sch.id',
       alamatPosko:
           'Posko PPDB SMAN 1 Pesisir Tengah, Jl. Abdul Hamid Puncak Rawas, Rawas, Kec. Pesisir Tengah, Kab. Pesisir Barat',
-      fotoUtama: _imgCampusHall,
-      isPhotoVerified: false,
+      fotoUtama:
+          'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496603/ayo_sekolah/schools/f13r4sbusu72qgm8w9rf.png',
+      isPhotoVerified: true,
       galeriFasilitas: <FacilityDocModel>[
         FacilityDocModel(
-          nama: 'Gedung Sekolah Krui',
-          fotoUrl: _imgCampusHall,
-          keterangan: 'SMA negeri rujukan di pusat Krui, Kabupaten Pesisir Barat.',
+          nama: 'Gedung Utama SMAN 1 Pesisir Tengah',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496603/ayo_sekolah/schools/f13r4sbusu72qgm8w9rf.png',
+          keterangan:
+              'Fasad gedung utama berornamen Siger Lampung SMAN 1 Pesisir Tengah (sumber resmi smansasinga.sch.id).',
         ),
         FacilityDocModel(
-          nama: 'Laboratorium IPA',
-          fotoUrl: _imgScienceLab,
-          keterangan: 'Sarana praktikum sains untuk jenjang SMA.',
-        ),
-        FacilityDocModel(
-          nama: 'Perpustakaan & Ruang Baca',
-          fotoUrl: _imgLibraryGrand,
-          keterangan: 'Ruang literasi siswa dengan koleksi buku referensi.',
-        ),
-        FacilityDocModel(
-          nama: 'Lapangan Olahraga',
-          fotoUrl: _imgSportsCourt,
-          keterangan: 'Lapangan basket dan voli untuk pembelajaran PJOK.',
+          nama: 'Halaman & Kegiatan Seni Budaya',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496605/ayo_sekolah/schools/zuspgevvnrvllteymgdr.jpg',
+          keterangan:
+              'Halaman tengah dan gedung kelas SMAN 1 Pesisir Tengah saat pentas seni daerah.',
         ),
       ],
     ),

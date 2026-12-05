@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Python cache & local school photo staging folder
+__pycache__/
+/tools/school_photos/
