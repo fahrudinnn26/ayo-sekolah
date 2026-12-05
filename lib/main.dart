@@ -22,9 +22,9 @@ Future<void> main() async {
   final FirestoreService firestoreService = FirestoreService();
   if (firestoreService.isCloudConnected) {
     unawaited(
-      firestoreService.seedSampleSchoolsIfEmpty().catchError((Object error) {
+      firestoreService.syncLampungSchoolsV2().catchError((Object error) {
         debugPrint(
-          'Seeding awal koleksi schools saat startup tertunda '
+          'Sinkronisasi v2 koleksi schools saat startup tertunda '
           '(akan dicoba ulang saat memuat daftar sekolah): $error',
         );
       }),

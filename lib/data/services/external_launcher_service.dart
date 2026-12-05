@@ -276,13 +276,29 @@ class ExternalLauncherService {
     }
   }
 
+  /// Memeriksa apakah [school] memiliki nomor WhatsApp resmi valid (>= 10 digit).
+  bool hasVerifiedWhatsAppNumber(SchoolModel school) {
+    return normalizeWhatsAppNumber(school.kontakWa).length >= 10;
+  }
+
   /// Helper praktis untuk membuka portal resmi PPDB dari objek [SchoolModel].
   Future<ExternalLaunchResult> openSchoolPortal(SchoolModel school) {
     return openPortalPpdb(school.urlPortalPpdb);
   }
 
-  /// Helper aman Mode Pilot UTS untuk membuka WhatsApp dengan template pesan
-  /// sekolah tanpa menyasar nomor acak (`https://wa.me/?text=...`).
+  /// Membuka situs web resmi sekolah (`websiteResmi`) jika tersedia, atau
+  /// otomatis fallback ke `urlPortalPpdb`.
+  Future<ExternalLaunchResult> openSchoolWebsiteOrPortal(SchoolModel school) {
+    final String website = school.websiteResmi.trim();
+    if (website.isNotEmpty) {
+      return openPortalPpdb(website);
+    }
+    return openPortalPpdb(school.urlPortalPpdb);
+  }
+
+  /// Helper aman untuk membuka WhatsApp dengan template pesan sekolah tanpa
+  /// menyasar nomor acak (`https://wa.me/?text=...`), sehingga pengguna dapat
+  /// memilih kontak sendiri secara aman.
   Future<ExternalLaunchResult> openSchoolCommitteePilotWhatsApp(
     SchoolModel school, {
     String? jalurPilihan,
@@ -298,15 +314,16 @@ class ExternalLauncherService {
 
   /// Helper praktis untuk menghubungi panitia PPDB dari objek [SchoolModel].
   ///
-  /// Secara default [usePilotSafeMode] bernilai `true` agar tidak menghubungi
-  /// nomor sampel acak selama Mode Pilot UTS.
+  /// Jika [usePilotSafeMode] bernilai `true` atau `school.kontakWa` kosong /
+  /// belum terverifikasi, otomatis diarahkan ke [openSchoolCommitteePilotWhatsApp]
+  /// (`https://wa.me/?text=...`) agar tidak pernah mengirim ke nomor acak.
   Future<ExternalLaunchResult> contactSchoolCommittee(
     SchoolModel school, {
     String? jalurPilihan,
     String? customMessage,
     bool usePilotSafeMode = true,
   }) {
-    if (usePilotSafeMode) {
+    if (usePilotSafeMode || !hasVerifiedWhatsAppNumber(school)) {
       return openSchoolCommitteePilotWhatsApp(
         school,
         jalurPilihan: jalurPilihan,

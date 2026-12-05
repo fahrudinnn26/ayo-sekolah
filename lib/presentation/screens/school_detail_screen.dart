@@ -47,6 +47,11 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
 
     final String templateMessage =
         widget.launcherService.buildSchoolCommitteeMessage(widget.school);
+    final bool hasVerifiedWa =
+        widget.launcherService.hasVerifiedWhatsAppNumber(widget.school);
+    final bool hasOfficialLink =
+        widget.school.websiteResmi.trim().isNotEmpty ||
+            widget.school.urlPortalPpdb.trim().isNotEmpty;
 
     final String? action = await showDialog<String>(
       context: context,
@@ -70,8 +75,12 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
-                child: Text('Mode Pilot UTS'),
+              Expanded(
+                child: Text(
+                  hasVerifiedWa
+                      ? 'Mode Pilot UTS'
+                      : 'Konsultasi Panitia Sekolah',
+                ),
               ),
               IconButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
@@ -86,11 +95,16 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Aplikasi sedang berada di Mode Pilot UTS sehingga kontak '
-                  'panitia sekolah masih menggunakan data sampel. Agar tidak '
-                  'salah kirim ke nomor orang lain, WhatsApp akan dibuka tanpa '
-                  'nomor tujuan supaya Anda dapat memilih kontak uji coba '
-                  'sendiri dengan aman.',
+                  hasVerifiedWa
+                      ? 'Aplikasi menerapkan pengiriman aman tanpa nomor tujuan '
+                          'otomatis selama tahap simulasi. WhatsApp akan dibuka '
+                          'agar Anda dapat memilih kontak uji coba sendiri '
+                          'dengan aman.'
+                      : 'Nomor WhatsApp resmi panitia ${widget.school.namaSekolah} '
+                          'belum terverifikasi oleh operator. Agar tidak salah '
+                          'kirim ke orang lain, Anda dapat menyalin pesan, '
+                          'membuka WhatsApp untuk memilih kontak sendiri, atau '
+                          'membuka situs/portal resmi sekolah.',
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 12),
@@ -125,6 +139,17 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
             ),
           ),
           actions: <Widget>[
+            if (hasOfficialLink)
+              TextButton.icon(
+                key: const Key('wa_pilot_portal_button'),
+                onPressed: () => Navigator.of(dialogContext).pop('open_portal'),
+                icon: const Icon(Icons.public_rounded, size: 18),
+                label: Text(
+                  widget.school.websiteResmi.trim().isNotEmpty
+                      ? 'Situs Resmi'
+                      : 'Portal Resmi',
+                ),
+              ),
             OutlinedButton.icon(
               key: const Key('wa_pilot_copy_button'),
               onPressed: () => Navigator.of(dialogContext).pop('copy'),
@@ -152,6 +177,16 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
       await Clipboard.setData(ClipboardData(text: templateMessage));
       if (!mounted) return;
       _showSnackBar('Template pesan WhatsApp berhasil disalin ke clipboard.');
+      return;
+    }
+
+    if (action == 'open_portal') {
+      final ExternalLaunchResult result = await widget.launcherService
+          .openSchoolWebsiteOrPortal(widget.school);
+      if (!mounted) return;
+      if (!result.success) {
+        _showSnackBar(result.message, isError: true);
+      }
       return;
     }
 

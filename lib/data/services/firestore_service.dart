@@ -1,7 +1,7 @@
 import 'package:ayo_sekolah/core/constants/ppdb_constants.dart';
 import 'package:ayo_sekolah/data/models/registration_draft_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
-import 'package:ayo_sekolah/data/services/sample_schools_data.dart';
+import 'package:ayo_sekolah/data/seed/lampung_schools_data.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -68,15 +68,17 @@ class FirestoreService {
   // KOLEKSI `schools`
   // ===========================================================================
 
-  /// Mengisi data awal 10 sekolah sampel Bandar Lampung secara otomatis apabila
-  /// koleksi `schools` masih kosong.
-  Future<void> seedSampleSchoolsIfEmpty() async {
+  /// Menyinkronkan dataset **24 sekolah negeri se-Provinsi Lampung (v2)** ke
+  /// koleksi `schools` secara aman tanpa menghapus data tambahan dari Admin.
+  ///
+  /// Sinkronisasi dijalankan apabila jumlah dokumen `< 24`, ada dokumen seed
+  /// yang belum tersedia, atau dokumen lama belum memiliki field `kabupaten` /
+  /// `fotoUtama`. Penulisan memakai `SetOptions(merge: true)` dan tetap
+  /// mempertahankan foto Cloudinary terverifikasi yang sudah diunggah Admin.
+  Future<void> syncLampungSchoolsV2() async {
     final FirebaseFirestore? db = _db;
     if (db == null) {
-      if (_localSchools.isEmpty && !_localSchoolsSeeded) {
-        _localSchools.addAll(SampleSchoolsData.schools);
-        _localSchoolsSeeded = true;
-      }
+      _syncLampungSchoolsLocal();
       return;
     }
 
@@ -84,50 +86,143 @@ class FirestoreService {
       return _pendingCloudSeed!;
     }
 
-    final Future<void> seedTask = _seedSampleSchoolsToCloud(db);
-    _pendingCloudSeed = seedTask;
+    final Future<void> syncTask = _syncLampungSchoolsV2ToCloud(db);
+    _pendingCloudSeed = syncTask;
     try {
-      await seedTask;
+      await syncTask;
     } finally {
-      if (identical(_pendingCloudSeed, seedTask)) {
+      if (identical(_pendingCloudSeed, syncTask)) {
         _pendingCloudSeed = null;
       }
     }
   }
 
-  Future<void> _seedSampleSchoolsToCloud(FirebaseFirestore db) async {
+  void _syncLampungSchoolsLocal() {
+    final Map<String, int> indexById = <String, int>{};
+    for (int i = 0; i < _localSchools.length; i++) {
+      indexById[_localSchools[i].idSchool] = i;
+    }
+
+    final bool needsSync = !_localSchoolsSeeded ||
+        _localSchools.length < lampungSchoolsData.length ||
+        _localSchools.any(
+          (SchoolModel item) =>
+              item.kabupaten.trim().isEmpty || item.fotoUtama.trim().isEmpty,
+        );
+
+    if (!needsSync) return;
+
+    for (final SchoolModel seedSchool in lampungSchoolsData) {
+      final int? existingIdx = indexById[seedSchool.idSchool];
+      if (existingIdx == null) {
+        _localSchools.add(seedSchool);
+      } else {
+        final SchoolModel existing = _localSchools[existingIdx];
+        final bool keepVerifiedPhoto = existing.isPhotoVerified ||
+            SchoolModel.isCloudinaryPhotoUrl(existing.fotoUtama);
+        _localSchools[existingIdx] = seedSchool.copyWith(
+          fotoUtama: keepVerifiedPhoto ? existing.fotoUtama : seedSchool.fotoUtama,
+          isPhotoVerified: keepVerifiedPhoto ? true : seedSchool.isPhotoVerified,
+          galeriFasilitas:
+              keepVerifiedPhoto && existing.galeriFasilitas.isNotEmpty
+                  ? existing.galeriFasilitas
+                  : seedSchool.galeriFasilitas,
+        );
+      }
+    }
+    _localSchoolsSeeded = true;
+  }
+
+  static bool _docNeedsV2Migration(Map<String, dynamic> data) {
+    final Object? rawKabupaten = data['kabupaten'];
+    final Object? rawFotoUtama = data['fotoUtama'];
+    final bool missingKabupaten =
+        rawKabupaten is! String || rawKabupaten.trim().isEmpty;
+    final bool missingFotoUtama =
+        rawFotoUtama is! String || rawFotoUtama.trim().isEmpty;
+    return missingKabupaten || missingFotoUtama;
+  }
+
+  Future<void> _syncLampungSchoolsV2ToCloud(FirebaseFirestore db) async {
     final CollectionReference<Map<String, dynamic>> colRef =
         db.collection(schoolsCollection);
-    final QuerySnapshot<Map<String, dynamic>> existing =
-        await colRef.limit(1).get();
+    final QuerySnapshot<Map<String, dynamic>> snapshot =
+        await colRef.limit(100).get();
 
-    if (existing.docs.isNotEmpty) {
+    final Map<String, Map<String, dynamic>> existingById =
+        <String, Map<String, dynamic>>{};
+    bool hasLegacyDoc = false;
+
+    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+        in snapshot.docs) {
+      final Map<String, dynamic> data = doc.data();
+      existingById[doc.id] = data;
+      if (_docNeedsV2Migration(data)) {
+        hasLegacyDoc = true;
+      }
+    }
+
+    final bool hasMissingSeedDoc = lampungSchoolsData.any(
+      (SchoolModel school) => !existingById.containsKey(school.idSchool),
+    );
+    final bool needsSync = snapshot.docs.length < lampungSchoolsData.length ||
+        hasLegacyDoc ||
+        hasMissingSeedDoc;
+
+    if (!needsSync) {
       debugPrint(
-        'Koleksi Firestore "$schoolsCollection" sudah berisi data. '
-        'Seeding otomatis dilewati.',
+        'Koleksi Firestore "$schoolsCollection" sudah memuat '
+        '${snapshot.docs.length} dokumen ter-migrasi v2. Sinkronisasi dilewati.',
       );
       return;
     }
 
     final WriteBatch batch = db.batch();
-    for (final SchoolModel school in SampleSchoolsData.schools) {
-      final DocumentReference<Map<String, dynamic>> docRef =
-          colRef.doc(school.idSchool);
-      batch.set(docRef, school.toMap());
+    for (final SchoolModel school in lampungSchoolsData) {
+      final Map<String, dynamic>? existingData = existingById[school.idSchool];
+      final Map<String, dynamic> payload = school.toMap();
+
+      // Pertahankan dokumentasi foto Cloudinary terverifikasi dari Admin jika ada.
+      if (existingData != null) {
+        final String existingFoto =
+            (existingData['fotoUtama'] as String?)?.trim() ?? '';
+        final bool existingVerified = existingData['isPhotoVerified'] == true ||
+            SchoolModel.isCloudinaryPhotoUrl(existingFoto);
+        if (existingVerified && existingFoto.isNotEmpty) {
+          payload['fotoUtama'] = existingFoto;
+          payload['isPhotoVerified'] = true;
+          final Object? existingGaleri = existingData['galeriFasilitas'];
+          if (existingGaleri is List && existingGaleri.isNotEmpty) {
+            payload['galeriFasilitas'] = existingGaleri;
+          }
+        }
+      }
+
+      batch.set(
+        colRef.doc(school.idSchool),
+        payload,
+        SetOptions(merge: true),
+      );
     }
+
     await batch.commit();
     debugPrint(
-      'Seeding otomatis ${SampleSchoolsData.schools.length} data sekolah '
-      'Bandar Lampung ke koleksi "$schoolsCollection" Cloud Firestore berhasil.',
+      'Sinkronisasi v2 berhasil: ${lampungSchoolsData.length} sekolah negeri '
+      'se-Provinsi Lampung diperbarui pada koleksi "$schoolsCollection".',
     );
   }
 
+  /// Mengisi/menyinkronkan data awal sekolah secara otomatis.
+  /// Dipertahankan untuk kompatibilitas mundur dan kini mendelegasikan ke
+  /// [syncLampungSchoolsV2].
+  Future<void> seedSampleSchoolsIfEmpty() => syncLampungSchoolsV2();
+
   /// Mengambil seluruh daftar sekolah dari koleksi `schools`.
-  /// Jika [autoSeed] bernilai `true` dan koleksi kosong, data sampel akan
-  /// di-seed secara otomatis terlebih dahulu.
+  /// Jika [autoSeed] bernilai `true`, [syncLampungSchoolsV2] dijalankan
+  /// terlebih dahulu secara aman.
   Future<List<SchoolModel>> getSchools({bool autoSeed = true}) async {
     if (autoSeed) {
-      await seedSampleSchoolsIfEmpty();
+      await syncLampungSchoolsV2();
     }
 
     final FirebaseFirestore? db = _db;
@@ -136,7 +231,7 @@ class FirestoreService {
     }
 
     final QuerySnapshot<Map<String, dynamic>> snapshot =
-        await db.collection(schoolsCollection).get();
+        await db.collection(schoolsCollection).limit(100).get();
 
     return snapshot.docs
         .map((QueryDocumentSnapshot<Map<String, dynamic>> doc) =>
