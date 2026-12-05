@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
+import 'package:ayo_sekolah/data/services/auth_service.dart';
 import 'package:ayo_sekolah/data/services/connectivity_service.dart';
 import 'package:ayo_sekolah/data/services/firestore_service.dart';
 import 'package:ayo_sekolah/data/services/location_service.dart';
+import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
@@ -60,11 +62,13 @@ class AyoSekolahApp extends StatelessWidget {
     this.firestoreService,
     this.locationService,
     this.connectivityService,
+    this.authService,
   });
 
   final FirestoreService? firestoreService;
   final LocationService? locationService;
   final ConnectivityService? connectivityService;
+  final AuthService? authService;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +84,19 @@ class AyoSekolahApp extends StatelessWidget {
         ),
         Provider<FirestoreService>(
           create: (_) => firestoreService ?? FirestoreService(),
+        ),
+        Provider<AuthService>(
+          create: (_) => authService ?? AuthService(),
+          dispose: (_, AuthService service) {
+            if (authService == null) {
+              service.dispose();
+            }
+          },
+        ),
+        ChangeNotifierProvider<AuthProvider>(
+          create: (BuildContext context) => AuthProvider(
+            authService: context.read<AuthService>(),
+          ),
         ),
         ChangeNotifierProvider<SchoolProvider>(
           create: (BuildContext context) => SchoolProvider(
