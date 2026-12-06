@@ -1,0 +1,1237 @@
+[
+    {
+        "idSchool":  "sch_sman2_bdl",
+        "namaSekolah":  "SMAN 2 Bandar Lampung",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kota Bandar Lampung",
+        "kecamatan":  "Tanjung Karang Pusat",
+        "npsn":  "10807063",
+        "latitude":  -5.426328,
+        "longitude":  105.255115,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  162,
+                      "Prestasi":  97,
+                      "Afirmasi":  49,
+                      "Mutasi":  16
+                  },
+        "passingGrade":  89.5,
+        "fasilitas":  [
+                          "Laboratorium IPA Terpadu",
+                          "Laboratorium Komputer \u0026 CBT",
+                          "Perpustakaan Digital",
+                          "Lapangan Basket \u0026 Futsal",
+                          "Masjid Sekolah",
+                          "Ruang UKS \u0026 Konseling"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://smandabdl.sch.id",
+        "alamatPosko":  "Ruang Posko PPDB SMAN 2, Jl. Amir Hamzah No. 01, Gotong Royong, Kec. Tanjung Karang Pusat, Kota Bandar Lampung",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496580/ayo_sekolah/schools/jpmvqfufjtncliqwjnfy.webp",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Papan Nama \u0026 Gedung Utama",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496580/ayo_sekolah/schools/jpmvqfufjtncliqwjnfy.webp",
+                                    "keterangan":  "Area depan dan gedung utama SMAN 2 Bandar Lampung (sumber resmi smandabdl.sch.id)."
+                                },
+                                {
+                                    "nama":  "Taman \u0026 Fasad Gedung Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496582/ayo_sekolah/schools/bzcpu0iistpzqngfxd8s.webp",
+                                    "keterangan":  "Lingkungan taman asri dan fasad gedung berornamen Siger Lampung di SMAN 2 Bandar Lampung."
+                                },
+                                {
+                                    "nama":  "Masjid Nurul Hidayah \u0026 Halaman",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496584/ayo_sekolah/schools/fghcjwl0h7at5hge0ge7.webp",
+                                    "keterangan":  "Masjid sekolah dan halaman parkir/upacara SMAN 2 Bandar Lampung."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman9_bdl",
+        "namaSekolah":  "SMAN 9 Bandar Lampung",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kota Bandar Lampung",
+        "kecamatan":  "Tanjung Karang Barat",
+        "npsn":  "10807070",
+        "latitude":  -5.3906,
+        "longitude":  105.2482,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  150,
+                      "Prestasi":  90,
+                      "Afirmasi":  45,
+                      "Mutasi":  15
+                  },
+        "passingGrade":  88,
+        "fasilitas":  [
+                          "Laboratorium Fisika, Kimia \u0026 Biologi",
+                          "Laboratorium Bahasa \u0026 Multimedia",
+                          "Perpustakaan Terakreditasi A",
+                          "Aula Serbaguna",
+                          "Lapangan Olahraga",
+                          "Kantin Sehat"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://smalan.sch.id",
+        "alamatPosko":  "Gedung Sekretariat PPDB SMAN 9, Jl. Panglima Polim No. 18, Segala Mider, Kec. Tanjung Karang Barat, Kota Bandar Lampung",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521952/ayo_sekolah/schools/rgpymsh02whzzd0octsq.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Halaman \u0026 Gedung Utama SMAN 9",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521952/ayo_sekolah/schools/rgpymsh02whzzd0octsq.jpg",
+                                    "keterangan":  "Halaman depan, taman, dan gedung utama SMAN 9 Bandar Lampung (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10807070)."
+                                },
+                                {
+                                    "nama":  "Gedung Kelas Dua Lantai",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521953/ayo_sekolah/schools/urlk6gm5tg5l0ci60oa4.jpg",
+                                    "keterangan":  "Bangunan ruang belajar dua lantai SMAN 9 Bandar Lampung (Sekolah Kita Kemendikdasmen)."
+                                },
+                                {
+                                    "nama":  "Gerbang \u0026 Papan Nama Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521952/ayo_sekolah/schools/j4jqgtr5y35nfi7zhkgm.jpg",
+                                    "keterangan":  "Papan nama gerbang masuk Jl. Panglima Polim No. 18, SMAN 9 Bandar Lampung."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_bdl",
+        "namaSekolah":  "SMAN 1 Bandar Lampung",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kota Bandar Lampung",
+        "kecamatan":  "Enggal",
+        "npsn":  "10807020",
+        "latitude":  -5.421843,
+        "longitude":  105.26518,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  144,
+                      "Prestasi":  86,
+                      "Afirmasi":  43,
+                      "Mutasi":  15
+                  },
+        "passingGrade":  86.5,
+        "fasilitas":  [
+                          "Laboratorium IPA \u0026 Komputer",
+                          "Perpustakaan \u0026 Ruang Baca",
+                          "Studio Musik \u0026 Seni",
+                          "Lapangan Upacara \u0026 Olahraga",
+                          "Mushola",
+                          "Wi-Fi Area Sekolah"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://www.smansa-bdl.sch.id",
+        "alamatPosko":  "Posko Verifikasi Berkas SMAN 1, Jl. Jenderal Sudirman No. 41, Rawa Laut, Kec. Enggal, Kota Bandar Lampung",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521953/ayo_sekolah/schools/glsih2dzmmin3nubol6e.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gedung Utama SMAN 1 Bandar Lampung",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521953/ayo_sekolah/schools/glsih2dzmmin3nubol6e.jpg",
+                                    "keterangan":  "Fasad gedung utama dan papan nama SMAN 1 Bandar Lampung di Jl. Jend. Sudirman No. 41 (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10807020)."
+                                },
+                                {
+                                    "nama":  "Lapangan Olahraga \u0026 Gedung Kelas",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521952/ayo_sekolah/schools/fhkrhqrnn7zizktfxshn.jpg",
+                                    "keterangan":  "Area lapangan olahraga dan gedung belajar dua lantai SMAN 1 Bandar Lampung."
+                                },
+                                {
+                                    "nama":  "Papan Nama Resmi Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521953/ayo_sekolah/schools/ckfutoi6edarqcqidvye.jpg",
+                                    "keterangan":  "Papan identitas resmi SMA Negeri 1 Bandar Lampung, Jl. Jend. Sudirman No. 41."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_smpn1_bdl",
+        "namaSekolah":  "SMPN 1 Bandar Lampung",
+        "jenjang":  "SMP",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kota Bandar Lampung",
+        "kecamatan":  "Enggal",
+        "npsn":  "10807198",
+        "latitude":  -5.421141,
+        "longitude":  105.264823,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  144,
+                      "Prestasi":  86,
+                      "Afirmasi":  43,
+                      "Mutasi":  15
+                  },
+        "passingGrade":  87.5,
+        "fasilitas":  [
+                          "Laboratorium IPA",
+                          "Laboratorium TIK \u0026 Komputer",
+                          "Perpustakaan Sekolah",
+                          "Ruang Kesenian \u0026 Ekstrakurikuler",
+                          "Lapangan Olahraga",
+                          "Ruang UKS"
+                      ],
+        "urlPortalPpdb":  "https://bandarlampung.siap-ppdb.com",
+        "websiteResmi":  "https://www.smpn1-bandarlampung.sch.id",
+        "alamatPosko":  "Posko Layanan PPDB SMPN 1, Jl. Mr. Gele Harun No. 30, Rawa Laut, Kec. Enggal, Kota Bandar Lampung",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521955/ayo_sekolah/schools/rvt2u5uwvuetava2rkza.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gedung Serbaguna \u0026 Lapangan Olahraga",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521955/ayo_sekolah/schools/rvt2u5uwvuetava2rkza.jpg",
+                                    "keterangan":  "Gedung serbaguna dua lantai dan lapangan basket/futsal SMPN 1 Bandar Lampung (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10807198)."
+                                },
+                                {
+                                    "nama":  "Gerbang Utama Berornamen Siger",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521955/ayo_sekolah/schools/pgqcb01jeokmtxgtmkhv.jpg",
+                                    "keterangan":  "Gerbang masuk utama SMPN 1 Bandar Lampung di Jl. Mr. Gele Harun No. 30."
+                                },
+                                {
+                                    "nama":  "Papan Nama Resmi SMPN 1",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521955/ayo_sekolah/schools/gkt12iynlwnr1ugupcde.jpg",
+                                    "keterangan":  "Papan nama berornamen Siger Lampung milik SMP Negeri 1 Bandar Lampung."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_smpn2_bdl",
+        "namaSekolah":  "SMPN 2 Bandar Lampung",
+        "jenjang":  "SMP",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kota Bandar Lampung",
+        "kecamatan":  "Rajabasa",
+        "npsn":  "10807209",
+        "latitude":  -5.3768,
+        "longitude":  105.2217,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  160,
+                      "Prestasi":  96,
+                      "Afirmasi":  48,
+                      "Mutasi":  16
+                  },
+        "passingGrade":  88.5,
+        "fasilitas":  [
+                          "Laboratorium IPA \u0026 Bahasa",
+                          "Laboratorium Komputer",
+                          "Perpustakaan Digital",
+                          "Ruang Multimedia",
+                          "Masjid Sekolah",
+                          "Lapangan Basket \u0026 Voli"
+                      ],
+        "urlPortalPpdb":  "https://bandarlampung.siap-ppdb.com",
+        "websiteResmi":  "https://smpn2bandarlampung.sch.id",
+        "alamatPosko":  "Loket Verifikasi PPDB SMPN 2, Jl. Pramuka No. 108, Rajabasa Nunyai, Kec. Rajabasa, Kota Bandar Lampung",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496587/ayo_sekolah/schools/yi2mvlg0bn5ehjpjxdwx.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gedung Utama \u0026 Lapangan Basket",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496587/ayo_sekolah/schools/yi2mvlg0bn5ehjpjxdwx.jpg",
+                                    "keterangan":  "Kompleks gedung tiga lantai dan lapangan basket SMPN 2 Bandar Lampung (Wikimedia Commons)."
+                                },
+                                {
+                                    "nama":  "Papan Nama Resmi Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525391/ayo_sekolah/facilities/n9xfxvuktdssobep2wo1.jpg",
+                                    "keterangan":  "Monumen papan nama SMP Negeri 2 Bandar Lampung di Jl. Pramuka No. 108, Rajabasa."
+                                },
+                                {
+                                    "nama":  "Selasar \u0026 Ruang Perpustakaan",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525393/ayo_sekolah/facilities/shoxaw8soqzq3qs1qby9.jpg",
+                                    "keterangan":  "Akses masuk ruang perpustakaan dan koridor sekolah yang bersih di SMPN 2 Bandar Lampung."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_smpn22_bdl",
+        "namaSekolah":  "SMPN 22 Bandar Lampung",
+        "jenjang":  "SMP",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kota Bandar Lampung",
+        "kecamatan":  "Rajabasa",
+        "npsn":  "10807194",
+        "latitude":  -5.3729,
+        "longitude":  105.2398,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  144,
+                      "Prestasi":  72,
+                      "Afirmasi":  42,
+                      "Mutasi":  14
+                  },
+        "passingGrade":  83.5,
+        "fasilitas":  [
+                          "Laboratorium IPA",
+                          "Laboratorium Komputer",
+                          "Perpustakaan \u0026 Pojok Literasi",
+                          "Lapangan Futsal \u0026 Basket",
+                          "Mushola",
+                          "Kantin Sekolah"
+                      ],
+        "urlPortalPpdb":  "https://bandarlampung.siap-ppdb.com",
+        "websiteResmi":  "https://smpn22bdl.sch.id",
+        "alamatPosko":  "Ruang Panitia PPDB SMPN 22, Jl. Zainal Abidin Pagar Alam No. 109, Gedong Meneng, Kec. Rajabasa, Kota Bandar Lampung",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521954/ayo_sekolah/schools/gsq3ilfyicxuyivspgtx.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gerbang Siger \u0026 Gedung Utama",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521954/ayo_sekolah/schools/gsq3ilfyicxuyivspgtx.jpg",
+                                    "keterangan":  "Tampak depan gerbang berornamen Siger dan gedung utama SMPN 22 Bandar Lampung di Jl. ZA Pagar Alam (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10807194)."
+                                },
+                                {
+                                    "nama":  "Lapangan Upacara \u0026 Gedung Kelas",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525396/ayo_sekolah/facilities/mvnk79cvn6vybrelcciy.jpg",
+                                    "keterangan":  "Lapangan utama dan gedung ruang belajar bertingkat di SMPN 22 Bandar Lampung."
+                                },
+                                {
+                                    "nama":  "Aula \u0026 Ruang Pertemuan",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525398/ayo_sekolah/facilities/qmn6plcawq8xf0n9c0ei.jpg",
+                                    "keterangan":  "Ruang aula serbaguna untuk kegiatan sekolah dan pertemuan wali murid SMPN 22 Bandar Lampung."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_smkn2_bdl",
+        "namaSekolah":  "SMKN 2 Bandar Lampung",
+        "jenjang":  "SMK",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kota Bandar Lampung",
+        "kecamatan":  "Rajabasa",
+        "npsn":  "10807213",
+        "latitude":  -5.3643,
+        "longitude":  105.2459,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  60,
+                      "Prestasi":  390,
+                      "Afirmasi":  90,
+                      "Mutasi":  30
+                  },
+        "passingGrade":  84,
+        "fasilitas":  [
+                          "Bengkel Teknik Otomotif \u0026 Mesin",
+                          "Laboratorium TKJ \u0026 Rekayasa Perangkat Lunak",
+                          "Workshop Teknik Listrik \u0026 Elektronika",
+                          "Teaching Factory \u0026 Bursa Kerja Khusus",
+                          "Perpustakaan Teknis",
+                          "Masjid \u0026 Lapangan Olahraga"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://smkn2bdl.sch.id",
+        "alamatPosko":  "Gedung Utama Posko PPDB SMKN 2, Jl. Prof. Dr. Ir. Sumantri Brojonegoro No. 1, Gedong Meneng, Kec. Rajabasa, Kota Bandar Lampung",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521955/ayo_sekolah/schools/heqn0ieqgx8iukuldv97.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gedung Kantor \u0026 Taman Depan",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521955/ayo_sekolah/schools/heqn0ieqgx8iukuldv97.jpg",
+                                    "keterangan":  "Area gedung kantor, taman depan, dan papan nama resmi SMKN 2 Bandar Lampung (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10807213)."
+                                },
+                                {
+                                    "nama":  "Papan Nama Resmi SMKN 2",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521955/ayo_sekolah/schools/alituoodiloncxn0efxz.jpg",
+                                    "keterangan":  "Papan identitas resmi SMK Negeri 2 Bandar Lampung di Jl. Prof. Dr. Sumantri Brojonegoro."
+                                },
+                                {
+                                    "nama":  "Area Depan \u0026 Bursa Kerja Khusus",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525428/ayo_sekolah/facilities/hoyuvzc3n9zchjsa8uic.jpg",
+                                    "keterangan":  "Bagian depan SMKN 2 Bandar Lampung dengan papan Bursa Kerja Khusus (BKK) dan kelas mitra industri."
+                                },
+                                {
+                                    "nama":  "Lapangan Upacara \u0026 Olahraga",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525430/ayo_sekolah/facilities/gsc2h2bkn43dfmc83mag.jpg",
+                                    "keterangan":  "Lapangan luas dan ring basket yang teduh untuk upacara serta kegiatan siswa SMKN 2 Bandar Lampung."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_smkn4_bdl",
+        "namaSekolah":  "SMKN 4 Bandar Lampung",
+        "jenjang":  "SMK",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kota Bandar Lampung",
+        "kecamatan":  "Enggal",
+        "npsn":  "10807215",
+        "latitude":  -5.4236,
+        "longitude":  105.2621,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  55,
+                      "Prestasi":  360,
+                      "Afirmasi":  82,
+                      "Mutasi":  28
+                  },
+        "passingGrade":  85,
+        "fasilitas":  [
+                          "Laboratorium Akuntansi \u0026 Perbankan Mini",
+                          "Laboratorium Komputer \u0026 DKV",
+                          "Studio Praktik Perhotelan \u0026 Pariwisata",
+                          "Ruang Simulasi Perkantoran",
+                          "Perpustakaan \u0026 Auditorium",
+                          "Bursa Kerja Khusus (BKK)"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://www.smkn4-bdl.sch.id",
+        "alamatPosko":  "Posko Verifikasi PPDB SMKN 4, Jl. Hos Cokroaminoto No. 102, Enggal, Kec. Enggal, Kota Bandar Lampung",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521957/ayo_sekolah/schools/wqrbnvztnmu7tabshdjd.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gerbang Utama \u0026 Koridor SMKN 4",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521957/ayo_sekolah/schools/wqrbnvztnmu7tabshdjd.jpg",
+                                    "keterangan":  "Gerbang utama berornamen Siger dan aksara Lampung SMKN 4 Bandar Lampung (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10807215)."
+                                },
+                                {
+                                    "nama":  "Gedung Kelas \u0026 Lapangan Basket",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521956/ayo_sekolah/schools/ysbvrmpamuxqyzsupyia.jpg",
+                                    "keterangan":  "Kompleks ruang belajar dua lantai dan lapangan basket SMKN 4 Bandar Lampung."
+                                },
+                                {
+                                    "nama":  "Ruang Kelas \u0026 Pembelajaran",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521957/ayo_sekolah/schools/emyvbjwa2klttvopgkui.jpg",
+                                    "keterangan":  "Suasana kegiatan belajar di dalam ruang kelas SMKN 4 Bandar Lampung."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sdn2_rawalaut",
+        "namaSekolah":  "SDN 2 Rawa Laut",
+        "jenjang":  "SD",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kota Bandar Lampung",
+        "kecamatan":  "Enggal",
+        "npsn":  "10807481",
+        "latitude":  -5.4249,
+        "longitude":  105.2688,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  84,
+                      "Prestasi":  0,
+                      "Afirmasi":  18,
+                      "Mutasi":  6
+                  },
+        "passingGrade":  0,
+        "fasilitas":  [
+                          "Ruang Kelas Ramah Anak",
+                          "Perpustakaan \u0026 Taman Baca",
+                          "Ruang Komputer Dasar",
+                          "Ruang UKS",
+                          "Halaman Bermain \u0026 Olahraga",
+                          "Mushola"
+                      ],
+        "urlPortalPpdb":  "https://bandarlampung.siap-ppdb.com",
+        "websiteResmi":  "",
+        "alamatPosko":  "Ruang Guru \u0026 Posko PPDB SDN 2 Rawa Laut, Jl. Cendana No. 33, Rawa Laut, Kec. Enggal, Kota Bandar Lampung",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521957/ayo_sekolah/schools/nq2hmdfpwj6hagi02xqu.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gedung Sekolah \u0026 Lapangan Upacara",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521957/ayo_sekolah/schools/nq2hmdfpwj6hagi02xqu.jpg",
+                                    "keterangan":  "Gedung dua lantai dan lapangan upacara SDN 2 Rawa Laut Bandar Lampung (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10807481)."
+                                },
+                                {
+                                    "nama":  "Ruang Kelas Ramah Anak",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521957/ayo_sekolah/schools/jzptjuzy18ttrijjorjl.jpg",
+                                    "keterangan":  "Suasana ruang kelas dan kegiatan belajar siswa SDN 2 Rawa Laut."
+                                },
+                                {
+                                    "nama":  "Papan Nama Resmi SDN 2 Rawa Laut",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521958/ayo_sekolah/schools/wv2p9tcmielqo9xg7z0x.jpg",
+                                    "keterangan":  "Papan nama resmi SD Negeri 2 Rawa Laut di Jl. Cendana No. 33, Enggal."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sdn1_sukarame",
+        "namaSekolah":  "SDN 1 Sukarame",
+        "jenjang":  "SD",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kota Bandar Lampung",
+        "kecamatan":  "Sukarame",
+        "npsn":  "10807528",
+        "latitude":  -5.3858,
+        "longitude":  105.2937,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  78,
+                      "Prestasi":  0,
+                      "Afirmasi":  17,
+                      "Mutasi":  5
+                  },
+        "passingGrade":  0,
+        "fasilitas":  [
+                          "Ruang Kelas Nyaman",
+                          "Perpustakaan Anak",
+                          "Ruang UKS \u0026 Kantin Sehat",
+                          "Lapangan Upacara \u0026 Bermain",
+                          "Mushola",
+                          "Area Parkir Antar-Jemput"
+                      ],
+        "urlPortalPpdb":  "https://bandarlampung.siap-ppdb.com",
+        "websiteResmi":  "",
+        "alamatPosko":  "Sekretariat PPDB SDN 1 Sukarame, Jl. Letkol Endro Suratmin, Sukarame, Kec. Sukarame, Kota Bandar Lampung",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521959/ayo_sekolah/schools/hs1affr95c4d2ucwbvyv.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Papan Nama Siger \u0026 Gedung Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521959/ayo_sekolah/schools/hs1affr95c4d2ucwbvyv.jpg",
+                                    "keterangan":  "Papan nama resmi berornamen Siger dan gedung dua lantai SDN 1 Sukarame, Jl. Letkol Endro Suratmin (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10807528)."
+                                },
+                                {
+                                    "nama":  "Gerbang Masuk \u0026 Halaman Depan",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525400/ayo_sekolah/facilities/bi7yx829jwxzsmyikadw.jpg",
+                                    "keterangan":  "Pintu masuk, tempat cuci tangan, dan tugu Siger di halaman depan SDN 1 Sukarame Bandar Lampung."
+                                },
+                                {
+                                    "nama":  "Selasar Ruang Kelas",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525402/ayo_sekolah/facilities/gdi0qqv7idnfljkhzf0f.jpg",
+                                    "keterangan":  "Koridor deretan ruang belajar bernuansa hijau yang rapi di SDN 1 Sukarame Bandar Lampung."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_metro",
+        "namaSekolah":  "SMAN 1 Metro",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kota Metro",
+        "kecamatan":  "Metro Timur",
+        "npsn":  "10807561",
+        "latitude":  -5.1085,
+        "longitude":  105.3303,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  162,
+                      "Prestasi":  97,
+                      "Afirmasi":  49,
+                      "Mutasi":  16
+                  },
+        "passingGrade":  88.5,
+        "fasilitas":  [
+                          "Laboratorium IPA Lengkap",
+                          "Laboratorium Komputer \u0026 Bahasa",
+                          "Perpustakaan Terakreditasi A",
+                          "Lapangan Basket \u0026 Atletik",
+                          "Masjid \u0026 Aula Serbaguna",
+                          "Ruang OSIS \u0026 UKS"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://sman1metro.sch.id",
+        "alamatPosko":  "Posko PPDB SMAN 1 Metro, Jl. Jend. AH Nasution No. 222, Yosodadi, Kec. Metro Timur, Kota Metro",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521960/ayo_sekolah/schools/tmmvfvtitrwgppbsmqbo.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gedung Utama \u0026 Lapangan Basket",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521960/ayo_sekolah/schools/tmmvfvtitrwgppbsmqbo.jpg",
+                                    "keterangan":  "Fasad gedung utama berornamen Siger dan lapangan basket SMAN 1 Metro (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10807561)."
+                                },
+                                {
+                                    "nama":  "Papan Nama Resmi SMAN 1 Metro",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521960/ayo_sekolah/schools/ldpvgusrrmqohhi3sxyq.jpg",
+                                    "keterangan":  "Papan identitas resmi SMA Negeri 1 Metro di Jl. Jend. A.H. Nasution No. 222."
+                                },
+                                {
+                                    "nama":  "Masjid Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521960/ayo_sekolah/schools/sfixainobanz74stkfmm.jpg",
+                                    "keterangan":  "Bangunan masjid di lingkungan SMAN 1 Metro."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_kalianda",
+        "namaSekolah":  "SMAN 1 Kalianda",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kabupaten Lampung Selatan",
+        "kecamatan":  "Kalianda",
+        "npsn":  "10800691",
+        "latitude":  -5.726551,
+        "longitude":  105.588417,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  156,
+                      "Prestasi":  94,
+                      "Afirmasi":  47,
+                      "Mutasi":  15
+                  },
+        "passingGrade":  85.5,
+        "fasilitas":  [
+                          "Laboratorium Fisika, Kimia \u0026 Biologi",
+                          "Laboratorium Komputer \u0026 Internet",
+                          "Perpustakaan Sekolah",
+                          "Lapangan Olahraga Terbuka",
+                          "Masjid Sekolah",
+                          "Kantin Sehat \u0026 UKS"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://smansakalianda.sch.id",
+        "alamatPosko":  "Posko PPDB SMAN 1 Kalianda, Jl. Kolonel Makmun Rasyid No. 149, Way Urang, Kec. Kalianda, Kab. Lampung Selatan",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521960/ayo_sekolah/schools/gzugj52rhmvrcxbmepqu.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gedung Utama SMAN 1 Kalianda",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521960/ayo_sekolah/schools/gzugj52rhmvrcxbmepqu.jpg",
+                                    "keterangan":  "Fasad gedung utama dua lantai berornamen Siger dan motif Tapis SMAN 1 Kalianda (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10800691)."
+                                },
+                                {
+                                    "nama":  "Papan Nama Resmi Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521960/ayo_sekolah/schools/qbowphgssbdvrnmo1hmr.jpg",
+                                    "keterangan":  "Monumen papan nama berornamen Siger milik SMA Negeri 1 Kalianda."
+                                },
+                                {
+                                    "nama":  "Halaman \u0026 Lingkungan Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521960/ayo_sekolah/schools/kmithxx3dojehwmjcvwb.jpg",
+                                    "keterangan":  "Area taman depan dan selasar gedung SMAN 1 Kalianda."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_terbanggibesar",
+        "namaSekolah":  "SMAN 1 Terbanggi Besar",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kabupaten Lampung Tengah",
+        "kecamatan":  "Terbanggi Besar",
+        "npsn":  "10802066",
+        "latitude":  -4.8982,
+        "longitude":  105.2116,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  160,
+                      "Prestasi":  96,
+                      "Afirmasi":  48,
+                      "Mutasi":  16
+                  },
+        "passingGrade":  86,
+        "fasilitas":  [
+                          "Laboratorium IPA Terpadu",
+                          "Laboratorium Komputer \u0026 CBT",
+                          "Perpustakaan Digital",
+                          "Aula Serbaguna",
+                          "Lapangan Basket \u0026 Sepak Bola",
+                          "Masjid Sekolah"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://smansa-gibes.sch.id",
+        "alamatPosko":  "Posko PPDB SMAN 1 Terbanggi Besar, Jl. Jend. Ahmad Yani No. 1, Poncowati, Kec. Terbanggi Besar, Kab. Lampung Tengah",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521962/ayo_sekolah/schools/tkxj8oxpf5pxaqijfrva.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Lobi Utama SMAN 1 Terbanggi Besar",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521962/ayo_sekolah/schools/tkxj8oxpf5pxaqijfrva.jpg",
+                                    "keterangan":  "Fasad teras utama SMAN 1 Terbanggi Besar, Poncowati (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10802066)."
+                                },
+                                {
+                                    "nama":  "Gerbang Masuk Utama",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521962/ayo_sekolah/schools/jbub9cnwn9ckbmadliw5.jpg",
+                                    "keterangan":  "Gerbang depan kompleks SMA Negeri 1 Terbanggi Besar."
+                                },
+                                {
+                                    "nama":  "Masjid Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521962/ayo_sekolah/schools/ej8thhjzzogyn6xwkbwn.jpg",
+                                    "keterangan":  "Fasilitas masjid di lingkungan SMAN 1 Terbanggi Besar."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_kotabumi",
+        "namaSekolah":  "SMAN 1 Kotabumi",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kabupaten Lampung Utara",
+        "kecamatan":  "Kotabumi Selatan",
+        "npsn":  "10802955",
+        "latitude":  -4.8284,
+        "longitude":  104.8792,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  144,
+                      "Prestasi":  86,
+                      "Afirmasi":  43,
+                      "Mutasi":  15
+                  },
+        "passingGrade":  85,
+        "fasilitas":  [
+                          "Laboratorium IPA",
+                          "Laboratorium Komputer",
+                          "Perpustakaan Sekolah",
+                          "Lapangan Basket \u0026 Voli",
+                          "Ruang Seni \u0026 Budaya",
+                          "Masjid Sekolah"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://smansatukotabumi.sch.id",
+        "alamatPosko":  "Posko PPDB SMAN 1 Kotabumi, Jl. Ganesa No. 5A, Tanjung Aman, Kec. Kotabumi Selatan, Kab. Lampung Utara",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496590/ayo_sekolah/schools/t9v7sdsmrvhpjluu7mpp.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gedung \u0026 Halaman Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496590/ayo_sekolah/schools/t9v7sdsmrvhpjluu7mpp.jpg",
+                                    "keterangan":  "Dokumentasi gedung utama dan halaman SMAN 1 Kotabumi (sumber resmi smansatukotabumi.sch.id)."
+                                },
+                                {
+                                    "nama":  "Gerbang Utama Berornamen Siger",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525404/ayo_sekolah/facilities/jtqjhaed5rum4fhii5ad.jpg",
+                                    "keterangan":  "Gerbang masuk utama SMA Negeri 1 Kotabumi di Jl. Ganesa No. 5A, Lampung Utara."
+                                },
+                                {
+                                    "nama":  "Halaman Upacara \u0026 Gedung Kelas",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525406/ayo_sekolah/facilities/nou7alrefilbafnusarq.jpg",
+                                    "keterangan":  "Lapangan utama berkonblok dengan latar bangunan ruang belajar dua lantai SMAN 1 Kotabumi."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_sukadana",
+        "namaSekolah":  "SMAN 1 Sukadana",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kabupaten Lampung Timur",
+        "kecamatan":  "Sukadana",
+        "npsn":  "10814058",
+        "latitude":  -5.0469,
+        "longitude":  105.5303,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  138,
+                      "Prestasi":  82,
+                      "Afirmasi":  42,
+                      "Mutasi":  14
+                  },
+        "passingGrade":  83.5,
+        "fasilitas":  [
+                          "Laboratorium IPA",
+                          "Laboratorium Komputer",
+                          "Perpustakaan \u0026 Ruang Baca",
+                          "Lapangan Olahraga",
+                          "Mushola Sekolah",
+                          "Ruang UKS \u0026 BK"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://sman1sukadana.sch.id",
+        "alamatPosko":  "Posko PPDB SMAN 1 Sukadana, Jl. Ki Hajar Dewantara No. 1, Pasar Sukadana, Kec. Sukadana, Kab. Lampung Timur",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521963/ayo_sekolah/schools/woogtzehmvrcrnua5q1p.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gedung Utama SMAN 1 Sukadana",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521963/ayo_sekolah/schools/woogtzehmvrcrnua5q1p.jpg",
+                                    "keterangan":  "Tampak depan gedung utama dan halaman SMAN 1 Sukadana, Lampung Timur (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10814058)."
+                                },
+                                {
+                                    "nama":  "Lingkungan \u0026 Halaman Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521963/ayo_sekolah/schools/womghvyj3oicmrmdqcjg.jpg",
+                                    "keterangan":  "Sudut halaman asri dan deretan ruang kelas SMAN 1 Sukadana."
+                                },
+                                {
+                                    "nama":  "Lapangan Upacara \u0026 Kegiatan Siswa",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521962/ayo_sekolah/schools/llqyitsd9qmxtqd6lsgc.jpg",
+                                    "keterangan":  "Kegiatan baris-berbaris siswa di lapangan utama SMAN 1 Sukadana."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_liwa",
+        "namaSekolah":  "SMAN 1 Liwa",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kabupaten Lampung Barat",
+        "kecamatan":  "Balik Bukit",
+        "npsn":  "10803533",
+        "latitude":  -5.039,
+        "longitude":  104.0987,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  140,
+                      "Prestasi":  84,
+                      "Afirmasi":  42,
+                      "Mutasi":  14
+                  },
+        "passingGrade":  84.5,
+        "fasilitas":  [
+                          "Laboratorium IPA Terpadu",
+                          "Laboratorium Komputer \u0026 Multimedia",
+                          "Perpustakaan Sekolah",
+                          "Lapangan Upacara \u0026 Olahraga",
+                          "Masjid Sekolah",
+                          "Asrama / Ruang Ekstrakurikuler"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://sman1liwa.sch.id",
+        "alamatPosko":  "Posko PPDB SMAN 1 Liwa, Jl. Piere Tendean No. 1/3, Way Empulau Ulu, Kec. Balik Bukit, Kab. Lampung Barat",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521964/ayo_sekolah/schools/ki1c0ldqpg2ctbaakets.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gerbang Utama SMAN 1 Liwa",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521964/ayo_sekolah/schools/ki1c0ldqpg2ctbaakets.jpg",
+                                    "keterangan":  "Gerbang masuk berornamen Siger dan gedung depan SMAN 1 Liwa, Lampung Barat (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10803533)."
+                                },
+                                {
+                                    "nama":  "Lapangan Upacara \u0026 Gedung Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521964/ayo_sekolah/schools/hv3kr590s98in3mm7ezt.jpg",
+                                    "keterangan":  "Halaman bendera yang asri dengan latar gedung utama SMAN 1 Liwa."
+                                },
+                                {
+                                    "nama":  "Tampak Udara Kompleks Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525432/ayo_sekolah/facilities/bejcid1wuwxqzycss6pn.jpg",
+                                    "keterangan":  "Foto udara area SMAN 1 Liwa yang menampilkan gedung kelas, lapangan olahraga, dan masjid sekolah."
+                                },
+                                {
+                                    "nama":  "Lapangan Olahraga \u0026 Gedung Utama",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525434/ayo_sekolah/facilities/ulcegjkare1xvlpmxzjr.jpg",
+                                    "keterangan":  "Sudut atas halaman bendera dan lapangan olahraga di bagian tengah kompleks SMAN 1 Liwa."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_menggala",
+        "namaSekolah":  "SMAN 1 Menggala",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kabupaten Tulang Bawang",
+        "kecamatan":  "Menggala",
+        "npsn":  "10809290",
+        "latitude":  -4.49142,
+        "longitude":  105.231975,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  132,
+                      "Prestasi":  78,
+                      "Afirmasi":  40,
+                      "Mutasi":  13
+                  },
+        "passingGrade":  82.5,
+        "fasilitas":  [
+                          "Laboratorium IPA",
+                          "Laboratorium Komputer",
+                          "Perpustakaan Sekolah",
+                          "Lapangan Basket \u0026 Futsal",
+                          "Mushola",
+                          "Ruang Konseling \u0026 UKS"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://sman1menggala.sch.id",
+        "alamatPosko":  "Posko PPDB SMAN 1 Menggala, Jl. Cendana No. 5, Gunung Sakti, Menggala Selatan, Kec. Menggala, Kab. Tulang Bawang",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496592/ayo_sekolah/schools/vw0ufqoz4qm0pbasbhrx.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gerbang Utama SMAN 1 Menggala",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496592/ayo_sekolah/schools/vw0ufqoz4qm0pbasbhrx.jpg",
+                                    "keterangan":  "Gerbang masuk resmi SMAN 1 Menggala, Gunung Sakti (sumber resmi sman1menggala.sch.id)."
+                                },
+                                {
+                                    "nama":  "Tampak Udara Kompleks Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496594/ayo_sekolah/schools/lqecwwnfgpm915mlezie.jpg",
+                                    "keterangan":  "Foto udara keseluruhan gedung belajar, halaman parkir, dan lapangan SMAN 1 Menggala."
+                                },
+                                {
+                                    "nama":  "Lapangan Basket \u0026 Pendopo",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525436/ayo_sekolah/facilities/mzivqcl2wmrbaazc2slf.jpg",
+                                    "keterangan":  "Area lapangan serbaguna, pendopo, dan deretan ruang kelas SMAN 1 Menggala, Tulang Bawang."
+                                },
+                                {
+                                    "nama":  "Ruang Kelas",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525437/ayo_sekolah/facilities/tobyp1fwhe5kssd8vngu.jpg",
+                                    "keterangan":  "Suasana ruang belajar yang terang dan tertata dengan meja kursi individual di SMAN 1 Menggala."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_tumijajar",
+        "namaSekolah":  "SMAN 1 Tumijajar",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kabupaten Tulang Bawang Barat",
+        "kecamatan":  "Tumijajar",
+        "npsn":  "10809297",
+        "latitude":  -4.635,
+        "longitude":  105.0742,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  144,
+                      "Prestasi":  86,
+                      "Afirmasi":  43,
+                      "Mutasi":  15
+                  },
+        "passingGrade":  84,
+        "fasilitas":  [
+                          "Laboratorium IPA",
+                          "Laboratorium Komputer \u0026 Jaringan",
+                          "Perpustakaan Modern",
+                          "Lapangan Olahraga",
+                          "Masjid Sekolah",
+                          "Taman Baca Terbuka"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://sman1tumijajar.sch.id",
+        "alamatPosko":  "Posko PPDB SMAN 1 Tumijajar, Jl. Jenderal Sudirman No. 92, Daya Murni, Kec. Tumijajar, Kab. Tulang Bawang Barat",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496596/ayo_sekolah/schools/iapysgikcyxmdmyy7hak.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gedung Utama SMAN 1 Tumijajar",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496596/ayo_sekolah/schools/iapysgikcyxmdmyy7hak.jpg",
+                                    "keterangan":  "Gedung tiga lantai utama SMAN 1 Tumijajar, Daya Murni (sumber resmi sman1tumijajar.sch.id)."
+                                },
+                                {
+                                    "nama":  "Gedung Ruang Kelas Tiga Lantai",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525410/ayo_sekolah/facilities/wccyepx2yyena7zwtro1.jpg",
+                                    "keterangan":  "Deretan ruang kelas pada gedung bertingkat tiga SMAN 1 Tumijajar, Daya Murni."
+                                },
+                                {
+                                    "nama":  "Laboratorium Komputer \u0026 Jaringan",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525414/ayo_sekolah/facilities/wxpooofsds940yq9zaqj.jpg",
+                                    "keterangan":  "Ruang lab komputer ber-AC dengan deretan komputer desktop dan proyektor untuk praktik siswa."
+                                },
+                                {
+                                    "nama":  "Laboratorium IPA",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525418/ayo_sekolah/facilities/ectpe1osdy6aplutlccz.jpg",
+                                    "keterangan":  "Ruang praktikum sains dengan meja lab kayu dan peralatan percobaan siswa SMAN 1 Tumijajar."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_kotaagung",
+        "namaSekolah":  "SMAN 1 Kota Agung",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kabupaten Tanggamus",
+        "kecamatan":  "Kota Agung",
+        "npsn":  "10805058",
+        "latitude":  -5.4893,
+        "longitude":  104.6234,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  148,
+                      "Prestasi":  88,
+                      "Afirmasi":  44,
+                      "Mutasi":  15
+                  },
+        "passingGrade":  84.5,
+        "fasilitas":  [
+                          "Laboratorium IPA Terpadu",
+                          "Laboratorium Komputer",
+                          "Perpustakaan Sekolah",
+                          "Lapangan Basket \u0026 Voli",
+                          "Masjid Sekolah",
+                          "Ruang UKS \u0026 Kantin Sehat"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://sman1kotaagung.sch.id",
+        "alamatPosko":  "Posko PPDB SMAN 1 Kota Agung, Jl. Bhayangkara No. 77, Kuripan, Kec. Kota Agung, Kab. Tanggamus",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521964/ayo_sekolah/schools/tgypkrv5brlbuyq7lsq6.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gerbang Siger \u0026 Gedung Utama",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521964/ayo_sekolah/schools/tgypkrv5brlbuyq7lsq6.jpg",
+                                    "keterangan":  "Gerbang utama berornamen Siger dan gedung dua lantai SMAN 1 Kota Agung, Jl. Bhayangkara No. 77, Tanggamus (sumber liputan medinaslampungnews.co.id, NPSN 10805058)."
+                                },
+                                {
+                                    "nama":  "Fasad Gedung Utama",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525420/ayo_sekolah/facilities/rcpgfnzsjczs87vi8rxy.jpg",
+                                    "keterangan":  "Tampak dekat fasad gedung utama berornamen Siger milik SMAN 1 Kota Agung, Tanggamus."
+                                },
+                                {
+                                    "nama":  "Taman \u0026 Akses Tangga Lantai Dua",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525423/ayo_sekolah/facilities/aibvf24gwd6970qeqjdu.jpg",
+                                    "keterangan":  "Sudut taman hijau di samping tangga menuju ruang kelas lantai dua SMAN 1 Kota Agung."
+                                },
+                                {
+                                    "nama":  "Koridor Ruang Kelas Lantai Dua",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525425/ayo_sekolah/facilities/ojlkn7e94t6meseii1ff.jpg",
+                                    "keterangan":  "Selasar ruang belajar lantai dua yang bersih dan terang di SMAN 1 Kota Agung."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_blambanganumpu",
+        "namaSekolah":  "SMAN 1 Blambangan Umpu",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kabupaten Way Kanan",
+        "kecamatan":  "Blambangan Umpu",
+        "npsn":  "10806792",
+        "latitude":  -4.508802,
+        "longitude":  104.518277,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  126,
+                      "Prestasi":  76,
+                      "Afirmasi":  38,
+                      "Mutasi":  12
+                  },
+        "passingGrade":  82,
+        "fasilitas":  [
+                          "Laboratorium IPA",
+                          "Laboratorium Komputer",
+                          "Perpustakaan Sekolah",
+                          "Lapangan Upacara \u0026 Olahraga",
+                          "Mushola Sekolah",
+                          "Ruang BK \u0026 UKS"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "",
+        "alamatPosko":  "Posko PPDB SMAN 1 Blambangan Umpu, Jl. Jenderal Sudirman KM. 1, Blambangan Umpu, Kec. Blambangan Umpu, Kab. Way Kanan",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521964/ayo_sekolah/schools/nmtecnhmjkdbxx6wwwqf.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gedung Utama SMAN 1 Blambangan Umpu",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521964/ayo_sekolah/schools/nmtecnhmjkdbxx6wwwqf.jpg",
+                                    "keterangan":  "Tampak depan gedung utama dan taman SMAN 1 Blambangan Umpu, Way Kanan (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10806792)."
+                                },
+                                {
+                                    "nama":  "Papan Nama Resmi Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521964/ayo_sekolah/schools/g0c99vjymieoumibbiau.jpg",
+                                    "keterangan":  "Papan nama resmi SMA Negeri 1 Blambangan Umpu di Jl. Jend. Sudirman KM. 1."
+                                },
+                                {
+                                    "nama":  "Lapangan Upacara \u0026 Area Kelas",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521965/ayo_sekolah/schools/p7mz8lmzvugrojf56rwu.jpg",
+                                    "keterangan":  "Halaman upacara dan lingkungan ruang belajar SMAN 1 Blambangan Umpu."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_gedongtataan",
+        "namaSekolah":  "SMAN 1 Gedong Tataan",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kabupaten Pesawaran",
+        "kecamatan":  "Gedong Tataan",
+        "npsn":  "10800690",
+        "latitude":  -5.3829,
+        "longitude":  105.1045,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  150,
+                      "Prestasi":  90,
+                      "Afirmasi":  45,
+                      "Mutasi":  15
+                  },
+        "passingGrade":  85,
+        "fasilitas":  [
+                          "Laboratorium IPA Terpadu",
+                          "Laboratorium Komputer \u0026 CBT",
+                          "Perpustakaan Sekolah",
+                          "Lapangan Basket \u0026 Futsal",
+                          "Masjid Sekolah",
+                          "Aula \u0026 Kantin Sehat"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://sman1gedongtataan.sch.id",
+        "alamatPosko":  "Posko PPDB SMAN 1 Gedong Tataan, Jl. Swadaya (Jl. Ahmad Yani), Sukaraja, Kec. Gedong Tataan, Kab. Pesawaran",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521966/ayo_sekolah/schools/vtouapn71tbndgnpq5ev.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Fasad Gedung Utama SMAN 1 Gedong Tataan",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521966/ayo_sekolah/schools/vtouapn71tbndgnpq5ev.jpg",
+                                    "keterangan":  "Fasad gedung dua lantai dan papan identitas berornamen Siger SMAN 1 Gedong Tataan, Pesawaran (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10800690)."
+                                },
+                                {
+                                    "nama":  "Laboratorium Komputer \u0026 CBT",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521967/ayo_sekolah/schools/uqdoiydds4f6we91oyed.jpg",
+                                    "keterangan":  "Fasilitas laboratorium komputer aktif yang digunakan siswa SMAN 1 Gedong Tataan."
+                                },
+                                {
+                                    "nama":  "Lapangan Upacara Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521967/ayo_sekolah/schools/mdoye0n1orbovmbwupmz.jpg",
+                                    "keterangan":  "Pelaksanaan upacara bendera di lapangan utama SMAN 1 Gedong Tataan."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_pringsewu",
+        "namaSekolah":  "SMAN 1 Pringsewu",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kabupaten Pringsewu",
+        "kecamatan":  "Pringsewu",
+        "npsn":  "10805055",
+        "latitude":  -5.350964,
+        "longitude":  104.968845,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  162,
+                      "Prestasi":  97,
+                      "Afirmasi":  49,
+                      "Mutasi":  16
+                  },
+        "passingGrade":  87.5,
+        "fasilitas":  [
+                          "Laboratorium Fisika, Kimia \u0026 Biologi",
+                          "Laboratorium Komputer \u0026 Bahasa",
+                          "Perpustakaan Terakreditasi A",
+                          "Lapangan Basket \u0026 Atletik",
+                          "Masjid \u0026 Aula Serbaguna",
+                          "Wi-Fi Area Sekolah"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://smansapringsewu.sch.id",
+        "alamatPosko":  "Posko PPDB SMAN 1 Pringsewu, Jl. Olahraga No. 1, Pringsewu Barat, Kec. Pringsewu, Kab. Pringsewu",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496598/ayo_sekolah/schools/ny5rpqhvhtfixduzk8cf.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Panggung Utama \u0026 Lingkungan Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496598/ayo_sekolah/schools/ny5rpqhvhtfixduzk8cf.jpg",
+                                    "keterangan":  "Area panggung utama dan dewan guru SMAN 1 Pringsewu (sumber resmi smansapringsewu.sch.id)."
+                                },
+                                {
+                                    "nama":  "Lapangan Upacara \u0026 Kegiatan Siswa",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496600/ayo_sekolah/schools/whd5eafcgg4h4fropknz.jpg",
+                                    "keterangan":  "Halaman terbuka dan pendopo kegiatan bersama siswa SMAN 1 Pringsewu."
+                                },
+                                {
+                                    "nama":  "Lapangan Basket \u0026 Gedung Kelas",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525441/ayo_sekolah/facilities/n7egwq4hksjbhcnzjeo0.jpg",
+                                    "keterangan":  "Lapangan basket terbuka di tengah kompleks gedung belajar dua lantai SMAN 1 Pringsewu."
+                                },
+                                {
+                                    "nama":  "Laboratorium Kimia",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525444/ayo_sekolah/facilities/ywfulng3fmwwte4iluuj.jpg",
+                                    "keterangan":  "Ruang lab IPA dengan meja praktikum, proyektor, dan rak bahan kimia di SMAN 1 Pringsewu."
+                                },
+                                {
+                                    "nama":  "Perpustakaan Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525447/ayo_sekolah/facilities/xbzq64sxowfv1uzweody.jpg",
+                                    "keterangan":  "Ruang perpustakaan ber-AC dengan rak koleksi buku dan meja baca siswa SMAN 1 Pringsewu."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_tanjungraya",
+        "namaSekolah":  "SMAN 1 Tanjung Raya",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kabupaten Mesuji",
+        "kecamatan":  "Tanjung Raya",
+        "npsn":  "10804196",
+        "latitude":  -3.975,
+        "longitude":  105.3464,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  120,
+                      "Prestasi":  72,
+                      "Afirmasi":  36,
+                      "Mutasi":  12
+                  },
+        "passingGrade":  81.5,
+        "fasilitas":  [
+                          "Laboratorium IPA",
+                          "Laboratorium Komputer",
+                          "Perpustakaan Sekolah",
+                          "Lapangan Olahraga",
+                          "Mushola",
+                          "Ruang UKS \u0026 Ekstrakurikuler"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "",
+        "alamatPosko":  "Posko PPDB SMAN 1 Tanjung Raya, Desa Brabasan, Kec. Tanjung Raya, Kab. Mesuji",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521967/ayo_sekolah/schools/s7to2v3cfv7l1jpsrnz7.jpg",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gerbang Utama SMAN 1 Tanjung Raya",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521967/ayo_sekolah/schools/s7to2v3cfv7l1jpsrnz7.jpg",
+                                    "keterangan":  "Gerbang masuk utama SMA Negeri 1 Tanjung Raya, Desa Brabasan, Mesuji (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10804196)."
+                                },
+                                {
+                                    "nama":  "Papan Nama Resmi Sekolah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521967/ayo_sekolah/schools/hupgn0wczsessvkxlrq4.jpg",
+                                    "keterangan":  "Papan identitas resmi SMA Negeri 1 Tanjung Raya, Kabupaten Mesuji."
+                                },
+                                {
+                                    "nama":  "Gedung Ruang Kelas",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796521967/ayo_sekolah/schools/fnfd1p0dbadkfzqxt58t.jpg",
+                                    "keterangan":  "Deretan ruang kelas dan taman depan SMAN 1 Tanjung Raya."
+                                }
+                            ]
+    },
+    {
+        "idSchool":  "sch_sman1_pesisirtengah",
+        "namaSekolah":  "SMAN 1 Pesisir Tengah",
+        "jenjang":  "SMA",
+        "status":  "Negeri",
+        "akreditasi":  "A",
+        "kabupaten":  "Kabupaten Pesisir Barat",
+        "kecamatan":  "Pesisir Tengah",
+        "npsn":  "10803535",
+        "latitude":  -5.2018,
+        "longitude":  103.9434,
+        "kontakWa":  "",
+        "kuota":  {
+                      "Zonasi":  132,
+                      "Prestasi":  78,
+                      "Afirmasi":  40,
+                      "Mutasi":  13
+                  },
+        "passingGrade":  82.5,
+        "fasilitas":  [
+                          "Laboratorium IPA",
+                          "Laboratorium Komputer",
+                          "Perpustakaan \u0026 Ruang Baca",
+                          "Lapangan Basket \u0026 Voli",
+                          "Mushola Sekolah",
+                          "Ruang Seni \u0026 UKS"
+                      ],
+        "urlPortalPpdb":  "https://lampung.siap-ppdb.com",
+        "websiteResmi":  "https://www.smansasinga.sch.id",
+        "alamatPosko":  "Posko PPDB SMAN 1 Pesisir Tengah, Jl. Abdul Hamid Puncak Rawas, Rawas, Kec. Pesisir Tengah, Kab. Pesisir Barat",
+        "fotoUtama":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496603/ayo_sekolah/schools/f13r4sbusu72qgm8w9rf.png",
+        "isPhotoVerified":  true,
+        "galeriFasilitas":  [
+                                {
+                                    "nama":  "Gedung Utama SMAN 1 Pesisir Tengah",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496603/ayo_sekolah/schools/f13r4sbusu72qgm8w9rf.png",
+                                    "keterangan":  "Fasad gedung utama berornamen Siger Lampung SMAN 1 Pesisir Tengah (sumber resmi smansasinga.sch.id)."
+                                },
+                                {
+                                    "nama":  "Halaman \u0026 Kegiatan Seni Budaya",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796496605/ayo_sekolah/schools/zuspgevvnrvllteymgdr.jpg",
+                                    "keterangan":  "Halaman tengah dan gedung kelas SMAN 1 Pesisir Tengah saat pentas seni daerah."
+                                },
+                                {
+                                    "nama":  "Lapangan Upacara \u0026 Gedung Depan",
+                                    "fotoUrl":  "https://res.cloudinary.com/x4dvinpt/image/upload/v1796525450/ayo_sekolah/facilities/ck6ogv7enymlbtgq2xcz.jpg",
+                                    "keterangan":  "Lapangan upacara dan futsal berkonblok di depan gedung utama dua lantai SMAN 1 Pesisir Tengah."
+                                }
+                            ]
+    }
+]
