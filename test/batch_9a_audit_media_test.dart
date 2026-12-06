@@ -146,9 +146,11 @@ void main() {
       final SchoolModel seedWithPhoto = lampungSchoolsData.firstWhere(
         (SchoolModel s) => s.idSchool == 'sch_sman2_bdl',
       );
-      final SchoolModel seedWithoutPhoto = lampungSchoolsData.firstWhere(
+      final SchoolModel seedSman9 = lampungSchoolsData.firstWhere(
         (SchoolModel s) => s.idSchool == 'sch_sman9_bdl',
       );
+      expect(seedSman9.isPhotoVerified, isTrue);
+      expect(seedSman9.fotoUtama, contains('res.cloudinary.com/x4dvinpt/'));
 
       // Simulasikan data v2.0/v2.1 lama (koordinat lama + URL Unsplash)
       await firestoreService.saveSchool(
@@ -166,11 +168,11 @@ void main() {
         ),
       );
       await firestoreService.saveSchool(
-        seedWithoutPhoto.copyWith(
+        seedSman9.copyWith(
           latitude: -5.4008,
           longitude: 105.2494,
           fotoUtama: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f',
-          isPhotoVerified: true,
+          isPhotoVerified: false,
           galeriFasilitas: const <FacilityDocModel>[
             FacilityDocModel(
               nama: 'Stok Lama',
@@ -222,11 +224,26 @@ void main() {
 
       final SchoolModel? updatedSman9 =
           await firestoreService.getSchoolById('sch_sman9_bdl');
-      expect(updatedSman9!.latitude, seedWithoutPhoto.latitude);
-      expect(updatedSman9.longitude, seedWithoutPhoto.longitude);
-      expect(updatedSman9.fotoUtama, isEmpty);
-      expect(updatedSman9.galeriFasilitas, isEmpty);
-      expect(updatedSman9.isPhotoVerified, isFalse);
+      expect(updatedSman9!.latitude, seedSman9.latitude);
+      expect(updatedSman9.longitude, seedSman9.longitude);
+      expect(updatedSman9.fotoUtama, seedSman9.fotoUtama);
+      expect(updatedSman9.fotoUtama, isNot(contains('unsplash.com')));
+      expect(
+        updatedSman9.galeriFasilitas.length,
+        seedSman9.galeriFasilitas.length,
+      );
+      expect(updatedSman9.isPhotoVerified, isTrue);
+
+      // Pastikan seluruh 24 sekolah seed kini memiliki foto asli Cloudinary terverifikasi
+      final int verifiedSeedCount = lampungSchoolsData
+          .where(
+            (SchoolModel s) =>
+                s.isPhotoVerified &&
+                SchoolModel.isCloudinaryPhotoUrl(s.fotoUtama) &&
+                s.galeriFasilitas.isNotEmpty,
+          )
+          .length;
+      expect(verifiedSeedCount, 24);
 
       // Sekolah kustom Admin tetap terjaga
       expect(
@@ -305,8 +322,10 @@ void main() {
       addTearDown(schoolProvider.dispose);
       await schoolProvider.loadSchools();
 
-      final SchoolModel noPhotoSchool = lampungSchoolsData.firstWhere(
-        (SchoolModel s) => s.fotoUtama.isEmpty,
+      final SchoolModel noPhotoSchool = lampungSchoolsData.first.copyWith(
+        fotoUtama: '',
+        isPhotoVerified: false,
+        galeriFasilitas: const <FacilityDocModel>[],
       );
 
       await tester.pumpWidget(

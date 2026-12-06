@@ -629,7 +629,20 @@ void main() {
           find.byKey(const Key('admin_stat_verified_photos')),
           findsOneWidget,
         );
-        expect(find.text('24'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('admin_stat_total_schools')),
+            matching: find.text('24'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('admin_stat_verified_photos')),
+            matching: find.text('24'),
+          ),
+          findsOneWidget,
+        );
         expect(find.text('15/15'), findsOneWidget);
         expect(find.byKey(const Key('admin_add_school_fab')), findsOneWidget);
 
