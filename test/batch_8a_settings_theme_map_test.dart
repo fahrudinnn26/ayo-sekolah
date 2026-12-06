@@ -102,7 +102,7 @@ void main() {
       expect(light.colorScheme.secondary, const Color(0xFF10B981));
       expect(light.colorScheme.tertiary, const Color(0xFFF59E0B));
       expect(light.colorScheme.error, const Color(0xFFDC2626));
-      expect(light.scaffoldBackgroundColor, const Color(0xFFF8FAFC));
+      expect(light.scaffoldBackgroundColor, const Color(0xFFF7F8FA));
       expect(light.cardColor, const Color(0xFFFFFFFF));
       expect(light.textTheme.bodyMedium?.fontFamily, isNotNull);
 
@@ -111,9 +111,9 @@ void main() {
       expect(dark.colorScheme.secondary, const Color(0xFF34D399));
       expect(dark.colorScheme.tertiary, const Color(0xFFFBBF24));
       expect(dark.colorScheme.error, const Color(0xFFF87171));
-      expect(dark.scaffoldBackgroundColor, const Color(0xFF0B1120));
-      expect(dark.cardColor, const Color(0xFF111827));
-      expect(dark.colorScheme.outlineVariant, const Color(0xFF334155));
+      expect(dark.scaffoldBackgroundColor, const Color(0xFF0A0E17));
+      expect(dark.cardColor, const Color(0xFF131A26));
+      expect(dark.colorScheme.outlineVariant, const Color(0xFF232E42));
       expect(dark.textTheme.bodyMedium?.fontFamily, isNotNull);
     });
   });

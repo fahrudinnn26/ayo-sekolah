@@ -1,15 +1,39 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Konfigurasi tema Material Design 3 (**Deep Emerald & Slate**) untuk aplikasi
-/// **Ayo Sekolah**, mendukung **Light Mode** & **Dark Mode** dengan tipografi
-/// **Plus Jakarta Sans** (`google_fonts`) serta ukuran target sentuh minimal
-/// `48dp` demi kenyamanan aksesibilitas orang tua.
+/// Konfigurasi tema Material Design 3 (**Deep Emerald & Slate — 90/10 Craft**)
+/// untuk aplikasi **Ayo Sekolah**, mendukung **Light Mode** & **Dark Mode**
+/// dengan 90% kanvas netral bersih, 10% aksen Emerald disiplin, tipografi
+/// **Plus Jakarta Sans** (`google_fonts`), serta target sentuh minimal `48dp`.
 class AppTheme {
   AppTheme._();
 
   /// Ukuran target sentuh minimal sesuai standar aksesibilitas (48dp).
   static const double minTouchTargetSize = 48.0;
+
+  /// Fitur angka *tabular* agar jarak, rating, kuota, dan skor sejajar presisi.
+  static const List<FontFeature> tabularFigures = <FontFeature>[
+    FontFeature.tabularFigures(),
+  ];
+
+  /// Builder transisi geser horizontal bergaya iOS (`CupertinoPageTransitionsBuilder`)
+  /// yang diambil langsung dari `PageTransitionsTheme` bawaan `material_ui`
+  /// agar bebas impor deprecated dan mendukung swipe-back mulus di Android & iOS.
+  static final PageTransitionsBuilder _cupertinoTransitionBuilder =
+      const PageTransitionsTheme().builders[TargetPlatform.iOS] ??
+      const FadeForwardsPageTransitionsBuilder();
+
+  /// Transisi halaman geser horizontal mulus lintas platform bergaya modern.
+  static final PageTransitionsTheme _pageTransitionsTheme =
+      PageTransitionsTheme(
+    builders: <TargetPlatform, PageTransitionsBuilder>{
+      TargetPlatform.android: _cupertinoTransitionBuilder,
+      TargetPlatform.iOS: _cupertinoTransitionBuilder,
+      TargetPlatform.macOS: _cupertinoTransitionBuilder,
+      TargetPlatform.windows: _cupertinoTransitionBuilder,
+      TargetPlatform.linux: _cupertinoTransitionBuilder,
+    },
+  );
 
   // Radius standar agar konsisten di seluruh layar
   static const double radiusSm = 10.0;
@@ -18,9 +42,10 @@ class AppTheme {
   static const double radiusXl = 20.0;
 
   // ===========================================================================
-  // PALET LIGHT MODE — Deep Emerald & Slate
+  // PALET LIGHT MODE — 90% Netral Bersih & 10% Aksen Emerald Disiplin
   // ===========================================================================
   static const Color primaryEmerald = Color(0xFF065F46);
+  static const Color primaryEmeraldAccent = Color(0xFF059669);
   static const Color primaryEmeraldDark = Color(0xFF064E3B);
   static const Color primaryEmeraldContainer = Color(0xFFD1FAE5);
 
@@ -41,19 +66,19 @@ class AppTheme {
 
   static const Color tertiaryAccent = Color(0xFF0F766E);
 
-  // Permukaan & Netral (Light Mode)
-  static const Color surfaceBackground = Color(0xFFF8FAFC);
+  // Permukaan & Netral (Light Mode — prinsip 90/10)
+  static const Color surfaceBackground = Color(0xFFF7F8FA);
   static const Color surfaceCard = Color(0xFFFFFFFF);
-  static const Color surfaceMuted = Color(0xFFF1F5F9);
+  static const Color surfaceMuted = Color(0xFFF1F3F6);
   static const Color textPrimary = Color(0xFF0F172A);
-  static const Color textSecondary = Color(0xFF475569);
+  static const Color textSecondary = Color(0xFF64748B);
   static const Color textHint = Color(0xFF64748B);
-  static const Color borderColor = Color(0xFFCBD5E1);
-  static const Color dividerColor = Color(0xFFE2E8F0);
-  static const Color cardShadowColor = Color(0x120F172A);
+  static const Color borderColor = Color(0xFFD2D6DC);
+  static const Color dividerColor = Color(0xFFE6E8EC);
+  static const Color cardShadowColor = Color(0x080F172A);
 
   // ===========================================================================
-  // PALET DARK MODE — Vibrant Emerald & Deep Slate
+  // PALET DARK MODE — Deep Neutral Slate & Vibrant Emerald
   // ===========================================================================
   static const Color darkPrimaryEmerald = Color(0xFF10B981);
   static const Color darkOnPrimary = Color(0xFF03231A);
@@ -69,10 +94,10 @@ class AppTheme {
   static const Color darkError = Color(0xFFF87171);
   static const Color darkErrorBackground = Color(0xFF3B151A);
 
-  static const Color darkScaffoldBackground = Color(0xFF0B1120);
-  static const Color darkSurfaceCard = Color(0xFF111827);
-  static const Color darkSurfaceElevated = Color(0xFF1E293B);
-  static const Color darkBorderColor = Color(0xFF334155);
+  static const Color darkScaffoldBackground = Color(0xFF0A0E17);
+  static const Color darkSurfaceCard = Color(0xFF131A26);
+  static const Color darkSurfaceElevated = Color(0xFF1B2434);
+  static const Color darkBorderColor = Color(0xFF232E42);
   static const Color darkTextPrimary = Color(0xFFF8FAFC);
   static const Color darkTextSecondary = Color(0xFF94A3B8);
   static const Color darkTextHint = Color(0xFF64748B);
@@ -84,30 +109,30 @@ class AppTheme {
   static const Color darkStatusInfo = Color(0xFF38BDF8);
   static const Color darkStatusInfoBackground = Color(0xFF0C2A3E);
 
-  /// Bayangan kartu sangat tipis untuk kesan modern & lega (Light Mode).
+  /// Bayangan kartu super lembut (opacity <= 0.04) untuk Light Mode.
   static const List<BoxShadow> softCardShadow = <BoxShadow>[
     BoxShadow(
-      color: Color(0x0A0F172A),
-      blurRadius: 12,
-      offset: Offset(0, 3),
+      color: Color(0x080F172A),
+      blurRadius: 10,
+      offset: Offset(0, 2),
     ),
   ];
 
-  /// Bayangan halus untuk sticky bottom bar (Light Mode).
+  /// Bayangan super halus (opacity <= 0.04) untuk sticky bottom bar (Light Mode).
   static const List<BoxShadow> stickyBarShadow = <BoxShadow>[
     BoxShadow(
-      color: Color(0x140F172A),
-      blurRadius: 16,
-      offset: Offset(0, -4),
+      color: Color(0x0A0F172A),
+      blurRadius: 14,
+      offset: Offset(0, -2),
     ),
   ];
 
   /// Bayangan lembut khusus Dark Mode.
   static const List<BoxShadow> darkStickyBarShadow = <BoxShadow>[
     BoxShadow(
-      color: Color(0x4D000000),
-      blurRadius: 18,
-      offset: Offset(0, -4),
+      color: Color(0x33000000),
+      blurRadius: 14,
+      offset: Offset(0, -2),
     ),
   ];
 
@@ -204,7 +229,8 @@ class AppTheme {
   static List<BoxShadow> adaptiveStickyShadow(BuildContext context) =>
       isDark(context) ? darkStickyBarShadow : stickyBarShadow;
 
-  /// Membangun `TextTheme` **Plus Jakarta Sans** dengan hierarki tegas.
+  /// Membangun `TextTheme` **Plus Jakarta Sans** dengan tracking editorial
+  /// tajam (`-0.4` s.d. `-0.6` pada judul besar) dan kontras baca optimal.
   static TextTheme _buildTextTheme({
     required Color primaryText,
     required Color secondaryText,
@@ -213,43 +239,43 @@ class AppTheme {
       headlineLarge: TextStyle(
         fontSize: 28,
         fontWeight: FontWeight.w800,
-        height: 1.2,
-        letterSpacing: -0.5,
+        height: 1.18,
+        letterSpacing: -0.6,
         color: primaryText,
       ),
       headlineMedium: TextStyle(
         fontSize: 24,
         fontWeight: FontWeight.w800,
-        height: 1.25,
-        letterSpacing: -0.35,
+        height: 1.22,
+        letterSpacing: -0.55,
         color: primaryText,
       ),
       headlineSmall: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.w700,
-        height: 1.28,
-        letterSpacing: -0.25,
+        height: 1.26,
+        letterSpacing: -0.5,
         color: primaryText,
       ),
       titleLarge: TextStyle(
         fontSize: 18,
         fontWeight: FontWeight.w700,
-        height: 1.3,
-        letterSpacing: -0.2,
+        height: 1.28,
+        letterSpacing: -0.45,
         color: primaryText,
       ),
       titleMedium: TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.w700,
-        height: 1.35,
-        letterSpacing: -0.15,
+        height: 1.32,
+        letterSpacing: -0.4,
         color: primaryText,
       ),
       titleSmall: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        height: 1.35,
-        letterSpacing: -0.05,
+        height: 1.34,
+        letterSpacing: -0.15,
         color: primaryText,
       ),
       bodyLarge: TextStyle(
@@ -343,6 +369,7 @@ class AppTheme {
       scaffoldBackgroundColor: surfaceBackground,
       cardColor: surfaceCard,
       dividerColor: dividerColor,
+      pageTransitionsTheme: _pageTransitionsTheme,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
       textTheme: textTheme,
@@ -350,26 +377,26 @@ class AppTheme {
         backgroundColor: primaryEmerald,
         foregroundColor: Colors.white,
         elevation: 0,
-        scrolledUnderElevation: 0.5,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         titleTextStyle: textTheme.titleLarge?.copyWith(
-          fontSize: 19,
+          fontSize: 18.5,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
+          letterSpacing: -0.45,
           color: Colors.white,
         ),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       cardTheme: CardThemeData(
         color: surfaceCard,
-        elevation: 0.6,
-        shadowColor: cardShadowColor,
+        elevation: 0,
+        shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         margin: const EdgeInsets.symmetric(vertical: 6),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusLg),
-          side: const BorderSide(color: dividerColor),
+          side: const BorderSide(color: dividerColor, width: 1),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -565,29 +592,36 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surfaceCard,
         surfaceTintColor: Colors.transparent,
-        elevation: 3,
-        shadowColor: cardShadowColor,
-        indicatorColor: primaryEmeraldContainer,
-        height: 68,
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        indicatorColor: Colors.transparent,
+        indicatorShape: const RoundedRectangleBorder(),
+        overlayColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        height: 62,
         iconTheme: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
           final bool isSelected = states.contains(WidgetState.selected);
           return IconThemeData(
-            size: 22,
-            color: isSelected ? primaryEmerald : textSecondary,
+            size: isSelected ? 23 : 22,
+            color: isSelected ? primaryEmeraldAccent : textSecondary,
           );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (Set<WidgetState> states) {
             final bool isSelected = states.contains(WidgetState.selected);
             return textTheme.labelSmall?.copyWith(
-                  fontSize: 11.5,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? primaryEmerald : textSecondary,
+                  fontSize: 11,
+                  letterSpacing: -0.1,
+                  height: 1.15,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  color: isSelected ? primaryEmeraldAccent : textSecondary,
                 ) ??
                 TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? primaryEmerald : textSecondary,
+                  fontSize: 11,
+                  letterSpacing: -0.1,
+                  height: 1.15,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  color: isSelected ? primaryEmeraldAccent : textSecondary,
                 );
           },
         ),
@@ -623,7 +657,7 @@ class AppTheme {
       surfaceContainerLowest: darkScaffoldBackground,
       surfaceContainerLow: darkSurfaceCard,
       surfaceContainer: darkSurfaceElevated,
-      surfaceContainerHigh: const Color(0xFF243244),
+      surfaceContainerHigh: const Color(0xFF202B3D),
       surfaceContainerHighest: darkBorderColor,
     );
 
@@ -643,6 +677,7 @@ class AppTheme {
       scaffoldBackgroundColor: darkScaffoldBackground,
       cardColor: darkSurfaceCard,
       dividerColor: darkBorderColor,
+      pageTransitionsTheme: _pageTransitionsTheme,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
       textTheme: textTheme,
@@ -650,16 +685,16 @@ class AppTheme {
         backgroundColor: darkSurfaceCard,
         foregroundColor: darkTextPrimary,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         shape: const Border(
-          bottom: BorderSide(color: darkBorderColor, width: 0.8),
+          bottom: BorderSide(color: darkBorderColor, width: 1),
         ),
         titleTextStyle: textTheme.titleLarge?.copyWith(
-          fontSize: 19,
+          fontSize: 18.5,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
+          letterSpacing: -0.45,
           color: darkTextPrimary,
         ),
         iconTheme: const IconThemeData(color: darkTextPrimary),
@@ -667,12 +702,12 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: darkSurfaceCard,
         elevation: 0,
-        shadowColor: Colors.black54,
+        shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         margin: const EdgeInsets.symmetric(vertical: 6),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusLg),
-          side: const BorderSide(color: darkBorderColor),
+          side: const BorderSide(color: darkBorderColor, width: 1),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -876,27 +911,35 @@ class AppTheme {
         backgroundColor: darkSurfaceCard,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        indicatorColor: darkPrimaryContainer,
-        height: 68,
+        shadowColor: Colors.transparent,
+        indicatorColor: Colors.transparent,
+        indicatorShape: const RoundedRectangleBorder(),
+        overlayColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        height: 62,
         iconTheme: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
           final bool isSelected = states.contains(WidgetState.selected);
           return IconThemeData(
-            size: 22,
-            color: isSelected ? darkSecondaryEmerald : darkTextSecondary,
+            size: isSelected ? 23 : 22,
+            color: isSelected ? darkPrimaryEmerald : darkTextSecondary,
           );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (Set<WidgetState> states) {
             final bool isSelected = states.contains(WidgetState.selected);
             return textTheme.labelSmall?.copyWith(
-                  fontSize: 11.5,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? darkSecondaryEmerald : darkTextSecondary,
+                  fontSize: 11,
+                  letterSpacing: -0.1,
+                  height: 1.15,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  color: isSelected ? darkPrimaryEmerald : darkTextSecondary,
                 ) ??
                 TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? darkSecondaryEmerald : darkTextSecondary,
+                  fontSize: 11,
+                  letterSpacing: -0.1,
+                  height: 1.15,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  color: isSelected ? darkPrimaryEmerald : darkTextSecondary,
                 );
           },
         ),

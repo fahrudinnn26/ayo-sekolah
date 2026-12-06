@@ -1,11 +1,10 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Wadah ikon *squircle* modern (kotak membulat ~11–12px, default `40dp`)
-/// dengan gradien warna dua nada lembut, *subtle border highlight* tipis,
-/// bayangan warna lembut (*soft tinted shadow*), serta ikon membulat tajam di
-/// tengahnya untuk tampilan menu Play Store / iOS grade yang adaptif Light &
-/// Dark Mode.
+/// Wadah ikon *squircle soft-tinted* minimalis (sudut membulat ~11–12px,
+/// default `40dp`) dengan latar warna transparan lembut (`10–14%` opacity) dan
+/// ikon warna tegas senada tanpa gradien mencolok maupun *drop shadow* berat —
+/// terinspirasi kebersihan visual halaman Pengaturan iOS / Gojek modern.
 class PremiumIconBadge extends StatelessWidget {
   const PremiumIconBadge({
     super.key,
@@ -166,81 +165,50 @@ class PremiumIconBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDark = AppTheme.isDark(context);
-    final Color effectiveShadow = shadowColor ?? gradientColors.first;
-    final BorderRadius radius = BorderRadius.circular(borderRadius);
-    final List<Color> colors = gradientColors.length >= 2
-        ? gradientColors
-        : <Color>[gradientColors.first, gradientColors.first];
+    final Color primaryTone =
+        gradientColors.isNotEmpty ? gradientColors.first : AppTheme.primaryEmerald;
+    final Color darkTone = gradientColors.length >= 2
+        ? gradientColors[1]
+        : (Color.lerp(primaryTone, Colors.white, 0.32) ?? primaryTone);
+    final Color tintBase = isDark ? darkTone : primaryTone;
+
+    // Jika caller memakai default legacy `Colors.white` (dari era gradien),
+    // otomatis pakai warna ikon tegas senada agar tampil tenang & soft-tinted.
+    final Color effectiveForeground = iconColor == Colors.white
+        ? (isDark ? darkTone : primaryTone)
+        : iconColor;
 
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: colors,
-        ),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: isDark ? 0.20 : 0.38),
-          width: 1.0,
-        ),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: effectiveShadow.withValues(alpha: isDark ? 0.24 : 0.28),
-            blurRadius: isDark ? 8 : 10,
-            offset: const Offset(0, 3.5),
-          ),
-        ],
+        color: tintBase.withValues(alpha: isDark ? 0.14 : 0.11),
+        borderRadius: BorderRadius.circular(borderRadius),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular((borderRadius - 1).clamp(0, 99)),
-        child: Stack(
-          alignment: Alignment.center,
-          children: <Widget>[
-            // Kilau halus di sudut kiri atas agar terasa berdimensi & modern
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.center,
-                    colors: <Color>[
-                      Colors.white.withValues(alpha: isDark ? 0.14 : 0.22),
-                      Colors.white.withValues(alpha: 0.0),
-                    ],
+      alignment: Alignment.center,
+      child: (label != null && label!.trim().isNotEmpty)
+          ? Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label!.trim(),
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: (size * 0.29).clamp(10.0, 14.0),
+                    fontWeight: FontWeight.w800,
+                    color: effectiveForeground,
+                    letterSpacing: -0.1,
+                    height: 1.0,
                   ),
                 ),
               ),
+            )
+          : Icon(
+              icon,
+              size: iconSize,
+              color: effectiveForeground,
             ),
-            if (label != null && label!.trim().isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label!.trim(),
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: (size * 0.29).clamp(10.0, 14.0),
-                      fontWeight: FontWeight.w800,
-                      color: iconColor,
-                      letterSpacing: 0.2,
-                      height: 1.0,
-                    ),
-                  ),
-                ),
-              )
-            else
-              Icon(
-                icon,
-                size: iconSize,
-                color: iconColor,
-              ),
-          ],
-        ),
-      ),
     );
   }
 }

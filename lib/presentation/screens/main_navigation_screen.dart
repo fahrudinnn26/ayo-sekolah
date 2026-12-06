@@ -17,6 +17,7 @@ import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/interactive_tutorial_overlay.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:ayo_sekolah/presentation/widgets/welcome_greeting_banner.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -438,65 +439,170 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: _buildSlimBottomNavBar(
+        context,
+        comparedCount: comparedCount,
+        draftCount: draftCount,
+        bookmarkCount: bookmarkCount,
+      ),
+    );
+  }
+
+  Widget _buildSlimBottomNavBar(
+    BuildContext context, {
+    required int comparedCount,
+    required int draftCount,
+    required int bookmarkCount,
+  }) {
+    final bool isDark = AppTheme.isDark(context);
+    final Color barColor = isDark
+        ? AppTheme.darkSurfaceCard
+        : AppTheme.surfaceCard;
+    final Color badgeBg = isDark
+        ? AppTheme.darkPrimaryEmerald
+        : AppTheme.primaryEmeraldAccent;
+    final Color badgeFg = isDark ? AppTheme.darkOnPrimary : Colors.white;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: barColor,
+        border: Border(
+          top: BorderSide(
+            color: AppTheme.adaptiveBorder(context),
+            width: 1,
+          ),
+        ),
+      ),
+      child: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: _selectTab,
+        onDestinationSelected: (int index) {
+          if (_selectedIndex != index) {
+            HapticFeedback.selectionClick();
+          }
+          _selectTab(index);
+        },
+        height: 62,
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: Colors.transparent,
+        indicatorShape: const RoundedRectangleBorder(),
+        overlayColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         destinations: <NavigationDestination>[
           const NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
+            icon: _SlimNavIcon(
+              icon: Icons.home_outlined,
+              isSelected: false,
+            ),
+            selectedIcon: _SlimNavIcon(
+              icon: Icons.home_rounded,
+              isSelected: true,
+            ),
             label: 'Beranda',
           ),
           NavigationDestination(
             key: _compareTabTutorialKey,
-            icon: Badge.count(
-              isLabelVisible: comparedCount > 0,
-              count: comparedCount,
-              backgroundColor: AppTheme.secondaryGreen,
-              child: const Icon(Icons.compare_arrows_outlined),
+            icon: _SlimNavIcon(
+              icon: Icons.compare_arrows_outlined,
+              isSelected: false,
+              badgeCount: comparedCount,
+              badgeBackground: badgeBg,
+              badgeForeground: badgeFg,
             ),
-            selectedIcon: Badge.count(
-              isLabelVisible: comparedCount > 0,
-              count: comparedCount,
-              backgroundColor: AppTheme.secondaryGreen,
-              child: const Icon(Icons.compare_arrows_rounded),
+            selectedIcon: _SlimNavIcon(
+              icon: Icons.compare_arrows_rounded,
+              isSelected: true,
+              badgeCount: comparedCount,
+              badgeBackground: badgeBg,
+              badgeForeground: badgeFg,
             ),
             label: 'Bandingkan',
           ),
           NavigationDestination(
             key: _sandboxTabTutorialKey,
-            icon: Badge.count(
-              isLabelVisible: draftCount > 0,
-              count: draftCount,
-              backgroundColor: AppTheme.primaryBlue,
-              child: const Icon(Icons.assignment_outlined),
+            icon: _SlimNavIcon(
+              icon: Icons.assignment_outlined,
+              isSelected: false,
+              badgeCount: draftCount,
+              badgeBackground: badgeBg,
+              badgeForeground: badgeFg,
             ),
-            selectedIcon: Badge.count(
-              isLabelVisible: draftCount > 0,
-              count: draftCount,
-              backgroundColor: AppTheme.primaryBlue,
-              child: const Icon(Icons.assignment_rounded),
+            selectedIcon: _SlimNavIcon(
+              icon: Icons.assignment_rounded,
+              isSelected: true,
+              badgeCount: draftCount,
+              badgeBackground: badgeBg,
+              badgeForeground: badgeFg,
             ),
             label: 'Simulasi',
           ),
           NavigationDestination(
             key: _profileTabTutorialKey,
-            icon: Badge.count(
-              isLabelVisible: bookmarkCount > 0,
-              count: bookmarkCount,
-              backgroundColor: AppTheme.secondaryGreen,
-              child: const Icon(Icons.person_outline_rounded),
+            icon: _SlimNavIcon(
+              icon: Icons.person_outlined,
+              isSelected: false,
+              badgeCount: bookmarkCount,
+              badgeBackground: badgeBg,
+              badgeForeground: badgeFg,
             ),
-            selectedIcon: Badge.count(
-              isLabelVisible: bookmarkCount > 0,
-              count: bookmarkCount,
-              backgroundColor: AppTheme.secondaryGreen,
-              child: const Icon(Icons.person_rounded),
+            selectedIcon: _SlimNavIcon(
+              icon: Icons.person_rounded,
+              isSelected: true,
+              badgeCount: bookmarkCount,
+              badgeBackground: badgeBg,
+              badgeForeground: badgeFg,
             ),
             label: 'Profil',
           ),
         ],
       ),
     );
+  }
+}
+
+class _SlimNavIcon extends StatelessWidget {
+  const _SlimNavIcon({
+    required this.icon,
+    required this.isSelected,
+    this.badgeCount = 0,
+    this.badgeBackground,
+    this.badgeForeground,
+  });
+
+  final IconData icon;
+  final bool isSelected;
+  final int badgeCount;
+  final Color? badgeBackground;
+  final Color? badgeForeground;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool disableAnimations =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    Widget glyph = AnimatedScale(
+      scale: isSelected ? 1.09 : 1.0,
+      duration: disableAnimations
+          ? Duration.zero
+          : const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      child: Icon(icon),
+    );
+
+    if (badgeCount > 0) {
+      glyph = Badge.count(
+        count: badgeCount,
+        backgroundColor: badgeBackground,
+        textColor: badgeForeground,
+        textStyle: const TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          fontFeatures: AppTheme.tabularFigures,
+        ),
+        child: glyph,
+      );
+    }
+
+    return glyph;
   }
 }

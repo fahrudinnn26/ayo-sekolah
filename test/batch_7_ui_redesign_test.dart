@@ -67,10 +67,10 @@ void _setNarrowPhoneViewport(WidgetTester tester) {
 
 void main() {
   group('Sprint Minggu 7 — Redesign UI/UX Menyeluruh', () {
-    test('AppTheme menerapkan palet lembut #F8FAFC & border halus #E2E8F0', () {
-      expect(AppTheme.surfaceBackground, const Color(0xFFF8FAFC));
-      expect(AppTheme.dividerColor, const Color(0xFFE2E8F0));
-      expect(AppTheme.lightTheme.scaffoldBackgroundColor, const Color(0xFFF8FAFC));
+    test('AppTheme menerapkan palet 90/10 #F7F8FA & border halus #E6E8EC', () {
+      expect(AppTheme.surfaceBackground, const Color(0xFFF7F8FA));
+      expect(AppTheme.dividerColor, const Color(0xFFE6E8EC));
+      expect(AppTheme.lightTheme.scaffoldBackgroundColor, const Color(0xFFF7F8FA));
       expect(AppTheme.minTouchTargetSize, 48.0);
     });
 
