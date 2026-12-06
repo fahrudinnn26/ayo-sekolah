@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ayo Sekolah — Direktori Sekolah Negeri &amp; Simulasi PPDB Provinsi Lampung</title>
   <meta name="description" content="Temukan 24 sekolah negeri terverifikasi di 15 Kabupaten/Kota Provinsi Lampung, lihat 79+ foto asli fasilitas, cek peta zonasi &amp; satelit, baca ulasan, dan unduh aplikasi Android Ayo Sekolah v2.3.1.">
-  <meta name="theme-color" content="#065F46">
+  <meta name="theme-color" content="#059669">
   <meta property="og:title" content="Ayo Sekolah — Direktori Sekolah &amp; Simulasi PPDB Lampung">
-  <meta property="og:description" content="Peta interaktif 24 sekolah negeri di 15 Kabupaten/Kota Provinsi Lampung, foto asli fasilitas terverifikasi, ulasan pengguna, dan rilis APK resmi v2.3.1.">
+  <meta property="og:description" content="Peta interaktif 24 sekolah negeri di 15 Kabupaten/Kota Provinsi Lampung, 79+ foto asli fasilitas terverifikasi, ulasan pengguna, dan rilis APK resmi v2.3.1.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/app_icon.png">
 
@@ -19,10 +19,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Leaflet.js CSS (bebas API Key) -->
+  <!-- Leaflet v1.9.4 CSS (bebas API Key) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 
-  <!-- Design System 90/10 -->
+  <!-- Flagship Design System -->
   <link rel="stylesheet" href="css/style.css">
 
   <!-- Terapkan tema sebelum render pertama agar bebas kilatan putih di Dark Mode -->
@@ -43,23 +43,23 @@
   <a href="#konten-utama" class="skip-link">Langsung ke konten utama</a>
 
   <!-- =====================================================================
-       NAVBAR STICKY MINIMALIS
+       NAVBAR STICKY FROSTED GLASS
        ===================================================================== -->
-  <header class="navbar" role="banner">
+  <header id="main-navbar" class="navbar" role="banner">
     <div class="container navbar__inner">
       <a href="#" class="brand" aria-label="Beranda Ayo Sekolah">
-        <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" class="brand__logo" width="34" height="34">
+        <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" class="brand__logo" width="36" height="36">
         <span>
           Ayo Sekolah
-          <span class="brand__sub">Provinsi Lampung · v2.3.1</span>
+          <span class="brand__sub">Provinsi Lampung &middot; v2.3.1</span>
         </span>
       </a>
 
       <nav class="nav-links" aria-label="Navigasi utama">
-        <a href="#fitur">Fitur</a>
-        <a href="#jelajah">Jelajah Sekolah</a>
-        <a href="#unduh">Unduh &amp; Versi</a>
-        <a href="#pengembang">Pengembang</a>
+        <a href="#fitur" data-nav-section="fitur">Fitur</a>
+        <a href="#jelajah" data-nav-section="jelajah">Jelajah Sekolah</a>
+        <a href="#unduh" data-nav-section="unduh">Unduh &amp; Versi</a>
+        <a href="#pengembang" data-nav-section="pengembang">Pengembang</a>
       </nav>
 
       <div class="nav-actions">
@@ -92,43 +92,54 @@
   </header>
 
   <nav id="mobile-drawer" class="mobile-drawer" aria-label="Navigasi seluler">
-    <a href="#fitur" data-drawer-link>Fitur</a>
-    <a href="#jelajah" data-drawer-link>Jelajah Sekolah</a>
-    <a href="#unduh" data-drawer-link>Unduh &amp; Versi</a>
-    <a href="#pengembang" data-drawer-link>Pengembang</a>
+    <a href="#fitur" data-drawer-link>Fitur Unggulan</a>
+    <a href="#jelajah" data-drawer-link>Jelajah &amp; Peta Sekolah</a>
+    <a href="#unduh" data-drawer-link>Unduh &amp; Riwayat Versi</a>
+    <a href="#pengembang" data-drawer-link>Tentang Pengembang</a>
     <div class="mobile-drawer__divider"></div>
-    <a href="admin.html" class="btn btn--primary btn--full">Portal Admin</a>
+    <a href="admin.html" class="btn btn--primary btn--full">Portal Web Admin</a>
   </nav>
 
   <main id="konten-utama">
     <!-- ===================================================================
-         HERO SECTION EDITORIAL
+         1. HERO SECTION SINEMATIK + INTERACTIVE APP SHOWCASE + QR CARD
          =================================================================== -->
     <section class="hero">
+      <div class="hero__bg" aria-hidden="true">
+        <div class="hero__dot-grid"></div>
+        <div class="hero__glow hero__glow--1"></div>
+        <div class="hero__glow hero__glow--2"></div>
+      </div>
+
       <div class="container hero__grid">
         <div data-reveal>
-          <div class="eyebrow">
+          <div class="eyebrow" id="hero-release-badge">
             <span class="status-dot" aria-hidden="true"></span>
-            Rilis Final v2.3.1 · 15 Kabupaten/Kota Lampung
+            Rilis Final v2.3.1 &middot; 15 Kabupaten/Kota Lampung
           </div>
+
           <h1 class="hero__title">
             Temukan sekolah negeri terbaik di Lampung, <em>lebih tenang dan terukur.</em>
           </h1>
+
           <p class="hero__subtitle">
-            Bandingkan kuota empat jalur PPDB, lihat foto asli gedung dan fasilitas sekolah,
-            pantau lokasi lewat peta satelit, serta latih kelengkapan berkas langsung dari ponsel Android.
+            Bandingkan kuota empat jalur PPDB, telusuri <strong>79+ foto asli gedung &amp; fasilitas</strong>,
+            pantau radius zonasi lewat peta satelit, baca ulasan pengguna, dan latih kelengkapan
+            berkas langsung dari ponsel Android Anda.
           </p>
+
           <div class="hero__cta">
-            <a id="hero-download-btn" href="#unduh" class="btn btn--primary btn--lg">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <a id="hero-download-btn" href="#unduh" class="btn btn--primary btn--shimmer btn--lg">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="7 10 12 15 17 10"/>
                 <line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
-              <span id="hero-download-label">Unduh Versi Terbaru (v2.3.1)</span>
+              <span id="hero-download-label">Unduh APK v2.3.1 (62,9 MB)</span>
             </a>
-            <a href="#jelajah" class="btn btn--secondary btn--lg">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+            <a href="#jelajah" class="btn btn--glass btn--lg">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
                 <line x1="9" y1="3" x2="9" y2="18"/>
                 <line x1="15" y1="6" x2="15" y2="21"/>
@@ -136,156 +147,352 @@
               Jelajahi Peta Sekolah
             </a>
           </div>
-          <p class="hero__note">
-            Android 7.0+ &bull; Gratis &bull; Dukungan iOS direncanakan pada pengembangan berikutnya
-          </p>
+
+          <div class="hero__trust-pills">
+            <span class="pill">Android 7.0+</span>
+            <span class="pill">Gratis &amp; Bebas Iklan</span>
+            <span class="pill pill--accent">100% Foto Asli Cloudinary</span>
+            <span class="pill">iOS Direncanakan</span>
+          </div>
         </div>
 
-        <aside class="release-card" aria-label="QR Code unduhan dan statistik singkat" data-reveal data-reveal-delay="1">
-          <div class="release-card__top">
-            <div class="release-card__identity">
-              <img src="assets/app_icon.png" alt="" width="38" height="38" aria-hidden="true">
-              <div>
-                <div class="release-card__name">Ayo Sekolah Android</div>
-                <div class="release-card__tag mono tabular">Tag v2.3.1-uas</div>
+        <!-- Showcase Kanan: Mockup Interaktif Android + Kartu QR Cepat -->
+        <div class="hero-showcase" data-reveal="scale" data-reveal-delay="1">
+          <div class="phone-stage">
+            <div class="phone-frame" aria-label="Pratinjau interaktif antarmuka aplikasi Android Ayo Sekolah">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <div class="phone-viewport">
+                <div class="phone-statusbar tabular">
+                  <span>09:41</span>
+                  <span style="display:inline-flex;align-items:center;gap:4px;">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm-6.36-5.64 1.41 1.41a7 7 0 0 1 9.9 0l1.41-1.41a9 9 0 0 0-12.72 0zm-2.83-2.83 1.42 1.42a11 11 0 0 1 15.54 0l1.42-1.42a13 13 0 0 0-18.38 0z"/></svg>
+                    98%
+                  </span>
+                </div>
+
+                <!-- Konten layar ponsel dirender dinamis oleh landing.js -->
+                <div id="phone-screen-body" class="phone-screen-body"></div>
+
+                <div class="phone-bottomnav" id="phone-bottomnav" role="tablist" aria-label="Navigasi pratinjau ponsel">
+                  <button type="button" class="phone-nav-dot is-active" data-phone-tab="home" style="border:0;background:transparent;padding:2px;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    Beranda
+                  </button>
+                  <button type="button" class="phone-nav-dot" data-phone-tab="advisor" style="border:0;background:transparent;padding:2px;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Peluang
+                  </button>
+                  <button type="button" class="phone-nav-dot" data-phone-tab="detail" style="border:0;background:transparent;padding:2px;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    Ulasan
+                  </button>
+                  <a href="#jelajah" class="phone-nav-dot" style="padding:2px;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Peta
+                  </a>
+                </div>
               </div>
             </div>
-            <span class="pill pill--accent">Stabil</span>
+
+            <div class="phone-switcher" id="phone-switcher" role="group" aria-label="Pilih layar mockup">
+              <button type="button" class="phone-switch-btn is-active" data-phone-tab="home">Beranda</button>
+              <button type="button" class="phone-switch-btn" data-phone-tab="advisor">4 Jalur</button>
+              <button type="button" class="phone-switch-btn" data-phone-tab="detail">Detail &amp; Ulasan</button>
+            </div>
           </div>
 
-          <div class="qr-block">
-            <div id="hero-qr" class="qr-frame" aria-label="Kode QR tautan rilis Ayo Sekolah v2.3.1"></div>
+          <!-- Kartu QR Code Pindai Cepat (klik -> modal QR proyektor layar penuh) -->
+          <aside class="hero-qr-card" aria-label="QR Code unduhan cepat Ayo Sekolah">
+            <span class="pill pill--accent" style="font-size:10.5px;">Tag v2.3.1-uas</span>
+            <button type="button" id="hero-qr-trigger" class="qr-frame" title="Klik untuk memperbesar QR Code layar penuh (mode presentasi)" aria-label="Perbesar QR Code unduhan v2.3.1 untuk dipindai dari proyektor">
+              <div id="hero-qr" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>
+            </button>
             <div>
-              <p class="qr-copy__title">Pindai untuk mengunduh</p>
-              <p class="qr-copy__desc" id="hero-qr-desc">
-                Arahkan kamera ponsel Android ke kode QR untuk membuka halaman rilis resmi v2.3.1-uas.
+              <p class="hero-qr-card__title">Pindai Cepat APK</p>
+              <p class="hero-qr-card__desc" id="hero-qr-desc">
+                Arahkan kamera ponsel Android untuk mengunduh v2.3.1.
               </p>
-              <span class="qr-copy__status" id="hero-qr-status">
-                <span class="status-dot" aria-hidden="true"></span>
-                Memeriksa aset GitHub Releases…
-              </span>
             </div>
-          </div>
-
-          <div class="hero-stats" aria-label="Statistik data langsung">
-            <div class="hero-stat">
-              <div class="hero-stat__val tabular" id="stat-schools">24</div>
-              <div class="hero-stat__label">Sekolah Terverifikasi</div>
-            </div>
-            <div class="hero-stat">
-              <div class="hero-stat__val tabular" id="stat-regions">15</div>
-              <div class="hero-stat__label">Kabupaten / Kota</div>
-            </div>
-            <div class="hero-stat">
-              <div class="hero-stat__val tabular" id="stat-photos">79</div>
-              <div class="hero-stat__label">Foto Fasilitas Asli</div>
-            </div>
-            <div class="hero-stat">
-              <div class="hero-stat__val tabular" id="stat-reviews">—</div>
-              <div class="hero-stat__label">Ulasan Pengguna</div>
-            </div>
-          </div>
-        </aside>
+            <span class="hero-qr-card__status" id="hero-qr-status">
+              <span class="status-dot status-dot--amber" aria-hidden="true"></span>
+              Mengecek rilis…
+            </span>
+            <button type="button" id="open-qr-modal-btn" class="btn btn--soft btn--xs btn--full">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+              Perbesar QR
+            </button>
+          </aside>
+        </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         SOROTAN 4 FITUR UTAMA
+         2. PITA STATISTIK ANIMASI COUNT-UP
+         =================================================================== -->
+    <section class="stat-ribbon" aria-label="Statistik kunci Ayo Sekolah">
+      <div class="container">
+        <div class="stat-ribbon__grid" id="stat-ribbon-grid" data-reveal>
+          <div class="stat-ribbon__item">
+            <div class="icon-badge icon-badge--lg" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><path d="m4 6 8-4 8 4"/><path d="M18 5v17"/><path d="M6 5v17"/><path d="M2 22h20"/></svg>
+            </div>
+            <div>
+              <div class="stat-ribbon__val tabular" id="stat-schools">24</div>
+              <div class="stat-ribbon__label">Sekolah Terverifikasi</div>
+              <div class="stat-ribbon__sub">Koordinat Dapodik &amp; OSM</div>
+            </div>
+          </div>
+
+          <div class="stat-ribbon__item" data-reveal data-reveal-delay="1">
+            <div class="icon-badge icon-badge--lg icon-badge--sky" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <div class="stat-ribbon__val tabular" id="stat-regions">15</div>
+              <div class="stat-ribbon__label">Kabupaten / Kota</div>
+              <div class="stat-ribbon__sub">Cakupan Provinsi Lampung</div>
+            </div>
+          </div>
+
+          <div class="stat-ribbon__item" data-reveal data-reveal-delay="2">
+            <div class="icon-badge icon-badge--lg icon-badge--amber" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            </div>
+            <div>
+              <div class="stat-ribbon__val tabular" id="stat-photos">79+</div>
+              <div class="stat-ribbon__label">Foto Fasilitas Asli</div>
+              <div class="stat-ribbon__sub">0 foto stok / AI</div>
+            </div>
+          </div>
+
+          <div class="stat-ribbon__item" data-reveal data-reveal-delay="3">
+            <div class="icon-badge icon-badge--lg icon-badge--violet" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div>
+              <div class="stat-ribbon__val tabular" id="stat-tests">165</div>
+              <div class="stat-ribbon__label">Automated Tests</div>
+              <div class="stat-ribbon__sub tabular" id="stat-reviews-sub">18 suite &middot; 0 error</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. BENTO GRID FITUR UNGGULAN (ASIMETRIS MODERN)
          =================================================================== -->
     <section id="fitur" class="section section--surface">
       <div class="container">
         <div class="section-head" data-reveal>
-          <div class="eyebrow">Fitur Aplikasi</div>
-          <h2 class="section-title">Dirancang untuk kebutuhan orang tua, siswa, dan operator.</h2>
+          <div class="eyebrow">Fitur Unggulan v2.3.1</div>
+          <h2 class="section-title">Dirancang dengan presisi untuk siswa, orang tua, dan operator sekolah.</h2>
           <p class="section-desc">
-            Satu informasi yang sama tersinkron antara aplikasi Android dan Portal Web Admin,
-            disajikan ringkas tanpa istilah teknis yang membingungkan.
+            Seluruh informasi tersinkron langsung antara aplikasi Android Flutter dan Portal Web Admin,
+            disajikan dengan bahasa sederhana dan visual tenang bebas gangguan.
           </p>
         </div>
 
-        <div class="features-grid">
-          <article class="feature-card" data-reveal>
-            <div class="icon-badge" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-                <circle cx="12" cy="10" r="3"/>
-              </svg>
+        <div class="bento-grid">
+          <!-- Bento 1 (Wide 7): Peta Zonasi & Satelit -->
+          <article class="bento-card bento-span-7" data-reveal>
+            <div>
+              <div class="bento-card__head">
+                <div class="icon-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <div class="badge-group">
+                  <span class="pill pill--accent">800 m &amp; 1.500 m</span>
+                  <span class="pill">Bebas API Key</span>
+                </div>
+              </div>
+              <h3 class="bento-card__title">Peta Zonasi &amp; Citra Satelit 15 Kab/Kota</h3>
+              <p class="bento-card__desc">
+                Pantau radius sekolah terdekat dari titik lokasi rumah yang tersimpan. Ganti mulus antara
+                <strong>Peta Jalan OSM</strong>, <strong>Peta Bersih Esri</strong>, dan <strong>Citra Satelit</strong>
+                lengkap dengan rute langsung ke Google Maps.
+              </p>
             </div>
-            <h3 class="feature-card__title">Peta Zonasi &amp; Satelit 15 Kab/Kota</h3>
-            <p class="feature-card__desc">
-              Pantau jarak sekolah terdekat dengan radius 800 m dan 1.500 m, lengkap dengan
-              pilihan Peta Jalan OSM, Peta Bersih, dan Citra Satelit tanpa perlu API Key.
-            </p>
+            <div class="bento-preview" aria-hidden="true">
+              <div class="mini-radar">
+                <span class="mini-radar__ring mini-radar__ring--outer"></span>
+                <span class="mini-radar__ring mini-radar__ring--inner"></span>
+                <span class="mini-radar__home"></span>
+                <span class="mini-radar__pin" style="top:18px;left:28%;">SMAN 2 &middot; 520 m</span>
+                <span class="mini-radar__pin" style="bottom:16px;right:20%;color:var(--sky);border-color:var(--sky-border);">SMPN 1 &middot; 1,1 km</span>
+                <span class="mini-radar__pin" style="top:24px;right:14%;color:var(--amber);border-color:var(--amber-border);">1.500 m</span>
+              </div>
+            </div>
           </article>
 
-          <article class="feature-card" data-reveal data-reveal-delay="1">
-            <div class="icon-badge icon-badge--sky" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="20" x2="18" y2="10"/>
-                <line x1="12" y1="20" x2="12" y2="4"/>
-                <line x1="6" y1="20" x2="6" y2="14"/>
-              </svg>
+          <!-- Bento 2 (Compact 5): Cek Peluang 4 Jalur -->
+          <article class="bento-card bento-span-5" data-reveal data-reveal-delay="1">
+            <div>
+              <div class="bento-card__head">
+                <div class="icon-badge icon-badge--sky" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </div>
+                <span class="pill pill--sky">Terkalibrasi</span>
+              </div>
+              <h3 class="bento-card__title">Bandingkan &amp; Cek Peluang 4 Jalur</h3>
+              <p class="bento-card__desc">
+                Sandingkan dua sekolah sekaligus dengan estimasi skor kecocokan jalur Zonasi, Prestasi,
+                Afirmasi (~15%), dan Mutasi (~5%) yang realistis.
+              </p>
             </div>
-            <h3 class="feature-card__title">Bandingkan &amp; Cek Peluang 4 Jalur</h3>
-            <p class="feature-card__desc">
-              Sandingkan dua sekolah sekaligus dan lihat perkiraan skor kecocokan jalur Zonasi,
-              Prestasi, Afirmasi, serta Mutasi yang sudah dikalibrasi realistis.
-            </p>
+            <div class="bento-preview tabular" aria-hidden="true">
+              <div class="mini-bars">
+                <div class="mini-bar-row">
+                  <span>Zonasi</span>
+                  <div class="mini-bar-track"><div class="mini-bar-fill" style="width:91%;background:linear-gradient(90deg,#059669,#34D399);"></div></div>
+                  <span style="text-align:right;color:var(--accent-ink);">91%</span>
+                </div>
+                <div class="mini-bar-row">
+                  <span>Prestasi</span>
+                  <div class="mini-bar-track"><div class="mini-bar-fill" style="width:86%;background:linear-gradient(90deg,#0284C7,#38BDF8);"></div></div>
+                  <span style="text-align:right;color:var(--sky);">86%</span>
+                </div>
+                <div class="mini-bar-row">
+                  <span>Afirmasi</span>
+                  <div class="mini-bar-track"><div class="mini-bar-fill" style="width:78%;background:linear-gradient(90deg,#D97706,#FBBF24);"></div></div>
+                  <span style="text-align:right;color:var(--amber);">78%</span>
+                </div>
+                <div class="mini-bar-row">
+                  <span>Mutasi</span>
+                  <div class="mini-bar-track"><div class="mini-bar-fill" style="width:72%;background:linear-gradient(90deg,#7C3AED,#A78BFA);"></div></div>
+                  <span style="text-align:right;color:var(--violet);">72%</span>
+                </div>
+              </div>
+            </div>
           </article>
 
-          <article class="feature-card" data-reveal data-reveal-delay="2">
-            <div class="icon-badge icon-badge--indigo" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                <circle cx="9" cy="7" r="4"/>
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-              </svg>
+          <!-- Bento 3 (Compact 5): Simulasi Daftar & Multi-Anak -->
+          <article class="bento-card bento-span-5" data-reveal data-reveal-delay="1">
+            <div>
+              <div class="bento-card__head">
+                <div class="icon-badge icon-badge--indigo" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <span class="pill pill--indigo">Multi-Role</span>
+              </div>
+              <h3 class="bento-card__title">Simulasi Daftar &amp; Profil Multi-Anak</h3>
+              <p class="bento-card__desc">
+                Latihan mengisi draf PPDB mandiri dengan checklist berkas 4 tahap. Orang tua dapat menyimpan
+                beberapa profil anak beserta auto-fill lintas tab.
+              </p>
             </div>
-            <h3 class="feature-card__title">Simulasi Daftar &amp; Profil Multi-Anak</h3>
-            <p class="feature-card__desc">
-              Latihan mengisi draf PPDB mandiri dengan checklist berkas 4 tahap. Orang tua dapat
-              menyimpan beberapa profil anak beserta titik lokasi rumah keluarga.
-            </p>
+            <div class="bento-preview" aria-hidden="true">
+              <div class="mini-steps tabular">
+                <div class="mini-step is-done">1. Draf</div>
+                <div class="mini-step is-done">2. Berkas</div>
+                <div class="mini-step is-done">3. Verif.</div>
+                <div class="mini-step">4. Selesai</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+                <span class="pill pill--violet" style="font-size:10.5px;">Anak 1 &middot; SMA (89,2)</span>
+                <span class="pill pill--sky" style="font-size:10.5px;">Anak 2 &middot; SMP (86,5)</span>
+              </div>
+            </div>
           </article>
 
-          <article class="feature-card" data-reveal data-reveal-delay="3">
-            <div class="icon-badge icon-badge--amber" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-              </svg>
+          <!-- Bento 4 (Wide 7): Ulasan, Level XP & 79+ Foto Asli -->
+          <article class="bento-card bento-span-7" data-reveal data-reveal-delay="2">
+            <div>
+              <div class="bento-card__head">
+                <div class="icon-badge icon-badge--amber" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <div class="badge-group">
+                  <span class="pill pill--amber">Rating 5★–1★</span>
+                  <span class="pill pill--accent">79+ Foto Asli</span>
+                </div>
+              </div>
+              <h3 class="bento-card__title">Dokumentasi Fasilitas Asli, Ulasan &amp; Level Lencana XP</h3>
+              <p class="bento-card__desc">
+                Seluruh 24 sekolah dilengkapi minimal 3 foto asli terverifikasi visual di Cloudinary.
+                Pengguna dapat menulis ulasan, naik 4 tingkat lencana berbasis XP aktivitas nyata, serta
+                menikmati pratinjau cepat <em>Long-Press Peek &amp; Pop Blur</em>.
+              </p>
             </div>
-            <h3 class="feature-card__title">Ulasan Sekolah &amp; Level Lencana</h3>
-            <p class="feature-card__desc">
-              Baca pengalaman siswa, alumni, dan wali murid beserta distribusi bintang 5★–1★,
-              dilengkapi sistem XP empat level lencana serta moderasi oleh operator.
-            </p>
+            <div class="bento-preview" aria-hidden="true">
+              <div class="mini-photo-strip">
+                <img src="https://res.cloudinary.com/x4dvinpt/image/upload/v1796496580/ayo_sekolah/schools/jpmvqfufjtncliqwjnfy.webp" alt="" loading="lazy">
+                <img src="https://res.cloudinary.com/x4dvinpt/image/upload/v1796496582/ayo_sekolah/schools/bzcpu0iistpzqngfxd8s.webp" alt="" loading="lazy">
+                <img src="https://res.cloudinary.com/x4dvinpt/image/upload/v1796521952/ayo_sekolah/schools/rgpymsh02whzzd0octsq.jpg" alt="" loading="lazy">
+              </div>
+              <div class="mini-badges" style="margin-top:10px;">
+                <span class="pill pill--accent" style="font-size:10.5px;">Lv. 1 Penjelajah</span>
+                <span class="pill pill--sky" style="font-size:10.5px;">Lv. 2 Pencari Cermat</span>
+                <span class="pill pill--violet" style="font-size:10.5px;">Lv. 3 Pejuang PPDB</span>
+                <span class="pill pill--amber" style="font-size:10.5px;">Lv. 4 Teladan</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Bento 5 (6): Design Craft & Light/Dark -->
+          <article class="bento-card bento-span-6" data-reveal data-reveal-delay="2">
+            <div>
+              <div class="bento-card__head">
+                <div class="icon-badge icon-badge--violet" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v10"/><path d="m4.22 4.22 4.24 4.24m7.08 7.08 4.24 4.24"/><path d="M1 12h6m6 0h10"/><path d="m4.22 19.78 4.24-4.24m7.08-7.08 4.24-4.24"/></svg>
+                </div>
+                <span class="pill pill--violet">Fluid Motion</span>
+              </div>
+              <h3 class="bento-card__title">Light &amp; Dark Mode, Peek &amp; Pop, &amp; Tutorial 6 Langkah</h3>
+              <p class="bento-card__desc">
+                Antarmuka editorial <code>16:10</code> dengan header parallax, animasi angka &amp; bar cairan,
+                deteksi offline global, zoom foto profil layar penuh, serta panduan interaktif lintas 4 tab bagi akun baru.
+              </p>
+            </div>
+          </article>
+
+          <!-- Bento 6 (6): Portal Web Admin Terpadu -->
+          <article class="bento-card bento-span-6" data-reveal data-reveal-delay="3">
+            <div>
+              <div class="bento-card__head">
+                <div class="icon-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <span class="pill pill--accent">Real-Time Sync</span>
+              </div>
+              <h3 class="bento-card__title">Portal Web Admin Khusus Operator Sekolah</h3>
+              <p class="bento-card__desc">
+                Dilengkapi analitik Chart.js, peta sebaran interaktif, CRUD sekolah + upload Cloudinary,
+                validasi draf PPDB 4 tahap, direktori pengguna &amp; peran, moderasi ulasan, serta ekspor CSV Excel.
+              </p>
+            </div>
+            <div>
+              <a href="admin.html" class="btn btn--soft btn--sm">
+                Buka Portal Web Admin
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         JELAJAH & PETA INTERAKTIF 24 SEKOLAH (LIVE FIRESTORE)
+         4. JELAJAH & PETA INTERAKTIF 24 SEKOLAH (LIVE FIRESTORE)
          =================================================================== -->
     <section id="jelajah" class="section">
       <div class="container">
         <div class="section-head section-head--split" data-reveal>
           <div>
             <div class="eyebrow">Direktori Langsung</div>
-            <h2 class="section-title">Jelajah &amp; peta interaktif sekolah</h2>
+            <h2 class="section-title">Jelajah &amp; peta interaktif 24 sekolah</h2>
             <p class="section-desc">
-              Ketuk pin peta atau kartu sekolah untuk melihat galeri foto fasilitas asli,
-              rincian kuota per jalur, ulasan pengguna, dan rute Google Maps.
+              Klik pin peta atau kartu sekolah untuk membuka panel detail, meninjau galeri foto fasilitas
+              layar penuh, melihat kuota 4 jalur, ulasan pengguna, dan rute Google Maps.
             </p>
           </div>
           <span class="pill" id="data-source-pill">
-            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-dot status-dot--amber" aria-hidden="true"></span>
             <span id="data-source-label">Memuat data Firestore…</span>
           </span>
         </div>
 
-        <div class="explorer-toolbar" role="search" aria-label="Filter direktori sekolah">
+        <div class="explorer-toolbar" role="search" aria-label="Filter direktori sekolah" data-reveal>
           <div class="input-with-icon">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
@@ -339,15 +546,15 @@
           </div>
 
           <div class="school-list" id="school-list" aria-live="polite">
-            <div class="skeleton" style="height: 280px;"></div>
-            <div class="skeleton" style="height: 280px;"></div>
+            <div class="skeleton" style="height:290px;"></div>
+            <div class="skeleton" style="height:290px;"></div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         PUSAT UNDUH ANDROID & RIWAYAT VERSI
+         5. PUSAT UNDUH ANDROID & TIMELINE RIWAYAT VERSI (v2.3.1 – v1.0.0)
          =================================================================== -->
     <section id="unduh" class="section section--surface">
       <div class="container">
@@ -355,15 +562,18 @@
           <div class="eyebrow">Pusat Unduh &amp; Rilis</div>
           <h2 class="section-title">Unduh aplikasi Android &amp; riwayat versi</h2>
           <p class="section-desc">
-            Gunakan versi terbaru untuk pengalaman terbaik. Seluruh catatan perubahan sejak
-            rilis Beta UTS tetap diarsipkan rapi agar perkembangan aplikasi mudah ditelusuri.
+            Terintegrasi otomatis dengan <strong>GitHub Releases API</strong> (anti-404). Seluruh catatan
+            perubahan sejak rilis Beta UTS tetap terdokumentasi rapi dalam timeline rilis.
           </p>
         </div>
 
         <!-- Kartu Sorotan Versi Terbaru -->
         <div class="latest-release" id="latest-release-card" data-reveal>
           <div>
-            <span class="pill pill--accent">Versi Terbaru &bull; Direkomendasikan</span>
+            <span class="pill pill--accent">
+              <span class="status-dot" aria-hidden="true"></span>
+              Versi Terbaru &bull; Direkomendasikan
+            </span>
             <h3 class="latest-release__title tabular">Ayo Sekolah v2.3.1</h3>
             <p class="latest-release__headline">
               Polesan desain editorial 90/10, bottom bar ramping, parallax detail sekolah,
@@ -377,7 +587,7 @@
               </div>
               <div>
                 <span class="meta-item__label">Ukuran Berkas</span>
-                <span class="meta-item__val" id="latest-size">~62,9 MB</span>
+                <span class="meta-item__val" id="latest-size">62,9 MB</span>
               </div>
               <div>
                 <span class="meta-item__label">Tanggal Rilis</span>
@@ -390,20 +600,24 @@
             </div>
 
             <div class="latest-release__actions">
-              <a id="latest-download-btn" href="https://github.com/fahrudinnn26/ayo-sekolah/releases/tag/v2.3.1-uas" target="_blank" rel="noopener" class="btn btn--primary btn--lg">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <a id="latest-download-btn" href="https://github.com/fahrudinnn26/ayo-sekolah/releases/tag/v2.3.1-uas" target="_blank" rel="noopener" class="btn btn--primary btn--shimmer btn--lg">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                   <polyline points="7 10 12 15 17 10"/>
                   <line x1="12" y1="15" x2="12" y2="3"/>
                 </svg>
                 <span id="latest-download-text">Unduh v2.3.1 (.apk)</span>
               </a>
+              <button type="button" id="latest-qr-btn" class="btn btn--soft btn--lg">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/>
+                </svg>
+                QR Proyektor
+              </button>
               <a id="all-releases-link" href="https://github.com/fahrudinnn26/ayo-sekolah/releases" target="_blank" rel="noopener" class="btn btn--secondary btn--lg">
-                Semua Rilis GitHub
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                  <polyline points="15 3 21 3 21 9"/>
-                  <line x1="10" y1="14" x2="21" y2="3"/>
+                Semua Rilis
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
                 </svg>
               </a>
             </div>
@@ -417,7 +631,7 @@
             <ol class="install-steps">
               <li>
                 <span class="install-step-num tabular">1</span>
-                <span>Unduh berkas <strong>AyoSekolah-v2.3.1-UAS.apk</strong> ke ponsel Android Anda.</span>
+                <span>Unduh berkas <strong>AyoSekolah-v2.3.1-UAS.apk</strong> ke ponsel Android Anda (atau pindai QR Code).</span>
               </li>
               <li>
                 <span class="install-step-num tabular">2</span>
@@ -430,44 +644,44 @@
             </ol>
             <div class="sha-chip" title="Checksum SHA-256 berkas APK release final v2.3.1">
               <code id="latest-sha256">SHA-256: 25378F735E309DEE…91A2B</code>
-              <button type="button" id="copy-sha-btn" class="btn btn--ghost btn--sm" style="min-height: 26px; padding: 0 8px; font-size: 11px;">
+              <button type="button" id="copy-sha-btn" class="btn btn--ghost btn--xs" style="min-height:26px;padding:0 8px;font-size:11px;">
                 Salin
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Daftar Riwayat Versi (Accordion) -->
+        <!-- Timeline Riwayat Versi (Smooth Accordion) -->
         <div data-reveal>
           <div class="archive-head">
-            <h3>Riwayat versi &amp; catatan perubahan (v2.3.1 &ndash; v1.0.0)</h3>
+            <h3>Timeline rilis &amp; catatan perubahan (v2.3.1 &ndash; v1.0.0)</h3>
             <span class="archive-status" id="github-api-status">
               <span class="status-dot status-dot--amber" aria-hidden="true"></span>
               Menyinkronkan GitHub Releases API…
             </span>
           </div>
-          <div class="accordion" id="release-accordion"></div>
+          <div class="accordion accordion--timeline" id="release-accordion"></div>
         </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         PROFIL PENGEMBANG
+         6. PROFIL PENGEMBANG
          =================================================================== -->
     <section id="pengembang" class="section">
       <div class="container">
         <div class="section-head" data-reveal>
           <div class="eyebrow">Tentang Pengembang</div>
-          <h2 class="section-title">Dibangun untuk membantu masyarakat Lampung.</h2>
+          <h2 class="section-title">Dibangun untuk membantu calon siswa &amp; orang tua di Lampung.</h2>
         </div>
 
-        <div class="dev-card" data-reveal>
+        <div class="dev-card" data-reveal="scale">
           <div>
             <div class="dev-identity">
               <div class="dev-avatar" aria-hidden="true">MF</div>
               <div>
                 <h3 class="dev-name">Muhammad Fahrudin</h3>
-                <p class="dev-alias">M. Fahrudin &bull; Pengembang Aplikasi (Mobile &amp; Web)</p>
+                <p class="dev-alias">M. Fahrudin &bull; Pengembang Aplikasi (Mobile Flutter &amp; Web)</p>
               </div>
             </div>
 
@@ -489,6 +703,14 @@
                 <span class="dev-meta__val">Kotabumi, Lampung Utara</span>
               </div>
             </div>
+
+            <div class="dev-tech-chips">
+              <span class="pill pill--sky">Flutter 3</span>
+              <span class="pill pill--amber">Firebase Auth &amp; Firestore</span>
+              <span class="pill pill--indigo">Cloudinary Media</span>
+              <span class="pill pill--accent">Leaflet &amp; OpenStreetMap</span>
+              <span class="pill">Chart.js v4</span>
+            </div>
           </div>
 
           <div class="dev-actions">
@@ -498,9 +720,9 @@
               </svg>
               github.com/fahrudinnn26
             </a>
-            <a href="admin.html" class="btn btn--soft btn--full">
+            <a href="admin.html" class="btn btn--primary btn--full">
               Masuk Portal Admin
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
                 <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
               </svg>
             </a>
@@ -511,14 +733,17 @@
   </main>
 
   <!-- =====================================================================
-       FOOTER
+       FOOTER MODERN
        ===================================================================== -->
   <footer class="footer">
     <div class="container">
       <div class="footer__top">
         <a href="#" class="brand">
-          <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" class="brand__logo" width="30" height="30">
-          <span>Ayo Sekolah</span>
+          <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" class="brand__logo" width="32" height="32">
+          <span>
+            Ayo Sekolah
+            <span class="brand__sub">v2.3.1 &middot; Provinsi Lampung</span>
+          </span>
         </a>
         <div class="footer__links">
           <a href="#fitur">Fitur</a>
@@ -530,8 +755,7 @@
       </div>
       <div class="footer__bottom">
         <span>
-          &copy; 2026 Ayo Sekolah &mdash; Muhammad Fahrudin (FKIP Universitas Lampung).
-          Dibangun dengan Flutter, Firebase, Cloudinary, dan Leaflet / OpenStreetMap.
+          &copy; 2026 Ayo Sekolah &mdash; Muhammad Fahrudin (NPM 2413025036, PTI 2024 FKIP Universitas Lampung).
         </span>
         <span>
           Simulasi daftar bersifat edukatif &amp; latihan mandiri, bukan portal PPDB resmi pemerintah.
@@ -541,23 +765,72 @@
   </footer>
 
   <!-- =====================================================================
-       MODAL DETAIL SEKOLAH
+       SLIDE-OVER DRAWER: DETAIL SEKOLAH (GALERI, KUOTA 4 JALUR, ULASAN)
        ===================================================================== -->
-  <div id="school-detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title" hidden>
-    <div class="modal modal--lg">
-      <div class="modal__header">
-        <div>
-          <h2 id="detail-modal-title" class="modal__title">Detail Sekolah</h2>
-          <p id="detail-modal-subtitle" class="modal__subtitle"></p>
+  <div id="school-detail-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-drawer-title" hidden>
+    <div class="drawer drawer--lg">
+      <div class="drawer__header">
+        <div style="min-width:0;">
+          <h2 id="detail-drawer-title" class="modal__title">Detail Sekolah</h2>
+          <p id="detail-drawer-subtitle" class="modal__subtitle"></p>
         </div>
-        <button type="button" class="modal__close" data-close-modal aria-label="Tutup jendela detail">&times;</button>
+        <button type="button" class="modal__close" data-close-detail-drawer aria-label="Tutup panel detail">&times;</button>
       </div>
-      <div class="modal__body" id="detail-modal-body"></div>
-      <div class="modal__footer" id="detail-modal-footer"></div>
+      <div class="drawer__body" id="detail-drawer-body"></div>
+      <div class="drawer__footer" id="detail-drawer-footer"></div>
     </div>
   </div>
 
-  <!-- Library Peta Leaflet & QRCode -->
+  <!-- =====================================================================
+       MODAL QR CODE LAYAR PENUH (KHUSUS PRESENTASI PROYEKTOR)
+       ===================================================================== -->
+  <div id="qr-present-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" hidden>
+    <div class="modal modal--sm">
+      <div class="modal__header">
+        <div>
+          <h2 id="qr-modal-title" class="modal__title">Pindai QR Unduh APK</h2>
+          <p class="modal__subtitle">Mode presentasi layar besar &middot; Ayo Sekolah v2.3.1</p>
+        </div>
+        <button type="button" class="modal__close" data-close-qr-modal aria-label="Tutup modal QR">&times;</button>
+      </div>
+      <div class="modal__body">
+        <div class="qr-present-box">
+          <div id="qr-present-frame" class="qr-present-frame" aria-label="QR Code ukuran besar Ayo Sekolah v2.3.1"></div>
+          <div>
+            <span class="pill pill--accent" id="qr-present-pill">Tag v2.3.1-uas &middot; 62,9 MB</span>
+            <p id="qr-present-caption" style="margin:10px 0 0;font-size:13.5px;color:var(--text-secondary);line-height:1.5;">
+              Arahkan kamera ponsel Android ke layar untuk membuka tautan resmi Ayo Sekolah v2.3.1.
+            </p>
+            <p id="qr-present-url" class="table-sub mono" style="margin:8px 0 0;max-width:340px;overflow:hidden;text-overflow:ellipsis;"></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button type="button" id="copy-qr-url-btn" class="btn btn--secondary btn--sm">Salin Tautan</button>
+        <a id="qr-present-open-btn" href="#unduh" target="_blank" rel="noopener" class="btn btn--primary btn--sm">Buka Tautan</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       LIGHTBOX GALERI FOTO FASILITAS ASLI
+       ===================================================================== -->
+  <div id="photo-lightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Pratinjau foto layar penuh" hidden>
+    <button type="button" class="lightbox-close" data-close-lightbox aria-label="Tutup pratinjau foto">&times;</button>
+    <button type="button" id="lightbox-prev" class="lightbox-nav lightbox-nav--prev" aria-label="Foto sebelumnya">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="lightbox-stage">
+      <img id="lightbox-img" class="lightbox-img" src="" alt="Foto fasilitas sekolah">
+    </div>
+    <button type="button" id="lightbox-next" class="lightbox-nav lightbox-nav--next" aria-label="Foto berikutnya">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <div id="lightbox-caption" class="lightbox-caption"></div>
+    <div id="lightbox-counter" class="lightbox-counter tabular"></div>
+  </div>
+
+  <!-- CDN Stabil: Leaflet v1.9.4 & QRCodeJS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
 

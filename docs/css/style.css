@@ -1278,6 +1278,12 @@ code {
   flex-wrap: wrap;
 }
 
+.section-head--split > div {
+  flex: 1 1 460px;
+  min-width: 0;
+  max-width: 680px;
+}
+
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -2218,7 +2224,8 @@ code {
 }
 
 .explorer-toolbar .select {
-  flex: 0 1 240px;
+  flex: 0 1 280px;
+  min-width: 245px;
 }
 
 .jenjang-chips {
@@ -2558,8 +2565,9 @@ code {
 
 /* Editorial School Cards */
 .school-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
   gap: 14px;
   max-height: 610px;
   overflow-y: auto;
@@ -2567,6 +2575,7 @@ code {
 }
 
 .school-card {
+  flex-shrink: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
@@ -4415,6 +4424,7 @@ code {
 }
 
 .sidebar-btn {
+  flex-shrink: 0;
   position: relative;
   z-index: 1;
   width: 100%;
@@ -4823,6 +4833,7 @@ button.admin-profile-mini:hover .admin-profile-mini__edit {
 }
 
 .activity-item {
+  flex-shrink: 0;
   display: flex;
   align-items: flex-start;
   gap: 11px;

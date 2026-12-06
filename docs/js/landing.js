@@ -1,12 +1,13 @@
 /**
- * Logika halaman publik Ayo Sekolah (`docs/index.html`):
- * - Sinkronisasi real-time koleksi `schools` & `school_reviews` dari Cloud Firestore
- *   dengan fallback aman ke `data/schools-fallback.json`
- * - Peta interaktif Leaflet.js (OpenStreetMap, Esri World Street, Esri Satelit)
- * - Filter 15 Kabupaten/Kota, Jenjang (SD/SMP/SMA/SMK), & pencarian
- * - Modal detail sekolah (galeri foto asli Cloudinary, kuota 4 jalur, ulasan 5★–1★, rute Maps)
- * - Pusat unduh Android & accordion riwayat versi dinamis via GitHub Releases API (anti-404)
- * - QR Code siap pindai untuk rilis terbaru v2.3.1-uas
+ * Logika halaman publik Ayo Sekolah (`docs/index.html` — v2.3.1 Upgrade):
+ * - Navbar scroll-state + active scroll-spy antar seksi
+ * - Mockup interaktif ponsel Android (3 layar: Beranda Zonasi, Cek Peluang 4 Jalur, Detail & Ulasan)
+ * - QR Code siap pindai + Modal QR Presentasi layar penuh untuk proyektor
+ * - Pita statistik dengan animasi count-up (`animateCountUp` + `IntersectionObserver`)
+ * - Sinkronisasi real-time Firestore `schools` & `school_reviews` dengan fallback aman JSON
+ * - Peta interaktif Leaflet 3 layer (OSM, Esri Street, Esri Satelit) dengan pin warna per jenjang
+ * - Slide-Over Drawer detail sekolah + Lightbox galeri foto asli (navigasi klik & keyboard)
+ * - Pusat unduh Android & timeline accordion riwayat versi via GitHub Releases API (anti-404)
  */
 
 import {
@@ -32,6 +33,7 @@ import {
 } from './firebase-config.js';
 
 import {
+  animateCountUp,
   buildGoogleMapsDirectionsUrl,
   copyToClipboard,
   escapeHtml,
@@ -40,11 +42,12 @@ import {
   formatFileSize,
   formatNumberId,
   formatRelativeTimeId,
-  getInitials,
   initScrollReveal,
   initTheme,
+  jenjangPillClass,
   normalizeReview,
   normalizeSchool,
+  renderAvatarHtml,
   renderStarsHtml,
   safeUrl,
   shortKabupaten,
@@ -54,12 +57,18 @@ import {
  * State Aplikasi Publik
  * ========================================================================= */
 
+const DEFAULT_HERO_PHOTOS = Object.freeze({
+  sman2: 'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496580/ayo_sekolah/schools/jpmvqfufjtncliqwjnfy.webp',
+  sman9: 'https://res.cloudinary.com/x4dvinpt/image/upload/v1796521952/ayo_sekolah/schools/rgpymsh02whzzd0octsq.jpg',
+});
+
 const state = {
   schools: [],
   reviews: [],
   reviewsBySchool: new Map(),
   reviewStatsBySchool: new Map(),
   dataSource: 'loading', // 'firestore' | 'fallback'
+  statsVisible: false,
   filters: {
     search: '',
     kabupaten: '',
@@ -69,6 +78,12 @@ const state = {
   activeLayerKey: 'osm',
   activeSchoolId: null,
   activeGalleryIndex: 0,
+  lightboxItems: [],
+  lightboxIndex: 0,
+  activePhoneTab: 'home', // 'home' | 'advisor' | 'detail'
+  currentQrUrl: '',
+  currentQrCaption: '',
+  currentQrPill: 'Tag v2.3.1-uas · 62,9 MB',
   resolvedRepoSlug: GITHUB_CONFIG.repo,
   githubReleasesByTag: new Map(),
   githubFetchStatus: 'loading', // 'live' | 'empty' | 'error'
@@ -88,14 +103,20 @@ const markerBySchoolId = new Map();
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   initScrollReveal();
+  initNavbarEffects();
   initMobileNavigation();
+  initPhoneShowcase();
+  initQrPresentationModal();
+  initStatRibbonObserver();
   populateKabupatenSelect();
   initExplorerControls();
-  initDetailModal();
+  initDetailDrawer();
+  initLightbox();
   initPublicMap();
 
   // Render QR Code & katalog rilis statis seketika (anti-blank)
   const initialLatestTagUrl = buildGitHubTagUrl(GITHUB_CONFIG.latestTag, state.resolvedRepoSlug);
+  state.currentQrUrl = initialLatestTagUrl;
   renderHeroQr(initialLatestTagUrl);
   renderReleaseSection();
   bindShaCopyButton();
@@ -105,9 +126,41 @@ document.addEventListener('DOMContentLoaded', () => {
   fetchGitHubReleases();
 });
 
+function syncBodyScrollLock() {
+  const anyOpen = document.querySelector(
+    '.drawer-backdrop.is-open, .modal-backdrop.is-open, .lightbox-backdrop.is-open',
+  );
+  document.body.classList.toggle('modal-open', Boolean(anyOpen));
+}
+
 /* =========================================================================
- * Navigasi Mobile & Smooth Active Link
+ * Navbar Scroll Shadow & Scroll-Spy Seksi Aktif
  * ========================================================================= */
+
+function initNavbarEffects() {
+  const navbar = document.getElementById('main-navbar');
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a[data-nav-section]'));
+  const sections = navLinks
+    .map((a) => document.getElementById(a.getAttribute('data-nav-section') || ''))
+    .filter(Boolean);
+
+  const onScroll = () => {
+    if (navbar) {
+      navbar.classList.toggle('is-scrolled', window.scrollY > 12);
+    }
+    const scrollPos = window.scrollY + 140;
+    let activeId = '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= scrollPos) activeId = sec.id;
+    }
+    navLinks.forEach((a) => {
+      a.classList.toggle('is-active', a.getAttribute('data-nav-section') === activeId);
+    });
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+}
 
 function initMobileNavigation() {
   const menuBtn = document.getElementById('mobile-menu-btn');
@@ -136,23 +189,225 @@ function initMobileNavigation() {
 }
 
 /* =========================================================================
- * QR Code Rilis Terbaru (`qrcodejs`)
+ * Mockup Interaktif Layar Ponsel Android (3 Tampilan)
  * ========================================================================= */
 
-function renderHeroQr(targetUrl) {
-  const container = document.getElementById('hero-qr');
+function initPhoneShowcase() {
+  const handlePick = (event) => {
+    const btn = event.target.closest('[data-phone-tab]');
+    if (!btn) return;
+    const tab = btn.getAttribute('data-phone-tab');
+    if (tab !== 'home' && tab !== 'advisor' && tab !== 'detail') return;
+    if (tab === state.activePhoneTab) return;
+    state.activePhoneTab = tab;
+    renderPhoneScreen();
+  };
+
+  document.getElementById('phone-switcher')?.addEventListener('click', handlePick);
+  document.getElementById('phone-bottomnav')?.addEventListener('click', handlePick);
+  renderPhoneScreen();
+}
+
+function renderPhoneScreen() {
+  const body = document.getElementById('phone-screen-body');
+  if (!body) return;
+
+  document.querySelectorAll('[data-phone-tab]').forEach((b) => {
+    b.classList.toggle('is-active', b.getAttribute('data-phone-tab') === state.activePhoneTab);
+  });
+
+  // Ambil data nyata dari Firestore/fallback jika sudah termuat
+  const primarySchool = state.schools.find((s) => s.idSchool === 'sch_sman2_bdl') || state.schools[0];
+  const secondarySchool = state.schools.find((s) => s.idSchool === 'sch_sman9_bdl') || state.schools[1];
+
+  const photo1 = safeUrl(primarySchool?.fotoUtama) || DEFAULT_HERO_PHOTOS.sman2;
+  const photo2 = safeUrl(secondarySchool?.fotoUtama) || DEFAULT_HERO_PHOTOS.sman9;
+  const name1 = primarySchool?.namaSekolah || 'SMAN 2 Bandar Lampung';
+  const name2 = secondarySchool?.namaSekolah || 'SMAN 9 Bandar Lampung';
+  const kuota1 = primarySchool?.totalKuota || 324;
+  const pg1 = primarySchool?.passingGrade ? formatDecimalId(primarySchool.passingGrade, 1) : '89,5';
+  const stat1 = primarySchool ? state.reviewStatsBySchool.get(primarySchool.idSchool) : null;
+  const rating1 = stat1 && stat1.count > 0 ? formatDecimalId(stat1.average, 1) : '4,9';
+  const revCount1 = stat1 && stat1.count > 0 ? stat1.count : 12;
+
+  // Replay animasi transisi layar ponsel
+  body.style.animation = 'none';
+  void body.offsetWidth;
+  body.style.animation = '';
+
+  if (state.activePhoneTab === 'home') {
+    body.innerHTML = `
+      <div class="phone-header">
+        <div>
+          <div class="phone-header__loc">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--accent-bright);"></span>
+            Rumah Tersimpan &bull; Bandar Lampung
+          </div>
+          <div class="phone-header__title">Sekolah Terdekat</div>
+        </div>
+        <img src="assets/app_icon.png" alt="" class="phone-header__logo">
+      </div>
+
+      <div class="phone-search-pill">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        Cari sekolah negeri Lampung…
+      </div>
+
+      <div style="display:flex;gap:5px;overflow:hidden;">
+        <span class="pill pill--accent" style="padding:2px 7px;font-size:8.5px;">Semua (24)</span>
+        <span class="pill" style="padding:2px 7px;font-size:8.5px;">SMA</span>
+        <span class="pill" style="padding:2px 7px;font-size:8.5px;">SMP</span>
+        <span class="pill" style="padding:2px 7px;font-size:8.5px;">SMK</span>
+      </div>
+
+      <div class="phone-school-card">
+        <div class="phone-school-card__media">
+          <img src="${escapeHtml(photo1)}" alt="${escapeHtml(name1)}">
+          <span class="phone-school-card__badge tabular">520 m &middot; Sangat Dekat</span>
+        </div>
+        <div class="phone-school-card__info">
+          <div class="phone-school-card__name">${escapeHtml(name1)}</div>
+          <div class="phone-school-card__meta tabular">
+            <span>SMA &middot; Akred. A &middot; ${formatNumberId(kuota1)} kursi</span>
+            <span style="color:var(--amber-star);font-weight:800;">★ ${escapeHtml(rating1)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-mini-row">
+        <img src="${escapeHtml(photo2)}" alt="${escapeHtml(name2)}">
+        <div style="min-width:0;flex:1;">
+          <div class="phone-school-card__name" style="font-size:10px;">${escapeHtml(name2)}</div>
+          <div style="font-size:8.5px;color:var(--text-muted);" class="tabular">1,12 km &middot; Cukup Dekat &middot; 300 kursi</div>
+        </div>
+      </div>
+    `;
+  } else if (state.activePhoneTab === 'advisor') {
+    body.innerHTML = `
+      <div class="phone-header">
+        <div>
+          <div class="phone-header__loc">Cek Peluang Masuk</div>
+          <div class="phone-header__title">${escapeHtml(name1)}</div>
+        </div>
+        <span class="pill pill--sky" style="font-size:8.5px;padding:2px 7px;">Rapor 89,8</span>
+      </div>
+
+      <div class="phone-advisor-hero tabular">
+        <div>
+          <div style="font-size:8.5px;font-weight:750;text-transform:uppercase;color:var(--accent-ink);">Rekomendasi Terbaik</div>
+          <div style="font-size:14px;font-weight:800;color:var(--text);margin-top:2px;">Jalur Zonasi</div>
+          <div style="font-size:9px;color:var(--text-secondary);margin-top:2px;">Jarak 520 m &bull; Peluang Tinggi</div>
+        </div>
+        <div class="phone-advisor-pct">91%</div>
+      </div>
+
+      <div style="font-size:9.5px;font-weight:750;color:var(--text-muted);margin-top:2px;">Rincian Skor Kecocokan 4 Jalur</div>
+
+      <div class="phone-pathway-card tabular">
+        <div class="phone-pathway-top"><span>Zonasi (50% kuota)</span><span style="color:var(--accent-ink);">91%</span></div>
+        <div class="phone-track"><div class="phone-fill" style="width:91%;"></div></div>
+      </div>
+
+      <div class="phone-pathway-card tabular">
+        <div class="phone-pathway-top"><span>Prestasi (30% kuota)</span><span style="color:var(--sky);">86%</span></div>
+        <div class="phone-track"><div class="phone-fill" style="width:86%;background:linear-gradient(90deg,#0284C7,#38BDF8);"></div></div>
+      </div>
+
+      <div class="phone-pathway-card tabular">
+        <div class="phone-pathway-top"><span>Afirmasi (~15% kuota)</span><span style="color:var(--amber);">79%</span></div>
+        <div class="phone-track"><div class="phone-fill" style="width:79%;background:linear-gradient(90deg,#D97706,#FBBF24);"></div></div>
+      </div>
+
+      <div class="phone-pathway-card tabular">
+        <div class="phone-pathway-top"><span>Mutasi (~5% kuota)</span><span style="color:var(--violet);">73%</span></div>
+        <div class="phone-track"><div class="phone-fill" style="width:73%;background:linear-gradient(90deg,#7C3AED,#A78BFA);"></div></div>
+      </div>
+
+      <div style="font-size:8px;color:var(--text-muted);text-align:center;">
+        Estimasi edukatif &bull; Dikalibrasi realistis v2.3.1
+      </div>
+    `;
+  } else {
+    const latestRev = state.reviews[0];
+    const revAuthor = latestRev?.authorName || 'Alya Putri';
+    const revStatus = latestRev?.reviewerStatus || 'Alumni / Siswa';
+    const revBadge = latestRev
+      ? (latestRev.authorRole === 'admin' ? 'Operator Terverifikasi' : `Lv. ${latestRev.authorLevel} · ${latestRev.authorBadgeTitle}`)
+      : 'Lv. 3 · Pejuang PPDB';
+    const revText = latestRev?.komentar || 'Gedung terawat, laboratorium lengkap, dan informasi posko PPDB sangat jelas membantu orang tua.';
+    const revStars = latestRev?.rating || 5;
+
+    body.innerHTML = `
+      <div class="phone-school-card">
+        <div class="phone-school-card__media" style="aspect-ratio:16/8.2;">
+          <img src="${escapeHtml(photo1)}" alt="${escapeHtml(name1)}">
+          <span class="phone-school-card__badge">Foto Asli Terverifikasi</span>
+        </div>
+        <div class="phone-school-card__info">
+          <div class="phone-school-card__name">${escapeHtml(name1)}</div>
+          <div style="font-size:8.5px;color:var(--text-muted);">NPSN ${escapeHtml(primarySchool?.npsn || '10807063')} &middot; Bandar Lampung</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;" class="tabular">
+        <div class="phone-pathway-card" style="padding:6px 4px;">
+          <span style="font-size:7.5px;color:var(--text-muted);">AKRED.</span>
+          <strong style="font-size:12px;">${escapeHtml(primarySchool?.akreditasi || 'A')}</strong>
+        </div>
+        <div class="phone-pathway-card" style="padding:6px 4px;">
+          <span style="font-size:7.5px;color:var(--text-muted);">P. GRADE</span>
+          <strong style="font-size:12px;">${escapeHtml(pg1)}</strong>
+        </div>
+        <div class="phone-pathway-card" style="padding:6px 4px;">
+          <span style="font-size:7.5px;color:var(--text-muted);">KUOTA</span>
+          <strong style="font-size:12px;">${formatNumberId(kuota1)}</strong>
+        </div>
+      </div>
+
+      <div class="phone-pathway-card tabular" style="flex-direction:row;align-items:center;gap:10px;padding:9px 10px;">
+        <div style="text-align:center;min-width:44px;">
+          <div style="font-size:19px;font-weight:800;line-height:1;">${escapeHtml(rating1)}</div>
+          <div style="font-size:8px;color:var(--amber-star);">★★★★★</div>
+          <div style="font-size:7.5px;color:var(--text-muted);">${formatNumberId(revCount1)} ulasan</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:3px;">
+          <div class="phone-track"><div class="phone-fill" style="width:82%;background:#F59E0B;"></div></div>
+          <div class="phone-track"><div class="phone-fill" style="width:14%;background:#F59E0B;"></div></div>
+          <div class="phone-track"><div class="phone-fill" style="width:4%;background:#F59E0B;"></div></div>
+        </div>
+      </div>
+
+      <div class="phone-pathway-card" style="padding:9px 10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span style="font-size:9.5px;font-weight:800;">${escapeHtml(revAuthor)}</span>
+          <span style="font-size:8.5px;color:var(--amber-star);">${'★'.repeat(revStars)}</span>
+        </div>
+        <div style="font-size:7.8px;color:var(--accent-ink);font-weight:700;">${escapeHtml(revStatus)} &middot; ${escapeHtml(revBadge)}</div>
+        <p style="margin:3px 0 0;font-size:8.6px;line-height:1.4;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">
+          "${escapeHtml(revText)}"
+        </p>
+      </div>
+    `;
+  }
+}
+
+/* =========================================================================
+ * QR Code Cepat & Modal QR Layar Penuh (Mode Presentasi Proyektor)
+ * ========================================================================= */
+
+function renderQrInto(container, targetUrl, size) {
   if (!container) return;
   container.innerHTML = '';
-
   const safeTarget = safeUrl(targetUrl) || buildGitHubReleasesUrl(state.resolvedRepoSlug);
+
   if (typeof window.QRCode === 'function') {
     try {
       // eslint-disable-next-line no-new
       new window.QRCode(container, {
         text: safeTarget,
-        width: 104,
-        height: 104,
-        colorDark: '#0F172A',
+        width: size,
+        height: size,
+        colorDark: '#0B1220',
         colorLight: '#FFFFFF',
         correctLevel: window.QRCode.CorrectLevel.M,
       });
@@ -163,10 +418,133 @@ function renderHeroQr(targetUrl) {
   }
 
   container.innerHTML = `
-    <a href="${escapeHtml(safeTarget)}" target="_blank" rel="noopener" style="font-size:11px;font-weight:700;color:#065F46;text-align:center;line-height:1.3;">
+    <a href="${escapeHtml(safeTarget)}" target="_blank" rel="noopener" style="font-size:12px;font-weight:750;color:#065F46;text-align:center;line-height:1.35;">
       Buka Rilis<br>v2.3.1
     </a>
   `;
+}
+
+function renderHeroQr(targetUrl) {
+  state.currentQrUrl = safeUrl(targetUrl) || buildGitHubReleasesUrl(state.resolvedRepoSlug);
+  renderQrInto(document.getElementById('hero-qr'), state.currentQrUrl, 160);
+}
+
+function initQrPresentationModal() {
+  const modal = document.getElementById('qr-present-modal');
+  const open = () => {
+    if (!modal) return;
+    renderQrInto(document.getElementById('qr-present-frame'), state.currentQrUrl, 320);
+
+    const pill = document.getElementById('qr-present-pill');
+    const caption = document.getElementById('qr-present-caption');
+    const urlText = document.getElementById('qr-present-url');
+    const openBtn = document.getElementById('qr-present-open-btn');
+
+    if (pill) pill.textContent = state.currentQrPill;
+    if (caption) {
+      caption.textContent =
+        state.currentQrCaption ||
+        'Arahkan kamera ponsel Android ke layar untuk membuka tautan resmi Ayo Sekolah v2.3.1.';
+    }
+    if (urlText) {
+      urlText.textContent = state.currentQrUrl;
+      urlText.title = state.currentQrUrl;
+    }
+    if (openBtn) openBtn.href = state.currentQrUrl;
+
+    modal.hidden = false;
+    window.requestAnimationFrame(() => {
+      modal.classList.add('is-open');
+      syncBodyScrollLock();
+    });
+  };
+
+  const close = () => {
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    syncBodyScrollLock();
+    window.setTimeout(() => {
+      if (!modal.classList.contains('is-open')) modal.hidden = true;
+    }, 240);
+  };
+
+  document.getElementById('hero-qr-trigger')?.addEventListener('click', open);
+  document.getElementById('open-qr-modal-btn')?.addEventListener('click', open);
+  document.getElementById('latest-qr-btn')?.addEventListener('click', open);
+
+  document.getElementById('copy-qr-url-btn')?.addEventListener('click', () => {
+    copyToClipboard(state.currentQrUrl, 'Tautan unduhan v2.3.1 berhasil disalin.');
+  });
+
+  modal?.addEventListener('click', (event) => {
+    if (event.target === modal || event.target.closest('[data-close-qr-modal]')) {
+      close();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && modal && !modal.hidden) close();
+  });
+}
+
+/* =========================================================================
+ * Pita Statistik Count-Up Observer
+ * ========================================================================= */
+
+function initStatRibbonObserver() {
+  const el = document.getElementById('stat-ribbon-grid');
+  if (!el) return;
+
+  const trigger = () => {
+    if (state.statsVisible) return;
+    state.statsVisible = true;
+    updateRibbonStats({ fromZero: true });
+  };
+
+  if (typeof IntersectionObserver !== 'function') {
+    trigger();
+    return;
+  }
+
+  const obs = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        trigger();
+        obs.disconnect();
+      }
+    },
+    { threshold: 0.2 },
+  );
+  obs.observe(el);
+}
+
+function updateRibbonStats({ fromZero = false } = {}) {
+  const schoolsCount = state.schools.length || 24;
+  const uniqueRegions = new Set(
+    state.schools.map((s) => s.kabupaten.trim().toLowerCase()).filter(Boolean),
+  );
+  const regionCount = uniqueRegions.size || 15;
+  const totalGalleryPhotos = state.schools.reduce((sum, school) => {
+    if (school.galeriFasilitas.length > 0) return sum + school.galeriFasilitas.length;
+    return sum + (school.fotoUtama ? 1 : 0);
+  }, 0);
+  const photoCount = totalGalleryPhotos || 79;
+
+  const opts = fromZero ? { from: 0, duration: 920 } : { duration: 700 };
+
+  animateCountUp(document.getElementById('stat-schools'), schoolsCount, opts);
+  animateCountUp(document.getElementById('stat-regions'), regionCount, opts);
+  animateCountUp(document.getElementById('stat-photos'), photoCount, { ...opts, suffix: '+' });
+  if (fromZero) {
+    animateCountUp(document.getElementById('stat-tests'), 165, { from: 0, duration: 980 });
+  }
+
+  const subEl = document.getElementById('stat-reviews-sub');
+  if (subEl) {
+    subEl.textContent = state.reviews.length > 0
+      ? `18 suite · ${formatNumberId(state.reviews.length)} ulasan live`
+      : '18 suite · 0 error';
+  }
 }
 
 /* =========================================================================
@@ -191,14 +569,17 @@ function setDataSourceBadge(mode) {
   state.dataSource = mode;
   const label = document.getElementById('data-source-label');
   const dot = document.querySelector('#data-source-pill .status-dot');
+  const pill = document.getElementById('data-source-pill');
   if (!label || !dot) return;
 
   if (mode === 'firestore') {
     label.textContent = 'Sinkron langsung Firestore';
     dot.classList.remove('status-dot--amber');
+    pill?.classList.add('pill--accent');
   } else if (mode === 'fallback') {
     label.textContent = 'Mode cadangan statis (24 sekolah)';
     dot.classList.add('status-dot--amber');
+    pill?.classList.remove('pill--accent');
   } else {
     label.textContent = 'Memuat data Firestore…';
     dot.classList.add('status-dot--amber');
@@ -206,7 +587,6 @@ function setDataSourceBadge(mode) {
 }
 
 async function loadInitialData() {
-  // Timeout aman: jika Firestore lambat/terblokir jaringan, tampilkan fallback JSON dulu
   let resolvedFromCloud = false;
   const fallbackTimer = window.setTimeout(async () => {
     if (resolvedFromCloud || state.schools.length > 0) return;
@@ -228,9 +608,7 @@ async function loadInitialData() {
         window.clearTimeout(fallbackTimer);
         if (snapshot.empty) {
           const fallback = await loadFallbackSchools();
-          if (fallback.length > 0) {
-            applySchoolsData(fallback, 'fallback');
-          }
+          if (fallback.length > 0) applySchoolsData(fallback, 'fallback');
           return;
         }
         resolvedFromCloud = true;
@@ -255,7 +633,6 @@ async function loadInitialData() {
     applySchoolsData(fallback, 'fallback');
   }
 
-  // Muat koleksi `school_reviews` (public read, tanpa orderBy agar bebas composite index)
   try {
     const reviewsQuery = query(
       collection(db, COLLECTIONS.reviews),
@@ -270,7 +647,6 @@ async function loadInitialData() {
         applyReviewsData(list);
       },
       async () => {
-        // Fallback satu kali getDocs jika listener realtime gagal
         try {
           const snap = await getDocs(reviewsQuery);
           const list = snap.docs
@@ -288,7 +664,6 @@ async function loadInitialData() {
 }
 
 function applySchoolsData(schools, sourceMode) {
-  // Urutkan rapi berdasarkan urutan 15 kabupaten resmi lalu nama sekolah
   const regionOrder = new Map(LAMPUNG_REGIONS.map((r, idx) => [r.nama.toLowerCase(), idx]));
   state.schools = [...schools].sort((a, b) => {
     const ra = regionOrder.has(a.kabupaten.toLowerCase()) ? regionOrder.get(a.kabupaten.toLowerCase()) : 99;
@@ -298,13 +673,13 @@ function applySchoolsData(schools, sourceMode) {
   });
 
   setDataSourceBadge(sourceMode);
-  updateHeroStats();
+  if (state.statsVisible) updateRibbonStats();
+  renderPhoneScreen();
   renderExplorer({ fitMap: true });
 
-  // Segarkan modal jika sedang terbuka
   if (state.activeSchoolId) {
     const current = state.schools.find((s) => s.idSchool === state.activeSchoolId);
-    if (current) renderSchoolDetailModal(current, false);
+    if (current) renderSchoolDetailDrawer(current, false);
   }
 }
 
@@ -335,35 +710,15 @@ function applyReviewsData(reviews) {
   state.reviewsBySchool = bySchool;
   state.reviewStatsBySchool = stats;
 
-  updateHeroStats();
+  if (state.statsVisible) updateRibbonStats();
+  renderPhoneScreen();
   if (state.schools.length > 0) {
     renderSchoolCards(getFilteredSchools());
   }
   if (state.activeSchoolId) {
     const current = state.schools.find((s) => s.idSchool === state.activeSchoolId);
-    if (current) renderSchoolDetailModal(current, false);
+    if (current) renderSchoolDetailDrawer(current, false);
   }
-}
-
-function updateHeroStats() {
-  const schoolsCount = state.schools.length || 24;
-  const uniqueRegions = new Set(
-    state.schools.map((s) => s.kabupaten.trim().toLowerCase()).filter(Boolean),
-  );
-  const totalGalleryPhotos = state.schools.reduce((sum, school) => {
-    if (school.galeriFasilitas.length > 0) return sum + school.galeriFasilitas.length;
-    return sum + (school.fotoUtama ? 1 : 0);
-  }, 0);
-
-  const elSchools = document.getElementById('stat-schools');
-  const elRegions = document.getElementById('stat-regions');
-  const elPhotos = document.getElementById('stat-photos');
-  const elReviews = document.getElementById('stat-reviews');
-
-  if (elSchools) elSchools.textContent = formatNumberId(schoolsCount);
-  if (elRegions) elRegions.textContent = formatNumberId(uniqueRegions.size || 15);
-  if (elPhotos) elPhotos.textContent = `${formatNumberId(totalGalleryPhotos || 79)}`;
-  if (elReviews) elReviews.textContent = formatNumberId(state.reviews.length);
 }
 
 /* =========================================================================
@@ -381,7 +736,6 @@ function initPublicMap() {
     zoomControl: true,
   });
 
-  // Aktifkan zoom scroll halus saat peta diklik / difokuskan agar tidak mengganggu scroll halaman
   mapInstance.on('click', () => mapInstance.scrollWheelZoom.enable());
   mapEl.addEventListener('mouseleave', () => mapInstance.scrollWheelZoom.disable());
 
@@ -397,7 +751,6 @@ function initPublicMap() {
   activeTileLayer.addTo(mapInstance);
   markersLayer = window.L.layerGroup().addTo(mapInstance);
 
-  // Switcher layer peta
   document.getElementById('public-map-layers')?.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-layer]');
     if (!btn) return;
@@ -414,13 +767,12 @@ function initPublicMap() {
     });
   });
 
-  // Delegasi klik tombol "Lihat Detail" di dalam popup Leaflet
   mapEl.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-popup-school-id]');
     if (!btn) return;
     const id = btn.getAttribute('data-popup-school-id');
     const school = state.schools.find((s) => s.idSchool === id);
-    if (school) openSchoolDetailModal(school);
+    if (school) openSchoolDetailDrawer(school);
   });
 
   document.getElementById('recenter-map-btn')?.addEventListener('click', () => {
@@ -438,12 +790,13 @@ function renderMapMarkers(schools, { fitMap = false } = {}) {
     if (!Number.isFinite(school.latitude) || !Number.isFinite(school.longitude)) continue;
     if (school.latitude === 0 && school.longitude === 0) continue;
 
+    const jMod = `school-pin--${String(school.jenjang || 'sma').toLowerCase()}`;
     const icon = window.L.divIcon({
       className: '',
-      html: `<div class="school-pin" title="${escapeHtml(school.namaSekolah)}">${escapeHtml(school.jenjang)}</div>`,
-      iconSize: [30, 30],
-      iconAnchor: [15, 15],
-      popupAnchor: [0, -16],
+      html: `<div class="school-pin school-pin--drop ${escapeHtml(jMod)}" title="${escapeHtml(school.namaSekolah)}"><span>${escapeHtml(school.jenjang)}</span></div>`,
+      iconSize: [34, 34],
+      iconAnchor: [17, 32],
+      popupAnchor: [0, -28],
     });
 
     const photo = safeUrl(school.fotoUtama);
@@ -457,7 +810,10 @@ function renderMapMarkers(schools, { fitMap = false } = {}) {
         ${photo ? `<img class="map-popup__img" src="${escapeHtml(photo)}" alt="${escapeHtml(school.namaSekolah)}" loading="lazy">` : ''}
         <div class="map-popup__body">
           <h4 class="map-popup__title">${escapeHtml(school.namaSekolah)}</h4>
-          <p class="map-popup__meta tabular">${escapeHtml(school.jenjang)} · Akreditasi ${escapeHtml(school.akreditasi)}${ratingText}<br>${escapeHtml(shortKabupaten(school.kabupaten))}</p>
+          <p class="map-popup__meta tabular">
+            ${escapeHtml(school.jenjang)} &middot; Akreditasi ${escapeHtml(school.akreditasi)}${ratingText}<br>
+            ${escapeHtml(shortKabupaten(school.kabupaten))} &middot; ${formatNumberId(school.totalKuota)} kursi
+          </p>
           <button type="button" class="btn btn--primary map-popup__btn" data-popup-school-id="${escapeHtml(school.idSchool)}">
             Lihat Detail Sekolah
           </button>
@@ -473,9 +829,7 @@ function renderMapMarkers(schools, { fitMap = false } = {}) {
     markerBySchoolId.set(school.idSchool, marker);
   }
 
-  if (fitMap) {
-    fitMapToSchools(schools);
-  }
+  if (fitMap) fitMapToSchools(schools);
 }
 
 function fitMapToSchools(schools) {
@@ -519,7 +873,7 @@ function highlightSchoolCard(idSchool) {
 }
 
 /* =========================================================================
- * Filter & Daftar Kartu Sekolah
+ * Filter & Daftar Kartu Sekolah Editorial 16:10
  * ========================================================================= */
 
 function populateKabupatenSelect() {
@@ -573,7 +927,6 @@ function initExplorerControls() {
     renderExplorer({ fitMap: true });
   });
 
-  // Toggle sliding Peta | Daftar pada layar mobile
   mobileToggle?.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-view]');
     if (!btn || !layoutEl) return;
@@ -590,7 +943,7 @@ function initExplorerControls() {
     });
 
     if (view === 'map' && mapInstance) {
-      window.setTimeout(() => mapInstance.invalidateSize(), 60);
+      window.setTimeout(() => mapInstance.invalidateSize(), 80);
     }
   });
 }
@@ -617,8 +970,7 @@ function renderExplorer({ fitMap = false } = {}) {
     state.filters.search || state.filters.kabupaten || state.filters.jenjang,
   );
 
-  const resetBtn = document.getElementById('reset-filters-btn');
-  if (resetBtn) resetBtn.classList.toggle('hidden', !hasActiveFilter);
+  document.getElementById('reset-filters-btn')?.classList.toggle('hidden', !hasActiveFilter);
 
   const countEl = document.getElementById('explorer-count');
   if (countEl) {
@@ -650,7 +1002,7 @@ function renderSchoolCards(schools) {
     return;
   }
 
-  const html = schools.map((school) => {
+  listEl.innerHTML = schools.map((school) => {
     const photo = safeUrl(school.fotoUtama);
     const stat = state.reviewStatsBySchool.get(school.idSchool);
     const ratingHtml = stat && stat.count > 0
@@ -658,7 +1010,7 @@ function renderSchoolCards(schools) {
            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
            ${formatDecimalId(stat.average, 1)} <span>(${stat.count})</span>
          </span>`
-      : `<span class="school-card__rating tabular" style="color:var(--text-muted);font-weight:500;">Belum ada ulasan</span>`;
+      : '<span class="school-card__rating tabular" style="color:var(--text-muted);font-weight:500;">Belum diulas</span>';
 
     const metaParts = [
       shortKabupaten(school.kabupaten),
@@ -681,7 +1033,7 @@ function renderSchoolCards(schools) {
                    <span>Foto asli belum tersedia</span>
                  </div>`
           }
-          <span class="frosted-pill">${escapeHtml(school.jenjang)} &middot; Akreditasi ${escapeHtml(school.akreditasi)}</span>
+          <span class="frosted-pill">${escapeHtml(school.jenjang)} &middot; Akred. ${escapeHtml(school.akreditasi)}</span>
         </div>
         <div class="school-card__body">
           <div class="school-card__row1">
@@ -692,7 +1044,7 @@ function renderSchoolCards(schools) {
           <div class="school-card__row3 tabular">
             <span>Kuota <strong>${escapeHtml(kuotaLabel)}</strong>${escapeHtml(photoInfo)}</span>
             <span class="school-card__link">
-              Detail
+              Lihat Detail
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </span>
           </div>
@@ -701,13 +1053,11 @@ function renderSchoolCards(schools) {
     `;
   }).join('');
 
-  listEl.innerHTML = html;
-
   listEl.querySelectorAll('.school-card').forEach((card) => {
     const id = card.getAttribute('data-school-id');
     const open = () => {
       const found = state.schools.find((s) => s.idSchool === id);
-      if (found) openSchoolDetailModal(found);
+      if (found) openSchoolDetailDrawer(found);
     };
     card.addEventListener('click', open);
     card.addEventListener('keydown', (event) => {
@@ -718,34 +1068,32 @@ function renderSchoolCards(schools) {
     });
     card.addEventListener('mouseenter', () => {
       const marker = markerBySchoolId.get(id);
-      const pin = marker?.getElement()?.querySelector('.school-pin');
-      if (pin) pin.classList.add('is-active');
+      marker?.getElement()?.querySelector('.school-pin')?.classList.add('is-active');
     });
     card.addEventListener('mouseleave', () => {
       const marker = markerBySchoolId.get(id);
-      const pin = marker?.getElement()?.querySelector('.school-pin');
-      if (pin) pin.classList.remove('is-active');
+      marker?.getElement()?.querySelector('.school-pin')?.classList.remove('is-active');
     });
   });
 }
 
 /* =========================================================================
- * Modal Detail Sekolah (Galeri Cloudinary, Kuota 4 Jalur, Ulasan Live)
+ * Slide-Over Drawer Detail Sekolah + Lightbox Galeri Foto Asli
  * ========================================================================= */
 
-function initDetailModal() {
-  const backdrop = document.getElementById('school-detail-modal');
+function initDetailDrawer() {
+  const backdrop = document.getElementById('school-detail-drawer');
   if (!backdrop) return;
 
   backdrop.addEventListener('click', (event) => {
-    if (event.target === backdrop || event.target.closest('[data-close-modal]')) {
-      closeSchoolDetailModal();
+    if (event.target === backdrop || event.target.closest('[data-close-detail-drawer]')) {
+      closeSchoolDetailDrawer();
     }
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !backdrop.hidden) {
-      closeSchoolDetailModal();
+    if (event.key === 'Escape' && !backdrop.hidden && document.getElementById('photo-lightbox')?.hidden) {
+      closeSchoolDetailDrawer();
     }
   });
 }
@@ -779,43 +1127,46 @@ function buildSchoolGallery(school) {
   return items;
 }
 
-function openSchoolDetailModal(school) {
+function openSchoolDetailDrawer(school) {
   state.activeSchoolId = school.idSchool;
   state.activeGalleryIndex = 0;
-  renderSchoolDetailModal(school, true);
+  renderSchoolDetailDrawer(school, true);
 
-  const backdrop = document.getElementById('school-detail-modal');
+  const backdrop = document.getElementById('school-detail-drawer');
   if (!backdrop) return;
   backdrop.hidden = false;
-  document.body.classList.add('modal-open');
-  window.requestAnimationFrame(() => backdrop.classList.add('is-open'));
+  window.requestAnimationFrame(() => {
+    backdrop.classList.add('is-open');
+    syncBodyScrollLock();
+  });
 }
 
-function closeSchoolDetailModal() {
-  const backdrop = document.getElementById('school-detail-modal');
+function closeSchoolDetailDrawer() {
+  const backdrop = document.getElementById('school-detail-drawer');
   if (!backdrop) return;
   backdrop.classList.remove('is-open');
-  document.body.classList.remove('modal-open');
   state.activeSchoolId = null;
+  syncBodyScrollLock();
   window.setTimeout(() => {
     if (!state.activeSchoolId) backdrop.hidden = true;
-  }, 210);
+  }, 360);
 }
 
-function renderSchoolDetailModal(school, resetScroll = true) {
-  const titleEl = document.getElementById('detail-modal-title');
-  const subtitleEl = document.getElementById('detail-modal-subtitle');
-  const bodyEl = document.getElementById('detail-modal-body');
-  const footerEl = document.getElementById('detail-modal-footer');
+function renderSchoolDetailDrawer(school, resetScroll = true) {
+  const titleEl = document.getElementById('detail-drawer-title');
+  const subtitleEl = document.getElementById('detail-drawer-subtitle');
+  const bodyEl = document.getElementById('detail-drawer-body');
+  const footerEl = document.getElementById('detail-drawer-footer');
   if (!titleEl || !subtitleEl || !bodyEl || !footerEl) return;
 
   titleEl.textContent = school.namaSekolah;
-  const subParts = [
-    `${school.jenjang} ${school.status}`,
-    school.npsn ? `NPSN ${school.npsn}` : '',
-    school.kabupaten,
-  ].filter(Boolean);
-  subtitleEl.textContent = subParts.join(' · ');
+  subtitleEl.innerHTML = `
+    <span class="badge-group" style="margin-top:4px;flex-wrap:wrap;">
+      <span class="${jenjangPillClass(school.jenjang)}">${escapeHtml(school.jenjang)} ${escapeHtml(school.status)}</span>
+      ${school.npsn ? `<span class="pill mono tabular">NPSN ${escapeHtml(school.npsn)}</span>` : ''}
+      <span class="pill">${escapeHtml(shortKabupaten(school.kabupaten))}</span>
+    </span>
+  `;
 
   const gallery = buildSchoolGallery(school);
   const safeIdx = Math.min(state.activeGalleryIndex, Math.max(0, gallery.length - 1));
@@ -824,9 +1175,13 @@ function renderSchoolDetailModal(school, resetScroll = true) {
   const galleryHtml = gallery.length > 0
     ? `
       <div class="detail-gallery">
-        <div class="detail-gallery__main">
+        <div class="detail-gallery__main" id="detail-main-photo-wrap" role="button" tabindex="0" aria-label="Perbesar foto galeri layar penuh">
           <img id="detail-main-photo" src="${escapeHtml(currentPhoto.fotoUrl)}" alt="${escapeHtml(currentPhoto.nama)}">
           ${school.isPhotoVerified ? '<span class="frosted-pill">Foto Asli Terverifikasi</span>' : ''}
+          <span class="detail-gallery__zoom-hint">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+            Perbesar (${safeIdx + 1}/${gallery.length})
+          </span>
         </div>
         <p class="detail-gallery__caption" id="detail-photo-caption">
           <strong>${escapeHtml(currentPhoto.nama)}</strong>${currentPhoto.keterangan ? ` — ${escapeHtml(currentPhoto.keterangan)}` : ''}
@@ -844,16 +1199,20 @@ function renderSchoolDetailModal(school, resetScroll = true) {
         }
       </div>
     `
-    : `<div class="empty-state" style="padding:28px 16px;">
+    : `<div class="empty-state" style="padding:28px 16px;margin-bottom:20px;">
          <p class="empty-state__title">Foto asli belum tersedia</p>
          <p class="empty-state__desc">Dokumentasi foto fasilitas belum diunggah oleh Operator Sekolah.</p>
        </div>`;
 
-  const passingGradeLabel = school.passingGrade > 0
-    ? formatDecimalId(school.passingGrade, 1)
-    : 'Non-nilai';
-
+  const passingGradeLabel = school.passingGrade > 0 ? formatDecimalId(school.passingGrade, 1) : 'Non-nilai';
   const totalKuota = Math.max(1, school.totalKuota);
+  const barClasses = {
+    Zonasi: '',
+    Prestasi: 'bar-fill--sky',
+    Afirmasi: 'bar-fill--amber',
+    Mutasi: 'bar-fill--violet',
+  };
+
   const kuotaBarsHtml = PPDB_JALUR.map((jalur) => {
     const val = Number(school.kuota[jalur] || 0);
     const pct = school.totalKuota > 0 ? Math.round((val / totalKuota) * 100) : 0;
@@ -863,7 +1222,7 @@ function renderSchoolDetailModal(school, resetScroll = true) {
           <span class="bar-row__label">Jalur ${escapeHtml(jalur)}</span>
           <span class="bar-row__val">${formatNumberId(val)} kursi (${pct}%)</span>
         </div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="bar-track"><div class="bar-fill ${barClasses[jalur] || ''}" style="width:${pct}%"></div></div>
       </div>
     `;
   }).join('');
@@ -893,17 +1252,21 @@ function renderSchoolDetailModal(school, resetScroll = true) {
     }).join('');
 
     const reviewItems = schoolReviews.map((rev) => {
-      const avatar = safeUrl(rev.authorPhotoUrl);
-      const badgeText = rev.authorRole === 'admin'
+      const isAdminAuthor = rev.authorRole === 'admin';
+      const badgeText = isAdminAuthor
         ? 'Operator Terverifikasi'
         : `Lv. ${rev.authorLevel} · ${rev.authorBadgeTitle}`;
       return `
         <article class="review-item">
           <div class="review-item__head">
             <div class="review-author">
-              <div class="avatar-sm">
-                ${avatar ? `<img src="${escapeHtml(avatar)}" alt="${escapeHtml(rev.authorName)}" loading="lazy">` : escapeHtml(getInitials(rev.authorName))}
-              </div>
+              ${renderAvatarHtml({
+                name: rev.authorName,
+                photoUrl: rev.authorPhotoUrl,
+                level: rev.authorLevel,
+                isAdmin: isAdminAuthor,
+                sizeClass: 'avatar-sm',
+              })}
               <div>
                 <div class="review-author__name">${escapeHtml(rev.authorName)}</div>
                 <div class="review-author__sub">${escapeHtml(rev.reviewerStatus)} &middot; ${escapeHtml(badgeText)}</div>
@@ -952,18 +1315,20 @@ function renderSchoolDetailModal(school, resetScroll = true) {
       </div>
       <div class="detail-metric">
         <span class="detail-metric__label">Total Kuota</span>
-        <div class="detail-metric__val">${formatNumberId(school.totalKuota)} kursi</div>
+        <div class="detail-metric__val">${formatNumberId(school.totalKuota)}</div>
       </div>
     </div>
 
     <div class="detail-block" style="margin-top:0;">
       <h3 class="detail-block__title">Lokasi &amp; Informasi Posko PPDB</h3>
-      <p style="margin:0 0 8px;font-size:13.5px;color:var(--text-secondary);line-height:1.55;">
+      <p style="margin:0 0 10px;font-size:13.5px;color:var(--text-secondary);line-height:1.6;">
         ${escapeHtml(school.alamatPosko || `${school.kecamatan ? `Kec. ${school.kecamatan}, ` : ''}${school.kabupaten}`)}
       </p>
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--text-muted);">
-        <span class="mono tabular">Koordinat: ${escapeHtml(coordText)}</span>
-        ${websiteHref ? `<a href="${escapeHtml(websiteHref)}" target="_blank" rel="noopener" style="color:var(--accent-ink);font-weight:600;">Situs resmi sekolah &nearr;</a>` : ''}
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--text-muted);">
+        <button type="button" id="copy-coord-btn" class="pill mono tabular" style="cursor:pointer;" title="Klik untuk menyalin koordinat">
+          ${escapeHtml(coordText)}
+        </button>
+        ${websiteHref ? `<a href="${escapeHtml(websiteHref)}" target="_blank" rel="noopener" class="pill pill--accent">Situs resmi sekolah &nearr;</a>` : ''}
       </div>
     </div>
 
@@ -973,7 +1338,7 @@ function renderSchoolDetailModal(school, resetScroll = true) {
     </div>
 
     <div class="detail-block">
-      <h3 class="detail-block__title">Fasilitas Sekolah</h3>
+      <h3 class="detail-block__title">Fasilitas Sekolah (${formatNumberId(school.fasilitas.length)})</h3>
       ${fasilitasHtml}
     </div>
 
@@ -985,6 +1350,23 @@ function renderSchoolDetailModal(school, resetScroll = true) {
 
   if (resetScroll) bodyEl.scrollTop = 0;
 
+  document.getElementById('copy-coord-btn')?.addEventListener('click', () => {
+    copyToClipboard(coordText, `Koordinat ${school.namaSekolah} disalin.`);
+  });
+
+  // Buka lightbox saat foto utama diklik
+  const mainPhotoWrap = document.getElementById('detail-main-photo-wrap');
+  const openLb = () => {
+    if (gallery.length > 0) openLightbox(gallery, state.activeGalleryIndex);
+  };
+  mainPhotoWrap?.addEventListener('click', openLb);
+  mainPhotoWrap?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openLb();
+    }
+  });
+
   // Bind thumbnail klik
   bodyEl.querySelectorAll('[data-gallery-idx]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -995,12 +1377,19 @@ function renderSchoolDetailModal(school, resetScroll = true) {
 
       const mainImg = document.getElementById('detail-main-photo');
       const caption = document.getElementById('detail-photo-caption');
+      const zoomHint = mainPhotoWrap?.querySelector('.detail-gallery__zoom-hint');
       if (mainImg) {
         mainImg.src = selected.fotoUrl;
         mainImg.alt = selected.nama;
       }
       if (caption) {
         caption.innerHTML = `<strong>${escapeHtml(selected.nama)}</strong>${selected.keterangan ? ` — ${escapeHtml(selected.keterangan)}` : ''}`;
+      }
+      if (zoomHint) {
+        zoomHint.innerHTML = `
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+          Perbesar (${idx + 1}/${gallery.length})
+        `;
       }
       bodyEl.querySelectorAll('[data-gallery-idx]').forEach((t, i) => {
         t.classList.toggle('is-active', i === idx);
@@ -1011,7 +1400,7 @@ function renderSchoolDetailModal(school, resetScroll = true) {
   const mapsUrl = buildGoogleMapsDirectionsUrl(school);
   const portalUrl = safeUrl(school.urlPortalPpdb);
   footerEl.innerHTML = `
-    <button type="button" class="btn btn--ghost btn--sm" data-close-modal>Tutup</button>
+    <button type="button" class="btn btn--ghost btn--sm" data-close-detail-drawer>Tutup</button>
     ${
       portalUrl
         ? `<a href="${escapeHtml(portalUrl)}" target="_blank" rel="noopener" class="btn btn--secondary btn--sm">Portal Resmi PPDB &nearr;</a>`
@@ -1026,8 +1415,86 @@ function renderSchoolDetailModal(school, resetScroll = true) {
   `;
 }
 
+function initLightbox() {
+  const lb = document.getElementById('photo-lightbox');
+  if (!lb) return;
+
+  lb.addEventListener('click', (e) => {
+    if (e.target === lb || e.target.closest('[data-close-lightbox]')) {
+      closeLightbox();
+    }
+  });
+
+  document.getElementById('lightbox-prev')?.addEventListener('click', () => stepLightbox(-1));
+  document.getElementById('lightbox-next')?.addEventListener('click', () => stepLightbox(1));
+
+  document.addEventListener('keydown', (e) => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') stepLightbox(-1);
+    else if (e.key === 'ArrowRight') stepLightbox(1);
+  });
+}
+
+function openLightbox(items, startIndex = 0) {
+  const lb = document.getElementById('photo-lightbox');
+  if (!lb || !Array.isArray(items) || items.length === 0) return;
+
+  state.lightboxItems = items;
+  state.lightboxIndex = Math.max(0, Math.min(startIndex, items.length - 1));
+  renderLightboxImage();
+
+  lb.hidden = false;
+  window.requestAnimationFrame(() => {
+    lb.classList.add('is-open');
+    syncBodyScrollLock();
+  });
+}
+
+function closeLightbox() {
+  const lb = document.getElementById('photo-lightbox');
+  if (!lb) return;
+  lb.classList.remove('is-open');
+  syncBodyScrollLock();
+  window.setTimeout(() => {
+    if (!lb.classList.contains('is-open')) lb.hidden = true;
+  }, 220);
+}
+
+function stepLightbox(delta) {
+  const len = state.lightboxItems.length;
+  if (len <= 1) return;
+  state.lightboxIndex = (state.lightboxIndex + delta + len) % len;
+  renderLightboxImage();
+}
+
+function renderLightboxImage() {
+  const item = state.lightboxItems[state.lightboxIndex];
+  if (!item) return;
+
+  const img = document.getElementById('lightbox-img');
+  const cap = document.getElementById('lightbox-caption');
+  const counter = document.getElementById('lightbox-counter');
+  const prevBtn = document.getElementById('lightbox-prev');
+  const nextBtn = document.getElementById('lightbox-next');
+
+  if (img) {
+    img.src = item.fotoUrl;
+    img.alt = item.nama;
+  }
+  if (cap) {
+    cap.innerHTML = `<strong>${escapeHtml(item.nama)}</strong>${item.keterangan ? ` — ${escapeHtml(item.keterangan)}` : ''}`;
+  }
+  if (counter) {
+    counter.textContent = `${state.lightboxIndex + 1} / ${state.lightboxItems.length}`;
+  }
+  const hasMulti = state.lightboxItems.length > 1;
+  prevBtn?.classList.toggle('hidden', !hasMulti);
+  nextBtn?.classList.toggle('hidden', !hasMulti);
+}
+
 /* =========================================================================
- * Pusat Unduh Android & Riwayat Versi (GitHub Releases API Anti-404)
+ * Pusat Unduh Android & Timeline Riwayat Versi (GitHub Releases API Anti-404)
  * ========================================================================= */
 
 function findApkAsset(releaseObj) {
@@ -1113,14 +1580,13 @@ function resolveReleaseDownload(entry) {
 function renderReleaseSection() {
   const latest = RELEASE_CATALOG[0];
   const latestInfo = resolveReleaseDownload(latest);
+  const cleanSize = latestInfo.sizeLabel.replace(/^~/, '');
 
-  // Perbarui tautan halaman semua rilis
   const allReleasesLink = document.getElementById('all-releases-link');
   if (allReleasesLink) {
     allReleasesLink.href = buildGitHubReleasesUrl(state.resolvedRepoSlug);
   }
 
-  // Perbarui tombol Hero & QR Code
   const heroBtn = document.getElementById('hero-download-btn');
   const heroLabel = document.getElementById('hero-download-label');
   const qrDesc = document.getElementById('hero-qr-desc');
@@ -1132,14 +1598,16 @@ function renderReleaseSection() {
       heroBtn.setAttribute('download', latestInfo.fileName);
     }
     if (heroLabel) {
-      heroLabel.textContent = `Unduh ${latest.version} (${latestInfo.sizeLabel})`;
+      heroLabel.textContent = `Unduh APK ${latest.version} (${cleanSize})`;
     }
     if (qrDesc) {
-      qrDesc.textContent = `Pindai untuk mengunduh langsung ${latestInfo.fileName} (${latestInfo.sizeLabel}).`;
+      qrDesc.textContent = `Unduh langsung ${latestInfo.fileName} (${cleanSize}).`;
     }
     if (qrStatus) {
-      qrStatus.innerHTML = '<span class="status-dot" aria-hidden="true"></span>APK siap diunduh langsung';
+      qrStatus.innerHTML = '<span class="status-dot" aria-hidden="true"></span>APK siap unduh';
     }
+    state.currentQrPill = `${latest.tag} · ${cleanSize} · Unduh Langsung`;
+    state.currentQrCaption = `Pindai kode QR ini untuk langsung mengunduh berkas ${latestInfo.fileName} (${cleanSize}) dari GitHub Releases.`;
     renderHeroQr(latestInfo.url);
   } else {
     if (heroBtn) {
@@ -1147,27 +1615,28 @@ function renderReleaseSection() {
       heroBtn.removeAttribute('download');
     }
     if (heroLabel) {
-      heroLabel.textContent = `Unduh Versi Terbaru (${latest.version})`;
+      heroLabel.textContent = `Unduh APK ${latest.version} (${cleanSize})`;
     }
     if (qrDesc) {
-      qrDesc.textContent = `Arahkan kamera ponsel Android untuk membuka halaman rilis ${latest.tag} di GitHub.`;
+      qrDesc.textContent = `Buka halaman rilis resmi ${latest.tag} di GitHub.`;
     }
     if (qrStatus) {
       qrStatus.innerHTML = state.githubFetchStatus === 'loading'
-        ? '<span class="status-dot status-dot--amber" aria-hidden="true"></span>Memeriksa aset GitHub Releases…'
-        : '<span class="status-dot" aria-hidden="true"></span>Mengarah aman ke tag rilis GitHub';
+        ? '<span class="status-dot status-dot--amber" aria-hidden="true"></span>Mengecek rilis…'
+        : '<span class="status-dot" aria-hidden="true"></span>Tautan GitHub aman';
     }
+    state.currentQrPill = `Tag ${latest.tag} · ${cleanSize}`;
+    state.currentQrCaption = `Pindai kode QR ini untuk membuka halaman tag rilis ${latest.tag} resmi di GitHub (anti-404).`;
     renderHeroQr(latestInfo.tagPageUrl);
   }
 
-  // Perbarui Kartu Sorotan Versi Terbaru
   const latestSizeEl = document.getElementById('latest-size');
   const latestDateEl = document.getElementById('latest-date');
   const latestBtn = document.getElementById('latest-download-btn');
   const latestBtnText = document.getElementById('latest-download-text');
   const latestHint = document.getElementById('latest-status-hint');
 
-  if (latestSizeEl) latestSizeEl.textContent = latestInfo.sizeLabel;
+  if (latestSizeEl) latestSizeEl.textContent = cleanSize;
   if (latestDateEl) latestDateEl.textContent = latestInfo.dateLabel;
 
   if (latestBtn && latestBtnText) {
@@ -1175,7 +1644,7 @@ function renderReleaseSection() {
     if (latestInfo.hasApk) {
       latestBtn.setAttribute('download', latestInfo.fileName);
       latestBtn.removeAttribute('target');
-      latestBtnText.textContent = `Unduh ${latest.version} (.apk)`;
+      latestBtnText.textContent = `Unduh ${latest.version} (${cleanSize})`;
     } else {
       latestBtn.removeAttribute('download');
       latestBtn.setAttribute('target', '_blank');
@@ -1185,24 +1654,23 @@ function renderReleaseSection() {
 
   if (latestHint) {
     if (latestInfo.hasApk) {
-      latestHint.innerHTML = `Berkas resmi <code>${escapeHtml(latestInfo.fileName)}</code> (${escapeHtml(latestInfo.sizeLabel)}) tersedia langsung dari GitHub Releases.`;
+      latestHint.innerHTML = `Berkas resmi <code>${escapeHtml(latestInfo.fileName)}</code> (${escapeHtml(cleanSize)}) tersedia langsung dari GitHub Releases.`;
     } else if (state.githubFetchStatus === 'loading') {
       latestHint.innerHTML = `Memeriksa ketersediaan berkas <code>${escapeHtml(latest.apkName)}</code> di GitHub Releases…`;
     } else {
-      latestHint.innerHTML = `Berkas <code>${escapeHtml(latest.apkName)}</code> belum dilampirkan pada GitHub Releases. Tombol diarahkan aman ke halaman tag <code>${escapeHtml(latest.tag)}</code> agar bebas error 404.`;
+      latestHint.innerHTML = `Berkas <code>${escapeHtml(latest.apkName)}</code> belum dilampirkan pada GitHub Releases. Tombol diarahkan aman ke tag <code>${escapeHtml(latest.tag)}</code> agar bebas error 404.`;
     }
   }
 
-  // Status sinkronisasi GitHub API di atas accordion
   const apiStatusEl = document.getElementById('github-api-status');
   if (apiStatusEl) {
     if (state.githubFetchStatus === 'live') {
       const apkCount = RELEASE_CATALOG.filter((item) => resolveReleaseDownload(item).hasApk).length;
       apiStatusEl.innerHTML = apkCount > 0
-        ? `<span class="status-dot" aria-hidden="true"></span>Terhubung ke GitHub Releases (${apkCount} APK tersedia)`
-        : `<span class="status-dot" aria-hidden="true"></span>Terhubung ke GitHub Releases (menunggu unggahan APK)`;
+        ? `<span class="status-dot" aria-hidden="true"></span>Terhubung ke GitHub Releases (${apkCount} APK siap)`
+        : '<span class="status-dot" aria-hidden="true"></span>Terhubung ke GitHub Releases (menunggu unggahan APK)';
     } else if (state.githubFetchStatus === 'empty') {
-      apiStatusEl.innerHTML = '<span class="status-dot" aria-hidden="true"></span>Terhubung ke GitHub · tautan diarahkan ke tag rilis';
+      apiStatusEl.innerHTML = '<span class="status-dot" aria-hidden="true"></span>Terhubung ke GitHub · tautan aman ke tag rilis';
     } else if (state.githubFetchStatus === 'error') {
       apiStatusEl.innerHTML = '<span class="status-dot status-dot--amber" aria-hidden="true"></span>Menampilkan arsip lokal · tautan aman ke GitHub';
     }
@@ -1218,6 +1686,7 @@ function renderReleaseAccordion() {
   accordion.innerHTML = RELEASE_CATALOG.map((entry) => {
     const info = resolveReleaseDownload(entry);
     const isOpen = state.openAccordionTag === entry.tag;
+    const badgeLabel = entry.isLatest ? 'Versi Terbaru · Direkomendasikan' : entry.badge;
     const pillClass = entry.isLatest ? 'pill pill--accent' : 'pill';
 
     const actionBtn = info.hasApk
@@ -1235,12 +1704,12 @@ function renderReleaseAccordion() {
       : `${escapeHtml(entry.apkName)} · estimasi ${escapeHtml(entry.estimatedSizeLabel)}`;
 
     return `
-      <div class="accordion-item ${isOpen ? 'is-open' : ''}" data-release-tag="${escapeHtml(entry.tag)}">
+      <div class="accordion-item ${entry.isLatest ? 'is-latest' : ''} ${isOpen ? 'is-open' : ''}" data-release-tag="${escapeHtml(entry.tag)}">
         <button type="button" class="accordion-trigger" aria-expanded="${isOpen}" aria-controls="panel-${escapeHtml(entry.tag)}">
           <div class="accordion-trigger__left">
             <span class="accordion-version tabular">${escapeHtml(entry.version)}</span>
             <span class="accordion-tag mono">${escapeHtml(entry.tag)}</span>
-            <span class="${pillClass}">${escapeHtml(entry.badge)}</span>
+            <span class="${pillClass}">${escapeHtml(badgeLabel)}</span>
             <span class="accordion-summary">${escapeHtml(entry.headline)}</span>
           </div>
           <div class="accordion-trigger__right tabular">
@@ -1252,19 +1721,21 @@ function renderReleaseAccordion() {
           </div>
         </button>
         <div id="panel-${escapeHtml(entry.tag)}" class="accordion-panel">
-          <div class="accordion-panel__inner">
-            <div>
-              <p style="margin:0 0 10px;font-size:13.5px;font-weight:600;color:var(--text);">
-                ${escapeHtml(entry.headline)}
-              </p>
-              <ul class="changelog-list">
-                ${entry.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
-              </ul>
-            </div>
-            <div class="accordion-panel__actions">
-              ${actionBtn}
-              <span class="accordion-panel__file tabular">${fileNote}</span>
-              ${!entry.isLatest ? '<span class="accordion-panel__file">Disarankan memakai v2.3.1 untuk penggunaan harian.</span>' : ''}
+          <div class="accordion-panel__clip">
+            <div class="accordion-panel__inner">
+              <div>
+                <p style="margin:0 0 10px;font-size:13.5px;font-weight:700;color:var(--text);">
+                  ${escapeHtml(entry.headline)}
+                </p>
+                <ul class="changelog-list">
+                  ${entry.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="accordion-panel__actions">
+                ${actionBtn}
+                <span class="accordion-panel__file tabular">${fileNote}</span>
+                ${!entry.isLatest ? '<span class="accordion-panel__file">Disarankan memakai v2.3.1 untuk penggunaan harian.</span>' : ''}
+              </div>
             </div>
           </div>
         </div>
