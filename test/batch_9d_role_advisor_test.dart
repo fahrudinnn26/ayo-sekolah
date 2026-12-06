@@ -343,7 +343,7 @@ void main() {
       },
     );
 
-    test('firestore.rules mengizinkan dan memvalidasi field profil baru & pubspec versi 2.2.1+5', () {
+    test('firestore.rules mengizinkan dan memvalidasi field profil baru & pubspec versi 2.3.0+6', () {
       final String rules = File('firestore.rules').readAsStringSync();
       expect(rules, contains('isValidOptionalHomeLocation'));
       expect(rules, contains('isValidOptionalAcademicProfile'));
@@ -353,10 +353,10 @@ void main() {
       expect(rules, contains('children'));
 
       final String pubspec = File('pubspec.yaml').readAsStringSync();
-      expect(pubspec, contains('version: 2.2.1+5'));
+      expect(pubspec, contains('version: 2.3.0+6'));
       expect(
         kSettingsAppVersionLabel,
-        'Versi 2.2.1 (Rilis Final UAS • Provinsi Lampung)',
+        'Versi 2.3.0 (Rilis Final UAS • Provinsi Lampung)',
       );
     });
   });

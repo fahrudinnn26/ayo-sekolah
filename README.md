@@ -1,90 +1,77 @@
-# Ayo Sekolah v2.2.1 (Rilis Final UAS • Provinsi Lampung)
+# Ayo Sekolah v2.3.0 (Rilis Final UAS • Provinsi Lampung)
 
-**Ayo Sekolah** adalah aplikasi mobile berbasis **Flutter** & **Firebase** untuk membantu orang tua, calon siswa, dan operator sekolah di **15 Kabupaten/Kota Provinsi Lampung** dalam mencari **sekolah terdekat** berbasis GPS, **titik rumah tersimpan**, & peta interaktif bebas API Key (**Peta Jalan OSM / Peta Bersih Esri / Satelit Esri**), melihat **foto asli gedung & galeri fasilitas terverifikasi Cloudinary**, **membandingkan 2 sekolah & cek skor kecocokan** 4 jalur PPDB terkalibrasi, mengelola **profil berbeda per peran** (*Data Akademik Siswa*, *Multi-Anak Orang Tua*, *Ringkasan Operasional Admin*) dengan ***auto-fill* lintas tab**, berlatih lewat **Simulasi Daftar mandiri**, serta dipandu **tutorial interaktif spotlight per-akun** dan **animasi fluid**.
+**Ayo Sekolah** adalah aplikasi mobile berbasis **Flutter** & **Firebase** untuk membantu orang tua, calon siswa, dan operator sekolah di **15 Kabupaten/Kota Provinsi Lampung** dalam mencari **sekolah terdekat** berbasis GPS, **titik rumah tersimpan**, & peta interaktif bebas API Key (**Peta Jalan OSM / Peta Bersih Esri / Satelit Esri**), menjelajahi **79 foto asli gedung & galeri fasilitas terverifikasi Cloudinary (24/24 sekolah, 0 foto stok)**, membaca & menulis **ulasan serta rating sekolah bergaya Google Maps (+ moderasi Admin)**, mengumpulkan **XP & 4 tingkat lencana avatar**, membuka pratinjau cepat **Long-Press Peek & Pop Blur ala WhatsApp iPhone**, **zoom foto profil layar penuh**, **membandingkan 2 sekolah & cek skor kecocokan** 4 jalur PPDB terkalibrasi, mengelola **profil multi-peran** (*Data Akademik Siswa*, *Multi-Anak Orang Tua*, *Ringkasan Operasional Admin*) dengan ***auto-fill* lintas tab**, berlatih lewat **Simulasi Daftar mandiri**, serta dipandu **tutorial interaktif lintas 4 tab (6 langkah)** khusus akun baru & **sapaan selamat datang adaptif**.
 
 | Metadata Proyek | Keterangan |
 | :--- | :--- |
-| **Versi Rilis** | `2.2.1+5` — `Versi 2.2.1 (Rilis Final UAS • Provinsi Lampung)` |
+| **Versi Rilis** | `2.3.0+6` — `Versi 2.3.0 (Rilis Final UAS • Provinsi Lampung)` |
 | **Package / Application ID** | `com.ayosekolah.ayo_sekolah` |
 | **Minimum Android SDK** | Android 7.0 (`minSdk = 24`) |
 | **Cakupan Wilayah** | 15 Kabupaten/Kota Provinsi Lampung (**24 sekolah negeri terverifikasi Dapodik/OSM** + CRUD Admin) |
-| **Firebase Project** | `ayo-sekolah-908f4` (Auth + Cloud Firestore) |
-| **Media Storage** | Cloudinary (`cloud_name: x4dvinpt`, unsigned preset `ayo_sekolah_upload` — folder `schools` & `avatars`) |
+| **Dokumentasi Foto Asli** | **79 foto asli terverifikasi visual** (`24/24` sekolah = **100%**, min. 3 foto/sekolah, **0 URL Unsplash**) |
+| **Firebase Project** | `ayo-sekolah-908f4` (Auth + Cloud Firestore: `users`, `schools`, `ppdb_registrations`, `school_reviews`) |
+| **Media Storage** | Cloudinary (`cloud_name: x4dvinpt`, unsigned preset `ayo_sekolah_upload` — folder `schools`, `facilities`, & `avatars`) |
 | **Pengembang** | **Muhammad Fahrudin** (NPM `2413025036` • PTI Angkatan 2024, FKIP Universitas Lampung) · [`github.com/fahrudinnn26`](https://github.com/fahrudinnn26) |
-| **Checkpoint Git** | [`v1.0-uts`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v1.0-uts) · [`v2.0-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.0-uas) · [`v2.1-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.1-uas) · [`v2.2-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.2-uas) · [`v2.2.1-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.2.1-uas) |
+| **Checkpoint Git** | [`v1.0-uts`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v1.0-uts) · [`v2.0-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.0-uas) · [`v2.1-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.1-uas) · [`v2.2-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.2-uas) · [`v2.2.1-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.2.1-uas) · [`v2.3-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.3-uas) |
 
 > **Catatan Transparansi Simulasi Daftar:** Fitur **Simulasi Daftar** (*PPDB Sandbox*) bersifat **edukatif & latihan mandiri** untuk mengecek kesiapan berkas, bukan portal pendaftaran resmi pemerintah. Tautan portal resmi PPDB tetap tersedia pada setiap sekolah dan kartu draf.
 
 ---
 
-## Patch Final v2.2.1 (Batch 9D — Kalibrasi Advisor & Profil Multi-Peran)
+## Upgrade Final v2.3.0 (Batch 10A, 10B, & 10C)
 
-- **Kalibrasi Realistis Skor Jalur Afirmasi (~15%) & Mutasi (~5%):**
-  - Skor **Afirmasi** tidak lagi tinggi statis saat jarak jauh: `≤ 800 m` (**78%–85%**), `801–1.500 m` (**68%–77%**), `1.501–3.000 m` (**56%–67%**), dan `> 3.000 m` (**45%–55%** dengan penyesuaian kuota `±3%`, maks. **58%**).
-  - Skor **Mutasi** selalu lebih konservatif dibanding Afirmasi pada jarak yang sama: `≤ 800 m` (**72%–80%**), `801–1.500 m` (**62%–71%**), `1.501–3.000 m` (**50%–61%**), dan `> 3.000 m` (**40%–49%** dengan penyesuaian kuota `±3%`, maks. **52%**). Jika syarat tidak terpenuhi, skor tetap **0%**.
-  - Rincian kartu lipat menampilkan penjelasan jujur keterbatasan kuota & faktor jarak; UI `CompareAdvisorScreen` memperjelas label **"Skor Kecocokan"** disertai catatan *"Skor adalah estimasi kecocokan jalur berdasarkan jarak, nilai, dan kuota kursi."*
-- **Diferensiasi Nyata Profil per Peran & Titik Lokasi Rumah:**
-  - Model `ChildProfileModel` & perluasan *backward-compatible* `AppUserModel` (`homeLat`, `homeLng`, `homeLabel`, `nisn`, `jenjangTujuan`, `nilaiRapor`, `isAfirmasi`, `isMutasi`, `children`) tersinkron ke Firestore `users/{uid}` (`SetOptions(merge: true)`) dan divalidasi di `firestore.rules`.
-  - **Calon Siswa (`siswa`):** Kartu **Data Akademik Saya** (bottom sheet edit NISN, Jenjang, Nilai Rapor, Afirmasi/Mutasi) + kartu **Titik Lokasi Rumah** (pilih pin peta `MapLocationPickerScreen` / GPS).
-  - **Orang Tua / Wali (`orang_tua`):** Kartu **Daftar Anak** (multi-anak: tambah, edit, hapus, pilih anak aktif) + kartu **Titik Lokasi Rumah Keluarga**.
-  - **Admin / Operator (`admin`):** Kartu **Ringkasan Operasional** (*Total Sekolah*, *Foto Terverifikasi*, *Draf PPDB Masuk*) + **Panel Admin & Operator**, tanpa form nilai rapor maupun daftar anak.
-- **Integrasi Auto-Fill Lintas Tab & Patokan Titik Rumah:**
-  - `SchoolProvider` (via `ChangeNotifierProxyProvider`) otomatis menjadikan titik rumah tersimpan sebagai acuan jarak di Beranda (**`Rumah Tersimpan • ...`**), sambil tetap dapat beralih ke GPS atau 15 Kab/Kota kapan saja.
-  - **Bandingkan (`CompareAdvisorScreen`):** Pemilih chip **Pilih Anak** (`+ Kelola`) bagi `orang_tua` dan *auto-fill* otomatis nilai rapor + toggle Afirmasi/Mutasi bagi `siswa` & `orang_tua` (tetap bisa digeser manual).
-  - **Simulasi (`TrackingSandboxScreen`):** Baris chip **Filter / Pilih Anak** (`Semua` / tiap anak / `+ Kelola`) bagi `orang_tua` dan *auto-fill* Nama Siswa, NISN, serta Nilai Rapor saat menekan **`+ Simulasi Baru`**.
-
----
-
-## Pembaruan Utama v2.2.0 (Batch 9A, 9B, & 9C)
-
-- **Audit Koordinat Presisi 24 Sekolah & Rute Google Maps Akurat (Batch 9A):**
-  - Verifikasi status aktif dan koreksi koordinat/alamat **24/24 sekolah negeri** se-Lampung berbasis **Dapodik Kemendikdasmen & OpenStreetMap Nominatim** (termasuk relokasi SMPN 2 Bandar Lampung & koreksi kecamatan SMAN 1 Metro).
-  - Rute Google Maps menggunakan query nama sekolah + wilayah dengan *fallback* pin `maps/search`, serta sinkronisasi paksa Admin v2.2 (`forceOverwriteSeedData: true`) untuk memperbarui dokumen Firestore lama.
-- **0 Foto Stok / AI & Foto Asli Cloudinary (Batch 9A):**
-  - **100% URL foto stok (`images.unsplash.com`) dihapus**. **12 foto asli terverifikasi visual** untuk **7 sekolah** diunggah ke Cloudinary `x4dvinpt` (`ayo_sekolah/schools`, `isPhotoVerified: true`).
-  - **17 sekolah** lainnya dikosongkan secara jujur (`fotoUtama: ''`, `galeriFasilitas: []`) dengan *placeholder* adaptif Light/Dark Mode (*"Foto asli belum tersedia"*) dan *empty state* galeri fasilitas yang informatif.
-- **Bahasa Manusiawi Ramah Awam & Logo Resmi di Header Beranda (Batch 9B):**
-  - Penyederhanaan teks di seluruh layar utama (`Beranda`, `Bandingkan`, `Simulasi`, `Profil`; `Sekolah Terdekat`, `Cek Peluang Masuk`, `Simulasi Daftar`; status jarak `Sangat Dekat` ≤ 800 m, `Cukup Dekat` 801–1.500 m, `Jarak Jauh` > 1.500 m; tanpa jargon teknis `Haversine`/`Cloud`/`Mode Pilot UTS`).
-  - Pemasangan logo resmi `AppLogoWidget` (`42dp`, sudut membulat & bayangan halus) di sisi kanan header **Beranda**.
-- **Ganti Foto Profil Multi-Role via Cloudinary (Batch 9B):**
-  - Field *backward-compatible* `AppUserModel.photoUrl` tersinkron ke Firebase Auth `photoURL` dan Firestore `users/{uid}` dengan validasi `isValidOptionalPhotoUrl` pada `firestore.rules`.
-  - Unggah dari **Galeri / Kamera** (`imageQuality: 75`, `maxWidth: 600`) ke Cloudinary `ayo_sekolah/avatars`, opsi **Hapus Foto Profil**, komponen `UserAvatarWidget`, serta proteksi otomatis untuk Mode Tamu & offline.
-- **Profil & Pengaturan Modern dengan Ikon Badge Gradien + Tentang Pengembang (Batch 9B):**
-  - Widget *squircle* gradien dua nada `PremiumIconBadge` dan tata letak *grouped settings cards* lega adaptif Light/Dark Mode di `ProfileScreen` & `SettingsScreen`.
-  - Halaman **Tentang Pengembang** (`DeveloperAboutScreen`): profil **Muhammad Fahrudin** (NPM `2413025036`, PTI Angkatan 2024, FKIP Universitas Lampung, Kotabumi — Lampung Utara), tautan **GitHub** (`github.com/fahrudinnn26`) via `url_launcher`, serta chip teknologi (`Flutter`, `Firebase`, `Cloudinary`, `OpenStreetMap`).
-- **Tutorial Interaktif Spotlight Tour Per-Akun & Bantuan Cepat `?` (Batch 9C):**
-  - Pelacakan status tutorial **per akun (`uid`)** berbasis `SharedPreferences` (`seen_app_tutorial_uids`): tampil otomatis **1× saat login pertama** (termasuk akun baru & tamu baru), tidak muncul lagi pada login berikutnya untuk `uid` yang sama, dan mendukung reset serta replay.
-  - Overlay *spotlight cutout* kustom (`InteractiveTutorialOverlay`) 4 langkah singkat ramah awam (**Pilih Wilayah & Cari Sekolah**, **Lihat Peta Sekolah**, **Bandingkan & Cek Peluang**, **Simulasi Daftar & Berkas**) dengan indikator `1/4`, tombol **Lewati** & **Lanjut / Selesai**, serta *fallback* kartu terpusat.
-  - Tombol **"Ulangi Tutorial Aplikasi"** berikon `PremiumIconBadge` di **Profil** & **Pengaturan**, plus ikon bantuan **`?`** (`Icons.help_outline_rounded`) di `AppBar` **Bandingkan** & **Simulasi** yang membuka *bottom sheet* 3 langkah singkat.
-- **Animasi Fluid & Interaksi Taktil (Batch 9C):**
-  - Komponen reusable `TactileScaleTap` (`scale` `1.0 -> 0.97`, `110 ms`, `Curves.easeOutCubic`), `StaggeredFadeSlide` (*fade* + geser atas `14 px`, maks. 6 item pertama berbasis `Interval` tanpa `Timer`), dan `FluidIndexedStack` (transisi tab *fade-scale* `200 ms` sambil menjaga state tab tetap hidup).
-  - Diterapkan halus pada daftar `SchoolCard` di `HomeScreen`, *grouped cards* di `ProfileScreen`/`SettingsScreen`/`DeveloperAboutScreen`, tombol aksi utama, serta transisi `AnimatedSize`/`AnimatedSwitcher` pada hasil filter dan komparasi.
+- **79 Foto Asli Gedung & Galeri Fasilitas 24/24 Sekolah di Cloudinary (Media v2.2.1 + Batch 10A):**
+  - Melengkapi dokumentasi visual asli **100% sekolah (`24/24`)** di 15 Kabupaten/Kota Provinsi Lampung (sumber Sekolah Kita Kemendikdasmen, kanal resmi sekolah, & media lokal terpercaya) dengan validasi visual & SHA-256 non-duplikat.
+  - Penambahan **+24 foto fasilitas asli** ke `ayo_sekolah/facilities` (total **79 foto asli terverifikasi**, **0 foto stok/AI/Unsplash**), sehingga seluruh **24/24 sekolah** memiliki **3–5 foto** pada `galeriFasilitas`.
+- **Ulasan & Rating Sekolah Gaya Google Maps + Moderasi Admin (Batch 10B):**
+  - Koleksi Firestore `school_reviews` dengan ID dokumen deterministik `'${idSchool}_$userId'` (maks. 1 ulasan/akun/sekolah, dapat diedit tanpa spam), *sorting* sisi Dart bebas *composite index*, dan validasi ketat pada `firestore.rules` (rating `1–5`, komentar `3–500` karakter, hapus khusus pemilik atau Admin).
+  - *Pill rating* mini (`★ X.X (N)`) bebas overflow `360dp` pada `SchoolCard`, ringkasan rating interaktif pada header, dan **4 tab detail sekolah** (`Ringkasan`, `Kuota`, `Fasilitas`, `Ulasan`) dengan distribusi batang `5★–1★`, form pemilih bintang + `HapticFeedback`, waktu relatif, proteksi Tamu & offline, edit/hapus pemilik, serta tombol moderasi **Hapus Ulasan** bagi Admin.
+- **Sistem Level & Lencana Avatar 4 Tingkat Berbasis XP Nyata (Batch 10B):**
+  - `UserLevelHelper` menghitung XP otomatis dari aktivitas nyata: profil akademik/anak (`+30`), lokasi rumah (`+20`), ulasan (`+30`/ulasan), draf simulasi (`+25`/draf, maks. 4 = `+100`), dan bookmark (`+10`/sekolah, maks. 5 = `+50`).
+  - 4 tingkat progresif (**Lv. 1 Penjelajah Baru**, **Lv. 2 Pencari Cermat**, **Lv. 3 Pejuang PPDB**, **Lv. 4 Kontributor Teladan**), status **Pengunjung Tamu** (`Lv. 0`), serta lencana khusus Admin **Operator Terverifikasi** (`Lv. 5` + perisai mini).
+  - Widget `UserLevelBadge` adaptif Light/Dark, cincin gradasi tipis pada `UserAvatarWidget`, serta kartu **"Lencana & Level Saya"** + *bottom sheet* **"Cara Naik Level"** di `ProfileScreen`.
+- **Long-Press Peek & Pop Blur ala WhatsApp iPhone (Batch 10C):**
+  - Widget `SchoolPeekOverlay` (`showSchoolPeekOverlay`) dipicu via `onLongPress` pada `SchoolCard` di `HomeScreen` disertai `HapticFeedback.mediumImpact()`.
+  - Transisi `showGeneralDialog` (`~240 ms`) dengan latar `BackdropFilter(ImageFilter.blur(sigmaX: 12, sigmaY: 12))`, kartu pratinjau elastis (`Curves.easeOutBack`) berisi foto gedung, nama, badge jenjang/akreditasi/kabupaten, jarak & `ZonasiBadge`, rating bintang, total kuota, serta 1 baris alamat ringkas.
+  - Menu aksi mengambang modern berisi **5 aksi cepat**: **Lihat Detail Sekolah**, **Bandingkan Sekolah**, **Simpan / Hapus Favorit** *(cek Tamu)*, **Rute Google Maps** *(cek offline)*, dan **Simulasi Daftar**.
+- **Zoom Foto Profil Layar Penuh (Batch 10C):**
+  - Layar `ProfilePhotoViewerScreen` berlatar hitam elegan (`#090D16`), transisi **`Hero`**, **`InteractiveViewer`** (*pinch zoom* `1.0x–4.0x` + *double-tap* zoom cepat `2.6x`), fallback avatar inisial besar berbingkai level saat `photoUrl` kosong, `AppBar` transparan (nama + `UserLevelBadge`), serta tombol **"Ubah Foto"** khusus akun terdaftar.
+  - Interaksi sentuh terpisah rapi pada `UserAvatarWidget` & `ProfileScreen`: ketuk area utama foto membuka pratinjau zoom layar penuh, sedangkan ketuk ikon kamera kecil di pojok kanan bawah langsung membuka modal ganti foto Cloudinary.
+- **Tutorial Interaktif Lintas 4 Tab (6 Langkah) & Sapaan Selamat Datang Adaptif (Batch 10C):**
+  - `AuthProvider` membedakan alasan sesi masuk lewat `enum AuthEntryReason { appLaunch, freshRegister, returningLogin }`.
+  - `InteractiveTutorialOverlay` & `MainNavigationScreen` ditingkatkan menjadi **6 langkah lintas 4 tab** yang otomatis memindahkan tab saat menekan **Lanjut / Kembali** (**Beranda** `1–3` → **Bandingkan** `4` → **Simulasi** `5` → **Profil** `6`, lalu kembali ke **Beranda** & menandai `markTutorialSeenForUser`).
+  - `WelcomeGreetingBanner` (*floating pill card* berbasis `AnimationController` terbatas **tanpa `Timer`**, bisa digeser/ketuk tutup, bebas *pending timer* di test):
+    - **Akun Baru (`freshRegister`):** otomatis memutar Tutorial Lintas 4 Tab (6 langkah) 1×.
+    - **Akun Lama Login Ulang (`returningLogin`):** tanpa auto-tutorial; menampilkan *"Halo, selamat datang kembali, [Nama]!"* + tombol mungil **"Panduan"**.
+    - **Buka Aplikasi (`appLaunch`):** sapaan ramah sesuai jam lokal (*Selamat pagi / siang / sore / malam, [Nama]!* — Tamu: *Selamat datang di Ayo Sekolah!*).
+  - Tombol **"Ulangi Tutorial Aplikasi"** di `ProfileScreen` & `SettingsScreen` selalu memutar ulang 6 langkah penuh dari langkah 1.
 
 ---
 
-## Fitur Inti Lainnya
+## Ringkasan Fitur Utama Lainnya (v2.0 – v2.2.1)
 
+- **Kalibrasi Realistis Skor Jalur & Profil Multi-Peran (v2.2.1 — Batch 9D):**
+  - Rumus peluang **Afirmasi (~15%)** (`≤800 m` 78%–85%, `>3 km` 45%–55% `±3%` maks. 58%) & **Mutasi (~5%)** (`≤800 m` 72%–80%, `>3 km` 40%–49% `±3%` maks. 52%, selalu lebih konservatif dari Afirmasi).
+  - Diferensiasi profil: **Calon Siswa** (*Data Akademik Saya* + *Titik Lokasi Rumah*), **Orang Tua** (*Daftar Anak* multi-anak + *Titik Lokasi Rumah Keluarga*), dan **Admin** (*Ringkasan Operasional* + *Panel Admin*).
+  - Sinkronisasi **`Rumah Tersimpan • ...`** ke `SchoolProvider` serta ***auto-fill* lintas tab** & chip pemilih anak (`+ Kelola`) di `CompareAdvisorScreen` & `TrackingSandboxScreen`.
 - **Beranda & Peta Bebas API Key (Daftar | Peta):** Deteksi GPS otomatis (`geolocator`) + fallback manual 15 Kab/Kota Lampung & 7 Kecamatan Bandar Lampung; 3 layer peta gratis (**Peta Jalan OSM**, **Peta Bersih Esri**, **Satelit Esri**) dengan lingkaran radius **800 m** & **1.500 m**, tombol **Layers**, *Pull-to-Refresh*, dan *Shimmer Skeleton*.
-- **Tema Deep Emerald & Slate (Light & Dark Mode):** Palet `#065F46`/`#F8FAFC` (Light) & `#10B981`/`#0B1120` (Dark) dengan tipografi **Plus Jakarta Sans** (`google_fonts`).
-- **Splash Screen & Onboarding 3 Slide:** `SplashScreen` animasi berbasis `AnimationController` dan `OnboardingScreen` 3 slide perdana tersimpan di `SettingsProvider.hasSeenOnboarding`.
-- **Detail Profil Sekolah (3 Tab & Galeri Full-Screen):** `SliverAppBar` *hero header*, strip 3 metrik cepat, 3 tab (*Ringkasan & Peta*, *Kuota Jalur*, *Dokumentasi & Fasilitas*), `PhotoGalleryViewer` (*pinch-to-zoom*), serta *Sticky Bottom Action Bar* (*Simulasi Daftar*, *Chat WA* mode aman, *Portal PPDB*).
-- **Bandingkan 2 Sekolah & Cek Peluang Masuk:** Perbandingan *side-by-side* lintas kabupaten dengan sorotan hijau otomatis + analisis peluang 4 jalur (*Zonasi, Prestasi, Afirmasi, Mutasi*) dan *expandable cards*.
+- **Tema Deep Emerald & Slate (Light & Dark Mode):** Palet `#065F46`/`#F8FAFC` (Light) & `#10B981`/`#0B1120` (Dark) dengan tipografi **Plus Jakarta Sans** (`google_fonts`), `AppLogoWidget`, `SplashScreen` animasi, `OnboardingScreen` 3 slide, `PremiumIconBadge`, dan halaman `DeveloperAboutScreen`.
+- **Animasi Fluid & Taktil:** `TactileScaleTap` (`1.0 → 0.97`, `110 ms`), `StaggeredFadeSlide` (maks. 6 item, tanpa `Timer`), dan `FluidIndexedStack` (`200 ms` fade-scale stateful).
 - **Simulasi Daftar (CRUD Terisolasi per Akun):** Validasi **NISN 10 digit**, *stepper* 4 tahap interaktif, *checklist* berkas dinamis (`X/4 siap`), dan kotak **Catatan Operator**.
-- **Dashboard Admin / Operator Sekolah:** Proteksi `isAdmin` dengan 2 tab (**Kelola Sekolah** termasuk *Map Picker*, upload Cloudinary, & **Sinkronkan 24 Sekolah Lampung**, serta **Validasi Draf PPDB**).
-- **Deteksi Offline Global & Mode Aman WhatsApp:** `OfflineBanner` real-time, `showOfflineWarning`, serta dialog WhatsApp aman (`https://wa.me/?text=...` + *Salin Pesan*) bila kontak sekolah belum terverifikasi.
+- **Dashboard Admin / Operator Sekolah:** Proteksi `isAdmin` dengan 2 tab (**Kelola Sekolah** termasuk *Map Picker*, upload Cloudinary, & **Sinkronkan 24 Sekolah Lampung** *force overwrite*, serta **Validasi Draf PPDB**).
+- **Deteksi Offline Global & Mode Aman WhatsApp:** `OfflineBanner` real-time, `showOfflineWarning`, serta dialog WhatsApp aman (`https://wa.me/?text=...` + *Salin Pesan*).
 
 ---
 
-## Evolusi Rilis: v1.0 → v2.0 → v2.1 → v2.2
+## Evolusi Rilis: v1.0 → v2.0 → v2.1 → v2.2.1 → v2.3.0
 
-| Aspek | v1.0 (`v1.0-uts`) | v2.0 (`v2.0-uas`) | v2.1 (`v2.1-uas`) | v2.2 — Final UAS (`v2.2-uas`) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Versi** | `1.0.0+1` | `2.0.0+2` | `2.1.0+3` | **`2.2.1+5`** *(patch dari `2.2.0+4`)* |
-| **Data & Media** | 10 sampel Bandar Lampung | 24 sekolah 15 Kab/Kota | 24 sekolah 15 Kab/Kota | **Audit Dapodik/OSM 24/24 + 0 foto stok + 12 foto asli Cloudinary** |
-| **Autentikasi & Profil** | Tanpa login | Multi-Role Firebase Auth | + Ubah Nama & Reset Sandi | **+ Avatar Cloudinary, `PremiumIconBadge`, Profil Siswa vs Multi-Anak Orang Tua, Titik Rumah, & Ringkasan Admin** |
-| **Peta & Advisor** | Teks jarak, Light | CartoDB Voyager, Light | 3 Layer Gratis, Deep Emerald Light/Dark | **+ Rute Maps akurat, patokan `Rumah Tersimpan`, kalibrasi Afirmasi/Mutasi, & *auto-fill* lintas tab** |
-| **Panduan & Animasi** | Standar MVP | Redesign kartu ringkas | Logo, Splash, Onboarding, Hero, Shimmer | **+ Logo Beranda, Spotlight Tour 4 Langkah Per-Akun, Bantuan `?`, & Animasi Fluid** |
-| **Pengujian** | 1 suite | 8 suite (64 tes) | 10 suite (80 tes) | **15 suite (125 tes) lulus 100% + `flutter analyze` 0 issue** |
+| Aspek | v1.0 (`v1.0-uts`) | v2.0 (`v2.0-uas`) | v2.1 (`v2.1-uas`) | v2.2 / v2.2.1 (`v2.2.1-uas`) | v2.3.0 — Final UAS (`v2.3-uas`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Versi** | `1.0.0+1` | `2.0.0+2` | `2.1.0+3` | `2.2.0+4` → `2.2.1+5` | **`2.3.0+6`** |
+| **Data & Media** | 10 sampel BDL | 24 sekolah 15 Kab/Kota | 24 sekolah 15 Kab/Kota | Audit Dapodik/OSM + 0 stok + 55 foto asli | **79 foto asli terverifikasi (24/24 sekolah, min. 3 foto/sekolah)** |
+| **Komunitas & Profil** | Tanpa login | Multi-Role Firebase Auth | + Ubah Nama & Reset Sandi | Avatar Cloudinary, Multi-Anak, Titik Rumah, Auto-Fill | **+ Ulasan & Rating (4 tab + moderasi Admin), XP & Lencana 4 Level, Zoom Avatar** |
+| **Interaksi & Panduan** | Standar MVP | Redesign kartu ringkas | Logo, Splash, Onboarding, Hero, Shimmer | Spotlight Tour 4 langkah, `?`, Animasi Fluid | **+ Long-Press Peek & Pop Blur, Tur Lintas 4 Tab (6 langkah), Sapaan Adaptif** |
+| **Pengujian** | 1 suite | 8 suite (64 tes) | 10 suite (80 tes) | 15 suite (125 tes) | **17 suite (149 tes) lulus 100% + `flutter analyze` 0 issue** |
 
 ---
 
@@ -94,27 +81,27 @@ Aplikasi menerapkan arsitektur berlapis (*Layered Architecture*) dengan `provide
 
 ```text
 ayo_sekolah/
-├── firestore.rules                       # Aturan keamanan Cloud Firestore produksi (RBAC + validasi profil v2.2.1)
-├── pubspec.yaml                          # Metadata proyek & dependensi (v2.2.1+5)
-├── PROGRESS.md                           # Catatan lengkap Tahap 1–6, Sprint 5–8, v2.1.0, v2.2.0, & Patch Final v2.2.1
+├── firestore.rules                       # Aturan keamanan Cloud Firestore produksi (RBAC + validasi profil & school_reviews)
+├── pubspec.yaml                          # Metadata proyek & dependensi (v2.3.0+6)
+├── PROGRESS.md                           # Catatan lengkap Tahap 1–6, Sprint 5–8, v2.1.0, v2.2.0, v2.2.1, & v2.3.0
 ├── assets/images/app_icon.png            # Logo resmi Ayo Sekolah (launcher icon & branding in-app)
 ├── android/app/src/main/
 │   └── AndroidManifest.xml               # Izin jaringan/lokasi, label "Ayo Sekolah", & <queries> API 30+
 ├── lib/
-│   ├── main.dart                         # Entrypoint, inisialisasi Firebase aman, MultiProvider, Splash -> AuthGate
+│   ├── main.dart                         # Entrypoint, inisialisasi Firebase aman, MultiProvider (+ReviewProvider), Splash -> AuthGate
 │   ├── core/
 │   │   ├── constants/                    # app_theme, cloudinary_constants, lampung_regions, map_tile_constants, ppdb_constants
-│   │   └── utils/                        # haversine_calculator, smart_pathway_advisor
+│   │   └── utils/                        # haversine_calculator, smart_pathway_advisor, user_level_helper
 │   ├── data/
-│   │   ├── models/                       # app_user_model (+ChildProfileModel, home, akademik), facility_doc, registration_draft, school
-│   │   ├── seed/                         # lampung_schools_data (24 sekolah negeri terverifikasi se-Lampung)
+│   │   ├── models/                       # app_user_model, facility_doc, registration_draft, school, school_review_model
+│   │   ├── seed/                         # lampung_schools_data (24 sekolah negeri & 79 foto asli Cloudinary)
 │   │   └── services/                     # auth, cloudinary, connectivity, external_launcher, firestore, location
 │   ├── logic/
-│   │   └── providers/                    # auth (+activeChild), connectivity, sandbox, school (+savedHome), settings (+tutorial per-uid)
+│   │   └── providers/                    # auth (+AuthEntryReason, activeChild), connectivity, review, sandbox, school, settings
 │   └── presentation/
-│       ├── screens/                      # 15 layar (Splash, Onboarding, Auth, MainNav, Home, Detail, Compare, Sandbox, Profile, Settings, DeveloperAbout, Admin, Form, MapPicker, Gallery)
-│       └── widgets/                      # 19 komponen reusable (+role_profile_sheets, InteractiveTutorialOverlay, FluidAnimations, PremiumIconBadge, UserAvatarWidget, dll.)
-└── test/                                 # 15 suite unit & widget test (125 kasus uji)
+│       ├── screens/                      # 16 layar (+ProfilePhotoViewerScreen)
+│       └── widgets/                      # 23 komponen reusable (+SchoolPeekOverlay, WelcomeGreetingBanner, SchoolReviewsTab, UserLevelBadge)
+└── test/                                 # 17 suite unit & widget test (149 kasus uji)
 ```
 
 ---
@@ -126,7 +113,7 @@ ayo_sekolah/
 | **Framework & Bahasa** | Flutter / Dart SDK | Dart `^3.14.0` | Antarmuka lintas platform & Material Design 3 (`material_ui: ^1.1.0`) |
 | **State Management** | `provider` | `^6.1.5+1` | `ChangeNotifier` & `ChangeNotifierProxyProvider` sinkron lintas tab |
 | **Autentikasi** | `firebase_core`, `firebase_auth` | `^5.2.0`, `^7.1.0` | Login/Register Email-Password, Anonymous Guest, & sinkronisasi `photoURL` |
-| **Database Cloud** | `cloud_firestore` | `^7.2.0` | Koleksi `users`, `schools`, & `ppdb_registrations` + fallback in-memory |
+| **Database Cloud** | `cloud_firestore` | `^7.2.0` | Koleksi `users`, `schools`, `ppdb_registrations`, & `school_reviews` + fallback in-memory |
 | **Media & Foto** | Cloudinary (`http`), `image_picker`, `cached_network_image` | `^1.6.0`, `^1.2.4`, `^4.1.1` | Upload foto gedung/fasilitas/avatar (unsigned) & caching gambar |
 | **Peta & Geospasial** | `flutter_map`, `latlong2`, `geolocator` | `^8.4.0`, `^0.10.1`, `^14.1.2` | Peta bebas API Key (OSM, Esri Bersih, Esri Satelit), radius zonasi, & GPS |
 | **Tema, Preferensi, & Polish** | `google_fonts`, `shared_preferences`, `shimmer`, `flutter_cache_manager` | `^9.0.0`, `^2.5.6`, `^4.0.0`, `^3.5.0` | Plus Jakarta Sans, preferensi tema/peta/onboarding/tutorial per-UID, shimmer, & cache |
@@ -138,17 +125,17 @@ ayo_sekolah/
 
 | Fitur / Hak Akses | Tamu (`tamu` / Anonymous) | Orang Tua / Calon Siswa (`orang_tua` / `siswa`) | Admin / Operator Sekolah (`admin`) |
 | :--- | :---: | :---: | :---: |
-| Jelajah 24 sekolah 15 Kab/Kota & filter jenjang | ✅ | ✅ | ✅ |
+| Jelajah 24 sekolah 15 Kab/Kota, filter, & Long-Press Peek Blur | ✅ | ✅ | ✅ |
 | Peta sekolah terdekat (800 m & 1.500 m) + rute Maps | ✅ | ✅ | ✅ |
-| Lihat detail sekolah, kuota, & galeri foto asli | ✅ | ✅ | ✅ |
+| Lihat detail 4 tab, kuota, 79 foto asli, & baca ulasan | ✅ | ✅ | ✅ |
 | Bandingkan (maks. 2 sekolah) & Cek Peluang Masuk | ✅ | ✅ | ✅ |
-| Tutorial interaktif spotlight 4 langkah & bantuan `?` | ✅ *(1× per sesi)* | ✅ *(1× per `uid` + replay)* | ✅ *(1× per `uid` + replay)* |
-| Ganti foto profil (Cloudinary), ubah nama, reset sandi | ❌ *(prompt login)* | ✅ | ✅ |
+| Tulis / edit / hapus ulasan sendiri & kumpulkan XP/Lencana | ❌ *(prompt login)* | ✅ *(Lv. 1–4)* | ✅ *(Operator Terverifikasi Lv. 5)* |
+| Tutorial lintas 4 tab (6 langkah) & sapaan adaptif | ✅ *(sapaan + replay)* | ✅ *(auto 1× akun baru + sapaan + replay)* | ✅ *(auto 1× akun baru + sapaan + replay)* |
+| Zoom foto profil (`InteractiveViewer`) & ganti foto Cloudinary | Zoom ✅ / Ganti ❌ | ✅ | ✅ |
 | Simpan **Sekolah Favorit (Bookmark)** | ❌ *(prompt login)* | ✅ *(milik sendiri)* | ✅ *(milik sendiri)* |
 | **Simulasi Daftar** (CRUD draf latihan) | ❌ *(halaman info)* | ✅ *(terisolasi per `userId`)* | ✅ *(pantau semua draf)* |
-| **Dashboard Admin**: CRUD sekolah & upload Cloudinary | ❌ *(akses ditolak)* | ❌ *(akses ditolak)* | ✅ |
-| **Sinkronkan 24 Sekolah Lampung** (force overwrite v2.2) | ❌ | ❌ | ✅ |
-| **Validasi Draf PPDB** (ubah tahap 1–4 + catatan) | ❌ | ❌ | ✅ |
+| **Dashboard Admin**: CRUD sekolah, sync 24 sekolah, & validasi draf | ❌ | ❌ | ✅ |
+| **Moderasi Ulasan**: hapus ulasan pengguna lain | ❌ | ❌ | ✅ |
 
 > **Kode Akses Registrasi Operator (Demo Akademik):** Pilih peran **Admin / Operator** pada halaman Daftar Akun lalu masukkan kode **`OPERATOR2026`**.
 
@@ -158,10 +145,11 @@ ayo_sekolah/
 
 File [`firestore.rules`](./firestore.rules) menerapkan aturan berbasis peran (*Role-Based Access Control*) dan validasi server-side:
 
-- **Helper Functions:** `isSignedIn()`, `isRegisteredUser()` (menolak sesi anonim), `isAdmin()`, serta `isValidOptionalPhotoUrl()` untuk memastikan URL foto profil aman (kosong atau URL HTTPS valid).
-- **`users/{userId}`**: `read` hanya pemilik akun atau Admin; `create`/`update` hanya pemilik akun terdaftar dengan `role in ['orang_tua', 'siswa', 'admin']` dan validasi `photoUrl`; `delete` hanya Admin.
+- **Helper Functions:** `isSignedIn()`, `isRegisteredUser()` (menolak sesi anonim), `isAdmin()`, `isValidOptionalPhotoUrl()`, `isValidOptionalHomeLocation()`, `isValidOptionalAcademicProfile()`, dan `isValidOptionalChildren()`.
+- **`users/{userId}`**: `read` hanya pemilik akun atau Admin; `create`/`update` hanya pemilik akun terdaftar dengan `role in ['orang_tua', 'siswa', 'admin']`; `delete` hanya Admin.
 - **`schools/{schoolId}`**: `read` publik (`true`); `create`, `update`, `delete` **khusus Admin**.
-- **`ppdb_registrations/{draftId}`**: terisolasi per `userId` (atau Admin) dengan validasi server `namaSiswa` non-kosong, `nisn` cocok `^[0-9]{10}$`, `rataRataRapor` `0..100`, dan `statusSeleksi` `1..4`.
+- **`ppdb_registrations/{draftId}`**: terisolasi per `userId` (atau Admin) dengan validasi server `namaSiswa`, `nisn` (`^[0-9]{10}$`), `rataRataRapor` (`0..100`), dan `statusSeleksi` (`1..4`).
+- **`school_reviews/{reviewId}`**: `read` publik (`true`); `create`/`update` hanya akun terdaftar pemilik ID deterministik `'${idSchool}_$uid'` dengan validasi rating `1..5` dan komentar `3..500` karakter; `delete` pemilik atau Admin (moderasi).
 - **Default Deny (`/{document=**}`)**: menolak seluruh baca/tulis koleksi lain.
 
 ---
@@ -175,7 +163,7 @@ flutter pub get
 # 2. Analisis statis (target: 0 error, 0 warning)
 flutter analyze
 
-# 3. Jalankan seluruh suite pengujian otomatis (15 file, 125 test cases)
+# 3. Jalankan seluruh suite pengujian otomatis (17 file, 149 test cases)
 flutter test
 
 # 4. Jalankan aplikasi di emulator / perangkat Android
@@ -185,22 +173,24 @@ flutter run
 flutter build apk --release
 ```
 
-### Daftar Suite Pengujian (`test/`)
+### Daftar Suite Pengujian (`test/` — 17 Suite / 149 Test Cases)
 - `test/widget_test.dart` — Alur end-to-end Beranda, Bandingkan, Cek Peluang, Simulasi CRUD, `CloudStatusBadge`, & Hotfix UTS.
 - `test/phase2_services_test.dart` — Deteksi konektivitas offline, `OfflineBanner`, `showOfflineWarning`, & `CloudinaryService`.
 - `test/batch_5b_auth_sandbox_test.dart` — Autentikasi multi-role (`OPERATOR2026`), `AuthGate`, profil, bookmark, & isolasi draf per `userId`.
 - `test/batch_5c_lampung_gallery_test.dart` — 15 Kab/Kota Lampung, dataset 24 sekolah, `syncLampungSchoolsV2`, query hemat kuota, & galeri foto.
 - `test/batch_6a_map_test.dart` — `ZonasiMapWidget` (800 m & 1.500 m), *preview sheet*, *mini-map*, & URI rute Google Maps.
 - `test/batch_6b_admin_test.dart` — CRUD sekolah Admin, `MapLocationPickerScreen`, validasi wajib `fotoUtama`, Dashboard 2 tab, & catatan operator.
-- `test/batch_7_ui_redesign_test.dart` — 3 tab detail, *expand/collapse* Advisor & Checklist Berkas, target sentuh `>= 48dp`, & bebas overflow `360dp`.
-- `test/batch_8_security_release_test.dart` — Verifikasi `firestore.rules`, penanganan `permission-denied`, sync Admin, audit `AndroidManifest.xml`, & versi `2.2.1+5`.
+- `test/batch_7_ui_redesign_test.dart` — Tab detail, *expand/collapse* Advisor & Checklist Berkas, target sentuh `>= 48dp`, & bebas overflow `360dp`.
+- `test/batch_8_security_release_test.dart` — Verifikasi `firestore.rules`, penanganan `permission-denied`, sync Admin, audit `AndroidManifest.xml`, & versi `2.3.0+6`.
 - `test/batch_8a_settings_theme_map_test.dart` — 3 layer peta bebas API Key (OSM/Esri/Satelit), tema Deep Emerald & Slate Light/Dark, `SettingsProvider`, & `SettingsScreen`.
 - `test/batch_8b_polish_test.dart` — `AppLogoWidget` + fallback, `SchoolCardSkeleton` Light/Dark, `OnboardingScreen` 3 slide + `hasSeenOnboarding`, & `SplashScreen` tanpa *pending timer*.
-- `test/batch_9a_audit_media_test.dart` — Audit koordinat 24 sekolah se-Lampung, 0 URL foto stok Unsplash, 12 foto asli Cloudinary, *placeholder* jujur, & sinkronisasi paksa Admin v2.2.
+- `test/batch_9a_audit_media_test.dart` — Audit koordinat 24 sekolah se-Lampung, 0 URL foto stok Unsplash, 100% foto asli Cloudinary, *placeholder* jujur, & sinkronisasi paksa Admin.
 - `test/batch_9b_ux_profile_test.dart` — Bahasa ramah awam, logo di header Beranda, `photoUrl` & avatar Cloudinary, `PremiumIconBadge`, Profil & Pengaturan Light/Dark (`360dp`), serta `DeveloperAboutScreen`.
-- `test/batch_9c_tutorial_fluid_test.dart` — Pelacakan tutorial per `uid`, navigasi 4 langkah & Lewati/Selesai `InteractiveTutorialOverlay`, auto-trigger 1× + replay dari Profil & Pengaturan, tombol bantuan `?`, `TactileScaleTap`, `StaggeredFadeSlide`, `FluidIndexedStack`, & konsistensi versi `2.2.1+5`.
-- `test/smart_pathway_advisor_test.dart` — Unit test kalibrasi realistis skor jalur **Afirmasi** & **Mutasi** pada semua zona jarak (`≤800 m`, `801–1.500 m`, `1.501–3.000 m`, `>3.000 m`), penyesuaian kuota `±3%`, serta alasan jujur keterbatasan kursi.
-- `test/batch_9d_role_advisor_test.dart` — Uji regresi Patch Final v2.2.1: kalibrasi dekat vs jauh, *backward-compatibility* `AppUserModel` & `ChildProfileModel`, CRUD `AuthProvider` & `SchoolProvider` (`Rumah Tersimpan`), diferensiasi `ProfileScreen` (`siswa` vs `orang_tua` vs `admin`, `360dp` Light/Dark), serta *auto-fill* & pemilih multi-anak pada `CompareAdvisorScreen` & `TrackingSandboxScreen`.
+- `test/batch_9c_tutorial_fluid_test.dart` — Pelacakan tutorial per `uid`, navigasi 6 langkah & Lewati/Mulai Jelajah `InteractiveTutorialOverlay`, auto-trigger 1× akun baru + replay dari Profil & Pengaturan, tombol bantuan `?`, `TactileScaleTap`, `StaggeredFadeSlide`, `FluidIndexedStack`, & konsistensi versi `2.3.0+6`.
+- `test/smart_pathway_advisor_test.dart` — Unit test kalibrasi realistis skor jalur **Afirmasi** & **Mutasi** pada seluruh zona jarak & penyesuaian kuota `±3%`.
+- `test/batch_9d_role_advisor_test.dart` — Uji regresi Patch v2.2.1: kalibrasi dekat vs jauh, *backward-compatibility* `AppUserModel` & `ChildProfileModel`, CRUD `AuthProvider` & `SchoolProvider` (`Rumah Tersimpan`), diferensiasi `ProfileScreen`, & *auto-fill* multi-anak lintas tab.
+- `test/batch_10b_reviews_badges_test.dart` — Perhitungan XP & 4 tingkat lencana + lencana Admin (`UserLevelHelper`), CRUD/edit anti-duplikat & distribusi 5★–1★ (`ReviewProvider`), aturan `school_reviews` di `firestore.rules`, tab **Ulasan** (+ moderasi Admin, Tamu, offline), *pill rating* `SchoolCard`, & kartu **Lencana & Level Saya** `ProfileScreen`.
+- `test/batch_10c_peek_zoom_tutorial_test.dart` — Long-press `SchoolPeekOverlay` blur + 5 aksi cepat (Detail, Bandingkan, Favorit + cek Tamu, Rute Maps + cek offline, Simulasi), zoom foto profil `ProfilePhotoViewerScreen` (`InteractiveViewer` 1.0x–4.0x, double-tap, tombol Ubah Foto vs Tamu, pemisahan tap ikon kamera), tutorial lintas 4 tab (6 langkah + Kembali + reset ke Beranda), sapaan adaptif (`freshRegister` vs `returningLogin` vs `appLaunch` pagi/siang/sore/malam & Tamu tanpa *pending timer*), serta konsistensi versi `2.3.0+6`.
 
 ---
 
@@ -212,13 +202,15 @@ flutter build apk --release
 | **Rilis UAS v2.0** | [`v2.0-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.0-uas) | `21717f7` | `2.0.0+2` | `C:\src\AyoSekolah_Releases\v2.0-uas\AyoSekolah-v2.0-UAS.apk` (`60.036.844` bytes / `57,3 MB`) |
 | **Rilis UAS v2.1** | [`v2.1-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.1-uas) | `71c8aff` | `2.1.0+3` | `C:\src\AyoSekolah_Releases\v2.1-uas\AyoSekolah-v2.1-UAS.apk` (`64.477.100` bytes / `61,5 MB`) |
 | **Rilis UAS v2.2** | [`v2.2-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.2-uas) | `829923e` | `2.2.0+4` | `C:\src\AyoSekolah_Releases\v2.2-uas\AyoSekolah-v2.2-UAS.apk` (`64.806.372` bytes / `61,8 MB`) |
-| **Patch Final UAS v2.2.1** | [`v2.2.1-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.2.1-uas) | `HEAD` *(tag `v2.2.1-uas`)* | `2.2.1+5` | `C:\src\AyoSekolah_Releases\v2.2.1-uas\AyoSekolah-v2.2.1-UAS.apk` (`65.413.176` bytes / `62,38 MB`) |
+| **Patch UAS v2.2.1** | [`v2.2.1-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.2.1-uas) | `4a12e81` | `2.2.1+5` | `C:\src\AyoSekolah_Releases\v2.2.1-uas\AyoSekolah-v2.2.1-UAS.apk` (`65.413.176` bytes / `62,38 MB`) |
+| **Rilis Final UAS v2.3.0** | [`v2.3-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.3-uas) | `HEAD` *(tag `v2.3-uas`)* | **`2.3.0+6`** | **`C:\src\AyoSekolah_Releases\v2.3-uas\AyoSekolah-v2.3-UAS.apk` (`66.004.532` bytes / `62,95 MB`)** |
 
 > **Verifikasi Integritas SHA-256 Arsip APK:**
 > - `AyoSekolah-Beta-UTS.apk` (`v1.0-uts`): `57D66F0ACE769E99EF9B749F47EFD95232450D4229916B66E4F91BBB36DE4627` *(utuh, tidak disentuh)*
 > - `AyoSekolah-v2.0-UAS.apk` (`v2.0-uas`): `27575FA35A7586693C088E47F26054D8E2C1DF3F397733DF12365768C4ABC2A0` *(utuh, tidak disentuh)*
 > - `AyoSekolah-v2.1-UAS.apk` (`v2.1-uas`): `A9B2A2BD52EC18C99C814FB21323F3E51E646ADBFA026004D79EAA8D50BD7147` *(utuh, tidak disentuh)*
 > - `AyoSekolah-v2.2-UAS.apk` (`v2.2-uas`): `E9948BC0BBE8DA40E85D130DEF3EAAECFA7470F5894F3AD29CC1438FD30DB8BE` *(utuh, tidak disentuh)*
-> - `AyoSekolah-v2.2.1-UAS.apk` (`v2.2.1-uas`): `E10FEB732A508072AB0F128D7EBA72DD857590C8446E4E931FCAB9E6950E9EF2` *(jalur fallback `C:\src\` karena drive `D:\` tidak tersedia)*
+> - `AyoSekolah-v2.2.1-UAS.apk` (`v2.2.1-uas`): `E10FEB732A508072AB0F128D7EBA72DD857590C8446E4E931FCAB9E6950E9EF2` *(utuh, tidak disentuh)*
+> - `AyoSekolah-v2.3-UAS.apk` (`v2.3-uas`): `ABD0C372DDA64165A74BD836F640FF28C3E5B604BA351919E0BE9EA772A19488` *(jalur fallback `C:\src\` karena drive `D:\` tidak tersedia)*
 
 Lihat riwayat rinci setiap tahap dan commit atomik pada [`PROGRESS.md`](./PROGRESS.md).

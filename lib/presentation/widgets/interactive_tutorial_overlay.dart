@@ -446,8 +446,8 @@ class _InteractiveTutorialOverlayState extends State<InteractiveTutorialOverlay>
 
     // Tentukan penempatan kartu panduan (bawah / atas / fallback terpusat).
     const double horizontalMargin = 16;
-    const double gapFromHole = 14;
-    const double minComfortSpace = 210;
+    const double gapFromHole = 12;
+    const double minComfortSpace = 280;
     final double cardMaxWidth =
         math.min(400, math.max(240, screenSize.width - horizontalMargin * 2));
     final double cardLeft = ((screenSize.width - cardMaxWidth) / 2)
@@ -792,7 +792,7 @@ class _TutorialTooltipCard extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -860,7 +860,7 @@ class _TutorialTooltipCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
 
               // Isi penjelasan 1–2 kalimat ramah awam
               AnimatedSwitcher(
@@ -880,7 +880,7 @@ class _TutorialTooltipCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
 
               // Baris indikator titik langkah + tombol Lewati ringkas
               Row(

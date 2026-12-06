@@ -20,7 +20,7 @@ import 'package:provider/provider.dart';
 /// Label versi resmi yang ditampilkan pada footer [SettingsScreen],
 /// [ProfileScreen], dan [DeveloperAboutScreen].
 const String kSettingsAppVersionLabel =
-    'Versi 2.2.1 (Rilis Final UAS • Provinsi Lampung)';
+    'Versi 2.3.0 (Rilis Final UAS • Provinsi Lampung)';
 
 /// Daftar 5 pertanyaan umum (FAQ) untuk Pusat Bantuan pada [SettingsScreen].
 const List<({String question, String answer})> kSettingsFaqItems =

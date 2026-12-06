@@ -698,7 +698,7 @@ void main() {
           );
           expect(find.byType(AppLogoWidget), findsOneWidget);
           expect(find.text('Ayo Sekolah'), findsOneWidget);
-          expect(find.text('v2.2.1'), findsOneWidget);
+          expect(find.text('v2.3.0'), findsOneWidget);
 
           // Profil Pengembang lengkap
           expect(find.text('Muhammad Fahrudin'), findsOneWidget);

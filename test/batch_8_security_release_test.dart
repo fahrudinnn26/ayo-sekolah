@@ -215,10 +215,10 @@ void main() {
     );
   });
 
-  group('Sprint Minggu 8 — Audit AndroidManifest & Versi Rilis v2.2.1', () {
-    test('pubspec.yaml menggunakan versi 2.2.1+5', () {
+  group('Sprint Minggu 8 — Audit AndroidManifest & Versi Rilis v2.3.0', () {
+    test('pubspec.yaml menggunakan versi 2.3.0+6', () {
       final String pubspec = File('pubspec.yaml').readAsStringSync();
-      expect(pubspec, contains('version: 2.2.1+5'));
+      expect(pubspec, contains('version: 2.3.0+6'));
     });
 
     test('AndroidManifest.xml memuat izin, label Ayo Sekolah, dan queries Android 11+', () {
@@ -239,7 +239,7 @@ void main() {
     });
 
     testWidgets(
-        'ProfileScreen menampilkan label versi Versi 2.2.1 (Rilis Final UAS • Provinsi Lampung)',
+        'ProfileScreen menampilkan label versi Versi 2.3.0 (Rilis Final UAS • Provinsi Lampung)',
         (
       WidgetTester tester,
     ) async {
@@ -278,12 +278,12 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('Versi 2.2.1 (Rilis Final UAS • Provinsi Lampung)'),
+        find.text('Versi 2.3.0 (Rilis Final UAS • Provinsi Lampung)'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
       expect(
-        find.text('Versi 2.2.1 (Rilis Final UAS • Provinsi Lampung)'),
+        find.text('Versi 2.3.0 (Rilis Final UAS • Provinsi Lampung)'),
         findsOneWidget,
       );
     });
