@@ -13,6 +13,7 @@ import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_card.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_card_skeleton.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_map_preview_sheet.dart';
+import 'package:ayo_sekolah/presentation/widgets/school_peek_overlay.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_map_widget.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -293,6 +294,39 @@ class HomeScreenState extends State<HomeScreen> {
           enableNetworkTiles: widget.enableNetworkTiles,
         ),
       ),
+    );
+  }
+
+  void _openSchoolPeekOverlay(SchoolProvider provider, SchoolModel school) {
+    HapticFeedback.mediumImpact();
+    showSchoolPeekOverlay(
+      context,
+      school: school,
+      jarakMeter: provider.getDistanceMeters(school),
+      launcherService: widget.launcherService,
+      enableNetworkTiles: widget.enableNetworkTiles,
+      onOpenDetail: () => _openSchoolDetail(school),
+      onCompareSchool: () {
+        if (!provider.isSchoolCompared(school.idSchool)) {
+          final bool added = provider.toggleCompareSchool(school);
+          if (!added) {
+            final ScaffoldMessengerState? messenger =
+                ScaffoldMessenger.maybeOf(context);
+            messenger?.hideCurrentSnackBar();
+            messenger?.showSnackBar(
+              const SnackBar(
+                content: Text('Maksimal 2 sekolah bisa dibandingkan.'),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+            return;
+          }
+        }
+        widget.onNavigateToCompare?.call();
+      },
+      onSimulateRegistration: () {
+        widget.onStartSandboxSimulation?.call(school);
+      },
     );
   }
 
@@ -1249,6 +1283,11 @@ class HomeScreenState extends State<HomeScreen> {
                                                           _openSchoolDetail(
                                                         school,
                                                         withHero: true,
+                                                      ),
+                                                      onLongPress: () =>
+                                                          _openSchoolPeekOverlay(
+                                                        provider,
+                                                        school,
                                                       ),
                                                     ),
                                                   ),

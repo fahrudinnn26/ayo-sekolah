@@ -19,6 +19,7 @@ class SchoolCard extends StatelessWidget {
     required this.school,
     required this.jarakMeter,
     required this.onTap,
+    this.onLongPress,
     this.heroTag,
   });
 
@@ -28,6 +29,9 @@ class SchoolCard extends StatelessWidget {
   final SchoolModel school;
   final double jarakMeter;
   final VoidCallback onTap;
+
+  /// Callback opsional saat kartu ditekan tahan (mis. *Peek & Pop Blur*).
+  final VoidCallback? onLongPress;
 
   static const double photoBannerHeight = 148.0;
 
@@ -102,6 +106,7 @@ class SchoolCard extends StatelessWidget {
       ),
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[

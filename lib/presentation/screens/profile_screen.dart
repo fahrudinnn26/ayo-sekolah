@@ -10,6 +10,7 @@ import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/logic/providers/settings_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/admin_dashboard_screen.dart';
+import 'package:ayo_sekolah/presentation/screens/profile_photo_viewer_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/school_detail_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/settings_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/app_page_route.dart';
@@ -371,7 +372,18 @@ class ProfileScreen extends StatelessWidget {
               bookmarkCount: bookmarkedSchools.length,
               isCloudConnected: schoolProvider.isCloudConnected,
               projectId: schoolProvider.firebaseProjectId,
-              onAvatarTap: () => showChangeProfilePhotoSheet(context),
+              onAvatarTap: () => openProfilePhotoViewer(
+                context,
+                nama: user.nama,
+                photoUrl: user.photoUrl,
+                isGuest: user.isGuest,
+                heroTag: profileAvatarHeroTag(user.uid),
+                levelInfo: user.isGuest ? null : levelInfo,
+                avatarGradient: roleStyle.avatarGradient,
+              ),
+              onEditPhotoTap: user.isGuest
+                  ? null
+                  : () => showChangeProfilePhotoSheet(context),
             ),
           ),
 
@@ -1000,6 +1012,7 @@ class _ProfileHeaderCard extends StatelessWidget {
     required this.isCloudConnected,
     this.projectId,
     required this.onAvatarTap,
+    this.onEditPhotoTap,
   });
 
   final AppUserModel user;
@@ -1009,6 +1022,7 @@ class _ProfileHeaderCard extends StatelessWidget {
   final bool isCloudConnected;
   final String? projectId;
   final VoidCallback onAvatarTap;
+  final VoidCallback? onEditPhotoTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1082,12 +1096,14 @@ class _ProfileHeaderCard extends StatelessWidget {
                       radius: 32,
                       showEditBadge: !user.isGuest,
                       levelInfo: user.isGuest ? null : levelInfo,
+                      heroTag: profileAvatarHeroTag(user.uid),
                       gradientColors: roleStyle.avatarGradient,
                       borderColor: isDark
                           ? AppTheme.darkSurfaceCard
                           : Colors.white,
                       borderWidth: 2.5,
                       onTap: onAvatarTap,
+                      onEditBadgeTap: onEditPhotoTap,
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -1189,7 +1205,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          'Ketuk foto untuk mengganti foto profil',
+                          'Ketuk foto untuk perbesar • Ikon kamera untuk ganti',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall?.copyWith(

@@ -17,6 +17,8 @@ class UserAvatarWidget extends StatelessWidget {
     this.showEditBadge = false,
     this.isLoading = false,
     this.onTap,
+    this.onEditBadgeTap,
+    this.heroTag,
     this.gradientColors,
     this.borderColor,
     this.borderWidth = 0,
@@ -42,8 +44,15 @@ class UserAvatarWidget extends StatelessWidget {
   /// Menampilkan indikator loading di atas avatar saat unggah/hapus foto.
   final bool isLoading;
 
-  /// Aksi saat avatar diketuk (misal membuka modal ganti foto profil).
+  /// Aksi saat area utama avatar diketuk (mis. buka pratinjau zoom layar penuh).
   final VoidCallback? onTap;
+
+  /// Aksi terpisah saat ikon kamera kecil di pojok kanan bawah diketuk
+  /// (mis. buka modal ganti foto profil). Jika `null`, mewarisi [onTap].
+  final VoidCallback? onEditBadgeTap;
+
+  /// Tag `Hero` opsional untuk memuluskan transisi zoom avatar layar penuh.
+  final Object? heroTag;
 
   /// Warna gradien khusus untuk fallback inisial (default: Deep Emerald).
   final List<Color>? gradientColors;
@@ -127,7 +136,7 @@ class UserAvatarWidget extends StatelessWidget {
         child: Text(
           initials,
           style: TextStyle(
-            fontSize: (radius * 0.72).clamp(13.0, 34.0),
+            fontSize: (radius * 0.72).clamp(13.0, 88.0),
             fontWeight: FontWeight.w800,
             color: Colors.white,
             letterSpacing: 0.4,
@@ -247,86 +256,139 @@ class UserAvatarWidget extends StatelessWidget {
           )
         : avatarCore;
 
+    final Widget heroAwareAvatar = heroTag != null
+        ? Hero(
+            tag: heroTag!,
+            child: Material(
+              type: MaterialType.transparency,
+              child: framedAvatar,
+            ),
+          )
+        : framedAvatar;
+
+    final Widget tappableMainAvatar = onTap == null
+        ? heroAwareAvatar
+        : Tooltip(
+            message: onEditBadgeTap != null
+                ? 'Lihat foto profil'
+                : (showEditBadge ? 'Ganti foto profil' : 'Foto profil'),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: isLoading ? null : onTap,
+                customBorder: const CircleBorder(),
+                child: heroAwareAvatar,
+              ),
+            ),
+          );
+
+    final VoidCallback? resolvedEditTap = onEditBadgeTap ?? onTap;
+
+    Widget buildEditBadgeCircle() {
+      return Container(
+        key: const Key('user_avatar_edit_badge'),
+        width: badgeSize,
+        height: badgeSize,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: <Color>[Color(0xFF059669), Color(0xFF065F46)],
+          ),
+          border: Border.all(
+            color: borderColor ?? theme.cardColor,
+            width: 2.2,
+          ),
+          boxShadow: const <BoxShadow>[
+            BoxShadow(
+              color: Color(0x330F172A),
+              blurRadius: 6,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        alignment: Alignment.center,
+        child: Icon(
+          Icons.camera_alt_rounded,
+          size: badgeIconSize,
+          color: Colors.white,
+        ),
+      );
+    }
+
     final Widget stacked = SizedBox(
       width: outerDiameter,
       height: outerDiameter,
       child: Stack(
         clipBehavior: Clip.none,
         children: <Widget>[
-          framedAvatar,
+          tappableMainAvatar,
           if (shouldShowAdminShield)
             Positioned(
               right: -1,
               top: showEditBadge ? -1 : null,
               bottom: showEditBadge ? null : -1,
-              child: Container(
-                key: const Key('user_avatar_admin_shield'),
-                width: shieldSize,
-                height: shieldSize,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: <Color>[
-                      UserLevelHelper.adminPrimaryColor,
-                      UserLevelHelper.adminSecondaryColor,
+              child: IgnorePointer(
+                child: Container(
+                  key: const Key('user_avatar_admin_shield'),
+                  width: shieldSize,
+                  height: shieldSize,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: <Color>[
+                        UserLevelHelper.adminPrimaryColor,
+                        UserLevelHelper.adminSecondaryColor,
+                      ],
+                    ),
+                    border: Border.all(
+                      color: borderColor ?? theme.cardColor,
+                      width: 1.6,
+                    ),
+                    boxShadow: const <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x2E0F172A),
+                        blurRadius: 4,
+                        offset: Offset(0, 1),
+                      ),
                     ],
                   ),
-                  border: Border.all(
-                    color: borderColor ?? theme.cardColor,
-                    width: 1.6,
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.verified_user_rounded,
+                    size: shieldIconSize,
+                    color: Colors.white,
                   ),
-                  boxShadow: const <BoxShadow>[
-                    BoxShadow(
-                      color: Color(0x2E0F172A),
-                      blurRadius: 4,
-                      offset: Offset(0, 1),
-                    ),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: Icon(
-                  Icons.verified_user_rounded,
-                  size: shieldIconSize,
-                  color: Colors.white,
                 ),
               ),
             ),
           if (showEditBadge && !isLoading)
             Positioned(
-              right: -2,
-              bottom: -2,
-              child: Container(
-                key: const Key('user_avatar_edit_badge'),
-                width: badgeSize,
-                height: badgeSize,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: <Color>[Color(0xFF059669), Color(0xFF065F46)],
-                  ),
-                  border: Border.all(
-                    color: borderColor ?? theme.cardColor,
-                    width: 2.2,
-                  ),
-                  boxShadow: const <BoxShadow>[
-                    BoxShadow(
-                      color: Color(0x330F172A),
-                      blurRadius: 6,
-                      offset: Offset(0, 2),
+              right: -5,
+              bottom: -5,
+              child: resolvedEditTap != null
+                  ? Semantics(
+                      label: 'Ubah foto profil',
+                      button: true,
+                      child: Tooltip(
+                        message: 'Ganti foto profil',
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: isLoading ? null : resolvedEditTap,
+                          child: Padding(
+                            padding: const EdgeInsets.all(3),
+                            child: buildEditBadgeCircle(),
+                          ),
+                        ),
+                      ),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.all(3),
+                      child: buildEditBadgeCircle(),
                     ),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: Icon(
-                  Icons.camera_alt_rounded,
-                  size: badgeIconSize,
-                  color: Colors.white,
-                ),
-              ),
             ),
         ],
       ),
@@ -334,7 +396,9 @@ class UserAvatarWidget extends StatelessWidget {
 
     final String effectiveLabel = semanticsLabel ??
         (onTap != null
-            ? 'Foto profil $nama. Ketuk untuk ganti foto'
+            ? (onEditBadgeTap != null
+                ? 'Foto profil $nama. Ketuk untuk perbesar'
+                : 'Foto profil $nama. Ketuk untuk ganti foto')
             : 'Foto profil $nama');
 
     if (onTap == null) {
@@ -348,17 +412,7 @@ class UserAvatarWidget extends StatelessWidget {
     return Semantics(
       label: effectiveLabel,
       button: true,
-      child: Tooltip(
-        message: showEditBadge ? 'Ganti foto profil' : 'Foto profil',
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: isLoading ? null : onTap,
-            customBorder: const CircleBorder(),
-            child: stacked,
-          ),
-        ),
-      ),
+      child: stacked,
     );
   }
 }
