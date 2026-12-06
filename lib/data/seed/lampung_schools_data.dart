@@ -304,6 +304,20 @@ class LampungSchoolsData {
           keterangan:
               'Kompleks gedung tiga lantai dan lapangan basket SMPN 2 Bandar Lampung (Wikimedia Commons).',
         ),
+        FacilityDocModel(
+          nama: 'Papan Nama Resmi Sekolah',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525391/ayo_sekolah/facilities/n9xfxvuktdssobep2wo1.jpg',
+          keterangan:
+              'Monumen papan nama SMP Negeri 2 Bandar Lampung di Jl. Pramuka No. 108, Rajabasa.',
+        ),
+        FacilityDocModel(
+          nama: 'Selasar & Ruang Perpustakaan',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525393/ayo_sekolah/facilities/shoxaw8soqzq3qs1qby9.jpg',
+          keterangan:
+              'Akses masuk ruang perpustakaan dan koridor sekolah yang bersih di SMPN 2 Bandar Lampung.',
+        ),
       ],
     ),
     SchoolModel(
@@ -347,6 +361,20 @@ class LampungSchoolsData {
               'https://res.cloudinary.com/x4dvinpt/image/upload/v1796521954/ayo_sekolah/schools/gsq3ilfyicxuyivspgtx.jpg',
           keterangan:
               'Tampak depan gerbang berornamen Siger dan gedung utama SMPN 22 Bandar Lampung di Jl. ZA Pagar Alam (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10807194).',
+        ),
+        FacilityDocModel(
+          nama: 'Lapangan Upacara & Gedung Kelas',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525396/ayo_sekolah/facilities/mvnk79cvn6vybrelcciy.jpg',
+          keterangan:
+              'Lapangan utama dan gedung ruang belajar bertingkat di SMPN 22 Bandar Lampung.',
+        ),
+        FacilityDocModel(
+          nama: 'Aula & Ruang Pertemuan',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525398/ayo_sekolah/facilities/qmn6plcawq8xf0n9c0ei.jpg',
+          keterangan:
+              'Ruang aula serbaguna untuk kegiatan sekolah dan pertemuan wali murid SMPN 22 Bandar Lampung.',
         ),
       ],
     ),
@@ -398,6 +426,20 @@ class LampungSchoolsData {
               'https://res.cloudinary.com/x4dvinpt/image/upload/v1796521955/ayo_sekolah/schools/alituoodiloncxn0efxz.jpg',
           keterangan:
               'Papan identitas resmi SMK Negeri 2 Bandar Lampung di Jl. Prof. Dr. Sumantri Brojonegoro.',
+        ),
+        FacilityDocModel(
+          nama: 'Area Depan & Bursa Kerja Khusus',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525428/ayo_sekolah/facilities/hoyuvzc3n9zchjsa8uic.jpg',
+          keterangan:
+              'Bagian depan SMKN 2 Bandar Lampung dengan papan Bursa Kerja Khusus (BKK) dan kelas mitra industri.',
+        ),
+        FacilityDocModel(
+          nama: 'Lapangan Upacara & Olahraga',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525430/ayo_sekolah/facilities/gsc2h2bkn43dfmc83mag.jpg',
+          keterangan:
+              'Lapangan luas dan ring basket yang teduh untuk upacara serta kegiatan siswa SMKN 2 Bandar Lampung.',
         ),
       ],
     ),
@@ -558,6 +600,20 @@ class LampungSchoolsData {
               'https://res.cloudinary.com/x4dvinpt/image/upload/v1796521959/ayo_sekolah/schools/hs1affr95c4d2ucwbvyv.jpg',
           keterangan:
               'Papan nama resmi berornamen Siger dan gedung dua lantai SDN 1 Sukarame, Jl. Letkol Endro Suratmin (sumber resmi Sekolah Kita Kemendikdasmen, NPSN 10807528).',
+        ),
+        FacilityDocModel(
+          nama: 'Gerbang Masuk & Halaman Depan',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525400/ayo_sekolah/facilities/bi7yx829jwxzsmyikadw.jpg',
+          keterangan:
+              'Pintu masuk, tempat cuci tangan, dan tugu Siger di halaman depan SDN 1 Sukarame Bandar Lampung.',
+        ),
+        FacilityDocModel(
+          nama: 'Selasar Ruang Kelas',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525402/ayo_sekolah/facilities/gdi0qqv7idnfljkhzf0f.jpg',
+          keterangan:
+              'Koridor deretan ruang belajar bernuansa hijau yang rapi di SDN 1 Sukarame Bandar Lampung.',
         ),
       ],
     ),
@@ -793,6 +849,20 @@ class LampungSchoolsData {
           keterangan:
               'Dokumentasi gedung utama dan halaman SMAN 1 Kotabumi (sumber resmi smansatukotabumi.sch.id).',
         ),
+        FacilityDocModel(
+          nama: 'Gerbang Utama Berornamen Siger',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525404/ayo_sekolah/facilities/jtqjhaed5rum4fhii5ad.jpg',
+          keterangan:
+              'Gerbang masuk utama SMA Negeri 1 Kotabumi di Jl. Ganesa No. 5A, Lampung Utara.',
+        ),
+        FacilityDocModel(
+          nama: 'Halaman Upacara & Gedung Kelas',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525406/ayo_sekolah/facilities/nou7alrefilbafnusarq.jpg',
+          keterangan:
+              'Lapangan utama berkonblok dengan latar bangunan ruang belajar dua lantai SMAN 1 Kotabumi.',
+        ),
       ],
     ),
 
@@ -910,6 +980,20 @@ class LampungSchoolsData {
           keterangan:
               'Halaman bendera yang asri dengan latar gedung utama SMAN 1 Liwa.',
         ),
+        FacilityDocModel(
+          nama: 'Tampak Udara Kompleks Sekolah',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525432/ayo_sekolah/facilities/bejcid1wuwxqzycss6pn.jpg',
+          keterangan:
+              'Foto udara area SMAN 1 Liwa yang menampilkan gedung kelas, lapangan olahraga, dan masjid sekolah.',
+        ),
+        FacilityDocModel(
+          nama: 'Lapangan Olahraga & Gedung Utama',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525434/ayo_sekolah/facilities/ulcegjkare1xvlpmxzjr.jpg',
+          keterangan:
+              'Sudut atas halaman bendera dan lapangan olahraga di bagian tengah kompleks SMAN 1 Liwa.',
+        ),
       ],
     ),
 
@@ -965,6 +1049,20 @@ class LampungSchoolsData {
           keterangan:
               'Foto udara keseluruhan gedung belajar, halaman parkir, dan lapangan SMAN 1 Menggala.',
         ),
+        FacilityDocModel(
+          nama: 'Lapangan Basket & Pendopo',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525436/ayo_sekolah/facilities/mzivqcl2wmrbaazc2slf.jpg',
+          keterangan:
+              'Area lapangan serbaguna, pendopo, dan deretan ruang kelas SMAN 1 Menggala, Tulang Bawang.',
+        ),
+        FacilityDocModel(
+          nama: 'Ruang Kelas',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525437/ayo_sekolah/facilities/tobyp1fwhe5kssd8vngu.jpg',
+          keterangan:
+              'Suasana ruang belajar yang terang dan tertata dengan meja kursi individual di SMAN 1 Menggala.',
+        ),
       ],
     ),
 
@@ -1013,6 +1111,27 @@ class LampungSchoolsData {
           keterangan:
               'Gedung tiga lantai utama SMAN 1 Tumijajar, Daya Murni (sumber resmi sman1tumijajar.sch.id).',
         ),
+        FacilityDocModel(
+          nama: 'Gedung Ruang Kelas Tiga Lantai',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525410/ayo_sekolah/facilities/wccyepx2yyena7zwtro1.jpg',
+          keterangan:
+              'Deretan ruang kelas pada gedung bertingkat tiga SMAN 1 Tumijajar, Daya Murni.',
+        ),
+        FacilityDocModel(
+          nama: 'Laboratorium Komputer & Jaringan',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525414/ayo_sekolah/facilities/wxpooofsds940yq9zaqj.jpg',
+          keterangan:
+              'Ruang lab komputer ber-AC dengan deretan komputer desktop dan proyektor untuk praktik siswa.',
+        ),
+        FacilityDocModel(
+          nama: 'Laboratorium IPA',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525418/ayo_sekolah/facilities/ectpe1osdy6aplutlccz.jpg',
+          keterangan:
+              'Ruang praktikum sains dengan meja lab kayu dan peralatan percobaan siswa SMAN 1 Tumijajar.',
+        ),
       ],
     ),
 
@@ -1060,6 +1179,27 @@ class LampungSchoolsData {
               'https://res.cloudinary.com/x4dvinpt/image/upload/v1796521964/ayo_sekolah/schools/tgypkrv5brlbuyq7lsq6.jpg',
           keterangan:
               'Gerbang utama berornamen Siger dan gedung dua lantai SMAN 1 Kota Agung, Jl. Bhayangkara No. 77, Tanggamus (sumber liputan medinaslampungnews.co.id, NPSN 10805058).',
+        ),
+        FacilityDocModel(
+          nama: 'Fasad Gedung Utama',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525420/ayo_sekolah/facilities/rcpgfnzsjczs87vi8rxy.jpg',
+          keterangan:
+              'Tampak dekat fasad gedung utama berornamen Siger milik SMAN 1 Kota Agung, Tanggamus.',
+        ),
+        FacilityDocModel(
+          nama: 'Taman & Akses Tangga Lantai Dua',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525423/ayo_sekolah/facilities/aibvf24gwd6970qeqjdu.jpg',
+          keterangan:
+              'Sudut taman hijau di samping tangga menuju ruang kelas lantai dua SMAN 1 Kota Agung.',
+        ),
+        FacilityDocModel(
+          nama: 'Koridor Ruang Kelas Lantai Dua',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525425/ayo_sekolah/facilities/ojlkn7e94t6meseii1ff.jpg',
+          keterangan:
+              'Selasar ruang belajar lantai dua yang bersih dan terang di SMAN 1 Kota Agung.',
         ),
       ],
     ),
@@ -1240,6 +1380,27 @@ class LampungSchoolsData {
           keterangan:
               'Halaman terbuka dan pendopo kegiatan bersama siswa SMAN 1 Pringsewu.',
         ),
+        FacilityDocModel(
+          nama: 'Lapangan Basket & Gedung Kelas',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525441/ayo_sekolah/facilities/n7egwq4hksjbhcnzjeo0.jpg',
+          keterangan:
+              'Lapangan basket terbuka di tengah kompleks gedung belajar dua lantai SMAN 1 Pringsewu.',
+        ),
+        FacilityDocModel(
+          nama: 'Laboratorium Kimia',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525444/ayo_sekolah/facilities/ywfulng3fmwwte4iluuj.jpg',
+          keterangan:
+              'Ruang lab IPA dengan meja praktikum, proyektor, dan rak bahan kimia di SMAN 1 Pringsewu.',
+        ),
+        FacilityDocModel(
+          nama: 'Perpustakaan Sekolah',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525447/ayo_sekolah/facilities/xbzq64sxowfv1uzweody.jpg',
+          keterangan:
+              'Ruang perpustakaan ber-AC dengan rak koleksi buku dan meja baca siswa SMAN 1 Pringsewu.',
+        ),
       ],
     ),
 
@@ -1356,6 +1517,13 @@ class LampungSchoolsData {
               'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496605/ayo_sekolah/schools/zuspgevvnrvllteymgdr.jpg',
           keterangan:
               'Halaman tengah dan gedung kelas SMAN 1 Pesisir Tengah saat pentas seni daerah.',
+        ),
+        FacilityDocModel(
+          nama: 'Lapangan Upacara & Gedung Depan',
+          fotoUrl:
+              'https://res.cloudinary.com/x4dvinpt/image/upload/v1796525450/ayo_sekolah/facilities/ck6ogv7enymlbtgq2xcz.jpg',
+          keterangan:
+              'Lapangan upacara dan futsal berkonblok di depan gedung utama dua lantai SMAN 1 Pesisir Tengah.',
         ),
       ],
     ),

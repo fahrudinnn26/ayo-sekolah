@@ -26,6 +26,9 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 - [x] **Upgrade Final v2.2.0 — Batch 9C: Tutorial Interaktif Spotlight Tour Per-Akun, Ikon Bantuan `?` Ringkas, Animasi Fluid & Taktil, Finalisasi Versi `2.2.0+4`, Build `AyoSekolah-v2.2-UAS.apk`, & Tag `v2.2-uas`** (Selesai — Commit #49 s.d. #51)
 - [x] **Patch Final v2.2.1 — Batch 9D: Kalibrasi Realistis Skor Afirmasi (~15%) & Mutasi (~5%), Diferensiasi Profil Calon Siswa vs Multi-Anak Orang Tua vs Ringkasan Admin, Titik Lokasi Rumah, Auto-Fill Lintas Tab, Build `AyoSekolah-v2.2.1-UAS.apk`, & Tag `v2.2.1-uas`** (Selesai — Commit #52 s.d. #54)
 - [x] **Pembaruan Media v2.2.1: Pelengkapan 17 Sekolah (43 Foto Asli Terverifikasi Visual) ke Cloudinary `x4dvinpt` — Cakupan Foto Asli Kini `24 / 24` Sekolah (100% / 55 Foto)** (Selesai)
+- [x] **Upgrade v2.3.0 — Batch 10A: Pelengkapan Galeri Foto Asli Fasilitas (`galeriFasilitas`) 24 Sekolah Se-Lampung (+24 Foto Baru ke `ayo_sekolah/facilities` — Total 79 Foto Asli Terverifikasi)** (Selesai)
+
+> **Catatan Progres Upgrade v2.3.0 — Batch 10A (Selesai — 24/24 Sekolah Minimal 3 Foto Galeri):** Melengkapi galeri dokumentasi fasilitas pada seluruh **6 sekolah yang sebelumnya memiliki `< 2` foto** (`SMPN 2 Bandar Lampung`, `SMPN 22 Bandar Lampung`, `SDN 1 Sukarame`, `SMAN 1 Kotabumi`, `SMAN 1 Tumijajar`, `SMAN 1 Kota Agung`) sekaligus memperkaya **5 sekolah yang sebelumnya baru memiliki 2 foto** (`SMKN 2 Bandar Lampung`, `SMAN 1 Liwa`, `SMAN 1 Menggala`, `SMAN 1 Pringsewu`, `SMAN 1 Pesisir Tengah`). Sebanyak **24 foto asli baru** lolos verifikasi visual & validasi hash SHA-256 (format JPEG valid, lebar `667–1620 px`, non-duplikat terhadap `fotoUtama`, bebas foto AI/stok/logo/pamflet/watermark/close-up potret) dan diunggah ke Cloudinary proyek (`cloudName: x4dvinpt`, `uploadPreset: ayo_sekolah_upload`, `folder: ayo_sekolah/facilities`). Total koleksi galeri kini **79 foto asli terverifikasi** (55 foto sebelumnya + 24 foto baru), seluruh **24 / 24 sekolah** memiliki minimal **3 foto di `galeriFasilitas`** (minimal 2 foto fasilitas berbeda selain `fotoUtama`), dengan **0 URL Unsplash**. Build APK ditunda hingga Batch 10C sesuai rencana.
 
 > **Catatan Progres Pembaruan Media v2.2.1 (Selesai — 24/24 Foto Asli Terverifikasi):** Melengkapi seluruh **17 sekolah** yang sebelumnya masih kosong (`fotoUtama: ''`) dengan **43 foto asli baru** hasil verifikasi visual ketat (bebas foto AI, bebas stok Unsplash/Pexels/Freepik, bebas logo, bebas pamflet berteks penuh, bebas watermark, format JPEG valid, lebar `640–3000 px`, rasio lanskap). Seluruh foto bersumber dari portal resmi **Sekolah Kita Kemendikdasmen** (`file.data.kemendikdasmen.go.id/sekolahkita/`, 16 sekolah / 42 foto berdasarkan NPSN resmi) dan liputan media lokal terpercaya **Medinas Lampung News** (1 sekolah / 1 foto gerbang resmi `SMAN 1 Kota Agung` dengan NPSN `10805058` terbaca jelas), seluruhnya diunggah ke Cloudinary proyek (`cloudName: x4dvinpt`, `uploadPreset: ayo_sekolah_upload`, `folder: ayo_sekolah/schools`). Total kini **24 / 24 sekolah (100%)** di 15 Kabupaten/Kota Provinsi Lampung memiliki `fotoUtama`, `galeriFasilitas`, dan `isPhotoVerified: true` (**55 foto asli total**: 12 foto sebelumnya + 43 foto baru) dengan **0 URL Unsplash** tersisa.
 
@@ -823,6 +826,7 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 | v2.2.1 (9D) | Baru / Dimodifikasi | `firestore.rules`, `app_user_model.dart`, `auth_service.dart`, `auth_provider.dart`, `map_location_picker_screen.dart`, `lib/presentation/widgets/role_profile_sheets.dart`, & `profile_screen.dart` | Model `ChildProfileModel`, perluasan *backward-compatible* `AppUserModel` (akademik siswa, multi-anak, titik rumah), validasi `firestore.rules`, CRUD profil + `activeChild`, bottom sheet rapi, & diferensiasi `ProfileScreen` per peran (Commit #53 — `af589f8`) |
 | v2.2.1 (9D) | Baru / Dimodifikasi | `school_provider.dart`, `main.dart`, `home_screen.dart`, `role_profile_sheets.dart`, `compare_advisor_screen.dart`, `tracking_sandbox_screen.dart`, `pubspec.yaml`, `settings_screen.dart`, `developer_about_screen.dart`, `test/batch_9d_role_advisor_test.dart`, penyesuaian tes versi, `README.md`, & `PROGRESS.md` | Sinkron titik `Rumah Tersimpan • ...` ke `SchoolProvider` & `HomeScreen`, pemilih anak (`+ Kelola`) & *auto-fill* lintas tab (`CompareAdvisorScreen` & `TrackingSandboxScreen`), versi `2.2.1+5`, **15 suite / 125 tes** lulus 100%, build `AyoSekolah-v2.2.1-UAS.apk` (`65.413.176` bytes / `62,38 MB`), & tag `v2.2.1-uas` (Commit #54) |
 | v2.2.1 (Media) | Dimodifikasi | `lib/data/seed/lampung_schools_data.dart`, `test/batch_9a_audit_media_test.dart`, `test/batch_6b_admin_test.dart`, & `PROGRESS.md` | Unggah **43 foto asli terverifikasi visual** untuk 17 sekolah sisa ke Cloudinary (`x4dvinpt` / `ayo_sekolah/schools`), menuntaskan **24/24 sekolah (100% / 55 foto asli)**, penyesuaian tes `batch_9a_audit_media_test.dart` & `batch_6b_admin_test.dart`, & rebuild `AyoSekolah-v2.2.1-UAS.apk` |
+| v2.3.0 (10A) | Dimodifikasi | `lib/data/seed/lampung_schools_data.dart` & `PROGRESS.md` | Tambah **24 foto asli fasilitas** terverifikasi visual untuk 11 sekolah (6 sekolah `< 2` foto + 5 sekolah `2` foto) ke Cloudinary (`x4dvinpt` / `ayo_sekolah/facilities`), sehingga seluruh **24/24 sekolah** memiliki **3–5 foto galeri** (**79 foto asli total**, 0 URL Unsplash) |
 
 ---
 
@@ -849,6 +853,26 @@ Aplikasi Flutter **Ayo Sekolah** (Direktori Sekolah, Rekomendasi Jalur, Dokument
 | 17 | `sch_sman1_tanjungraya` | SMAN 1 Tanjung Raya (`10804196`) | 3 | `1000×667` | Sekolah Kita Kemendikdasmen (`file.data.kemendikdasmen.go.id/sekolahkita/10/1080/10804196-{17,16,14}.jpg`) |
 
 *(Catatan: Untuk memperbarui dokumen koleksi `schools` di Cloud Firestore live, login sebagai Admin/Operator lalu tekan tombol **"Sinkronkan 24 Sekolah Lampung"** di Panel Admin agar 17 foto baru tersinkronisasi penuh.)*
+
+---
+
+## Rekap Penambahan Galeri Fasilitas — Upgrade v2.3.0 Batch 10A (+24 Foto Baru)
+
+| No | `idSchool` | Sekolah | Sebelum | Sesudah | Tambahan | Dimensi Foto Baru | Sumber Asli Terverifikasi |
+|---:|---|---|---:|---:|---:|---|---|
+| 1 | `sch_smpn2_bdl` | SMPN 2 Bandar Lampung | 1 | 3 | +2 | `800×600`, `1280×720` | Sekolah Kita Kemendikdasmen (`10807209-1.jpg`) & YouTube resmi `SPANDA TiVi` (`youtu.be/2zyl9QMDAZk`) |
+| 2 | `sch_smpn22_bdl` | SMPN 22 Bandar Lampung | 1 | 3 | +2 | `1024×768`, `667×500` | Lampung Post (`lampost.co`, Jul 2024 & Okt 2023) |
+| 3 | `sch_sdn1_sukarame` | SDN 1 Sukarame | 1 | 3 | +2 | `1280×720` (×2) | YouTube resmi `@SDN1SUKARAME` (`youtu.be/WiBpaOtHOQA`) |
+| 4 | `sch_sman1_kotabumi` | SMAN 1 Kotabumi | 1 | 3 | +2 | `960×720`, `1024×683` | Sekolah Kita Kemendikdasmen (`10802955-{5,6}.jpg`) |
+| 5 | `sch_sman1_tumijajar` | SMAN 1 Tumijajar | 1 | 4 | +3 | `1620×1215` (×2), `1080×810` | Sekolah Kita Kemendikdasmen (`10809297-{10,9,13}.jpg`) |
+| 6 | `sch_sman1_kotaagung` | SMAN 1 Kota Agung | 1 | 4 | +3 | `1280×646` (×3) | YouTube resmi `SMA NEGERI 1 KOTAAGUNG` (`youtu.be/AI4XamNRKHc`, crop *letterbox*) |
+| 7 | `sch_smkn2_bdl` | SMKN 2 Bandar Lampung | 2 | 4 | +2 | `800×593`, `1280×720` | Sekolah Kita Kemendikdasmen (`10807213-7.jpg`) & YouTube resmi `SMKN2 Bandar Lampung Channel` (`youtu.be/JuvNtxE_zOs`) |
+| 8 | `sch_sman1_liwa` | SMAN 1 Liwa | 2 | 4 | +2 | `1280×720` (×2) | YouTube dokumentasi drone SMAN 1 Liwa (`youtu.be/Zl3IgrM4jjo`) |
+| 9 | `sch_sman1_menggala` | SMAN 1 Menggala | 2 | 4 | +2 | `1024×768`, `1024×576` | Situs resmi `sman1menggala.sch.id` |
+| 10 | `sch_sman1_pringsewu` | SMAN 1 Pringsewu | 2 | 5 | +3 | `1000×750` (×3) | Sekolah Kita Kemendikdasmen (`10805055-{11,15,12}.jpg`) |
+| 11 | `sch_sman1_pesisirtengah` | SMAN 1 Pesisir Tengah | 2 | 3 | +1 | `840×450` | Situs resmi `smansasinga.sch.id` |
+
+*(13 sekolah lainnya sudah memiliki **3 foto asli terverifikasi** di `galeriFasilitas`, sehingga dipertahankan tetap utuh. Total galeri: **55 → 79 foto asli terverifikasi**, 0 URL Unsplash. Gunakan tombol **"Sinkronkan 24 Sekolah Lampung"** di Panel Admin untuk mendorong pembaruan ke Firestore live.)*
 
 ---
 
