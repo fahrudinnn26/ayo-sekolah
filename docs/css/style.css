@@ -368,6 +368,7 @@ code {
   outline-offset: 2px;
 }
 
+[hidden],
 .hidden {
   display: none !important;
 }
@@ -1341,6 +1342,7 @@ code {
 .hero__dot-grid {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background-image: radial-gradient(var(--dot-grid-color) 1.15px, transparent 1.15px);
   background-size: 26px 26px;
   mask-image: radial-gradient(ellipse 80% 72% at 50% 35%, #000 35%, transparent 100%);
@@ -1351,6 +1353,7 @@ code {
   position: absolute;
   border-radius: 50%;
   filter: blur(84px);
+  pointer-events: none;
   animation: floatAmbient 11s ease-in-out infinite;
 }
 
@@ -1484,6 +1487,7 @@ code {
   border-radius: 999px;
   background: #090D16;
   z-index: 6;
+  pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -1496,6 +1500,7 @@ code {
   height: 6px;
   border-radius: 50%;
   background: radial-gradient(circle, #38BDF8 10%, #0F172A 75%);
+  pointer-events: none;
 }
 
 .phone-viewport {
@@ -1940,6 +1945,7 @@ code {
   bottom: 22%;
   width: 1px;
   background: var(--border);
+  pointer-events: none;
 }
 
 .stat-ribbon__val {
@@ -1998,6 +2004,7 @@ code {
   height: 2px;
   background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
   opacity: 0;
+  pointer-events: none;
   transition: opacity var(--t-base);
 }
 
@@ -2051,6 +2058,7 @@ code {
   border: 1px solid var(--border);
   padding: 14px;
   overflow: hidden;
+  pointer-events: none;
 }
 
 /* Mini Radar Map Visual inside Bento 1 */
@@ -2308,6 +2316,7 @@ code {
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-xs);
+  pointer-events: none;
   transition: transform 240ms var(--ease-out);
 }
 
@@ -2645,6 +2654,7 @@ code {
   top: 12px;
   left: 12px;
   z-index: 2;
+  pointer-events: none;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -2777,6 +2787,7 @@ code {
   right: 0;
   height: 3px;
   background: var(--accent-gradient);
+  pointer-events: none;
 }
 
 .latest-release__title {
@@ -2960,6 +2971,7 @@ code {
   width: 2px;
   background: linear-gradient(to bottom, var(--accent-bright), var(--border) 60%, transparent);
   border-radius: 99px;
+  pointer-events: none;
 }
 
 .accordion-item {
@@ -2985,6 +2997,7 @@ code {
   border-radius: 50%;
   background: var(--surface);
   border: 2.5px solid var(--border-strong);
+  pointer-events: none;
   transition: border-color var(--t-fast), background-color var(--t-fast), box-shadow var(--t-fast);
 }
 
@@ -3283,11 +3296,15 @@ code {
   justify-content: center;
   padding: 20px;
   opacity: 0;
-  transition: opacity 220ms var(--ease-out);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out), visibility 220ms var(--ease-out);
 }
 
 .modal-backdrop.is-open {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .modal {
@@ -3386,11 +3403,15 @@ code {
   display: flex;
   justify-content: flex-end;
   opacity: 0;
-  transition: opacity 280ms var(--ease-out);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 280ms var(--ease-out), visibility 280ms var(--ease-out);
 }
 
 .drawer-backdrop.is-open {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .drawer {
@@ -3538,11 +3559,15 @@ code {
   justify-content: center;
   padding: 24px;
   opacity: 0;
-  transition: opacity 220ms var(--ease-out);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out), visibility 220ms var(--ease-out);
 }
 
 .lightbox-backdrop.is-open {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .lightbox-stage {
@@ -3659,6 +3684,7 @@ code {
   color: #FFFFFF;
   font-size: 11px;
   font-weight: 650;
+  pointer-events: none;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -4017,6 +4043,7 @@ code {
 
 .toast.is-leaving {
   opacity: 0;
+  pointer-events: none;
   transform: translateY(-14px) scale(0.94);
   transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
 }
@@ -4068,6 +4095,7 @@ code {
   right: 0;
   bottom: 0;
   height: 2.5px;
+  pointer-events: none;
   transform-origin: left center;
   animation: toastProgress var(--toast-duration, 3800ms) linear forwards;
 }
@@ -4350,12 +4378,16 @@ code {
   background: var(--backdrop);
   backdrop-filter: blur(6px);
   opacity: 0;
-  transition: opacity var(--t-base);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--t-base), visibility var(--t-base);
 }
 
 .sidebar-scrim.is-open {
   display: block;
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .admin-sidebar {
@@ -4675,6 +4707,7 @@ button.admin-profile-mini:hover .admin-profile-mini__edit {
   height: 2.5px;
   background: var(--kpi-accent, var(--accent-gradient));
   opacity: 0.72;
+  pointer-events: none;
   transition: opacity var(--t-base), height var(--t-base);
 }
 
@@ -5080,6 +5113,7 @@ button.admin-profile-mini:hover .admin-profile-mini__edit {
   height: 2.5px;
   background: var(--border-strong);
   z-index: 0;
+  pointer-events: none;
   transition: background-color 280ms var(--ease-out);
 }
 
@@ -5579,10 +5613,15 @@ button.admin-profile-mini:hover .admin-profile-mini__edit {
     top: 0;
     bottom: 0;
     transform: translateX(-104%);
+    visibility: hidden;
+    pointer-events: none;
     box-shadow: var(--shadow-lg);
+    transition: transform var(--t-drawer), visibility var(--t-drawer), background-color var(--t-base);
   }
   .admin-sidebar.is-open {
     transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
   }
   .sidebar-toggle-btn {
     display: inline-flex;
