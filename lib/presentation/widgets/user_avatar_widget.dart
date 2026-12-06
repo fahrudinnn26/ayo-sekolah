@@ -1,10 +1,13 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
+import 'package:ayo_sekolah/core/utils/user_level_helper.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Widget reusable avatar profil pengguna dengan dukungan foto jaringan
 /// (`CachedNetworkImage`), fallback inisial nama berlatar gradien Deep Emerald,
-/// opsi lencana kamera pojok kanan bawah (`showEditBadge`), dan aksi `onTap`.
+/// bingkai cincin gradasi tipis opsional sesuai [levelInfo] (termasuk ikon
+/// perisai mini halus untuk Admin), lencana kamera (`showEditBadge`), dan aksi
+/// `onTap`.
 class UserAvatarWidget extends StatelessWidget {
   const UserAvatarWidget({
     super.key,
@@ -17,6 +20,10 @@ class UserAvatarWidget extends StatelessWidget {
     this.gradientColors,
     this.borderColor,
     this.borderWidth = 0,
+    this.levelInfo,
+    this.ringGradientColors,
+    this.ringWidth,
+    this.showAdminShield = true,
     this.semanticsLabel,
   });
 
@@ -46,6 +53,19 @@ class UserAvatarWidget extends StatelessWidget {
 
   /// Ketebalan bingkai luar avatar.
   final double borderWidth;
+
+  /// Informasi level pengguna opsional untuk menampilkan cincin gradasi tipis
+  /// elegan di sekeliling avatar (serta ikon perisai mini khusus Admin).
+  final UserLevelInfo? levelInfo;
+
+  /// Warna gradasi cincin kustom (menggantikan warna dari [levelInfo] bila diisi).
+  final List<Color>? ringGradientColors;
+
+  /// Ketebalan cincin gradasi level opsional.
+  final double? ringWidth;
+
+  /// Menampilkan ikon perisai mini halus apabila [levelInfo?.isAdminBadge] `true`.
+  final bool showAdminShield;
 
   /// Label aksesibilitas kustom.
   final String? semanticsLabel;
@@ -117,12 +137,30 @@ class UserAvatarWidget extends StatelessWidget {
       );
     }
 
+    final List<Color>? effectiveRingColors =
+        ringGradientColors != null && ringGradientColors!.length >= 2
+            ? ringGradientColors
+            : (levelInfo != null && !levelInfo!.isGuestBadge
+                ? levelInfo!.gradientColors
+                : null);
+    final bool hasLevelRing = effectiveRingColors != null;
+    final double effectiveRingWidth =
+        ringWidth ?? (radius >= 28 ? 2.6 : 1.9);
+    final double effectiveRingGap = radius >= 28 ? 2.0 : 1.3;
+    final double outerDiameter = hasLevelRing
+        ? diameter + (effectiveRingWidth + effectiveRingGap) * 2
+        : diameter;
+    final bool shouldShowAdminShield =
+        showAdminShield && (levelInfo?.isAdminBadge ?? false) && !isLoading;
+    final double shieldSize = (radius * 0.56).clamp(15.0, 22.0);
+    final double shieldIconSize = (shieldSize * 0.60).clamp(9.0, 13.0);
+
     final Widget avatarCore = Container(
       width: diameter,
       height: diameter,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: borderWidth > 0 && borderColor != null
+        border: !hasLevelRing && borderWidth > 0 && borderColor != null
             ? Border.all(color: borderColor!, width: borderWidth)
             : null,
         boxShadow: isDark
@@ -133,11 +171,14 @@ class UserAvatarWidget extends StatelessWidget {
                   offset: Offset(0, 4),
                 ),
               ]
-            : const <BoxShadow>[
+            : <BoxShadow>[
                 BoxShadow(
-                  color: Color(0x24065F46),
-                  blurRadius: 14,
-                  offset: Offset(0, 5),
+                  color: (hasLevelRing
+                          ? effectiveRingColors.first
+                          : const Color(0xFF065F46))
+                      .withValues(alpha: 0.16),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
               ],
       ),
@@ -181,13 +222,77 @@ class UserAvatarWidget extends StatelessWidget {
       ),
     );
 
+    final Widget framedAvatar = hasLevelRing
+        ? Container(
+            key: const Key('user_avatar_level_ring'),
+            width: outerDiameter,
+            height: outerDiameter,
+            padding: EdgeInsets.all(effectiveRingWidth),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: effectiveRingColors,
+              ),
+            ),
+            child: Container(
+              padding: EdgeInsets.all(effectiveRingGap),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: borderColor ?? theme.cardColor,
+              ),
+              child: avatarCore,
+            ),
+          )
+        : avatarCore;
+
     final Widget stacked = SizedBox(
-      width: diameter,
-      height: diameter,
+      width: outerDiameter,
+      height: outerDiameter,
       child: Stack(
         clipBehavior: Clip.none,
         children: <Widget>[
-          avatarCore,
+          framedAvatar,
+          if (shouldShowAdminShield)
+            Positioned(
+              right: -1,
+              top: showEditBadge ? -1 : null,
+              bottom: showEditBadge ? null : -1,
+              child: Container(
+                key: const Key('user_avatar_admin_shield'),
+                width: shieldSize,
+                height: shieldSize,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: <Color>[
+                      UserLevelHelper.adminPrimaryColor,
+                      UserLevelHelper.adminSecondaryColor,
+                    ],
+                  ),
+                  border: Border.all(
+                    color: borderColor ?? theme.cardColor,
+                    width: 1.6,
+                  ),
+                  boxShadow: const <BoxShadow>[
+                    BoxShadow(
+                      color: Color(0x2E0F172A),
+                      blurRadius: 4,
+                      offset: Offset(0, 1),
+                    ),
+                  ],
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.verified_user_rounded,
+                  size: shieldIconSize,
+                  color: Colors.white,
+                ),
+              ),
+            ),
           if (showEditBadge && !isLoading)
             Positioned(
               right: -2,

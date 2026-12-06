@@ -1,9 +1,11 @@
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
 import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
+import 'package:ayo_sekolah/core/utils/user_level_helper.dart';
 import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
+import 'package:ayo_sekolah/logic/providers/review_provider.dart';
 import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/logic/providers/settings_provider.dart';
@@ -18,6 +20,7 @@ import 'package:ayo_sekolah/presentation/widgets/premium_icon_badge.dart';
 import 'package:ayo_sekolah/presentation/widgets/profile_photo_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/role_profile_sheets.dart';
 import 'package:ayo_sekolah/presentation/widgets/user_avatar_widget.dart';
+import 'package:ayo_sekolah/presentation/widgets/user_level_badge.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -237,6 +240,37 @@ class ProfileScreen extends StatelessWidget {
     }
   }
 
+  int _watchUserReviewCountSafely(BuildContext context, String userId) {
+    if (userId.trim().isEmpty) return 0;
+    try {
+      return context.select<ReviewProvider, int>(
+        (ReviewProvider p) => p.userReviewCount(userId),
+      );
+    } on ProviderNotFoundException {
+      return 0;
+    }
+  }
+
+  void _showHowToLevelUpSheet(
+    BuildContext context, {
+    required AppUserModel user,
+    required UserLevelInfo levelInfo,
+    required UserXpBreakdown breakdown,
+  }) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (BuildContext sheetContext) {
+        return _LevelGuideBottomSheet(
+          user: user,
+          levelInfo: levelInfo,
+          breakdown: breakdown,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -254,8 +288,25 @@ class ProfileScreen extends StatelessWidget {
       );
     }
 
-    final int totalDraftsForAdmin =
-        user.isAdmin ? _watchTotalDraftsSafely(context) : 0;
+    final int totalDrafts =
+        user.isGuest ? 0 : _watchTotalDraftsSafely(context);
+    final int userReviewCount =
+        user.isGuest ? 0 : _watchUserReviewCountSafely(context, user.uid);
+    final UserLevelInfo levelInfo = calculateUserLevel(
+      user: user,
+      bookmarkCount: user.bookmarks.length,
+      draftCount: totalDrafts,
+      reviewCount: userReviewCount,
+    );
+    final UserXpBreakdown? xpBreakdown = (user.isSiswa || user.isOrangTua)
+        ? UserLevelHelper.calculateBreakdown(
+            user: user,
+            bookmarkCount: user.bookmarks.length,
+            draftCount: totalDrafts,
+            reviewCount: userReviewCount,
+          )
+        : null;
+    final int totalDraftsForAdmin = user.isAdmin ? totalDrafts : 0;
     final List<SchoolModel> allCachedSchools =
         user.isAdmin ? schoolProvider.cachedAllSchools : const <SchoolModel>[];
     final int verifiedPhotoSchoolCount = user.isAdmin
@@ -316,12 +367,32 @@ class ProfileScreen extends StatelessWidget {
             child: _ProfileHeaderCard(
               user: user,
               roleStyle: roleStyle,
+              levelInfo: levelInfo,
               bookmarkCount: bookmarkedSchools.length,
               isCloudConnected: schoolProvider.isCloudConnected,
               projectId: schoolProvider.firebaseProjectId,
               onAvatarTap: () => showChangeProfilePhotoSheet(context),
             ),
           ),
+
+          // Kartu ringkas Lencana & Level Saya khusus akun terdaftar non-Admin
+          if ((user.isSiswa || user.isOrangTua) &&
+              xpBreakdown != null) ...<Widget>[
+            const SizedBox(height: 12),
+            StaggeredFadeSlide(
+              index: 0,
+              verticalOffset: 10,
+              child: _UserLevelProgressCard(
+                levelInfo: levelInfo,
+                onTapGuide: () => _showHowToLevelUpSheet(
+                  context,
+                  user: user,
+                  levelInfo: levelInfo,
+                  breakdown: xpBreakdown,
+                ),
+              ),
+            ),
+          ],
 
           // Ajakan masuk khusus Tamu
           if (user.isGuest) ...<Widget>[
@@ -395,7 +466,7 @@ class ProfileScreen extends StatelessWidget {
           // 1B. FITUR PROFIL SPESIFIK PER PERAN (SISWA / ORANG TUA / ADMIN)
           // ===================================================================
           if (user.isSiswa) ...<Widget>[
-            const SizedBox(height: 18),
+            const SizedBox(height: 14),
             const _ProfileSectionLabel(title: 'Data Akademik & Lokasi'),
             const SizedBox(height: 8),
             StaggeredFadeSlide(
@@ -428,7 +499,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
           ] else if (user.isOrangTua) ...<Widget>[
-            const SizedBox(height: 18),
+            const SizedBox(height: 14),
             _ProfileSectionLabel(
               title: 'Daftar Anak',
               trailing: TextButton.icon(
@@ -924,6 +995,7 @@ class _ProfileHeaderCard extends StatelessWidget {
   const _ProfileHeaderCard({
     required this.user,
     required this.roleStyle,
+    required this.levelInfo,
     required this.bookmarkCount,
     required this.isCloudConnected,
     this.projectId,
@@ -932,6 +1004,7 @@ class _ProfileHeaderCard extends StatelessWidget {
 
   final AppUserModel user;
   final _RoleBadgeStyle roleStyle;
+  final UserLevelInfo levelInfo;
   final int bookmarkCount;
   final bool isCloudConnected;
   final String? projectId;
@@ -1006,8 +1079,9 @@ class _ProfileHeaderCard extends StatelessWidget {
                       key: const Key('profile_user_avatar'),
                       nama: user.nama,
                       photoUrl: user.photoUrl,
-                      radius: 34,
+                      radius: 32,
                       showEditBadge: !user.isGuest,
+                      levelInfo: user.isGuest ? null : levelInfo,
                       gradientColors: roleStyle.avatarGradient,
                       borderColor: isDark
                           ? AppTheme.darkSurfaceCard
@@ -1081,6 +1155,12 @@ class _ProfileHeaderCard extends StatelessWidget {
                                   ],
                                 ),
                               ),
+                              if (!user.isGuest)
+                                UserLevelBadge(
+                                  key: const Key('profile_level_badge'),
+                                  levelInfo: levelInfo,
+                                  compact: true,
+                                ),
                               CloudStatusBadge(
                                 isCloudConnected: isCloudConnected,
                                 projectId: projectId,
@@ -1128,6 +1208,570 @@ class _ProfileHeaderCard extends StatelessWidget {
                     ],
                   ),
                 ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UserLevelProgressCard extends StatelessWidget {
+  const _UserLevelProgressCard({
+    required this.levelInfo,
+    required this.onTapGuide,
+  });
+
+  final UserLevelInfo levelInfo;
+  final VoidCallback onTapGuide;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final bool isDark = AppTheme.isDark(context);
+    final Color primary = levelInfo.primaryColor;
+    final Color secondary = levelInfo.secondaryColor;
+    final Color accentText = isDark
+        ? (Color.lerp(secondary, Colors.white, 0.25) ?? secondary)
+        : (Color.lerp(primary, const Color(0xFF0F172A), 0.18) ?? primary);
+
+    final String xpText = levelInfo.isMaxLevel
+        ? '${levelInfo.xp} XP • Maksimal'
+        : '${levelInfo.xp} / ${levelInfo.nextLevelXp} XP';
+    final String hintText = levelInfo.isMaxLevel
+        ? 'Lencana tertinggi tercapai. Terima kasih telah aktif berbagi!'
+        : 'Butuh ${levelInfo.xpToNextLevel} XP lagi menuju '
+            'Lv. ${levelInfo.level + 1} • ${levelInfo.nextLevelTitle}';
+
+    return Container(
+      key: const Key('profile_level_progress_card'),
+      padding: const EdgeInsets.fromLTRB(14, 11, 14, 12),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: (isDark ? secondary : primary).withValues(alpha: 0.28),
+        ),
+        boxShadow: AppTheme.adaptiveCardShadow(context),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'Lencana & Level Saya',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  key: const Key('profile_how_to_level_up_button'),
+                  onTap: onTapGuide,
+                  borderRadius: BorderRadius.circular(999),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 3,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 13.5,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Cara Naik Level',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: colorScheme.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: UserLevelBadge(
+                    levelInfo: levelInfo,
+                    compact: false,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                xpText,
+                key: const Key('profile_level_xp_label'),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: accentText,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Semantics(
+            label: 'Progres XP level',
+            value: '${(levelInfo.progress * 100).round()}%',
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                height: 7,
+                color: AppTheme.adaptiveElevated(context),
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                  widthFactor: levelInfo.progress.clamp(0.0, 1.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(999),
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: levelInfo.gradientColors,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            hintText,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontSize: 11,
+              color: colorScheme.onSurfaceVariant,
+              height: 1.25,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LevelGuideBottomSheet extends StatelessWidget {
+  const _LevelGuideBottomSheet({
+    required this.user,
+    required this.levelInfo,
+    required this.breakdown,
+  });
+
+  final AppUserModel user;
+  final UserLevelInfo levelInfo;
+  final UserXpBreakdown breakdown;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final bool isDark = AppTheme.isDark(context);
+
+    final String profileSourceTitle = user.isOrangTua
+        ? 'Tambah Profil Anak'
+        : 'Lengkapi Data Akademik';
+    final String profileSourceSubtitle = user.isOrangTua
+        ? 'Tambahkan minimal 1 data anak di menu Profil'
+        : 'Isi nilai rapor & NISN pada kartu Data Akademik';
+
+    return SafeArea(
+      key: const Key('level_guide_bottom_sheet'),
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.72,
+        minChildSize: 0.45,
+        maxChildSize: 0.92,
+        builder: (BuildContext context, ScrollController scrollController) {
+          return ListView(
+            controller: scrollController,
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'Cara Naik Level & Lencana',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'XP dihitung otomatis dari aktivitas nyata Anda di Ayo Sekolah.',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppTheme.adaptiveSubtleSurface(context),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: colorScheme.outlineVariant),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            'Status Saat Ini',
+                            style: theme.textTheme.labelSmall,
+                          ),
+                          const SizedBox(height: 6),
+                          UserLevelBadge(levelInfo: levelInfo),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: <Widget>[
+                        Text(
+                          '${levelInfo.xp} XP',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: colorScheme.primary,
+                          ),
+                        ),
+                        Text(
+                          levelInfo.isMaxLevel
+                              ? 'Level Maksimal'
+                              : 'Menuju ${levelInfo.nextLevelXp} XP',
+                          style: theme.textTheme.labelSmall,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'Sumber XP Aktivitas',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 8),
+              _GroupedSurfaceCard(
+                children: <Widget>[
+                  _XpSourceTile(
+                    icon: user.isOrangTua
+                        ? Icons.family_restroom_rounded
+                        : Icons.school_rounded,
+                    title: profileSourceTitle,
+                    subtitle: profileSourceSubtitle,
+                    xpBadge: '+${UserLevelHelper.xpProfileComplete} XP',
+                    statusText: breakdown.profileCompleted
+                        ? 'Tercapai (+${breakdown.profileXp} XP)'
+                        : 'Belum diisi',
+                    isDone: breakdown.profileCompleted,
+                  ),
+                  const Divider(indent: 56, endIndent: 14),
+                  _XpSourceTile(
+                    icon: Icons.home_rounded,
+                    title: 'Simpan Titik Lokasi Rumah',
+                    subtitle: 'Atur lokasi rumah lewat peta atau GPS',
+                    xpBadge: '+${UserLevelHelper.xpHomeLocation} XP',
+                    statusText: breakdown.homeLocationSaved
+                        ? 'Tercapai (+${breakdown.homeLocationXp} XP)'
+                        : 'Belum diatur',
+                    isDone: breakdown.homeLocationSaved,
+                  ),
+                  const Divider(indent: 56, endIndent: 14),
+                  _XpSourceTile(
+                    icon: Icons.rate_review_rounded,
+                    title: 'Tulis Ulasan Sekolah',
+                    subtitle: 'Bagikan pengalaman asli per sekolah',
+                    xpBadge: '+${UserLevelHelper.xpPerReview} XP / ulasan',
+                    statusText:
+                        '${breakdown.reviewCount} ulasan (+${breakdown.reviewXp} XP)',
+                    isDone: breakdown.reviewCount > 0,
+                  ),
+                  const Divider(indent: 56, endIndent: 14),
+                  _XpSourceTile(
+                    icon: Icons.assignment_turned_in_rounded,
+                    title: 'Simulasi Daftar PPDB',
+                    subtitle:
+                        'Maksimal ${UserLevelHelper.maxDraftCountForXp} draf (+${UserLevelHelper.xpPerDraft * UserLevelHelper.maxDraftCountForXp} XP)',
+                    xpBadge: '+${UserLevelHelper.xpPerDraft} XP / draf',
+                    statusText:
+                        '${breakdown.countedDrafts}/${UserLevelHelper.maxDraftCountForXp} draf (+${breakdown.draftXp} XP)',
+                    isDone: breakdown.countedDrafts >=
+                        UserLevelHelper.maxDraftCountForXp,
+                  ),
+                  const Divider(indent: 56, endIndent: 14),
+                  _XpSourceTile(
+                    icon: Icons.bookmark_rounded,
+                    title: 'Simpan Sekolah Favorit',
+                    subtitle:
+                        'Maksimal ${UserLevelHelper.maxBookmarkCountForXp} sekolah (+${UserLevelHelper.xpPerBookmark * UserLevelHelper.maxBookmarkCountForXp} XP)',
+                    xpBadge: '+${UserLevelHelper.xpPerBookmark} XP / sekolah',
+                    statusText:
+                        '${breakdown.countedBookmarks}/${UserLevelHelper.maxBookmarkCountForXp} disimpan (+${breakdown.bookmarkXp} XP)',
+                    isDone: breakdown.countedBookmarks >=
+                        UserLevelHelper.maxBookmarkCountForXp,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Text(
+                '4 Tingkatan Lencana',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 8),
+              ...UserLevelHelper.tiers.map((UserLevelTierSpec spec) {
+                final bool isCurrent = spec.level == levelInfo.level;
+                final bool isUnlocked = levelInfo.level >= spec.level;
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: isCurrent
+                        ? (isDark
+                            ? spec.primaryColor.withValues(alpha: 0.16)
+                            : spec.primaryColor.withValues(alpha: 0.07))
+                        : theme.cardColor,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: isCurrent
+                          ? spec.primaryColor.withValues(alpha: 0.55)
+                          : colorScheme.outlineVariant,
+                      width: isCurrent ? 1.3 : 1.0,
+                    ),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: <Color>[
+                              spec.primaryColor,
+                              spec.secondaryColor,
+                            ],
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Icon(spec.icon, size: 18, color: Colors.white),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Row(
+                              children: <Widget>[
+                                Flexible(
+                                  child: Text(
+                                    'Lv. ${spec.level} • ${spec.title}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
+                                ),
+                                if (isCurrent) ...<Widget>[
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 1.5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: colorScheme.primaryContainer,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      'Aktif',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: colorScheme.onPrimaryContainer,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              spec.description,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 11.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: <Widget>[
+                          Text(
+                            spec.xpRangeLabel,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: isUnlocked
+                                  ? (isDark
+                                      ? spec.secondaryColor
+                                      : spec.primaryColor)
+                                  : colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          if (isUnlocked)
+                            Icon(
+                              Icons.check_circle_rounded,
+                              size: 15,
+                              color: isDark
+                                  ? spec.secondaryColor
+                                  : spec.primaryColor,
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              }),
+              const SizedBox(height: 6),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Mengerti'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _XpSourceTile extends StatelessWidget {
+  const _XpSourceTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.xpBadge,
+    required this.statusText,
+    required this.isDone,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String xpBadge;
+  final String statusText;
+  final bool isDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final Color amanColor = AppTheme.adaptiveAman(context);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: isDone
+                  ? AppTheme.adaptiveAmanBg(context)
+                  : AppTheme.adaptiveElevated(context),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              isDone ? Icons.check_rounded : icon,
+              size: 18,
+              color: isDone ? amanColor : colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      xpBadge,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: colorScheme.primary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  subtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  statusText,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: isDone ? amanColor : colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),
