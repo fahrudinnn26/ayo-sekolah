@@ -11,6 +11,7 @@
 | **Dokumentasi Foto Asli** | **79 foto asli terverifikasi visual** (`24/24` sekolah = **100%**, min. 3 foto/sekolah, **0 URL Unsplash**) |
 | **Firebase Project** | `ayo-sekolah-908f4` (Auth + Cloud Firestore: `users`, `schools`, `ppdb_registrations`, `school_reviews`) |
 | **Media Storage** | Cloudinary (`cloud_name: x4dvinpt`, unsigned preset `ayo_sekolah_upload` — folder `schools`, `facilities`, & `avatars`) |
+| **Website & Web Admin** | Folder [`docs/`](./docs) siap **GitHub Pages**: [`https://fahrudinnn26.github.io/ayo-sekolah/`](https://fahrudinnn26.github.io/ayo-sekolah/) (Landing Page + Peta Live + Unduh APK + [`admin.html`](./docs/admin.html)) |
 | **Pengembang** | **Muhammad Fahrudin** (NPM `2413025036` • PTI Angkatan 2024, FKIP Universitas Lampung) · [`github.com/fahrudinnn26`](https://github.com/fahrudinnn26) |
 | **Checkpoint Git** | [`v1.0-uts`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v1.0-uts) · [`v2.0-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.0-uas) · [`v2.1-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.1-uas) · [`v2.2-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.2-uas) · [`v2.2.1-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.2.1-uas) · [`v2.3-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.3-uas) · [`v2.3.1-uas`](https://github.com/fahrudinnn26/ayo-sekolah/tree/v2.3.1-uas) |
 
@@ -95,6 +96,26 @@
 
 ---
 
+## Website Pendamping & Portal Web Admin (`docs/` — GitHub Pages)
+
+Folder [`docs/`](./docs) berisi website statis pendamping berbasis **HTML5, CSS3 (Design System 90/10 Light/Dark Mode), & ES Module JavaScript** yang siap dipublikasikan langsung melalui **GitHub Pages** (*Settings → Pages → Branch `main` / `/docs`*) pada alamat **[`https://fahrudinnn26.github.io/ayo-sekolah/`](https://fahrudinnn26.github.io/ayo-sekolah/)** *(mendukung deteksi otomatis jika slug repo diubah ke `ayo_sekolah`)* tanpa mengubah kode Flutter di `lib/` maupun `test/`.
+
+- **Halaman Publik ([`docs/index.html`](./docs/index.html) & [`docs/js/landing.js`](./docs/js/landing.js)):**
+  - Navbar sticky minimalis (logo resmi, navigasi bagian, toggle Light/Dark Mode tersimpan di `localStorage`, dan tautan **Portal Admin**).
+  - Hero editorial dengan **QR Code siap pindai** (`qrcodejs`) ke rilis terbaru `v2.3.1-uas` serta statistik langsung dari Cloud Firestore (`24` sekolah, `15` Kab/Kota, `79` foto asli, total ulasan).
+  - Sorotan 4 fitur utama serta **Jelajah & Peta Interaktif Leaflet.js** (3 layer gratis tanpa API Key: *OpenStreetMap*, *Esri World Street Map*, & *Esri Satelit*) tersinkron real-time dengan Firestore (`schools` & `school_reviews`) beserta fallback otomatis ke [`docs/data/schools-fallback.json`](./docs/data/schools-fallback.json).
+  - Filter 15 Kabupaten/Kota, jenjang (`SD/SMP/SMA/SMK`), pencarian nama/kecamatan/NPSN, *sliding toggle* `Peta | Daftar` di mobile, dan modal detail sekolah (galeri foto Cloudinary, kuota 4 jalur, distribusi ulasan `5★–1★`, serta tombol **Rute Google Maps**).
+  - **Pusat Unduh Android & Riwayat Versi (`v2.3.1` s.d. `v1.0.0`):** Kartu sorotan `v2.3.1` (`v2.3.1-uas`, panduan pasang 3 langkah, salin SHA-256) + accordion changelog lengkap terintegrasi **GitHub Releases API** secara dinamis & **anti-404** (otomatis memakai `browser_download_url` jika aset `.apk` tersedia, atau mengarahkan aman ke halaman tag rilis GitHub jika APK belum diunggah).
+  - Kartu profil pengembang (**Muhammad Fahrudin / M. Fahrudin**, NPM `2413025036`, PTI 2024 FKIP Universitas Lampung, Kotabumi — Lampung Utara).
+- **Portal Web Admin Khusus Operator ([`docs/admin.html`](./docs/admin.html) & [`docs/js/admin.js`](./docs/js/admin.js)):**
+  - Terhubung langsung ke **Firebase Web SDK v13.4.0** (project `ayo-sekolah-908f4`) dengan **proteksi akses ketat `role == 'admin'`** pada koleksi `users/{uid}` — akun non-admin (`siswa`, `orang_tua`, atau anonim) otomatis dikeluarkan (`signOut`) disertai pemberitahuan ramah.
+  - Baris ringkasan KPI (*Total Sekolah*, *Foto Terverifikasi*, *Draf Simulasi Masuk*, & *Ulasan & Rating*).
+  - **Tab Kelola Sekolah (`schools`):** CRUD penuh, filter 15 Kab/Kota & jenjang, **Peta Picker Leaflet** (klik/seret pin pada mode OSM/Bersih/Satelit), dan **upload foto Cloudinary langsung** (`x4dvinpt` / `ayo_sekolah_upload` ke `ayo_sekolah/schools` & `ayo_sekolah/facilities`).
+  - **Tab Validasi Draf PPDB (`ppdb_registrations`):** Filter tahap `1–4`, pencarian, dan modal verifikasi untuk mengubah `statusSeleksi`, `catatanOperator` (`deleteField()` saat dikosongkan), serta `validatedBy` secara real-time.
+  - **Tab Moderasi Ulasan (`school_reviews`):** Filter per sekolah & rating bintang serta hapus ulasan dengan dialog konfirmasi.
+
+---
+
 ## Arsitektur Berlapis & Struktur Proyek
 
 Aplikasi menerapkan arsitektur berlapis (*Layered Architecture*) dengan `provider` untuk memisahkan UI, state/logika bisnis, layanan data, dan konstanta/utilitas.
@@ -105,6 +126,13 @@ ayo_sekolah/
 ├── pubspec.yaml                          # Metadata proyek & dependensi (v2.3.1+7)
 ├── PROGRESS.md                           # Catatan lengkap Tahap 1–6, Sprint 5–8, v2.1.0–v2.3.1
 ├── assets/images/app_icon.png            # Logo resmi Ayo Sekolah (launcher icon & branding in-app)
+├── docs/                                 # Website Pendamping & Portal Web Admin (GitHub Pages)
+│   ├── index.html                        # Landing page publik, peta live Leaflet, pusat unduh APK & QR Code
+│   ├── admin.html                        # Portal Web Admin khusus operator (role == 'admin')
+│   ├── assets/app_icon.png               # Salinan logo resmi untuk navbar, hero, footer, & favicon
+│   ├── css/style.css                     # Design system 90/10 Light/Dark Mode (Plus Jakarta Sans)
+│   ├── data/schools-fallback.json        # Cadangan statis 24 sekolah & 79 foto asli Cloudinary
+│   └── js/                               # firebase-config.js (SDK v13.4.0), theme.js, landing.js, admin.js
 ├── android/app/src/main/
 │   └── AndroidManifest.xml               # Izin jaringan/lokasi, label "Ayo Sekolah", & <queries> API 30+
 ├── lib/
