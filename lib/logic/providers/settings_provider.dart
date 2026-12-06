@@ -282,8 +282,9 @@ class SettingsProvider extends ChangeNotifier {
     await _persistSeenTutorialUids();
   }
 
-  /// Memicu pemutaran ulang tutorial sorot 4 langkah di Beranda secara instan
-  /// (misal dari tombol **Ulangi Tutorial Aplikasi** di Profil/Pengaturan).
+  /// Memicu pemutaran ulang tutorial interaktif lintas 4 tab (6 langkah)
+  /// secara instan (misal dari tombol **Ulangi Tutorial Aplikasi** di
+  /// Profil/Pengaturan).
   void triggerReplayTutorial() {
     _requestReplayTutorial = true;
     _notifySafely();

@@ -4,13 +4,27 @@ import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/data/services/auth_service.dart';
 import 'package:flutter/foundation.dart';
 
+/// Alasan aktifnya sesi autentikasi saat pengguna memasuki beranda utama.
+///
+/// Digunakan untuk membedakan pengalaman awal secara adaptif:
+/// - [appLaunch]: aplikasi baru dibuka dengan sesi tersimpan / mode Tamu.
+/// - [freshRegister]: pengguna baru saja selesai mendaftar akun baru.
+/// - [returningLogin]: akun yang sudah terdaftar masuk ulang lewat form Masuk.
+enum AuthEntryReason {
+  appLaunch,
+  freshRegister,
+  returningLogin,
+}
+
 /// State provider (`ChangeNotifier`) untuk memantau status autentikasi
 /// multi-role, mengelola login/register/tamu/logout, serta sinkronisasi
 /// daftar bookmark sekolah milik pengguna aktif.
 class AuthProvider extends ChangeNotifier {
   AuthProvider({
     AuthService? authService,
-  }) : _authService = authService ?? AuthService() {
+    AuthEntryReason initialEntryReason = AuthEntryReason.appLaunch,
+  })  : _authService = authService ?? AuthService(),
+        _entryReason = initialEntryReason {
     if (_authService.isUsingLocalFallback) {
       _currentUser = _authService.currentLocalUser;
       _syncActiveChildSelection();
@@ -24,6 +38,8 @@ class AuthProvider extends ChangeNotifier {
   StreamSubscription<AppUserModel?>? _authSubscription;
   AppUserModel? _currentUser;
   String? _activeChildId;
+  AuthEntryReason _entryReason;
+  int _sessionEntryNonce = 0;
   bool _isInitializing = true;
   bool _isLoading = false;
   bool _isAuthActionInProgress = false;
@@ -32,6 +48,20 @@ class AuthProvider extends ChangeNotifier {
 
   /// Profil pengguna yang sedang aktif, atau `null` jika belum masuk.
   AppUserModel? get currentUser => _currentUser;
+
+  /// Alasan aktifnya sesi masuk saat ini ([AuthEntryReason]).
+  AuthEntryReason get entryReason => _entryReason;
+
+  /// Penanda kenaikan setiap kali sesi masuk baru terbentuk (login/register/tamu).
+  int get sessionEntryNonce => _sessionEntryNonce;
+
+  /// `true` bila sesi aktif berasal dari pendaftaran akun baru (`register`).
+  bool get isNewlyRegisteredSession =>
+      _entryReason == AuthEntryReason.freshRegister;
+
+  /// `true` bila sesi aktif berasal dari login ulang akun yang sudah ada (`login`).
+  bool get justSignedInExistingAccount =>
+      _entryReason == AuthEntryReason.returningLogin;
 
   /// Bernilai `true` selama pengecekan sesi autentikasi awal berlangsung.
   bool get isInitializing => _isInitializing;
@@ -117,8 +147,15 @@ class AuthProvider extends ChangeNotifier {
         (AppUserModel? user) {
           if (_isDisposed) return;
           if (_isAuthActionInProgress) return;
+          final String? previousUid = _currentUser?.uid;
           final bool changed = _currentUser != user || _isInitializing;
           _currentUser = user;
+          if (user == null) {
+            _entryReason = AuthEntryReason.appLaunch;
+          } else if (previousUid != user.uid) {
+            _entryReason = AuthEntryReason.appLaunch;
+            _sessionEntryNonce += 1;
+          }
           _syncActiveChildSelection();
           _isInitializing = false;
           if (changed) {
@@ -168,6 +205,8 @@ class AuthProvider extends ChangeNotifier {
       final AppUserModel user =
           await _authService.signInWithEmail(email, password);
       _currentUser = user;
+      _entryReason = AuthEntryReason.returningLogin;
+      _sessionEntryNonce += 1;
       _activeChildId = null;
       _syncActiveChildSelection();
       _isInitializing = false;
@@ -201,6 +240,8 @@ class AuthProvider extends ChangeNotifier {
         accessCode: accessCode,
       );
       _currentUser = user;
+      _entryReason = AuthEntryReason.freshRegister;
+      _sessionEntryNonce += 1;
       _activeChildId = null;
       _syncActiveChildSelection();
       _isInitializing = false;
@@ -221,6 +262,8 @@ class AuthProvider extends ChangeNotifier {
     try {
       final AppUserModel guest = await _authService.signInAsGuest();
       _currentUser = guest;
+      _entryReason = AuthEntryReason.appLaunch;
+      _sessionEntryNonce += 1;
       _activeChildId = null;
       _isInitializing = false;
       return true;
@@ -240,6 +283,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _authService.signOut();
       _currentUser = null;
+      _entryReason = AuthEntryReason.appLaunch;
       _activeChildId = null;
       _isInitializing = false;
       return true;

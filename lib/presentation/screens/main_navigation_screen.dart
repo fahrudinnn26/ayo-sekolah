@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
+import 'package:ayo_sekolah/data/models/app_user_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
@@ -15,6 +16,7 @@ import 'package:ayo_sekolah/presentation/screens/tracking_sandbox_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/interactive_tutorial_overlay.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
+import 'package:ayo_sekolah/presentation/widgets/welcome_greeting_banner.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -28,12 +30,27 @@ class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({
     super.key,
     this.enableAutoTutorial = true,
+    this.enableWelcomeGreeting,
+    this.nowProvider,
+    this.greetingDisplayDuration = const Duration(milliseconds: 3800),
   });
 
-  /// Mengaktifkan pemutaran otomatis tutorial sorot 4 langkah 1× per akun
-  /// (`uid`) saat pertama kali masuk. Setel `false` pada widget test yang
-  /// tidak menguji tutorial agar interaksi layar tidak terhalang overlay.
+  /// Mengaktifkan pemutaran otomatis tutorial interaktif lintas 4 tab
+  /// (6 langkah) khusus **akun baru** (`AuthEntryReason.freshRegister`) yang
+  /// belum pernah melihat tutorial. Setel `false` pada widget test yang tidak
+  /// menguji tutorial agar interaksi layar tidak terhalang overlay.
   final bool enableAutoTutorial;
+
+  /// Mengaktifkan *floating pill* sapaan selamat datang adaptif untuk akun
+  /// lama login ulang (`returningLogin`) dan buka aplikasi (`appLaunch`).
+  /// Default mengikuti [enableAutoTutorial].
+  final bool? enableWelcomeGreeting;
+
+  /// Penyedia waktu lokal opsional (berguna untuk pengujian unit/widget).
+  final DateTime Function()? nowProvider;
+
+  /// Lama tampil banner sapaan sebelum menghilang otomatis.
+  final Duration greetingDisplayDuration;
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
@@ -49,12 +66,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   final GlobalKey<TrackingSandboxScreenState> _sandboxScreenKey =
       GlobalKey<TrackingSandboxScreenState>();
 
-  // GlobalKey target untuk 4 langkah tur sorot interaktif.
+  // GlobalKey target untuk 6 langkah tur sorot interaktif lintas 4 tab.
   final GlobalKey _searchFilterTutorialKey = GlobalKey(
     debugLabel: 'tutorial_search_filter',
   );
   final GlobalKey _viewModeToggleTutorialKey = GlobalKey(
     debugLabel: 'tutorial_view_mode_toggle',
+  );
+  final GlobalKey _firstSchoolCardTutorialKey = GlobalKey(
+    debugLabel: 'tutorial_first_school_card',
   );
   final GlobalKey _compareTabTutorialKey = GlobalKey(
     debugLabel: 'tutorial_compare_tab',
@@ -62,13 +82,21 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   final GlobalKey _sandboxTabTutorialKey = GlobalKey(
     debugLabel: 'tutorial_sandbox_tab',
   );
+  final GlobalKey _profileTabTutorialKey = GlobalKey(
+    debugLabel: 'tutorial_profile_tab',
+  );
 
   int _selectedIndex = _homeTabIndex;
   SettingsProvider? _settingsProvider;
   AuthProvider? _authProvider;
   OverlayEntry? _tutorialOverlayEntry;
-  String? _autoTriggeredForUid;
+  OverlayEntry? _greetingOverlayEntry;
+  String? _handledSessionKey;
   bool _isTutorialScheduled = false;
+  bool _isGreetingScheduled = false;
+
+  bool get _shouldShowWelcomeGreeting =>
+      widget.enableWelcomeGreeting ?? widget.enableAutoTutorial;
 
   @override
   void initState() {
@@ -133,6 +161,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     _settingsProvider?.removeListener(_handleTutorialProviderChanged);
     _authProvider?.removeListener(_handleTutorialProviderChanged);
     _removeTutorialOverlay();
+    _removeGreetingOverlay();
     super.dispose();
   }
 
@@ -143,37 +172,76 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   void _evaluateTutorialTrigger() {
     final SettingsProvider? settings = _settingsProvider;
-    final String? uid = _authProvider?.currentUser?.uid;
+    final AuthProvider? auth = _authProvider;
+    final AppUserModel? user = auth?.currentUser;
+    final String? uid = user?.uid;
 
-    if (uid == null) {
-      _autoTriggeredForUid = null;
+    if (user == null || uid == null || auth == null) {
+      _handledSessionKey = null;
       _removeTutorialOverlay();
+      _removeGreetingOverlay();
       return;
     }
 
     if (settings == null) return;
 
-    // 1. Permintaan replay manual (dari Profil atau Pengaturan)
+    // 1. Permintaan replay manual (dari Profil, Pengaturan, atau tombol Panduan)
     if (settings.requestReplayTutorial) {
       settings.consumeReplayTutorialRequest(notify: false);
       _startReplayTutorial();
       return;
     }
 
-    // 2. Pemicu otomatis 1× per akun (`uid`) setelah preferensi dimuat
-    if (!widget.enableAutoTutorial) return;
+    // 2. Pengalaman masuk adaptif (1× per sesi uid + sessionEntryNonce)
     if (!settings.isLoaded) return;
-    if (settings.hasSeenTutorialForUser(uid)) return;
-    if (_autoTriggeredForUid == uid) return;
-    if (_tutorialOverlayEntry != null || _isTutorialScheduled) return;
+    final String sessionKey = '${uid}_${auth.sessionEntryNonce}';
+    if (_handledSessionKey == sessionKey) return;
+    if (_tutorialOverlayEntry != null ||
+        _isTutorialScheduled ||
+        _isGreetingScheduled) {
+      return;
+    }
 
-    _autoTriggeredForUid = uid;
-    _scheduleShowTutorial(uid: uid);
+    final AuthEntryReason reason = auth.entryReason;
+    final bool hasSeenTutorial = settings.hasSeenTutorialForUser(uid);
+
+    // Skenario 1 — Akun Baru (freshRegister & belum pernah lihat tutorial):
+    // langsung jalankan Tutorial Interaktif Lintas 4 Tab (6 langkah) 1×.
+    if (reason == AuthEntryReason.freshRegister &&
+        !user.isGuest &&
+        !hasSeenTutorial) {
+      if (!widget.enableAutoTutorial) return;
+      _handledSessionKey = sessionKey;
+      _scheduleShowTutorial(uid: uid);
+      return;
+    }
+
+    // Skenario 2 — Akun Lama Login Ulang (returningLogin):
+    // JANGAN tampilkan tutorial otomatis; tampilkan sapaan hangat + tombol Panduan.
+    if (reason == AuthEntryReason.returningLogin && !user.isGuest) {
+      if (!_shouldShowWelcomeGreeting) return;
+      _handledSessionKey = sessionKey;
+      _scheduleShowGreeting(
+        kind: WelcomeGreetingKind.returningLogin,
+        user: user,
+      );
+      return;
+    }
+
+    // Skenario 3 — Aplikasi Baru Dibuka (appLaunch / mode Tamu / sudah lihat tur):
+    // tampilkan sapaan ramah sesuai jam lokal.
+    if (!_shouldShowWelcomeGreeting) return;
+    _handledSessionKey = sessionKey;
+    _scheduleShowGreeting(
+      kind: WelcomeGreetingKind.appLaunch,
+      user: user,
+    );
   }
 
   void _startReplayTutorial() {
     if (!mounted) return;
     final String? uid = _authProvider?.currentUser?.uid;
+    _removeGreetingOverlay();
     _removeTutorialOverlay();
     if (_selectedIndex != _homeTabIndex) {
       setState(() => _selectedIndex = _homeTabIndex);
@@ -194,37 +262,96 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   void _showTutorialOverlay({String? uid}) {
     if (!mounted || _tutorialOverlayEntry != null) return;
+    _removeGreetingOverlay();
 
-    void markSeen() {
+    if (_selectedIndex != _homeTabIndex) {
+      setState(() => _selectedIndex = _homeTabIndex);
+    }
+    _homeScreenKey.currentState?.showListViewMode();
+
+    void finishAndResetHome() {
       final SettingsProvider? settings = _settingsProvider;
-      final String? activeUid = uid ?? _authProvider?.currentUser?.uid;
+      final AuthProvider? auth = _authProvider;
+      final String? activeUid = uid ?? auth?.currentUser?.uid;
       if (settings != null && activeUid != null && activeUid.isNotEmpty) {
-        _autoTriggeredForUid = activeUid;
+        if (auth != null) {
+          _handledSessionKey = '${activeUid}_${auth.sessionEntryNonce}';
+        }
         unawaited(settings.markTutorialSeenForUser(activeUid));
+      }
+      if (mounted && _selectedIndex != _homeTabIndex) {
+        setState(() => _selectedIndex = _homeTabIndex);
       }
     }
 
     final List<TutorialStepData> steps = buildDefaultAppTutorialSteps(
       searchFilterKey: _searchFilterTutorialKey,
       viewModeToggleKey: _viewModeToggleTutorialKey,
+      firstSchoolCardKey: _firstSchoolCardTutorialKey,
       compareTabKey: _compareTabTutorialKey,
       sandboxTabKey: _sandboxTabTutorialKey,
+      profileTabKey: _profileTabTutorialKey,
     );
 
     _tutorialOverlayEntry = insertInteractiveTutorialOverlay(
       context,
       steps: steps,
-      onComplete: markSeen,
-      onSkip: markSeen,
+      onSelectTab: (int tabIndex) {
+        if (!mounted) return;
+        if (tabIndex == _homeTabIndex) {
+          _homeScreenKey.currentState?.showListViewMode();
+        }
+        _selectTab(tabIndex);
+      },
+      onComplete: finishAndResetHome,
+      onSkip: finishAndResetHome,
       onRemoved: () {
         _tutorialOverlayEntry = null;
       },
     );
   }
 
+  void _scheduleShowGreeting({
+    required WelcomeGreetingKind kind,
+    required AppUserModel user,
+  }) {
+    if (_isGreetingScheduled) return;
+    _isGreetingScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _isGreetingScheduled = false;
+      if (!mounted) return;
+      if (_tutorialOverlayEntry != null || _isTutorialScheduled) return;
+      _removeGreetingOverlay();
+      final DateTime now = widget.nowProvider?.call() ?? DateTime.now();
+      final WelcomeGreetingContent content = buildWelcomeGreetingContent(
+        kind: kind,
+        userName: user.nama,
+        isGuest: user.isGuest,
+        now: now,
+      );
+      _greetingOverlayEntry = insertWelcomeGreetingOverlay(
+        context,
+        content: content,
+        displayDuration: widget.greetingDisplayDuration,
+        onOpenGuide: content.showGuideButton ? _startReplayTutorial : null,
+        onRemoved: () {
+          _greetingOverlayEntry = null;
+        },
+      );
+    });
+  }
+
   void _removeTutorialOverlay() {
     final OverlayEntry? entry = _tutorialOverlayEntry;
     _tutorialOverlayEntry = null;
+    if (entry != null && entry.mounted) {
+      entry.remove();
+    }
+  }
+
+  void _removeGreetingOverlay() {
+    final OverlayEntry? entry = _greetingOverlayEntry;
+    _greetingOverlayEntry = null;
     if (entry != null && entry.mounted) {
       entry.remove();
     }
@@ -273,6 +400,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         key: _homeScreenKey,
         searchFilterTutorialKey: _searchFilterTutorialKey,
         viewModeToggleTutorialKey: _viewModeToggleTutorialKey,
+        firstSchoolCardTutorialKey: _firstSchoolCardTutorialKey,
         onNavigateToCompare: () => _selectTab(_compareTabIndex),
         onStartSandboxSimulation: (SchoolModel school) =>
             _handleStartSandboxSimulation(school),
@@ -352,6 +480,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             label: 'Simulasi',
           ),
           NavigationDestination(
+            key: _profileTabTutorialKey,
             icon: Badge.count(
               isLabelVisible: bookmarkCount > 0,
               count: bookmarkCount,

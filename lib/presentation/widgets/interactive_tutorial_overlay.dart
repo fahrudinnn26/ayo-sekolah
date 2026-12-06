@@ -13,6 +13,8 @@ class TutorialStepData {
     required this.description,
     required this.icon,
     this.targetKey,
+    this.tabIndex,
+    this.tabLabel,
     this.highlightPadding = const EdgeInsets.all(6),
     this.highlightRadius = 14,
   });
@@ -33,6 +35,13 @@ class TutorialStepData {
   /// Jika `null` atau belum terukur, kartu penjelasan tampil terpusat rapi.
   final GlobalKey? targetKey;
 
+  /// Indeks tab navigasi utama (`0` Beranda, `1` Bandingkan, `2` Simulasi,
+  /// `3` Profil) yang otomatis diaktifkan saat langkah ini ditampilkan.
+  final int? tabIndex;
+
+  /// Label singkat tab aktif untuk ditampilkan pada badge langkah (opsional).
+  final String? tabLabel;
+
   /// Ruang tambahan di sekeliling kotak target yang disorot.
   final EdgeInsets highlightPadding;
 
@@ -40,51 +49,85 @@ class TutorialStepData {
   final double highlightRadius;
 }
 
-/// Membentuk 4 langkah tur sorot utama aplikasi **Ayo Sekolah**.
+/// Membentuk 6 langkah tur sorot interaktif lintas 4 tab aplikasi **Ayo Sekolah**.
 List<TutorialStepData> buildDefaultAppTutorialSteps({
   GlobalKey? searchFilterKey,
   GlobalKey? viewModeToggleKey,
+  GlobalKey? firstSchoolCardKey,
   GlobalKey? compareTabKey,
   GlobalKey? sandboxTabKey,
+  GlobalKey? profileTabKey,
 }) {
   return <TutorialStepData>[
     TutorialStepData(
       id: 'search_region',
-      title: 'Pilih Wilayah & Cari Sekolah',
+      title: 'Cari & Filter 15 Kab/Kota',
       description:
-          'Pilih kabupaten atau ketik nama sekolah yang ingin dicari di sini.',
+          'Ketik nama sekolah, pilih jenjang, atau ganti wilayah kabupaten di sini untuk mencari sekolah tujuanmu.',
       icon: Icons.search_rounded,
       targetKey: searchFilterKey,
+      tabIndex: 0,
+      tabLabel: 'Tab Beranda',
       highlightPadding: const EdgeInsets.all(6),
       highlightRadius: 16,
     ),
     TutorialStepData(
       id: 'map_toggle',
-      title: 'Lihat Peta Sekolah',
+      title: 'Peta & Radius Jarak',
       description:
-          'Ketuk Peta untuk melihat lokasi sekolah di sekitar rumah beserta radius jaraknya.',
+          'Ketuk tombol Peta untuk melihat lokasi sekolah di sekitarmu lengkap dengan lingkaran jarak 800 m dan 1,5 km.',
       icon: Icons.map_rounded,
       targetKey: viewModeToggleKey,
+      tabIndex: 0,
+      tabLabel: 'Tab Beranda',
       highlightPadding: const EdgeInsets.all(5),
       highlightRadius: 14,
+    ),
+    TutorialStepData(
+      id: 'quick_peek',
+      title: 'Tekan Tahan untuk Menu Cepat',
+      description:
+          'Tekan tahan kartu sekolah mana saja untuk melihat pratinjau cepat, rute Maps, atau langsung bandingkan.',
+      icon: Icons.touch_app_rounded,
+      targetKey: firstSchoolCardKey,
+      tabIndex: 0,
+      tabLabel: 'Tab Beranda',
+      highlightPadding: const EdgeInsets.all(4),
+      highlightRadius: 18,
     ),
     TutorialStepData(
       id: 'compare_tab',
       title: 'Bandingkan & Cek Peluang',
       description:
-          'Bandingkan 2 sekolah dan hitung peluang masuk dari nilai rapor kamu di menu ini.',
+          'Pilih hingga 2 sekolah lalu masukkan nilai rapormu untuk melihat skor kecocokan di jalur Zonasi, Prestasi, Afirmasi, dan Mutasi.',
       icon: Icons.compare_arrows_rounded,
       targetKey: compareTabKey,
+      tabIndex: 1,
+      tabLabel: 'Tab Bandingkan',
       highlightPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       highlightRadius: 16,
     ),
     TutorialStepData(
       id: 'sandbox_tab',
-      title: 'Simulasi Daftar & Berkas',
+      title: 'Latihan Daftar & Cek Berkas',
       description:
-          'Latihan isi data pendaftaran dan cek kelengkapan berkas PPDB sebelum daftar resmi.',
+          'Buat simulasi pendaftaran, centang kelengkapan berkas, dan pantau catatan verifikasi dari operator sekolah.',
       icon: Icons.assignment_turned_in_rounded,
       targetKey: sandboxTabKey,
+      tabIndex: 2,
+      tabLabel: 'Tab Simulasi',
+      highlightPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      highlightRadius: 16,
+    ),
+    TutorialStepData(
+      id: 'profile_tab',
+      title: 'Profil, Level Lencana & Pengaturan',
+      description:
+          'Lengkapi data akademik atau daftar anak dan simpan titik rumah di sini agar semuanya terisi otomatis. Kamu juga bisa naik level dan atur tema gelap!',
+      icon: Icons.person_rounded,
+      targetKey: profileTabKey,
+      tabIndex: 3,
+      tabLabel: 'Tab Profil',
       highlightPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       highlightRadius: 16,
     ),
@@ -97,6 +140,7 @@ List<TutorialStepData> buildDefaultAppTutorialSteps({
 OverlayEntry? insertInteractiveTutorialOverlay(
   BuildContext context, {
   required List<TutorialStepData> steps,
+  ValueChanged<int>? onSelectTab,
   VoidCallback? onComplete,
   VoidCallback? onSkip,
   VoidCallback? onRemoved,
@@ -111,7 +155,9 @@ OverlayEntry? insertInteractiveTutorialOverlay(
   void removeEntry() {
     if (removed) return;
     removed = true;
-    entry?.remove();
+    if (entry != null && entry!.mounted) {
+      entry!.remove();
+    }
     entry = null;
     onRemoved?.call();
   }
@@ -120,6 +166,7 @@ OverlayEntry? insertInteractiveTutorialOverlay(
     builder: (BuildContext overlayContext) {
       return InteractiveTutorialOverlay(
         steps: steps,
+        onSelectTab: onSelectTab,
         onComplete: onComplete,
         onSkip: onSkip,
         onDismissed: removeEntry,
@@ -143,6 +190,7 @@ class InteractiveTutorialOverlay extends StatefulWidget {
   const InteractiveTutorialOverlay({
     super.key,
     required this.steps,
+    this.onSelectTab,
     this.onComplete,
     this.onSkip,
     this.onDismissed,
@@ -153,7 +201,11 @@ class InteractiveTutorialOverlay extends StatefulWidget {
   /// Daftar langkah tur yang akan ditampilkan berurutan.
   final List<TutorialStepData> steps;
 
-  /// Dipanggil saat pengguna menekan tombol **Selesai** di langkah terakhir.
+  /// Callback opsional untuk otomatis memindahkan tab aktif sesuai
+  /// [TutorialStepData.tabIndex] pada langkah yang sedang dijelaskan.
+  final ValueChanged<int>? onSelectTab;
+
+  /// Dipanggil saat pengguna menekan tombol **Mulai Jelajah** di langkah akhir.
   final VoidCallback? onComplete;
 
   /// Dipanggil saat pengguna menekan tombol **Lewati**.
@@ -186,6 +238,7 @@ class _InteractiveTutorialOverlayState extends State<InteractiveTutorialOverlay>
   double _targetRadius = 14;
 
   TutorialStepData get _activeStep => widget.steps[_currentIndex];
+  bool get _isFirstStep => _currentIndex <= 0;
   bool get _isLastStep => _currentIndex >= widget.steps.length - 1;
 
   @override
@@ -204,7 +257,16 @@ class _InteractiveTutorialOverlayState extends State<InteractiveTutorialOverlay>
 
     _fadeController.forward();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || widget.steps.isEmpty) return;
+      final int? initialTab = _activeStep.tabIndex;
+      if (initialTab != null && widget.onSelectTab != null) {
+        widget.onSelectTab!(initialTab);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _measureActiveTarget(animate: false);
+        });
+        return;
+      }
       _measureActiveTarget(animate: false);
     });
   }
@@ -302,6 +364,30 @@ class _InteractiveTutorialOverlayState extends State<InteractiveTutorialOverlay>
     return Rect.lerp(_fromRect, _targetRect, t);
   }
 
+  void _goToStep(int nextIndex) {
+    if (_isDismissing) return;
+    if (nextIndex < 0 || nextIndex >= widget.steps.length) return;
+    final int? previousTab = _activeStep.tabIndex;
+    final int? nextTab = widget.steps[nextIndex].tabIndex;
+
+    setState(() {
+      _currentIndex = nextIndex;
+    });
+
+    if (nextTab != null && widget.onSelectTab != null) {
+      widget.onSelectTab!(nextTab);
+    }
+
+    if (nextTab != previousTab && widget.onSelectTab != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _measureActiveTarget(animate: true);
+      });
+    } else {
+      _measureActiveTarget(animate: true);
+    }
+  }
+
   void _handleNext() {
     if (_isDismissing) return;
     HapticFeedback.selectionClick();
@@ -309,11 +395,13 @@ class _InteractiveTutorialOverlayState extends State<InteractiveTutorialOverlay>
       _dismiss(skipped: false);
       return;
     }
+    _goToStep(_currentIndex + 1);
+  }
 
-    setState(() {
-      _currentIndex += 1;
-    });
-    _measureActiveTarget(animate: true);
+  void _handlePrevious() {
+    if (_isDismissing || _isFirstStep) return;
+    HapticFeedback.selectionClick();
+    _goToStep(_currentIndex - 1);
   }
 
   void _handleSkip() {
@@ -396,6 +484,7 @@ class _InteractiveTutorialOverlayState extends State<InteractiveTutorialOverlay>
       step: step,
       stepIndex: _currentIndex,
       totalSteps: widget.steps.length,
+      isFirstStep: _isFirstStep,
       isLastStep: _isLastStep,
       isDark: isDark,
       maxHeight: math.max(
@@ -403,6 +492,7 @@ class _InteractiveTutorialOverlayState extends State<InteractiveTutorialOverlay>
         availableHeight - (placement == _TooltipPlacement.centered ? 0 : 10),
       ),
       onSkip: _handleSkip,
+      onPrevious: _handlePrevious,
       onNext: _handleNext,
     );
 
@@ -655,20 +745,24 @@ class _TutorialTooltipCard extends StatelessWidget {
     required this.step,
     required this.stepIndex,
     required this.totalSteps,
+    required this.isFirstStep,
     required this.isLastStep,
     required this.isDark,
     required this.maxHeight,
     required this.onSkip,
+    required this.onPrevious,
     required this.onNext,
   });
 
   final TutorialStepData step;
   final int stepIndex;
   final int totalSteps;
+  final bool isFirstStep;
   final bool isLastStep;
   final bool isDark;
   final double maxHeight;
   final VoidCallback onSkip;
+  final VoidCallback onPrevious;
   final VoidCallback onNext;
 
   @override
@@ -718,7 +812,12 @@ class _TutorialTooltipCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Panduan Singkat',
+                          step.tabLabel != null &&
+                                  step.tabLabel!.trim().isNotEmpty
+                              ? 'Panduan • ${step.tabLabel}'
+                              : 'Panduan Singkat',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.primary,
                             fontWeight: FontWeight.w700,
@@ -783,48 +882,92 @@ class _TutorialTooltipCard extends StatelessWidget {
               ),
               const SizedBox(height: 14),
 
-              // Indikator titik langkah + tombol Lewati & Lanjut/Selesai
+              // Baris indikator titik langkah + tombol Lewati ringkas
               Row(
                 children: <Widget>[
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: List<Widget>.generate(totalSteps, (int idx) {
-                      final bool active = idx == stepIndex;
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        curve: Curves.easeOutCubic,
-                        margin: const EdgeInsets.only(right: 5),
-                        width: active ? 20 : 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: active
-                              ? colorScheme.primary
-                              : colorScheme.outlineVariant,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                      );
-                    }),
+                  Expanded(
+                    child: Wrap(
+                      spacing: 5,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: List<Widget>.generate(totalSteps, (int idx) {
+                        final bool active = idx == stepIndex;
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeOutCubic,
+                          width: active ? 22 : 7,
+                          height: 6.5,
+                          decoration: BoxDecoration(
+                            color: active
+                                ? colorScheme.primary
+                                : colorScheme.outlineVariant,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        );
+                      }),
+                    ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   TextButton(
                     key: const Key('tutorial_skip_button'),
                     onPressed: onSkip,
                     style: TextButton.styleFrom(
                       foregroundColor: colorScheme.onSurfaceVariant,
-                      minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      minimumSize: const Size(0, 38),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     child: const Text('Lewati'),
                   ),
-                  const SizedBox(width: 6),
-                  FilledButton(
-                    key: const Key('tutorial_next_button'),
-                    onPressed: onNext,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(88, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                ],
+              ),
+              const SizedBox(height: 10),
+
+              // Tombol aksi utama: Kembali (langkah 2..N) & Lanjut / Mulai Jelajah
+              Row(
+                children: <Widget>[
+                  if (!isFirstStep) ...<Widget>[
+                    Expanded(
+                      flex: 4,
+                      child: OutlinedButton(
+                        key: const Key('tutorial_back_button'),
+                        onPressed: onPrevious,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: colorScheme.onSurface,
+                          side: BorderSide(color: colorScheme.outlineVariant),
+                          minimumSize: const Size(0, 44),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('Kembali', maxLines: 1),
+                        ),
+                      ),
                     ),
-                    child: Text(isLastStep ? 'Selesai' : 'Lanjut'),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    flex: isFirstStep ? 1 : 6,
+                    child: FilledButton(
+                      key: const Key('tutorial_next_button'),
+                      onPressed: onNext,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          isLastStep ? 'Mulai Jelajah' : 'Lanjut',
+                          maxLines: 1,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),

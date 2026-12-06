@@ -40,6 +40,7 @@ class HomeScreen extends StatefulWidget {
     this.launcherService = const ExternalLauncherService(),
     this.searchFilterTutorialKey,
     this.viewModeToggleTutorialKey,
+    this.firstSchoolCardTutorialKey,
   });
 
   /// Callback untuk langsung berpindah ke tab Komparasi.
@@ -64,6 +65,10 @@ class HomeScreen extends StatefulWidget {
 
   /// `GlobalKey` opsional untuk menyorot toggle **Daftar | Peta** pada tur.
   final GlobalKey? viewModeToggleTutorialKey;
+
+  /// `GlobalKey` opsional untuk menyorot kartu sekolah pertama pada tur
+  /// (langkah tekan tahan *Peek & Pop Blur*).
+  final GlobalKey? firstSchoolCardTutorialKey;
 
   @override
   State<HomeScreen> createState() => HomeScreenState();
@@ -1268,26 +1273,32 @@ class HomeScreenState extends State<HomeScreen> {
                                                     'stagger_${school.idSchool}',
                                                   ),
                                                   index: index,
-                                                  child: TactileScaleTap(
-                                                    child: SchoolCard(
-                                                      key: ValueKey<String>(
-                                                        school.idSchool,
-                                                      ),
-                                                      school: school,
-                                                      heroTag: schoolHeroTag(
-                                                        school.idSchool,
-                                                        _heroContext,
-                                                      ),
-                                                      jarakMeter: jarakMeter,
-                                                      onTap: () =>
-                                                          _openSchoolDetail(
-                                                        school,
-                                                        withHero: true,
-                                                      ),
-                                                      onLongPress: () =>
-                                                          _openSchoolPeekOverlay(
-                                                        provider,
-                                                        school,
+                                                  child: KeyedSubtree(
+                                                    key: index == 0
+                                                        ? widget
+                                                            .firstSchoolCardTutorialKey
+                                                        : null,
+                                                    child: TactileScaleTap(
+                                                      child: SchoolCard(
+                                                        key: ValueKey<String>(
+                                                          school.idSchool,
+                                                        ),
+                                                        school: school,
+                                                        heroTag: schoolHeroTag(
+                                                          school.idSchool,
+                                                          _heroContext,
+                                                        ),
+                                                        jarakMeter: jarakMeter,
+                                                        onTap: () =>
+                                                            _openSchoolDetail(
+                                                          school,
+                                                          withHero: true,
+                                                        ),
+                                                        onLongPress: () =>
+                                                            _openSchoolPeekOverlay(
+                                                          provider,
+                                                          school,
+                                                        ),
                                                       ),
                                                     ),
                                                   ),

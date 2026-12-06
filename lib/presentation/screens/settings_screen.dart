@@ -798,7 +798,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               icon: Icons.tour_rounded,
                             ),
                             title: 'Ulangi Tutorial Aplikasi',
-                            subtitle: 'Putar ulang tur sorot 4 fitur utama',
+                            subtitle: 'Putar ulang tur lintas 4 tab (6 langkah)',
                             onTap: _handleReplayTutorial,
                           ),
                           const Divider(indent: 66, endIndent: 14),

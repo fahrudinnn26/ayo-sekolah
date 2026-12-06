@@ -126,11 +126,13 @@ void main() {
         final List<TutorialStepData> steps = buildDefaultAppTutorialSteps(
           searchFilterKey: searchKey,
           viewModeToggleKey: toggleKey,
-          // Langkah 3 & 4 sengaja null untuk menguji fallback kartu terpusat.
+          // Langkah 3 s.d. 6 sengaja null untuk menguji fallback kartu terpusat.
+          firstSchoolCardKey: null,
           compareTabKey: null,
           sandboxTabKey: null,
+          profileTabKey: null,
         );
-        expect(steps.length, 4);
+        expect(steps.length, 6);
 
         await tester.pumpWidget(
           MaterialApp(
@@ -169,36 +171,48 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Langkah 1/4
-        expect(find.text('1/4'), findsOneWidget);
-        expect(find.text('Pilih Wilayah & Cari Sekolah'), findsOneWidget);
+        // Langkah 1/6
+        expect(find.text('1/6'), findsOneWidget);
+        expect(find.text('Cari & Filter 15 Kab/Kota'), findsOneWidget);
         expect(find.text('Lanjut'), findsOneWidget);
         expect(find.text('Lewati'), findsOneWidget);
 
-        // Langkah 2/4
+        // Langkah 2/6
         await tester.tap(find.byKey(const Key('tutorial_next_button')));
         await tester.pumpAndSettle();
-        expect(find.text('2/4'), findsOneWidget);
-        expect(find.text('Lihat Peta Sekolah'), findsOneWidget);
+        expect(find.text('2/6'), findsOneWidget);
+        expect(find.text('Peta & Radius Jarak'), findsOneWidget);
 
-        // Langkah 3/4 (fallback terpusat)
+        // Langkah 3/6 (fallback terpusat)
         await tester.tap(find.byKey(const Key('tutorial_next_button')));
         await tester.pumpAndSettle();
-        expect(find.text('3/4'), findsOneWidget);
-        expect(find.text('Bandingkan & Cek Peluang'), findsOneWidget);
+        expect(find.text('3/6'), findsOneWidget);
+        expect(find.text('Tekan Tahan untuk Menu Cepat'), findsOneWidget);
         expect(
           find.byKey(const Key('tutorial_centered_fallback')),
           findsOneWidget,
         );
 
-        // Langkah 4/4
+        // Langkah 4/6
         await tester.tap(find.byKey(const Key('tutorial_next_button')));
         await tester.pumpAndSettle();
-        expect(find.text('4/4'), findsOneWidget);
-        expect(find.text('Simulasi Daftar & Berkas'), findsOneWidget);
-        expect(find.text('Selesai'), findsOneWidget);
+        expect(find.text('4/6'), findsOneWidget);
+        expect(find.text('Bandingkan & Cek Peluang'), findsOneWidget);
 
-        // Tekan Selesai
+        // Langkah 5/6
+        await tester.tap(find.byKey(const Key('tutorial_next_button')));
+        await tester.pumpAndSettle();
+        expect(find.text('5/6'), findsOneWidget);
+        expect(find.text('Latihan Daftar & Cek Berkas'), findsOneWidget);
+
+        // Langkah 6/6
+        await tester.tap(find.byKey(const Key('tutorial_next_button')));
+        await tester.pumpAndSettle();
+        expect(find.text('6/6'), findsOneWidget);
+        expect(find.text('Profil, Level Lencana & Pengaturan'), findsOneWidget);
+        expect(find.text('Mulai Jelajah'), findsOneWidget);
+
+        // Tekan Mulai Jelajah
         await tester.tap(find.byKey(const Key('tutorial_next_button')));
         await tester.pumpAndSettle();
         expect(completed, isTrue);
@@ -239,6 +253,7 @@ void main() {
       required AppUserModel user,
       required SettingsProvider settingsProvider,
       bool enableAutoTutorial = true,
+      AuthEntryReason entryReason = AuthEntryReason.freshRegister,
     }) async {
       final _FakeOnlineConnectivityService connectivityService =
           _FakeOnlineConnectivityService();
@@ -253,7 +268,10 @@ void main() {
         forceLocalFallback: true,
         initialLocalUser: user,
       );
-      final AuthProvider authProvider = AuthProvider(authService: authService);
+      final AuthProvider authProvider = AuthProvider(
+        authService: authService,
+        initialEntryReason: entryReason,
+      );
       final SchoolProvider schoolProvider = SchoolProvider(
         firestoreService: firestoreService,
         locationService: const _DisabledLocationService(),
@@ -316,7 +334,7 @@ void main() {
           find.byKey(const Key('interactive_tutorial_overlay')),
           findsOneWidget,
         );
-        expect(find.text('1/4'), findsOneWidget);
+        expect(find.text('1/6'), findsOneWidget);
 
         // Lewati -> ditandai sudah dilihat untuk akun A
         await tester.tap(find.byKey(const Key('tutorial_skip_button')));
@@ -355,7 +373,7 @@ void main() {
           find.byKey(const Key('interactive_tutorial_overlay')),
           findsOneWidget,
         );
-        expect(find.text('1/4'), findsOneWidget);
+        expect(find.text('1/6'), findsOneWidget);
 
         // Tutup overlay
         await tester.tap(find.byKey(const Key('tutorial_skip_button')));

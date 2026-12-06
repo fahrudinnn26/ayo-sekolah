@@ -722,7 +722,7 @@ class ProfileScreen extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
                   ),
                   subtitle: const Text(
-                    'Tur singkat 4 fitur utama',
+                    'Tur interaktif lintas 4 tab (6 langkah)',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
