@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal Admin — Ayo Sekolah Provinsi Lampung</title>
-  <meta name="description" content="Portal Web Admin khusus Operator Sekolah Ayo Sekolah untuk mengelola data 24+ sekolah Lampung, memvalidasi draf simulasi PPDB, dan memoderasi ulasan.">
+  <meta name="description" content="Portal Web Admin khusus Operator Sekolah Ayo Sekolah untuk analitik PPDB, manajemen 24+ sekolah Lampung, validasi draf simulasi, data pengguna &amp; peran, serta moderasi ulasan.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#065F46">
+  <meta name="theme-color" content="#059669">
 
   <link rel="icon" type="image/png" href="assets/app_icon.png">
   <link rel="apple-touch-icon" href="assets/app_icon.png">
@@ -16,13 +16,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Leaflet.js CSS (untuk Map Coordinate Picker di modal sekolah) -->
+  <!-- Leaflet v1.9.4 CSS (bebas API Key) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 
-  <!-- Design System 90/10 -->
+  <!-- Flagship Design System -->
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- Cegah kilatan putih di Dark Mode -->
+  <!-- Terapkan tema sebelum render pertama (bebas kilatan putih di Dark Mode) -->
   <script>
     (function () {
       try {
@@ -41,21 +41,21 @@
        SPLASH PEMERIKSAAN SESI AWAL
        ===================================================================== -->
   <div id="admin-splash" class="admin-splash" aria-live="polite">
-    <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" width="48" height="48" style="border-radius:13px;border:1px solid var(--border);">
-    <span class="spinner" style="color:var(--accent-bright);" aria-hidden="true"></span>
-    <span>Memeriksa sesi Operator Sekolah…</span>
+    <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" width="52" height="52" style="border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow-md);">
+    <span class="spinner" style="color:var(--accent-bright);width:20px;height:20px;" aria-hidden="true"></span>
+    <span>Memverifikasi sesi Operator Sekolah…</span>
   </div>
 
   <!-- =====================================================================
-       LAYAR LOGIN KHUSUS ADMIN / OPERATOR
+       LAYAR LOGIN SINEMATIK SPLIT LAYOUT (KHUSUS `role == 'admin'`)
        ===================================================================== -->
   <div id="admin-login-view" class="admin-auth-page hidden">
     <header class="admin-auth-bar">
       <a href="index.html" class="brand" aria-label="Kembali ke situs publik Ayo Sekolah">
-        <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" class="brand__logo" width="32" height="32">
+        <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" class="brand__logo" width="36" height="36">
         <span>
           Ayo Sekolah
-          <span class="brand__sub">Portal Admin</span>
+          <span class="brand__sub">Portal Operator &middot; v2.3.1</span>
         </span>
       </a>
       <div class="nav-actions">
@@ -69,23 +69,90 @@
           </svg>
         </button>
         <a href="index.html" class="btn btn--secondary btn--sm">
-          &larr; Kembali ke Beranda
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          Beranda Publik
         </a>
       </div>
     </header>
 
-    <main class="admin-auth-main">
-      <section class="auth-card" aria-labelledby="auth-heading">
-        <div class="auth-card__brand">
-          <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" width="44" height="44">
-          <div>
-            <span class="pill pill--accent">Akses Terbatas</span>
+    <main class="auth-split">
+      <!-- Panel Visual Kiri -->
+      <section class="auth-visual" aria-label="Ringkasan kemampuan Portal Admin">
+        <div>
+          <span class="pill" style="background:rgba(16,185,129,0.18);border-color:rgba(52,211,153,0.34);color:#6EE7B7;">
+            <span class="status-dot" aria-hidden="true"></span>
+            Sinkron Real-Time Cloud Firestore
+          </span>
+        </div>
+
+        <div>
+          <h2 class="auth-visual__title">
+            Kendali penuh direktori sekolah &amp; simulasi PPDB se-Lampung.
+          </h2>
+          <p class="auth-visual__desc" style="margin-top:12px;">
+            Satu dashboard terpadu untuk mengelola profil 24 sekolah negeri, memetakan titik koordinat
+            gerbang, mengunggah galeri fasilitas Cloudinary, memvalidasi draf siswa, dan memantau
+            pengguna secara langsung bersama aplikasi Android v2.3.1.
+          </p>
+        </div>
+
+        <div class="auth-visual__metrics tabular">
+          <div class="auth-vmetric">
+            <div class="auth-vmetric__val">24</div>
+            <div class="auth-vmetric__label">Sekolah Terverifikasi</div>
+          </div>
+          <div class="auth-vmetric">
+            <div class="auth-vmetric__val">15</div>
+            <div class="auth-vmetric__label">Kabupaten / Kota</div>
+          </div>
+          <div class="auth-vmetric">
+            <div class="auth-vmetric__val">79+</div>
+            <div class="auth-vmetric__label">Foto Asli Fasilitas</div>
           </div>
         </div>
+
+        <ul class="auth-visual__list">
+          <li>
+            <span class="auth-visual__check" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+            Analitik interaktif Chart.js &amp; peta sebaran Leaflet OSM / Satelit
+          </li>
+          <li>
+            <span class="auth-visual__check" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+            Validasi draf PPDB 4 tahap dengan catatan operator instan ke HP
+          </li>
+          <li>
+            <span class="auth-visual__check" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+            Direktori pengguna &amp; peran (Siswa, Multi-Anak Orang Tua, Admin)
+          </li>
+          <li>
+            <span class="auth-visual__check" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+            Ekspor laporan Excel (CSV UTF-8 BOM) &amp; sinkronisasi katalog aman
+          </li>
+        </ul>
+      </section>
+
+      <!-- Kartu Login Kanan (Frosted Glass) -->
+      <section class="auth-card" aria-labelledby="auth-heading">
+        <div class="auth-card__brand">
+          <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" width="46" height="46">
+          <span class="pill pill--accent">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Khusus Admin
+          </span>
+        </div>
+
         <h1 id="auth-heading" class="auth-card__title">Masuk Portal Operator</h1>
         <p class="auth-card__desc">
-          Gunakan akun Firebase dengan peran <strong>Admin / Operator Sekolah</strong> untuk
-          mengelola direktori sekolah, memvalidasi draf PPDB, dan memoderasi ulasan.
+          Verifikasi ketat berbasis <code>role == 'admin'</code>. Gunakan akun Firebase
+          <strong>Operator Sekolah</strong> yang terdaftar untuk melanjutkan.
         </p>
 
         <div id="auth-alert" class="alert alert--danger hidden" role="alert" style="margin-bottom:16px;">
@@ -98,7 +165,12 @@
         <form id="admin-login-form" class="auth-form" novalidate>
           <div class="field">
             <label for="login-email" class="field__label">Email Operator</label>
-            <input type="email" id="login-email" class="input" placeholder="operator@sekolah.sch.id" autocomplete="email" required>
+            <div class="input-with-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+              <input type="email" id="login-email" class="input" placeholder="operator@sekolah.sch.id" autocomplete="email" required>
+            </div>
           </div>
 
           <div class="field">
@@ -116,14 +188,14 @@
             </div>
           </div>
 
-          <button type="submit" id="login-submit-btn" class="btn btn--primary btn--lg btn--full" style="margin-top:4px;">
+          <button type="submit" id="login-submit-btn" class="btn btn--primary btn--shimmer btn--lg btn--full" style="margin-top:6px;">
             Masuk sebagai Operator
           </button>
         </form>
 
         <div class="auth-card__foot">
-          Bukan operator sekolah? Calon siswa dan orang tua/wali dapat langsung menggunakan
-          <a href="index.html#unduh">aplikasi Android Ayo Sekolah</a> atau melihat
+          Calon siswa &amp; orang tua/wali silakan gunakan
+          <a href="index.html#unduh">aplikasi Android Ayo Sekolah</a> atau jelajahi
           <a href="index.html#jelajah">peta sekolah publik</a>.
         </div>
       </section>
@@ -136,10 +208,11 @@
   <div id="admin-dashboard-view" class="admin-shell hidden">
     <div id="sidebar-scrim" class="sidebar-scrim" aria-hidden="true"></div>
 
+    <!-- Sidebar Frosted Glass -->
     <aside id="admin-sidebar" class="admin-sidebar" aria-label="Menu navigasi operator">
       <div class="admin-sidebar__head">
         <a href="index.html" class="brand" title="Buka halaman publik">
-          <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" class="brand__logo" width="32" height="32">
+          <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" class="brand__logo" width="34" height="34">
           <span>
             Ayo Sekolah
             <span class="brand__sub">Web Admin v2.3.1</span>
@@ -147,11 +220,23 @@
         </a>
       </div>
 
-      <nav class="sidebar-nav">
-        <div class="sidebar-label">Manajemen Data</div>
-        <button type="button" class="sidebar-btn is-active" data-admin-tab="schools">
+      <nav id="sidebar-nav" class="sidebar-nav has-indicator">
+        <div id="sidebar-indicator" class="sidebar-indicator" aria-hidden="true"></div>
+
+        <div class="sidebar-label">Utama</div>
+        <button type="button" class="sidebar-btn is-active" data-admin-tab="overview">
           <span class="sidebar-btn__left">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+            </svg>
+            Ringkasan &amp; Analitik
+          </span>
+        </button>
+
+        <div class="sidebar-label" style="margin-top:8px;">Manajemen Data</div>
+        <button type="button" class="sidebar-btn" data-admin-tab="schools">
+          <span class="sidebar-btn__left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="m4 6 8-4 8 4"/><path d="m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2"/><path d="M14 22v-4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v4"/><path d="M18 5v17"/><path d="M6 5v17"/>
             </svg>
             Kelola Sekolah
@@ -161,7 +246,7 @@
 
         <button type="button" class="sidebar-btn" data-admin-tab="drafts">
           <span class="sidebar-btn__left">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
             </svg>
             Validasi Draf PPDB
@@ -169,9 +254,19 @@
           <span class="sidebar-count tabular" id="badge-count-drafts">0</span>
         </button>
 
+        <button type="button" class="sidebar-btn" data-admin-tab="users">
+          <span class="sidebar-btn__left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            Pengguna &amp; Peran
+          </span>
+          <span class="sidebar-count tabular" id="badge-count-users">0</span>
+        </button>
+
         <button type="button" class="sidebar-btn" data-admin-tab="reviews">
           <span class="sidebar-btn__left">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
             </svg>
             Moderasi Ulasan
@@ -182,7 +277,7 @@
         <div class="sidebar-label" style="margin-top:10px;">Tautan Cepat</div>
         <a href="index.html" class="sidebar-btn" target="_blank" rel="noopener">
           <span class="sidebar-btn__left">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
             </svg>
             Lihat Situs Publik
@@ -191,14 +286,26 @@
         </a>
       </nav>
 
+      <!-- Kartu Profil Admin Dinamis (Ketuk untuk Edit Profil & Avatar Cloudinary) -->
       <div class="admin-sidebar__foot">
-        <div class="admin-profile-mini">
-          <div class="avatar-sm" id="admin-avatar">OP</div>
+        <button type="button" id="open-admin-profile-btn" class="admin-profile-mini" title="Klik untuk edit nama &amp; foto profil Admin">
+          <div id="admin-avatar-wrap">
+            <span class="avatar-ring avatar-ring--admin">
+              <div class="avatar-sm" id="admin-avatar">OP</div>
+              <span class="avatar-shield" title="Operator Terverifikasi">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1 14-3.5-3.5 1.41-1.41L11 13.17l4.59-4.58L17 10l-6 6z"/></svg>
+              </span>
+            </span>
+          </div>
           <div style="min-width:0;flex:1;">
             <div class="admin-profile-mini__name" id="admin-name">Operator</div>
             <div class="admin-profile-mini__role">Operator Terverifikasi</div>
           </div>
-        </div>
+          <svg class="admin-profile-mini__edit" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+          </svg>
+        </button>
+
         <button type="button" id="logout-btn" class="btn btn--secondary btn--sm btn--full">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
@@ -208,6 +315,7 @@
       </div>
     </aside>
 
+    <!-- Area Konten Utama -->
     <div class="admin-main">
       <header class="admin-topbar">
         <div class="admin-topbar__left">
@@ -216,15 +324,18 @@
               <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
             </svg>
           </button>
-          <h1 id="admin-page-title" class="admin-topbar__title">Kelola Sekolah</h1>
-          <span class="pill pill--accent" id="admin-live-pill" style="display:inline-flex;">
+          <div style="min-width:0;">
+            <h1 id="admin-page-title" class="admin-topbar__title">Ringkasan &amp; Analitik</h1>
+            <span id="admin-page-subtitle" class="admin-topbar__sub">Pantau statistik real-time, grafik kuota, dan sebaran sekolah Lampung</span>
+          </div>
+          <span class="pill pill--accent" id="admin-live-pill">
             <span class="status-dot" aria-hidden="true"></span>
             Sinkron Langsung
           </span>
         </div>
 
         <div class="admin-topbar__right">
-          <button type="button" id="refresh-data-btn" class="btn btn--secondary btn--sm" title="Muat ulang data Firestore">
+          <button type="button" id="refresh-data-btn" class="btn btn--secondary btn--sm" title="Muat ulang seluruh data Firestore">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
             </svg>
@@ -243,167 +354,368 @@
       </header>
 
       <main class="admin-content">
-        <!-- Ringkasan KPI -->
-        <section class="kpi-grid" aria-label="Ringkasan data operasional">
-          <div class="kpi-card">
-            <div>
-              <div class="kpi-card__label">Total Sekolah</div>
-              <div class="kpi-card__val tabular" id="kpi-schools">—</div>
-              <div class="kpi-card__sub tabular" id="kpi-schools-sub">Memuat wilayah…</div>
-            </div>
-            <div class="icon-badge" aria-hidden="true">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m4 6 8-4 8 4"/><path d="M18 5v17"/><path d="M6 5v17"/><path d="M2 22h20"/></svg>
-            </div>
+        <!-- ===============================================================
+             TAB 1 — RINGKASAN & ANALITIK (HALAMAN DEFAULT)
+             =============================================================== -->
+        <section id="tab-overview" class="admin-tab-panel" aria-label="Ringkasan dan analitik">
+          <!-- 4 Kartu KPI dengan Animasi Count-Up -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div style="min-width:0;">
+                <div class="kpi-card__label">Total Sekolah</div>
+                <div class="kpi-card__val tabular" id="kpi-schools">0</div>
+                <div class="kpi-card__sub tabular" id="kpi-schools-sub">Memuat cakupan wilayah…</div>
+              </div>
+              <div class="icon-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><path d="m4 6 8-4 8 4"/><path d="M18 5v17"/><path d="M6 5v17"/><path d="M2 22h20"/></svg>
+              </div>
+            </article>
+
+            <article class="kpi-card kpi-card--sky">
+              <div style="min-width:0;">
+                <div class="kpi-card__label">Foto Terverifikasi</div>
+                <div class="kpi-card__val tabular" id="kpi-verified">0</div>
+                <div class="kpi-card__sub tabular" id="kpi-verified-sub">Memuat total galeri…</div>
+              </div>
+              <div class="icon-badge icon-badge--sky" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              </div>
+            </article>
+
+            <article class="kpi-card kpi-card--indigo">
+              <div style="min-width:0;">
+                <div class="kpi-card__label">Draf Simulasi PPDB</div>
+                <div class="kpi-card__val tabular" id="kpi-drafts">0</div>
+                <div class="kpi-card__sub tabular" id="kpi-drafts-sub">Memuat status tahapan…</div>
+              </div>
+              <div class="icon-badge icon-badge--indigo" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+            </article>
+
+            <article class="kpi-card kpi-card--amber">
+              <div style="min-width:0;">
+                <div class="kpi-card__label">Pengguna &amp; Rating</div>
+                <div class="kpi-card__val tabular" id="kpi-users">0</div>
+                <div class="kpi-card__sub tabular" id="kpi-users-sub">
+                  Rating <strong id="kpi-avg-rating">—</strong> &middot; <span id="kpi-reviews-count">0</span> ulasan
+                </div>
+              </div>
+              <div class="icon-badge icon-badge--amber" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polygon points="19 2 20.1 4.8 23 5.1 20.8 7 21.5 9.9 19 8.3 16.5 9.9 17.2 7 15 5.1 17.9 4.8 19 2"/></svg>
+              </div>
+            </article>
           </div>
 
-          <div class="kpi-card">
-            <div>
-              <div class="kpi-card__label">Foto Terverifikasi</div>
-              <div class="kpi-card__val tabular" id="kpi-verified">—</div>
-              <div class="kpi-card__sub tabular" id="kpi-verified-sub">Memuat galeri…</div>
-            </div>
-            <div class="icon-badge icon-badge--sky" aria-hidden="true">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-            </div>
+          <!-- 2 Grafik Interaktif Chart.js (Adaptif Light/Dark Mode) -->
+          <div class="analytics-grid">
+            <article class="chart-card">
+              <div class="chart-card__head">
+                <div>
+                  <h2 class="chart-card__title" id="chart-jenjang-title">Sebaran Sekolah per Jenjang</h2>
+                  <p class="chart-card__sub" id="chart-jenjang-sub">Proporsi SD, SMP, SMA, dan SMK se-Lampung</p>
+                </div>
+                <div class="chart-mode-pills" id="chart-jenjang-toggle" role="group" aria-label="Mode grafik jenjang">
+                  <button type="button" class="chart-mode-btn is-active" data-jenjang-mode="count">Jumlah</button>
+                  <button type="button" class="chart-mode-btn" data-jenjang-mode="quota">Daya Tampung</button>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chart-jenjang"></canvas>
+              </div>
+            </article>
+
+            <article class="chart-card">
+              <div class="chart-card__head">
+                <div>
+                  <h2 class="chart-card__title" id="chart-quota-title">Komposisi Kuota 4 Jalur PPDB</h2>
+                  <p class="chart-card__sub" id="chart-quota-sub">Total kursi Zonasi, Prestasi, Afirmasi, &amp; Mutasi</p>
+                </div>
+                <div class="chart-mode-pills" id="chart-quota-toggle" role="group" aria-label="Mode grafik kuota atau draf">
+                  <button type="button" class="chart-mode-btn is-active" data-quota-mode="jalur">Kuota Jalur</button>
+                  <button type="button" class="chart-mode-btn" data-quota-mode="stages">Tahap Draf</button>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chart-quota"></canvas>
+              </div>
+            </article>
           </div>
 
-          <div class="kpi-card">
-            <div>
-              <div class="kpi-card__label">Draf Simulasi Masuk</div>
-              <div class="kpi-card__val tabular" id="kpi-drafts">—</div>
-              <div class="kpi-card__sub tabular" id="kpi-drafts-sub">Memuat status…</div>
-            </div>
-            <div class="icon-badge icon-badge--indigo" aria-hidden="true">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            </div>
-          </div>
+          <!-- Peta Sebaran 24 Sekolah + Aktivitas Terbaru -->
+          <div class="overview-bottom-grid">
+            <article class="chart-card">
+              <div class="chart-card__head">
+                <div>
+                  <h2 class="chart-card__title">Peta Sebaran Sekolah Provinsi Lampung</h2>
+                  <p class="chart-card__sub">Klik pin untuk melihat foto, kuota, rating, atau langsung membuka drawer edit.</p>
+                </div>
+                <div class="badge-group">
+                  <span class="pill pill--jenjang-sd">SD</span>
+                  <span class="pill pill--jenjang-smp">SMP</span>
+                  <span class="pill pill--jenjang-sma">SMA</span>
+                  <span class="pill pill--jenjang-smk">SMK</span>
+                </div>
+              </div>
+              <div class="overview-map-wrap">
+                <div class="map-layers-bar" id="overview-map-layers" role="group" aria-label="Layer peta dashboard">
+                  <button type="button" class="map-layer-btn is-active" data-overview-layer="osm">OSM</button>
+                  <button type="button" class="map-layer-btn" data-overview-layer="street">Bersih</button>
+                  <button type="button" class="map-layer-btn" data-overview-layer="satellite">Satelit</button>
+                </div>
+                <div id="overview-map" class="overview-map-canvas" aria-label="Peta sebaran sekolah se-Lampung"></div>
+                <button type="button" id="overview-map-recenter" class="map-recenter-btn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/></svg>
+                  Atur Ulang
+                </button>
+              </div>
+            </article>
 
-          <div class="kpi-card">
-            <div>
-              <div class="kpi-card__label">Ulasan &amp; Rating</div>
-              <div class="kpi-card__val tabular" id="kpi-reviews">—</div>
-              <div class="kpi-card__sub tabular" id="kpi-reviews-sub">Rata-rata keseluruhan</div>
+            <article class="chart-card">
+              <div class="chart-card__head">
+                <div>
+                  <h2 class="chart-card__title">Aktivitas Terbaru</h2>
+                  <p class="chart-card__sub">Draf PPDB &amp; ulasan terkini yang butuh pantauan</p>
+                </div>
+                <div class="chart-mode-pills" id="activity-filter-pills" role="group" aria-label="Filter aktivitas">
+                  <button type="button" class="chart-mode-btn is-active" data-activity-filter="all">Semua</button>
+                  <button type="button" class="chart-mode-btn" data-activity-filter="draft">PPDB</button>
+                  <button type="button" class="chart-mode-btn" data-activity-filter="review">Ulasan</button>
+                </div>
+              </div>
+              <div id="overview-activity-list" class="activity-list">
+                <div class="skeleton" style="height:68px;"></div>
+                <div class="skeleton" style="height:68px;"></div>
+                <div class="skeleton" style="height:68px;"></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 2 — KELOLA SEKOLAH (`schools`)
+             =============================================================== -->
+        <section id="tab-schools" class="admin-tab-panel hidden" aria-label="Daftar sekolah">
+          <div class="panel">
+            <div class="panel__toolbar">
+              <div class="panel__filters">
+                <div class="input-with-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input type="search" id="admin-school-search" class="input" placeholder="Cari nama sekolah, NPSN, kecamatan…">
+                </div>
+                <select id="admin-school-kab" class="select" aria-label="Filter kabupaten atau kota">
+                  <option value="">Semua Kab/Kota</option>
+                </select>
+                <select id="admin-school-jenjang" class="select" aria-label="Filter jenjang">
+                  <option value="">Semua Jenjang</option>
+                  <option value="SD">SD</option>
+                  <option value="SMP">SMP</option>
+                  <option value="SMA">SMA</option>
+                  <option value="SMK">SMK</option>
+                </select>
+              </div>
+              <div class="panel__actions">
+                <button type="button" id="sync-schools-btn" class="btn btn--soft btn--sm" title="Sinkronkan 24 sekolah dasar dari schools-fallback.json ke Firestore">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                  Sinkronkan 24 Sekolah
+                </button>
+                <button type="button" id="export-schools-csv-btn" class="btn btn--secondary btn--sm" title="Unduh rekap sekolah dalam format CSV (Excel)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Ekspor CSV
+                </button>
+                <button type="button" id="add-school-btn" class="btn btn--primary btn--sm">
+                  + Tambah Sekolah
+                </button>
+              </div>
             </div>
-            <div class="icon-badge icon-badge--amber" aria-hidden="true">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Sekolah</th>
+                    <th>Jenjang &amp; Akreditasi</th>
+                    <th>Wilayah</th>
+                    <th>Kuota &amp; Nilai</th>
+                    <th>Dokumentasi</th>
+                    <th style="text-align:right;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-schools-tbody"></tbody>
+              </table>
             </div>
           </div>
         </section>
 
         <!-- ===============================================================
-             TAB 1 — KELOLA SEKOLAH (`schools`)
+             TAB 3 — VALIDASI DRAF PPDB (`ppdb_registrations`)
              =============================================================== -->
-        <section id="tab-schools" class="panel" aria-label="Daftar sekolah">
-          <div class="panel__toolbar">
-            <div class="panel__filters">
-              <div class="input-with-icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="search" id="admin-school-search" class="input" placeholder="Cari nama sekolah, NPSN, kecamatan…">
+        <section id="tab-drafts" class="admin-tab-panel hidden" aria-label="Validasi draf simulasi PPDB">
+          <div class="panel">
+            <div class="panel__toolbar">
+              <div class="panel__filters">
+                <div class="input-with-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input type="search" id="admin-draft-search" class="input" placeholder="Cari nama siswa, NISN, atau sekolah…">
+                </div>
+                <select id="admin-draft-stage" class="select" aria-label="Filter status tahap">
+                  <option value="">Semua Tahap (1–4)</option>
+                  <option value="1">Tahap 1 &middot; Draf Tersimpan</option>
+                  <option value="2">Tahap 2 &middot; Kelengkapan Berkas</option>
+                  <option value="3">Tahap 3 &middot; Siap Verifikasi</option>
+                  <option value="4">Tahap 4 &middot; Terverifikasi / Selesai</option>
+                </select>
               </div>
-              <select id="admin-school-kab" class="select" aria-label="Filter kabupaten atau kota">
-                <option value="">Semua Kab/Kota</option>
-              </select>
-              <select id="admin-school-jenjang" class="select" aria-label="Filter jenjang">
-                <option value="">Semua Jenjang</option>
-                <option value="SD">SD</option>
-                <option value="SMP">SMP</option>
-                <option value="SMA">SMA</option>
-                <option value="SMK">SMK</option>
-              </select>
+              <div class="panel__actions">
+                <span class="pill tabular" id="admin-drafts-summary">0 draf</span>
+                <button type="button" id="export-drafts-csv-btn" class="btn btn--secondary btn--sm">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Ekspor CSV
+                </button>
+              </div>
             </div>
-            <button type="button" id="add-school-btn" class="btn btn--primary btn--sm">
-              + Tambah Sekolah
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Calon Siswa</th>
+                    <th>NISN</th>
+                    <th>Sekolah Tujuan</th>
+                    <th>Jalur</th>
+                    <th>Rapor</th>
+                    <th>Status Tahap</th>
+                    <th>Catatan Operator</th>
+                    <th style="text-align:right;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-drafts-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 4 — PENGGUNA & PERAN (`users`) (BARU)
+             =============================================================== -->
+        <section id="tab-users" class="admin-tab-panel hidden" aria-label="Manajemen pengguna dan peran">
+          <div class="role-summary-grid" id="role-summary-grid">
+            <button type="button" class="role-stat-card is-active" data-role-card="">
+              <div class="icon-badge icon-badge--slate" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div>
+                <div class="role-stat-card__val tabular" id="role-count-all">0</div>
+                <div class="role-stat-card__label">Semua Pengguna</div>
+              </div>
+            </button>
+
+            <button type="button" class="role-stat-card" data-role-card="siswa">
+              <div class="icon-badge icon-badge--sky" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </div>
+              <div>
+                <div class="role-stat-card__val tabular" id="role-count-siswa">0</div>
+                <div class="role-stat-card__label">Calon Siswa</div>
+              </div>
+            </button>
+
+            <button type="button" class="role-stat-card" data-role-card="orang_tua">
+              <div class="icon-badge icon-badge--violet" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><circle cx="9" cy="7" r="3"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="17" cy="11" r="2.5"/><path d="M21 21v-1.5a3 3 0 0 0-3-3h-1"/></svg>
+              </div>
+              <div>
+                <div class="role-stat-card__val tabular" id="role-count-ortu">0</div>
+                <div class="role-stat-card__label">Orang Tua / Wali</div>
+              </div>
+            </button>
+
+            <button type="button" class="role-stat-card" data-role-card="admin">
+              <div class="icon-badge" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div>
+                <div class="role-stat-card__val tabular" id="role-count-admin">0</div>
+                <div class="role-stat-card__label">Admin / Operator</div>
+              </div>
             </button>
           </div>
 
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Sekolah</th>
-                  <th>Jenjang</th>
-                  <th>Wilayah</th>
-                  <th>Kuota &amp; Nilai</th>
-                  <th>Dokumentasi</th>
-                  <th style="text-align:right;">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="admin-schools-tbody">
-                <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:32px;">Memuat data sekolah…</td></tr>
-              </tbody>
-            </table>
+          <div class="panel">
+            <div class="panel__toolbar">
+              <div class="panel__filters">
+                <div class="input-with-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input type="search" id="admin-user-search" class="input" placeholder="Cari nama, email, NISN, atau nama anak…">
+                </div>
+                <select id="admin-user-role" class="select" aria-label="Filter peran pengguna">
+                  <option value="">Semua Peran</option>
+                  <option value="siswa">Calon Siswa</option>
+                  <option value="orang_tua">Orang Tua / Wali</option>
+                  <option value="admin">Admin / Operator</option>
+                  <option value="tamu">Pengunjung Tamu</option>
+                </select>
+              </div>
+              <div class="panel__actions">
+                <span class="pill tabular" id="admin-users-summary">0 akun</span>
+                <button type="button" id="export-users-csv-btn" class="btn btn--secondary btn--sm">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Ekspor CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Pengguna</th>
+                    <th>Peran &amp; Level</th>
+                    <th>Kelengkapan Profil</th>
+                    <th>Lokasi Rumah</th>
+                    <th>Bookmark</th>
+                    <th style="text-align:right;">Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-tbody"></tbody>
+              </table>
+            </div>
           </div>
         </section>
 
         <!-- ===============================================================
-             TAB 2 — VALIDASI DRAF PPDB (`ppdb_registrations`)
+             TAB 5 — MODERASI ULASAN (`school_reviews`)
              =============================================================== -->
-        <section id="tab-drafts" class="panel hidden" aria-label="Validasi draf simulasi PPDB">
-          <div class="panel__toolbar">
-            <div class="panel__filters">
-              <div class="input-with-icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="search" id="admin-draft-search" class="input" placeholder="Cari nama siswa, NISN, atau sekolah…">
+        <section id="tab-reviews" class="admin-tab-panel hidden" aria-label="Moderasi ulasan sekolah">
+          <div class="panel">
+            <div class="panel__toolbar">
+              <div class="panel__filters">
+                <div class="input-with-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input type="search" id="admin-review-search" class="input" placeholder="Cari pengulas atau isi komentar…">
+                </div>
+                <select id="admin-review-school" class="select" aria-label="Filter berdasarkan sekolah">
+                  <option value="">Semua Sekolah</option>
+                </select>
+                <select id="admin-review-rating" class="select" aria-label="Filter bintang rating">
+                  <option value="">Semua Rating</option>
+                  <option value="5">5 Bintang (★★★★★)</option>
+                  <option value="4">4 Bintang (★★★★)</option>
+                  <option value="3">3 Bintang (★★★)</option>
+                  <option value="2">2 Bintang (★★)</option>
+                  <option value="1">1 Bintang (★)</option>
+                </select>
               </div>
-              <select id="admin-draft-stage" class="select" aria-label="Filter status tahap">
-                <option value="">Semua Tahap (1–4)</option>
-                <option value="1">Tahap 1 · Draf Tersimpan</option>
-                <option value="2">Tahap 2 · Kelengkapan Berkas</option>
-                <option value="3">Tahap 3 · Siap Verifikasi</option>
-                <option value="4">Tahap 4 · Terverifikasi / Selesai</option>
-              </select>
-            </div>
-            <span class="table-sub tabular" id="admin-drafts-summary">0 draf</span>
-          </div>
-
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Calon Siswa</th>
-                  <th>NISN</th>
-                  <th>Sekolah Tujuan</th>
-                  <th>Jalur</th>
-                  <th>Rapor</th>
-                  <th>Status Tahap</th>
-                  <th>Catatan Operator</th>
-                  <th style="text-align:right;">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="admin-drafts-tbody">
-                <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:32px;">Memuat draf simulasi…</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- ===============================================================
-             TAB 3 — MODERASI ULASAN (`school_reviews`)
-             =============================================================== -->
-        <section id="tab-reviews" class="panel hidden" aria-label="Moderasi ulasan sekolah">
-          <div class="panel__toolbar">
-            <div class="panel__filters">
-              <div class="input-with-icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="search" id="admin-review-search" class="input" placeholder="Cari pengulas atau isi komentar…">
+              <div class="panel__actions">
+                <span class="pill tabular" id="admin-reviews-summary">0 ulasan</span>
+                <button type="button" id="export-reviews-csv-btn" class="btn btn--secondary btn--sm">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Ekspor CSV
+                </button>
               </div>
-              <select id="admin-review-school" class="select" aria-label="Filter berdasarkan sekolah">
-                <option value="">Semua Sekolah</option>
-              </select>
-              <select id="admin-review-rating" class="select" aria-label="Filter bintang rating">
-                <option value="">Semua Rating</option>
-                <option value="5">5 Bintang</option>
-                <option value="4">4 Bintang</option>
-                <option value="3">3 Bintang</option>
-                <option value="2">2 Bintang</option>
-                <option value="1">1 Bintang</option>
-              </select>
             </div>
-            <span class="table-sub tabular" id="admin-reviews-summary">0 ulasan</span>
-          </div>
 
-          <div id="admin-reviews-list" class="mod-review-list">
-            <div style="text-align:center;color:var(--text-muted);padding:32px;">Memuat ulasan…</div>
+            <div id="admin-reviews-list" class="mod-review-list"></div>
           </div>
         </section>
       </main>
@@ -411,241 +723,260 @@
   </div>
 
   <!-- =====================================================================
-       MODAL TAMBAH / EDIT SEKOLAH (LEAFLET PICKER + CLOUDINARY UPLOAD)
+       SLIDE-OVER DRAWER: TAMBAH / EDIT SEKOLAH (3 TAB RAPI)
        ===================================================================== -->
-  <div id="school-form-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="school-modal-title" hidden>
-    <div class="modal modal--lg">
-      <div class="modal__header">
+  <div id="school-form-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="school-drawer-title" hidden>
+    <div class="drawer drawer--xl">
+      <div class="drawer__header">
         <div>
-          <h2 id="school-modal-title" class="modal__title">Tambah Sekolah</h2>
-          <p id="school-modal-subtitle" class="modal__subtitle">Data tersimpan langsung ke koleksi Cloud Firestore <code>schools</code>.</p>
+          <h2 id="school-drawer-title" class="modal__title">Tambah Sekolah</h2>
+          <p id="school-drawer-subtitle" class="modal__subtitle">Data tersimpan langsung ke koleksi Cloud Firestore <code>schools</code>.</p>
         </div>
-        <button type="button" class="modal__close" data-close-school-modal aria-label="Tutup form sekolah">&times;</button>
+        <button type="button" class="modal__close" data-close-school-drawer aria-label="Tutup form sekolah">&times;</button>
       </div>
 
-      <form id="school-form" class="modal__body" novalidate>
+      <div class="drawer__tabs" id="sf-drawer-tabs" role="tablist" aria-label="Bagian formulir sekolah">
+        <button type="button" class="drawer-tab-btn is-active" data-sf-tab="identity" role="tab" aria-selected="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 6 8-4 8 4"/><path d="M18 5v17"/><path d="M6 5v17"/><path d="M2 22h20"/></svg>
+          Identitas &amp; Kuota
+        </button>
+        <button type="button" class="drawer-tab-btn" data-sf-tab="map" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          Peta &amp; Koordinat
+        </button>
+        <button type="button" class="drawer-tab-btn" data-sf-tab="media" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          Foto &amp; Galeri
+          <span class="pill tabular" id="sf-tab-gallery-badge" style="padding:1px 7px;font-size:10.5px;">0</span>
+        </button>
+      </div>
+
+      <form id="school-form" class="drawer__body" novalidate>
         <input type="hidden" id="sf-id">
 
-        <!-- 1. Identitas & Wilayah -->
-        <div class="form-section">
-          <h3 class="form-section__title">Identitas &amp; Wilayah</h3>
-          <div class="form-grid">
-            <div class="field col-span-2">
-              <label for="sf-nama" class="field__label">Nama Sekolah <span class="field__req">*</span></label>
-              <input type="text" id="sf-nama" class="input" placeholder="Contoh: SMAN 2 Bandar Lampung" required>
-            </div>
-
-            <div class="field">
-              <label for="sf-npsn" class="field__label">NPSN <span class="field__req">*</span></label>
-              <input type="text" id="sf-npsn" class="input mono tabular" placeholder="8 digit angka" maxlength="12" required>
-            </div>
-
-            <div class="form-grid form-grid--3" style="gap:10px;">
-              <div class="field">
-                <label for="sf-jenjang" class="field__label">Jenjang <span class="field__req">*</span></label>
-                <select id="sf-jenjang" class="select">
-                  <option value="SD">SD</option>
-                  <option value="SMP">SMP</option>
-                  <option value="SMA" selected>SMA</option>
-                  <option value="SMK">SMK</option>
-                </select>
+        <!-- PANE 1: Identitas & Kuota -->
+        <div id="sf-pane-identity" class="drawer-pane">
+          <div class="form-section">
+            <h3 class="form-section__title">Identitas &amp; Wilayah</h3>
+            <div class="form-grid">
+              <div class="field col-span-2">
+                <label for="sf-nama" class="field__label">Nama Sekolah <span class="field__req">*</span></label>
+                <input type="text" id="sf-nama" class="input" placeholder="Contoh: SMAN 2 Bandar Lampung" required>
               </div>
+
               <div class="field">
-                <label for="sf-status" class="field__label">Status</label>
-                <select id="sf-status" class="select">
-                  <option value="Negeri" selected>Negeri</option>
-                  <option value="Swasta">Swasta</option>
-                </select>
+                <label for="sf-npsn" class="field__label">NPSN <span class="field__req">*</span></label>
+                <input type="text" id="sf-npsn" class="input mono tabular" placeholder="8 digit angka" maxlength="12" required>
               </div>
-              <div class="field">
-                <label for="sf-akreditasi" class="field__label">Akreditasi <span class="field__req">*</span></label>
-                <select id="sf-akreditasi" class="select">
-                  <option value="A" selected>A</option>
-                  <option value="B">B</option>
-                  <option value="C">C</option>
-                </select>
-              </div>
-            </div>
 
-            <div class="field">
-              <label for="sf-kabupaten" class="field__label">Kabupaten / Kota <span class="field__req">*</span></label>
-              <select id="sf-kabupaten" class="select" required></select>
-            </div>
-
-            <div class="field">
-              <label for="sf-kecamatan" class="field__label">Kecamatan <span class="field__req">*</span></label>
-              <input type="text" id="sf-kecamatan" class="input" placeholder="Contoh: Tanjung Karang Pusat" required>
-            </div>
-
-            <div class="field col-span-2">
-              <label for="sf-alamat" class="field__label">Alamat Posko PPDB <span class="field__req">*</span></label>
-              <textarea id="sf-alamat" class="textarea" style="min-height:68px;" placeholder="Alamat lengkap gerbang / posko verifikasi PPDB sekolah" required></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. Kuota 4 Jalur & Passing Grade -->
-        <div class="form-section">
-          <h3 class="form-section__title">
-            <span>Kuota 4 Jalur &amp; Passing Grade</span>
-            <span class="pill tabular" id="sf-total-kuota">Total: 0 kursi</span>
-          </h3>
-          <div class="form-grid form-grid--4">
-            <div class="field">
-              <label for="sf-kuota-zonasi" class="field__label">Zonasi</label>
-              <input type="number" id="sf-kuota-zonasi" class="input tabular" min="0" step="1" value="100">
-            </div>
-            <div class="field">
-              <label for="sf-kuota-prestasi" class="field__label">Prestasi</label>
-              <input type="number" id="sf-kuota-prestasi" class="input tabular" min="0" step="1" value="45">
-            </div>
-            <div class="field">
-              <label for="sf-kuota-afirmasi" class="field__label">Afirmasi</label>
-              <input type="number" id="sf-kuota-afirmasi" class="input tabular" min="0" step="1" value="30">
-            </div>
-            <div class="field">
-              <label for="sf-kuota-mutasi" class="field__label">Mutasi</label>
-              <input type="number" id="sf-kuota-mutasi" class="input tabular" min="0" step="1" value="15">
-            </div>
-          </div>
-          <div class="form-grid" style="margin-top:12px;">
-            <div class="field">
-              <label for="sf-passing-grade" class="field__label">Passing Grade (0–100)</label>
-              <input type="number" id="sf-passing-grade" class="input tabular" min="0" max="100" step="0.1" value="80.0">
-              <p class="field__hint">Isi <code>0</code> untuk jenjang SD / non-nilai.</p>
-            </div>
-            <div class="field">
-              <label for="sf-fasilitas-text" class="field__label">Daftar Fasilitas (pisahkan koma)</label>
-              <input type="text" id="sf-fasilitas-text" class="input" placeholder="Lab IPA, Lab Komputer, Perpustakaan, Masjid">
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. Tautan & Kontak Opsional -->
-        <div class="form-section">
-          <h3 class="form-section__title">Portal &amp; Kontak (Opsional)</h3>
-          <div class="form-grid form-grid--3">
-            <div class="field">
-              <label for="sf-portal" class="field__label">URL Portal PPDB</label>
-              <input type="url" id="sf-portal" class="input" placeholder="https://lampung.siap-ppdb.com">
-            </div>
-            <div class="field">
-              <label for="sf-website" class="field__label">Situs Resmi Sekolah</label>
-              <input type="url" id="sf-website" class="input" placeholder="https://sekolah.sch.id">
-            </div>
-            <div class="field">
-              <label for="sf-wa" class="field__label">Kontak WA Panitia</label>
-              <input type="text" id="sf-wa" class="input mono" placeholder="Kosongkan jika belum ada">
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. Koordinat & Peta Picker Leaflet -->
-        <div class="form-section">
-          <h3 class="form-section__title">
-            <span>Koordinat Gerbang Sekolah</span>
-            <button type="button" id="sf-center-region-btn" class="btn btn--ghost btn--sm">
-              Pusatkan ke Kab/Kota
-            </button>
-          </h3>
-          <div class="form-grid">
-            <div class="field">
-              <label for="sf-lat" class="field__label">Latitude <span class="field__req">*</span></label>
-              <input type="number" id="sf-lat" class="input mono tabular" step="0.000001" required>
-            </div>
-            <div class="field">
-              <label for="sf-lng" class="field__label">Longitude <span class="field__req">*</span></label>
-              <input type="number" id="sf-lng" class="input mono tabular" step="0.000001" required>
-            </div>
-          </div>
-          <p class="field__hint" style="margin-top:6px;">
-            Klik titik gerbang sekolah pada peta atau seret pin untuk mengisi koordinat akurat. Gunakan mode <strong>Satelit</strong> untuk memastikan letak bangunan.
-          </p>
-          <div class="picker-map-wrap">
-            <div class="map-layers-bar" id="picker-map-layers" role="group" aria-label="Layer peta pemilih koordinat">
-              <button type="button" class="map-layer-btn is-active" data-picker-layer="osm">OSM</button>
-              <button type="button" class="map-layer-btn" data-picker-layer="street">Bersih</button>
-              <button type="button" class="map-layer-btn" data-picker-layer="satellite">Satelit</button>
-            </div>
-            <div id="school-picker-map" class="picker-map"></div>
-          </div>
-        </div>
-
-        <!-- 5. Upload Foto Cloudinary -->
-        <div class="form-section">
-          <h3 class="form-section__title">
-            <span>Foto Utama Gedung (Cloudinary)</span>
-            <span class="pill" id="sf-photo-verified-pill">Belum diunggah</span>
-          </h3>
-          <div id="main-photo-dropzone" class="upload-box">
-            <div id="sf-main-photo-preview-wrap" class="upload-preview hidden">
-              <img id="sf-main-photo-preview" class="upload-preview__img" src="" alt="Pratinjau foto utama sekolah">
-              <div style="display:flex;flex-direction:column;gap:8px;min-width:0;">
-                <span class="table-sub mono" id="sf-main-photo-url-text" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <label for="sf-main-photo-file" class="btn btn--secondary btn--sm" style="cursor:pointer;">Ganti Foto</label>
-                  <button type="button" id="sf-remove-main-photo" class="btn btn--danger-soft btn--sm">Hapus</button>
+              <div class="form-grid form-grid--3" style="gap:10px;">
+                <div class="field">
+                  <label for="sf-jenjang" class="field__label">Jenjang <span class="field__req">*</span></label>
+                  <select id="sf-jenjang" class="select">
+                    <option value="SD">SD</option>
+                    <option value="SMP">SMP</option>
+                    <option value="SMA" selected>SMA</option>
+                    <option value="SMK">SMK</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sf-status" class="field__label">Status</label>
+                  <select id="sf-status" class="select">
+                    <option value="Negeri" selected>Negeri</option>
+                    <option value="Swasta">Swasta</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sf-akreditasi" class="field__label">Akreditasi <span class="field__req">*</span></label>
+                  <select id="sf-akreditasi" class="select">
+                    <option value="A" selected>A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                  </select>
                 </div>
               </div>
-            </div>
 
-            <div id="sf-main-photo-empty" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-              <div>
-                <div style="font-size:13.5px;font-weight:700;">Unggah foto gedung utama dari komputer</div>
-                <p class="field__hint">Folder target <code>ayo_sekolah/schools</code> &middot; JPG/PNG/WebP maks. 10 MB.</p>
+              <div class="field">
+                <label for="sf-kabupaten" class="field__label">Kabupaten / Kota <span class="field__req">*</span></label>
+                <select id="sf-kabupaten" class="select" required></select>
               </div>
-              <label for="sf-main-photo-file" class="btn btn--soft btn--sm" style="cursor:pointer;">
-                Pilih Foto Utama
-              </label>
-            </div>
 
-            <input type="file" id="sf-main-photo-file" accept="image/*" class="sr-only">
-            <div id="sf-main-photo-uploading" class="field__hint hidden" style="display:flex;align-items:center;gap:8px;color:var(--accent-ink);font-weight:600;">
-              <span class="spinner" aria-hidden="true"></span> Mengunggah foto utama ke Cloudinary…
-            </div>
+              <div class="field">
+                <label for="sf-kecamatan" class="field__label">Kecamatan <span class="field__req">*</span></label>
+                <input type="text" id="sf-kecamatan" class="input" placeholder="Contoh: Tanjung Karang Pusat" required>
+              </div>
 
-            <div class="field">
-              <label for="sf-foto-utama" class="field__hint" style="font-weight:600;">Atau tempel URL foto utama secara manual:</label>
-              <input type="url" id="sf-foto-utama" class="input" placeholder="https://res.cloudinary.com/x4dvinpt/image/upload/…">
+              <div class="field col-span-2">
+                <label for="sf-alamat" class="field__label">Alamat Posko PPDB <span class="field__req">*</span></label>
+                <textarea id="sf-alamat" class="textarea" style="min-height:74px;" placeholder="Alamat lengkap gerbang / posko verifikasi PPDB sekolah" required></textarea>
+              </div>
             </div>
           </div>
-          <p id="sf-foto-error" class="field__error hidden" style="margin-top:6px;"></p>
+
+          <div class="form-section">
+            <h3 class="form-section__title">
+              <span>Kuota 4 Jalur &amp; Passing Grade</span>
+              <span class="pill pill--accent tabular" id="sf-total-kuota">Total: 0 kursi</span>
+            </h3>
+            <div class="form-grid form-grid--4">
+              <div class="field">
+                <label for="sf-kuota-zonasi" class="field__label">Zonasi</label>
+                <input type="number" id="sf-kuota-zonasi" class="input tabular" min="0" step="1" value="100">
+              </div>
+              <div class="field">
+                <label for="sf-kuota-prestasi" class="field__label">Prestasi</label>
+                <input type="number" id="sf-kuota-prestasi" class="input tabular" min="0" step="1" value="45">
+              </div>
+              <div class="field">
+                <label for="sf-kuota-afirmasi" class="field__label">Afirmasi</label>
+                <input type="number" id="sf-kuota-afirmasi" class="input tabular" min="0" step="1" value="30">
+              </div>
+              <div class="field">
+                <label for="sf-kuota-mutasi" class="field__label">Mutasi</label>
+                <input type="number" id="sf-kuota-mutasi" class="input tabular" min="0" step="1" value="15">
+              </div>
+            </div>
+            <div class="form-grid" style="margin-top:12px;">
+              <div class="field">
+                <label for="sf-passing-grade" class="field__label">Passing Grade (0–100)</label>
+                <input type="number" id="sf-passing-grade" class="input tabular" min="0" max="100" step="0.1" value="80.0">
+                <p class="field__hint">Isi <code>0</code> untuk jenjang SD / non-nilai.</p>
+              </div>
+              <div class="field">
+                <label for="sf-fasilitas-text" class="field__label">Daftar Fasilitas (pisahkan koma)</label>
+                <input type="text" id="sf-fasilitas-text" class="input" placeholder="Lab IPA, Lab Komputer, Perpustakaan, Masjid">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="form-section__title">Portal &amp; Kontak (Opsional)</h3>
+            <div class="form-grid form-grid--3">
+              <div class="field">
+                <label for="sf-portal" class="field__label">URL Portal PPDB</label>
+                <input type="url" id="sf-portal" class="input" placeholder="https://lampung.siap-ppdb.com">
+              </div>
+              <div class="field">
+                <label for="sf-website" class="field__label">Situs Resmi Sekolah</label>
+                <input type="url" id="sf-website" class="input" placeholder="https://sekolah.sch.id">
+              </div>
+              <div class="field">
+                <label for="sf-wa" class="field__label">Kontak WA Panitia</label>
+                <input type="text" id="sf-wa" class="input mono" placeholder="Kosongkan jika belum ada">
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- 6. Galeri Foto Fasilitas (Cloudinary) -->
-        <div class="form-section">
-          <h3 class="form-section__title">
-            <span>Galeri Foto Fasilitas</span>
-            <span class="table-sub tabular" id="sf-gallery-count">0 foto</span>
-          </h3>
-          <div class="upload-box">
+        <!-- PANE 2: Peta & Koordinat Picker -->
+        <div id="sf-pane-map" class="drawer-pane hidden">
+          <div class="form-section">
+            <h3 class="form-section__title">
+              <span>Koordinat Gerbang Sekolah</span>
+              <button type="button" id="sf-center-region-btn" class="btn btn--soft btn--xs">
+                Pusatkan ke Kab/Kota Terpilih
+              </button>
+            </h3>
             <div class="form-grid">
               <div class="field">
-                <label for="sf-fac-name" class="field__label">Nama Fasilitas</label>
-                <input type="text" id="sf-fac-name" class="input" placeholder="Contoh: Laboratorium Komputer">
+                <label for="sf-lat" class="field__label">Latitude <span class="field__req">*</span></label>
+                <input type="number" id="sf-lat" class="input mono tabular" step="0.000001" required>
               </div>
               <div class="field">
-                <label for="sf-fac-desc" class="field__label">Keterangan Singkat</label>
-                <input type="text" id="sf-fac-desc" class="input" placeholder="Opsional: Ruang praktik ber-AC…">
+                <label for="sf-lng" class="field__label">Longitude <span class="field__req">*</span></label>
+                <input type="number" id="sf-lng" class="input mono tabular" step="0.000001" required>
               </div>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-              <p class="field__hint">Diunggah ke folder <code>ayo_sekolah/facilities</code> (maks. 10 MB/foto).</p>
-              <label for="sf-fac-file" id="sf-fac-upload-label" class="btn btn--secondary btn--sm" style="cursor:pointer;">
-                + Unggah Foto Fasilitas
-              </label>
-              <input type="file" id="sf-fac-file" accept="image/*" class="sr-only">
-            </div>
-            <div id="sf-fac-uploading" class="field__hint hidden" style="display:flex;align-items:center;gap:8px;color:var(--accent-ink);font-weight:600;">
-              <span class="spinner" aria-hidden="true"></span> Mengunggah foto fasilitas ke Cloudinary…
+            <p class="field__hint" style="margin-top:8px;">
+              Klik titik gerbang sekolah pada peta atau seret pin untuk mengisi koordinat akurat. Gunakan mode <strong>Satelit</strong> untuk memastikan letak bangunan asli.
+            </p>
+            <div class="picker-map-wrap">
+              <div class="map-layers-bar" id="picker-map-layers" role="group" aria-label="Layer peta pemilih koordinat">
+                <button type="button" class="map-layer-btn is-active" data-picker-layer="osm">OSM</button>
+                <button type="button" class="map-layer-btn" data-picker-layer="street">Bersih</button>
+                <button type="button" class="map-layer-btn" data-picker-layer="satellite">Satelit</button>
+              </div>
+              <div id="school-picker-map" class="picker-map" style="height:410px;"></div>
             </div>
           </div>
-          <div id="sf-gallery-grid" class="gallery-admin-grid"></div>
+        </div>
+
+        <!-- PANE 3: Foto Utama & Galeri Fasilitas Cloudinary -->
+        <div id="sf-pane-media" class="drawer-pane hidden">
+          <div class="form-section">
+            <h3 class="form-section__title">
+              <span>Foto Utama Gedung (Cloudinary)</span>
+              <span class="pill" id="sf-photo-verified-pill">Belum diunggah</span>
+            </h3>
+            <div id="main-photo-dropzone" class="upload-box">
+              <div id="sf-main-photo-preview-wrap" class="upload-preview hidden">
+                <img id="sf-main-photo-preview" class="upload-preview__img" src="" alt="Pratinjau foto utama sekolah">
+                <div style="display:flex;flex-direction:column;gap:8px;min-width:0;flex:1;">
+                  <span class="table-sub mono" id="sf-main-photo-url-text" style="overflow:hidden;text-overflow:ellipsis;"></span>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <label for="sf-main-photo-file" class="btn btn--secondary btn--xs" style="cursor:pointer;">Ganti Foto</label>
+                    <button type="button" id="sf-remove-main-photo" class="btn btn--danger-soft btn--xs">Hapus</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="sf-main-photo-empty" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:13.5px;font-weight:750;">Seret &amp; lepas atau pilih foto gedung utama</div>
+                  <p class="field__hint">Folder target <code>ayo_sekolah/schools</code> &middot; JPG/PNG/WebP maks. 10 MB.</p>
+                </div>
+                <label for="sf-main-photo-file" class="btn btn--soft btn--sm" style="cursor:pointer;">
+                  Pilih Foto Utama
+                </label>
+              </div>
+
+              <input type="file" id="sf-main-photo-file" accept="image/*" class="sr-only">
+              <div id="sf-main-photo-uploading" class="field__hint hidden" style="display:flex;align-items:center;gap:8px;color:var(--accent-ink);font-weight:700;">
+                <span class="spinner" aria-hidden="true"></span> Mengunggah foto utama ke Cloudinary…
+              </div>
+
+              <div class="field">
+                <label for="sf-foto-utama" class="field__hint" style="font-weight:650;">Atau tempel URL foto utama secara manual:</label>
+                <input type="url" id="sf-foto-utama" class="input" placeholder="https://res.cloudinary.com/x4dvinpt/image/upload/…">
+              </div>
+            </div>
+            <p id="sf-foto-error" class="field__error hidden" style="margin-top:6px;"></p>
+          </div>
+
+          <div class="form-section">
+            <h3 class="form-section__title">
+              <span>Galeri Foto Fasilitas</span>
+              <span class="pill tabular" id="sf-gallery-count">0 foto</span>
+            </h3>
+            <div class="upload-box">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="sf-fac-name" class="field__label">Nama Fasilitas</label>
+                  <input type="text" id="sf-fac-name" class="input" placeholder="Contoh: Laboratorium Komputer">
+                </div>
+                <div class="field">
+                  <label for="sf-fac-desc" class="field__label">Keterangan Singkat</label>
+                  <input type="text" id="sf-fac-desc" class="input" placeholder="Opsional: Ruang praktik ber-AC…">
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <p class="field__hint">Diunggah ke folder <code>ayo_sekolah/facilities</code> (maks. 10 MB/foto).</p>
+                <label for="sf-fac-file" class="btn btn--secondary btn--sm" style="cursor:pointer;">
+                  + Unggah Foto Fasilitas
+                </label>
+                <input type="file" id="sf-fac-file" accept="image/*" class="sr-only">
+              </div>
+              <div id="sf-fac-uploading" class="field__hint hidden" style="display:flex;align-items:center;gap:8px;color:var(--accent-ink);font-weight:700;">
+                <span class="spinner" aria-hidden="true"></span> Mengunggah foto fasilitas ke Cloudinary…
+              </div>
+            </div>
+            <div id="sf-gallery-grid" class="gallery-admin-grid"></div>
+          </div>
         </div>
       </form>
 
-      <div class="modal__footer">
-        <button type="button" class="btn btn--ghost btn--sm" data-close-school-modal>Batal</button>
+      <div class="drawer__footer">
+        <button type="button" class="btn btn--ghost btn--sm" data-close-school-drawer>Batal</button>
         <button type="submit" form="school-form" id="sf-submit-btn" class="btn btn--primary btn--sm">
           Simpan Data Sekolah
         </button>
@@ -654,36 +985,61 @@
   </div>
 
   <!-- =====================================================================
-       MODAL VERIFIKASI DRAF PPDB
+       SLIDE-OVER DRAWER: VERIFIKASI DRAF PPDB (VISUAL STEPPER 4 TAHAP)
        ===================================================================== -->
-  <div id="draft-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="draft-modal-title" hidden>
-    <div class="modal modal--md">
-      <div class="modal__header">
+  <div id="draft-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="draft-drawer-title" hidden>
+    <div class="drawer drawer--md">
+      <div class="drawer__header">
         <div>
-          <h2 id="draft-modal-title" class="modal__title">Verifikasi Draf PPDB</h2>
-          <p id="draft-modal-subtitle" class="modal__subtitle">Perubahan langsung tampil di aplikasi Android pendaftar.</p>
+          <h2 id="draft-drawer-title" class="modal__title">Verifikasi Draf PPDB</h2>
+          <p id="draft-drawer-subtitle" class="modal__subtitle">Perubahan langsung sinkron real-time ke aplikasi Android pendaftar.</p>
         </div>
-        <button type="button" class="modal__close" data-close-draft-modal aria-label="Tutup modal verifikasi">&times;</button>
+        <button type="button" class="modal__close" data-close-draft-drawer aria-label="Tutup drawer verifikasi">&times;</button>
       </div>
 
-      <form id="draft-form" class="modal__body">
+      <form id="draft-form" class="drawer__body">
         <input type="hidden" id="df-id">
+        <input type="hidden" id="df-stage-value" value="1">
+
+        <!-- Visual Interactive 4-Stage Stepper -->
+        <div class="field" style="margin-bottom:6px;">
+          <span class="field__label">Stepper Progres Interaktif (klik tahap untuk memindahkan)</span>
+        </div>
+        <div id="df-visual-stepper" class="visual-stepper" role="group" aria-label="Tahap seleksi 1 sampai 4"></div>
+
+        <!-- Ringkasan Pendaftar -->
         <div id="df-summary" class="draft-summary-grid"></div>
 
-        <div class="field" style="margin-bottom:16px;">
-          <span class="field__label">Status Tahap Seleksi (1–4)</span>
+        <!-- Pratinjau Kelengkapan Berkas -->
+        <div class="form-section">
+          <h3 class="form-section__title">
+            <span>Pratinjau Kelengkapan Berkas</span>
+            <span class="pill tabular" id="df-checklist-badge">0/4 siap</span>
+          </h3>
+          <div id="df-checklist" class="checklist-grid"></div>
+        </div>
+
+        <!-- Opsi Tahap Deskriptif -->
+        <div class="form-section">
+          <h3 class="form-section__title">Rincian Status Tahap</h3>
           <div id="df-stage-options" class="stage-options"></div>
         </div>
 
+        <!-- Catatan Operator + Quick Templates -->
         <div class="field">
-          <label for="df-catatan" class="field__label">Catatan Operator (Opsional)</label>
-          <textarea id="df-catatan" class="textarea" maxlength="400" placeholder="Contoh: Berkas KK dan nilai rapor sudah sesuai. Siap lanjut ke portal resmi PPDB."></textarea>
+          <label for="df-catatan" class="field__label">Catatan Operator (Sinkron ke HP)</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;" id="df-quick-notes">
+            <button type="button" class="btn btn--ghost btn--xs" style="border:1px solid var(--border);" data-quick-note="Data &amp; kelengkapan berkas simulasi sudah sesuai. Siap lanjut ke portal resmi PPDB.">Berkas sesuai</button>
+            <button type="button" class="btn btn--ghost btn--xs" style="border:1px solid var(--border);" data-quick-note="Mohon periksa kembali kesesuaian KK / titik domisili dan nilai rapor sebelum finalisasi.">Perlu cek KK/Rapor</button>
+            <button type="button" class="btn btn--ghost btn--xs" style="border:1px solid var(--border);" data-quick-note="Simulasi telah diverifikasi operator sekolah. Tetap lakukan pendaftaran resmi sesuai jadwal.">Terverifikasi final</button>
+          </div>
+          <textarea id="df-catatan" class="textarea" maxlength="400" placeholder="Tulis arahan atau hasil pemeriksaan berkas untuk pendaftar…"></textarea>
           <p class="field__hint">Kosongkan kolom ini jika ingin menghapus catatan sebelumnya.</p>
         </div>
       </form>
 
-      <div class="modal__footer">
-        <button type="button" class="btn btn--ghost btn--sm" data-close-draft-modal>Batal</button>
+      <div class="drawer__footer">
+        <button type="button" class="btn btn--ghost btn--sm" data-close-draft-drawer>Batal</button>
         <button type="submit" form="draft-form" id="df-submit-btn" class="btn btn--primary btn--sm">
           Simpan Verifikasi
         </button>
@@ -692,28 +1048,111 @@
   </div>
 
   <!-- =====================================================================
-       MODAL KONFIRMASI HAPUS (REUSABLE)
+       SLIDE-OVER DRAWER: DETAIL PENGGUNA & PROFIL ANAK (`users`)
+       ===================================================================== -->
+  <div id="user-detail-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="user-drawer-title" hidden>
+    <div class="drawer drawer--md">
+      <div class="drawer__header">
+        <div>
+          <h2 id="user-drawer-title" class="modal__title">Detail Pengguna</h2>
+          <p id="user-drawer-subtitle" class="modal__subtitle">Data profil dari koleksi Cloud Firestore <code>users</code>.</p>
+        </div>
+        <button type="button" class="modal__close" data-close-user-drawer aria-label="Tutup detail pengguna">&times;</button>
+      </div>
+      <div class="drawer__body" id="user-drawer-body"></div>
+      <div class="drawer__footer">
+        <button type="button" class="btn btn--secondary btn--sm" data-close-user-drawer>Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SLIDE-OVER DRAWER: EDIT PROFIL ADMIN (NAMA + AVATAR CLOUDINARY)
+       ===================================================================== -->
+  <div id="admin-profile-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="profile-drawer-title" hidden>
+    <div class="drawer drawer--sm">
+      <div class="drawer__header">
+        <div>
+          <h2 id="profile-drawer-title" class="modal__title">Edit Profil Admin</h2>
+          <p class="modal__subtitle">Perubahan tersinkron langsung ke Firestore &amp; aplikasi Android.</p>
+        </div>
+        <button type="button" class="modal__close" data-close-profile-drawer aria-label="Tutup edit profil">&times;</button>
+      </div>
+
+      <form id="admin-profile-form" class="drawer__body" novalidate>
+        <div class="avatar-upload-card">
+          <div id="ap-avatar-preview-wrap"></div>
+          <div>
+            <span class="pill pill--accent">Lv. 5 &middot; Operator Terverifikasi</span>
+            <p class="field__hint" style="margin-top:6px;">Folder target <code>ayo_sekolah/avatars</code> &middot; JPG/PNG/WebP maks. 10 MB.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <label for="ap-photo-file" class="btn btn--soft btn--sm" style="cursor:pointer;">
+              Unggah Foto Baru
+            </label>
+            <button type="button" id="ap-remove-photo-btn" class="btn btn--danger-soft btn--sm">
+              Hapus Foto
+            </button>
+            <input type="file" id="ap-photo-file" accept="image/*" class="sr-only">
+          </div>
+          <div id="ap-uploading" class="field__hint hidden" style="display:flex;align-items:center;gap:8px;color:var(--accent-ink);font-weight:700;">
+            <span class="spinner" aria-hidden="true"></span> Mengunggah avatar ke Cloudinary…
+          </div>
+        </div>
+
+        <div class="auth-form">
+          <div class="field">
+            <label for="ap-nama" class="field__label">Nama Tampilan Operator <span class="field__req">*</span></label>
+            <input type="text" id="ap-nama" class="input" maxlength="80" placeholder="Nama lengkap operator" required>
+          </div>
+
+          <div class="field">
+            <label for="ap-email" class="field__label">Email Akun</label>
+            <input type="email" id="ap-email" class="input" readonly disabled style="opacity:0.7;">
+          </div>
+
+          <div class="field">
+            <label for="ap-photo-url" class="field__label">URL Foto Profil (Opsional)</label>
+            <input type="url" id="ap-photo-url" class="input mono" maxlength="1024" placeholder="https://res.cloudinary.com/x4dvinpt/…">
+            <p class="field__hint">Maksimal 1.024 karakter sesuai aturan keamanan Firestore.</p>
+          </div>
+        </div>
+      </form>
+
+      <div class="drawer__footer">
+        <button type="button" class="btn btn--ghost btn--sm" data-close-profile-drawer>Batal</button>
+        <button type="submit" form="admin-profile-form" id="ap-submit-btn" class="btn btn--primary btn--sm">
+          Simpan Profil
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL KONFIRMASI REUSABLE (HAPUS & SINKRONISASI 24 SEKOLAH)
        ===================================================================== -->
   <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
     <div class="modal modal--sm">
       <div class="modal__header">
         <div>
-          <h2 id="confirm-title" class="modal__title">Konfirmasi Hapus</h2>
+          <h2 id="confirm-title" class="modal__title">Konfirmasi</h2>
         </div>
         <button type="button" class="modal__close" data-close-confirm-modal aria-label="Tutup dialog konfirmasi">&times;</button>
       </div>
       <div class="modal__body">
         <p id="confirm-message" style="margin:0;font-size:14px;line-height:1.6;color:var(--text-secondary);"></p>
+        <div id="confirm-extra" style="margin-top:14px;" class="hidden"></div>
       </div>
       <div class="modal__footer">
         <button type="button" class="btn btn--secondary btn--sm" data-close-confirm-modal>Batal</button>
-        <button type="button" id="confirm-ok-btn" class="btn btn--danger btn--sm">Hapus</button>
+        <button type="button" id="confirm-ok-btn" class="btn btn--danger btn--sm">Konfirmasi</button>
       </div>
     </div>
   </div>
 
-  <!-- Leaflet.js -->
+  <!-- CDN Stabil: Leaflet v1.9.4 & Chart.js v4 -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
 
   <!-- Logika Portal Web Admin -->
   <script type="module" src="js/admin.js"></script>
