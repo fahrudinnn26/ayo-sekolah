@@ -371,6 +371,7 @@ class ProfileScreen extends StatelessWidget {
         ],
       ),
       body: SingleChildScrollView(
+        physics: kFluidScrollPhysics,
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 36),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1217,9 +1218,6 @@ class _UserLevelProgressCard extends StatelessWidget {
         ? (Color.lerp(secondary, Colors.white, 0.25) ?? secondary)
         : (Color.lerp(primary, const Color(0xFF0F172A), 0.18) ?? primary);
 
-    final String xpText = levelInfo.isMaxLevel
-        ? '${levelInfo.xp} XP • Maksimal'
-        : '${levelInfo.xp} / ${levelInfo.nextLevelXp} XP';
     final String hintText = levelInfo.isMaxLevel
         ? 'Lencana tertinggi tercapai. Terima kasih telah aktif berbagi!'
         : 'Butuh ${levelInfo.xpToNextLevel} XP lagi menuju '
@@ -1301,42 +1299,33 @@ class _UserLevelProgressCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                xpText,
-                key: const Key('profile_level_xp_label'),
+              FluidAnimatedNumber(
+                textKey: const Key('profile_level_xp_label'),
+                value: levelInfo.xp.toDouble(),
+                formatter: (double v) => levelInfo.isMaxLevel
+                    ? '${v.round()} XP • Maksimal'
+                    : '${v.round()} / ${levelInfo.nextLevelXp} XP',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                   color: accentText,
+                  fontFeatures: AppTheme.tabularFigures,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          Semantics(
-            label: 'Progres XP level',
-            value: '${(levelInfo.progress * 100).round()}%',
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: Container(
-                height: 7,
-                color: AppTheme.adaptiveElevated(context),
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: levelInfo.progress.clamp(0.0, 1.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(999),
-                      gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: levelInfo.gradientColors,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+          FluidProgressBar(
+            value: levelInfo.progress,
+            height: 7,
+            backgroundColor: AppTheme.adaptiveElevated(context),
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: levelInfo.gradientColors,
             ),
+            semanticsLabel: 'Progres XP level',
+            semanticsValue: '${(levelInfo.progress * 100).round()}%',
           ),
           const SizedBox(height: 6),
           Text(

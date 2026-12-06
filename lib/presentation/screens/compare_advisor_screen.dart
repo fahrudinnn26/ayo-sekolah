@@ -379,6 +379,7 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
         ],
       ),
       body: ListView(
+        physics: kFluidScrollPhysics,
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
         children: <Widget>[
           // Pemilih Anak cepat (khusus akun Orang Tua yang memiliki daftar anak)
@@ -2094,16 +2095,16 @@ class _AdvisorRecommendationCard extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
-                              isQualified
-                                  ? '${result.skorTerbaik.round()}%'
-                                  : '0%',
+                            FluidAnimatedNumber(
+                              value: isQualified ? result.skorTerbaik : 0,
+                              suffix: '%',
                               style: const TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.w800,
                                 color: Colors.white,
                                 height: 1.05,
                                 letterSpacing: -0.3,
+                                fontFeatures: AppTheme.tabularFigures,
                               ),
                             ),
                             const SizedBox(height: 1),
@@ -2318,26 +2319,37 @@ class _ExpandablePathwayCard extends StatelessWidget {
                     color: badgeBackground,
                     borderRadius: BorderRadius.circular(999),
                   ),
-                  child: Text(
-                    item.memenuhiSyarat ? '${item.skor.round()}%' : '—',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                      color: accentColor,
-                    ),
-                  ),
+                  child: item.memenuhiSyarat
+                      ? FluidAnimatedNumber(
+                          value: item.skor,
+                          suffix: '%',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: accentColor,
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
+                        )
+                      : Text(
+                          '—',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: accentColor,
+                          ),
+                        ),
                 ),
               ],
             ),
             const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 5,
-                backgroundColor: AppTheme.dividerColor,
-                valueColor: AlwaysStoppedAnimation<Color>(accentColor),
-              ),
+            FluidProgressBar(
+              value: progress,
+              height: 5.5,
+              color: accentColor,
+              backgroundColor: AppTheme.adaptiveBorder(context),
+              semanticsLabel: 'Skor kecocokan jalur ${item.jalur}',
+              semanticsValue:
+                  item.memenuhiSyarat ? '${item.skor.round()}%' : '0%',
             ),
           ],
         ),

@@ -20,6 +20,7 @@ import 'package:ayo_sekolah/presentation/screens/home_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/profile_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/school_detail_screen.dart';
 import 'package:ayo_sekolah/presentation/screens/tracking_sandbox_screen.dart';
+import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_card.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -253,7 +254,7 @@ void main() {
         expect(find.text('Prestasi'), findsOneWidget);
         expect(find.text('Afirmasi'), findsOneWidget);
         expect(find.text('Mutasi'), findsOneWidget);
-        expect(find.byType(LinearProgressIndicator), findsNWidgets(4));
+        expect(find.byType(FluidProgressBar), findsNWidgets(4));
         expect(find.text('Total Daya Tampung'), findsOneWidget);
 
         // Pindah ke Tab 3: Dokumentasi & Fasilitas

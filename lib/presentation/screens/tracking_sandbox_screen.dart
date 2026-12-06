@@ -12,6 +12,7 @@ import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/cloud_status_badge.dart';
+import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/interactive_tutorial_overlay.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:ayo_sekolah/presentation/widgets/premium_icon_badge.dart';
@@ -531,6 +532,7 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
       body: isGuest
           ? ListView(
               key: const Key('sandbox_guest_list_view'),
+              physics: kFluidScrollPhysics,
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
               children: <Widget>[
                 _SandboxEducationalBanner(
@@ -550,7 +552,7 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
               onRefresh: sandboxProvider.loadDrafts,
               child: ListView(
                 key: const Key('sandbox_draft_list_view'),
-                physics: const AlwaysScrollableScrollPhysics(),
+                physics: kFluidScrollPhysics,
                 padding: EdgeInsets.fromLTRB(
                   16,
                   16,

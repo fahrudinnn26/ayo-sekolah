@@ -599,12 +599,12 @@ void main() {
           matching: find.byType(Scrollable),
         );
         await tester.scrollUntilVisible(
-          find.text('Versi 2.3.0 (Rilis Final UAS • Provinsi Lampung)'),
+          find.text('Versi 2.3.1 (Rilis Final UAS • Provinsi Lampung)'),
           180,
           scrollable: versionScrollable.first,
         );
         expect(
-          find.text('Versi 2.3.0 (Rilis Final UAS • Provinsi Lampung)'),
+          find.text('Versi 2.3.1 (Rilis Final UAS • Provinsi Lampung)'),
           findsOneWidget,
         );
         await tester.scrollUntilVisible(

@@ -1210,7 +1210,7 @@ class HomeScreenState extends State<HomeScreen> {
                     color: AppTheme.primaryBlue,
                     onRefresh: () => _handleRefreshList(provider),
                     child: ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
+                      physics: kFluidScrollPhysics,
                       padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
                       children: <Widget>[
                         // 1. Panel Kontrol Terpadu (Location Bar + Search/Toggle + Chips)

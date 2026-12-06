@@ -902,18 +902,18 @@ void main() {
     );
   });
 
-  group('Batch 10C — Konsistensi Versi Final v2.3.0+6', () {
+  group('Batch 10C — Konsistensi Versi Final v2.3.1+7', () {
     const String expectedLabel =
-        'Versi 2.3.0 (Rilis Final UAS • Provinsi Lampung)';
+        'Versi 2.3.1 (Rilis Final UAS • Provinsi Lampung)';
 
-    test('pubspec.yaml & konstanta versi menggunakan 2.3.0+6', () {
+    test('pubspec.yaml & konstanta versi menggunakan 2.3.1+7', () {
       final String pubspec = File('pubspec.yaml').readAsStringSync();
-      expect(pubspec, contains('version: 2.3.0+6'));
+      expect(pubspec, contains('version: 2.3.1+7'));
       expect(kSettingsAppVersionLabel, expectedLabel);
     });
 
     testWidgets(
-      'DeveloperAboutScreen menampilkan badge v2.3.0 dan footer versi final',
+      'DeveloperAboutScreen menampilkan badge v2.3.1 dan footer versi final',
       (WidgetTester tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -923,7 +923,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('v2.3.0'), findsOneWidget);
+        expect(find.text('v2.3.1'), findsOneWidget);
         await tester.scrollUntilVisible(
           find.text(expectedLabel),
           250,

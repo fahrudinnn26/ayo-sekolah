@@ -8,6 +8,7 @@ import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
 import 'package:ayo_sekolah/logic/providers/review_provider.dart';
 import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
+import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:ayo_sekolah/presentation/widgets/user_avatar_widget.dart';
 import 'package:ayo_sekolah/presentation/widgets/user_level_badge.dart';
@@ -478,14 +479,16 @@ class _RatingSummaryCard extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Text(
-                    hasReviews ? averageRating.toStringAsFixed(1) : '0.0',
-                    key: const Key('school_review_average_text'),
+                  FluidAnimatedNumber(
+                    textKey: const Key('school_review_average_text'),
+                    value: hasReviews ? averageRating : 0.0,
+                    fractionDigits: 1,
                     style: theme.textTheme.headlineLarge?.copyWith(
                       fontSize: 38,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -1.0,
                       height: 1.05,
+                      fontFeatures: AppTheme.tabularFigures,
                       color: hasReviews
                           ? colorScheme.onSurface
                           : colorScheme.onSurfaceVariant,
@@ -553,25 +556,11 @@ class _RatingSummaryCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 7),
                         Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(999),
-                            child: Container(
-                              height: 7,
-                              color: AppTheme.adaptiveElevated(context),
-                              alignment: Alignment.centerLeft,
-                              child: ratio > 0
-                                  ? FractionallySizedBox(
-                                      widthFactor: ratio,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: starColor,
-                                          borderRadius:
-                                              BorderRadius.circular(999),
-                                        ),
-                                      ),
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
+                          child: FluidProgressBar(
+                            value: ratio,
+                            height: 7,
+                            color: starColor,
+                            backgroundColor: AppTheme.adaptiveElevated(context),
                           ),
                         ),
                         const SizedBox(width: 7),

@@ -532,7 +532,7 @@ void main() {
 
   group('Batch 9C — Fluid Animations (TactileScaleTap, StaggeredFadeSlide, FluidIndexedStack)', () {
     testWidgets(
-      'TactileScaleTap menskalakan 1.0 -> 0.97 saat ditekan dan meneruskan ketukan tanpa error',
+      'TactileScaleTap menskalakan 1.0 -> 0.975 saat ditekan dan meneruskan ketukan tanpa error',
       (WidgetTester tester) async {
         bool tapped = false;
 
@@ -563,7 +563,7 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 40));
         scaleWidget = tester.widget<AnimatedScale>(find.byType(AnimatedScale));
-        expect(scaleWidget.scale, 0.97);
+        expect(scaleWidget.scale, 0.975);
 
         await gesture.up();
         await tester.pumpAndSettle();
@@ -651,18 +651,18 @@ void main() {
     });
   });
 
-  group('Batch 9C — Konsistensi Versi Final v2.3.0+6', () {
+  group('Batch 9C — Konsistensi Versi Final v2.3.1+7', () {
     const String expectedVersionText =
-        'Versi 2.3.0 (Rilis Final UAS • Provinsi Lampung)';
+        'Versi 2.3.1 (Rilis Final UAS • Provinsi Lampung)';
 
-    test('pubspec.yaml memakai version: 2.3.0+6', () {
+    test('pubspec.yaml memakai version: 2.3.1+7', () {
       final String content = File('pubspec.yaml').readAsStringSync();
-      expect(content, contains('version: 2.3.0+6'));
+      expect(content, contains('version: 2.3.1+7'));
       expect(kSettingsAppVersionLabel, expectedVersionText);
     });
 
     testWidgets(
-      'ProfileScreen, SettingsScreen, dan DeveloperAboutScreen menampilkan teks versi final v2.3.0',
+      'ProfileScreen, SettingsScreen, dan DeveloperAboutScreen menampilkan teks versi final v2.3.1',
       (WidgetTester tester) async {
         final SettingsProvider settings = SettingsProvider();
         await settings.initialize();

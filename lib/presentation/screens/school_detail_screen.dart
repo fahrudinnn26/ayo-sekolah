@@ -15,6 +15,7 @@ import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/photo_gallery_viewer.dart';
 import 'package:ayo_sekolah/presentation/screens/tracking_sandbox_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
+import 'package:ayo_sekolah/presentation/widgets/fluid_animations.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_photo_view.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_reviews_tab.dart';
@@ -1867,14 +1868,15 @@ class _QuotaJalurCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.baseline,
                             textBaseline: TextBaseline.alphabetic,
                             children: <Widget>[
-                              Text(
-                                '$kuota',
+                              FluidAnimatedNumber(
+                                value: kuota.toDouble(),
                                 style: TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w800,
                                   color:
                                       Theme.of(context).colorScheme.onSurface,
                                   letterSpacing: -0.4,
+                                  fontFeatures: AppTheme.tabularFigures,
                                 ),
                               ),
                               const SizedBox(width: 4),
@@ -1901,31 +1903,30 @@ class _QuotaJalurCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  '$percentage%',
+                FluidAnimatedNumber(
+                  value: percentage.toDouble(),
+                  suffix: '%',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: isAvailable
                         ? accent
                         : AppTheme.adaptiveTextHint(context),
+                    fontFeatures: AppTheme.tabularFigures,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                value: ratio,
-                minHeight: 7,
-                backgroundColor: AppTheme.adaptiveElevated(context),
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  isAvailable
-                      ? accent
-                      : Theme.of(context).colorScheme.outline,
-                ),
-              ),
+            FluidProgressBar(
+              value: ratio,
+              height: 7,
+              color: isAvailable
+                  ? accent
+                  : Theme.of(context).colorScheme.outline,
+              backgroundColor: AppTheme.adaptiveElevated(context),
+              semanticsLabel: 'Proporsi kuota jalur $jalur',
+              semanticsValue: '$percentage%',
             ),
           ],
         ),
