@@ -7,6 +7,7 @@ import 'package:ayo_sekolah/data/services/firestore_service.dart';
 import 'package:ayo_sekolah/data/services/location_service.dart';
 import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
+import 'package:ayo_sekolah/logic/providers/review_provider.dart';
 import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/logic/providers/settings_provider.dart';
@@ -170,6 +171,11 @@ class AyoSekolahApp extends StatelessWidget {
             sandbox.syncWithAuthUser(authProvider.currentUser);
             return sandbox;
           },
+        ),
+        ChangeNotifierProvider<ReviewProvider>(
+          create: (BuildContext context) => ReviewProvider(
+            firestoreService: context.read<FirestoreService>(),
+          ),
         ),
       ],
       child: Consumer<SettingsProvider>(

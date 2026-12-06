@@ -4,6 +4,7 @@ import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/auth_provider.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
+import 'package:ayo_sekolah/logic/providers/review_provider.dart';
 import 'package:ayo_sekolah/logic/providers/sandbox_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/logic/providers/settings_provider.dart';
@@ -85,6 +86,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           !sandboxProvider.isLoading &&
           !sandboxProvider.hasLoadedOnce) {
         sandboxProvider.loadDrafts();
+      }
+      try {
+        final ReviewProvider reviewProvider = context.read<ReviewProvider>();
+        if (!reviewProvider.isLoading && !reviewProvider.hasLoadedOnce) {
+          unawaited(reviewProvider.loadReviews());
+        }
+      } on ProviderNotFoundException {
+        // Aman bila MainNavigationScreen diuji terpisah tanpa ReviewProvider.
       }
       _evaluateTutorialTrigger();
     });

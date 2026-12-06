@@ -2,6 +2,7 @@ import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
 import 'package:ayo_sekolah/core/constants/ppdb_constants.dart';
 import 'package:ayo_sekolah/data/models/registration_draft_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
+import 'package:ayo_sekolah/data/models/school_review_model.dart';
 import 'package:ayo_sekolah/data/seed/lampung_schools_data.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -42,6 +43,10 @@ class FirestoreService {
 
   static const String schoolsCollection = 'schools';
   static const String registrationsCollection = 'ppdb_registrations';
+  static const String reviewsCollection = 'school_reviews';
+
+  /// Batas pembacaan dokumen ulasan untuk seluruh sekolah agar hemat kuota.
+  static const int allReviewsQueryLimit = 500;
 
   /// Batas pembacaan dokumen per query kabupaten agar hemat kuota Firestore.
   static const int kabupatenQueryLimit = 50;
@@ -60,6 +65,7 @@ class FirestoreService {
   final Set<String> _deletedLocalSchoolIds = <String>{};
   final List<RegistrationDraftModel> _localRegistrations =
       <RegistrationDraftModel>[];
+  final List<SchoolReviewModel> _localReviews = <SchoolReviewModel>[];
   bool _localSchoolsSeeded = false;
   int _localIdCounter = 0;
   Future<void>? _pendingCloudSeed;
@@ -871,6 +877,126 @@ class FirestoreService {
     }
 
     await db.collection(registrationsCollection).doc(trimmedId).delete();
+  }
+
+  // ===========================================================================
+  // KOLEKSI `school_reviews` (Ulasan & Rating Sekolah)
+  // ===========================================================================
+
+  /// Mengambil seluruh ulasan sekolah dari koleksi `school_reviews` dan
+  /// mengurutkannya dari yang terbaru (`updatedAt` menurun) di sisi Dart
+  /// tanpa `.orderBy(...)` pada query Firestore.
+  Future<List<SchoolReviewModel>> fetchAllReviews() async {
+    final FirebaseFirestore? db = _db;
+    if (db == null) {
+      final List<SchoolReviewModel> sorted =
+          List<SchoolReviewModel>.from(_localReviews)..sort(_compareReviewsDesc);
+      return List<SchoolReviewModel>.unmodifiable(sorted);
+    }
+
+    final QuerySnapshot<Map<String, dynamic>> snapshot = await db
+        .collection(reviewsCollection)
+        .limit(allReviewsQueryLimit)
+        .get();
+
+    final List<SchoolReviewModel> reviews = snapshot.docs
+        .map(
+          (QueryDocumentSnapshot<Map<String, dynamic>> doc) =>
+              SchoolReviewModel.fromFirestore(doc),
+        )
+        .toList()
+      ..sort(_compareReviewsDesc);
+    return List<SchoolReviewModel>.unmodifiable(reviews);
+  }
+
+  /// Mengambil daftar ulasan untuk satu sekolah berdasarkan [idSchool].
+  ///
+  /// Menggunakan `.where('idSchool', isEqualTo: ...)` **tanpa** `.orderBy(...)`
+  /// agar bebas error Composite Index; pengurutan terbaru dilakukan di Dart.
+  Future<List<SchoolReviewModel>> fetchReviewsBySchool(String idSchool) async {
+    final String trimmedId = idSchool.trim();
+    if (trimmedId.isEmpty) return const <SchoolReviewModel>[];
+
+    final FirebaseFirestore? db = _db;
+    if (db == null) {
+      final List<SchoolReviewModel> filtered = _localReviews
+          .where((SchoolReviewModel item) => item.idSchool == trimmedId)
+          .toList()
+        ..sort(_compareReviewsDesc);
+      return List<SchoolReviewModel>.unmodifiable(filtered);
+    }
+
+    final QuerySnapshot<Map<String, dynamic>> snapshot = await db
+        .collection(reviewsCollection)
+        .where('idSchool', isEqualTo: trimmedId)
+        .get();
+
+    final List<SchoolReviewModel> reviews = snapshot.docs
+        .map(
+          (QueryDocumentSnapshot<Map<String, dynamic>> doc) =>
+              SchoolReviewModel.fromFirestore(doc),
+        )
+        .toList()
+      ..sort(_compareReviewsDesc);
+    return List<SchoolReviewModel>.unmodifiable(reviews);
+  }
+
+  /// Menyimpan atau memperbarui ulasan sekolah pada koleksi `school_reviews`
+  /// memakai `idReview` deterministik (`'${idSchool}_$userId'`) dengan
+  /// `SetOptions(merge: true)`.
+  Future<SchoolReviewModel> saveReview(SchoolReviewModel review) async {
+    final String trimmedSchoolId = review.idSchool.trim();
+    final String trimmedUserId = review.userId.trim();
+    final String resolvedId = review.idReview.trim().isNotEmpty
+        ? review.idReview.trim()
+        : SchoolReviewModel.buildReviewId(trimmedSchoolId, trimmedUserId);
+
+    final SchoolReviewModel savedReview = review.copyWith(
+      idReview: resolvedId,
+      idSchool: trimmedSchoolId,
+      userId: trimmedUserId,
+    );
+
+    final FirebaseFirestore? db = _db;
+    if (db == null) {
+      final int existingIndex = _localReviews.indexWhere(
+        (SchoolReviewModel item) => item.idReview == resolvedId,
+      );
+      if (existingIndex >= 0) {
+        _localReviews[existingIndex] = savedReview;
+      } else {
+        _localReviews.add(savedReview);
+      }
+      return savedReview;
+    }
+
+    await db
+        .collection(reviewsCollection)
+        .doc(resolvedId)
+        .set(savedReview.toMap(), SetOptions(merge: true));
+    return savedReview;
+  }
+
+  /// Menghapus dokumen ulasan berdasarkan [idReview] dari `school_reviews`.
+  Future<void> deleteReview(String idReview) async {
+    final String trimmedId = idReview.trim();
+    if (trimmedId.isEmpty) return;
+
+    final FirebaseFirestore? db = _db;
+    if (db == null) {
+      _localReviews.removeWhere(
+        (SchoolReviewModel item) => item.idReview == trimmedId,
+      );
+      return;
+    }
+
+    await db.collection(reviewsCollection).doc(trimmedId).delete();
+  }
+
+  static int _compareReviewsDesc(SchoolReviewModel a, SchoolReviewModel b) {
+    final int byUpdated = b.updatedAt.compareTo(a.updatedAt);
+    if (byUpdated != 0) return byUpdated;
+    return b.createdAt.compareTo(a.createdAt);
   }
 
   String _generateReadableSchoolId(SchoolModel school) {

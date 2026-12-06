@@ -125,6 +125,26 @@ service cloud.firestore {
     }
 
     // =========================================================================
+    // Koleksi `school_reviews/{reviewId}` — Ulasan & Rating Sekolah
+    // =========================================================================
+    match /school_reviews/{reviewId} {
+      allow read: if true;
+
+      allow create, update: if isRegisteredUser() &&
+        request.resource.data.userId == request.auth.uid &&
+        (resource == null || resource.data.userId == request.auth.uid) &&
+        request.resource.data.rating is int &&
+        request.resource.data.rating >= 1 &&
+        request.resource.data.rating <= 5 &&
+        request.resource.data.komentar is string &&
+        request.resource.data.komentar.trim().size() >= 3 &&
+        request.resource.data.komentar.trim().size() <= 500;
+
+      allow delete: if isAdmin() ||
+        (isRegisteredUser() && resource.data.userId == request.auth.uid);
+    }
+
+    // =========================================================================
     // Default Deny — Blokir seluruh koleksi lain yang tidak terdaftar
     // =========================================================================
     match /{document=**} {
