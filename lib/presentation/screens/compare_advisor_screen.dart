@@ -325,24 +325,41 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
             ? <SchoolModel>[fallbackAdvisorSchool]
             : <SchoolModel>[]);
 
+    final ColorScheme colorScheme = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        foregroundColor: colorScheme.onSurface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        shape: Border(
+          bottom: BorderSide(color: AppTheme.adaptiveBorder(context), width: 1),
+        ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Text('Bandingkan & Peluang'),
+            Text(
+              'Bandingkan & Peluang',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.45,
+                color: colorScheme.onSurface,
+              ),
+            ),
             Text(
               provider.locationLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
-                color: Colors.white70,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
           ],
         ),
+        iconTheme: IconThemeData(color: colorScheme.onSurface),
         actions: <Widget>[
           IconButton(
             key: const Key('compare_help_button'),
@@ -362,7 +379,7 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
         children: <Widget>[
           // Pemilih Anak cepat (khusus akun Orang Tua yang memiliki daftar anak)
           if (parentChildren.isNotEmpty && authProvider != null) ...<Widget>[
@@ -379,7 +396,7 @@ class _CompareAdvisorScreenState extends State<CompareAdvisorScreen> {
               },
               onManage: () => showManageChildrenSheet(context),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 18),
           ],
 
           // ===================================================================
@@ -1153,13 +1170,13 @@ class _SideBySideComparisonSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
 
-                // Sub-matriks Kuota 4 Jalur
+                // Sub-matriks Kuota 4 Jalur (tanpa border ganda di dalam Card)
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.adaptiveSubtleSurface(context),
+                    color: AppTheme.adaptiveElevated(context)
+                        .withValues(alpha: AppTheme.isDark(context) ? 0.65 : 0.6),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: theme.colorScheme.outlineVariant),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1483,16 +1500,15 @@ class _ComparisonValueBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: isWinner
             ? AppTheme.adaptiveAmanBg(context)
+                .withValues(alpha: AppTheme.isDark(context) ? 0.9 : 0.72)
             : (dense
                 ? theme.cardColor
-                : AppTheme.adaptiveSubtleSurface(context)),
+                : AppTheme.adaptiveElevated(context)
+                    .withValues(alpha: AppTheme.isDark(context) ? 0.55 : 0.65)),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isWinner
-              ? aman.withValues(alpha: 0.45)
-              : theme.colorScheme.outlineVariant,
-          width: isWinner ? 1.2 : 1,
-        ),
+        border: isWinner
+            ? Border.all(color: aman.withValues(alpha: 0.35), width: 1)
+            : null,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1663,6 +1679,7 @@ class _AdvisorInputCard extends StatelessWidget {
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.adaptivePrimaryText(context),
+                      fontFeatures: AppTheme.tabularFigures,
                     ),
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
@@ -2154,38 +2171,54 @@ class _AdvisorRecommendationCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
 
-            // 4 Expandable Cards (ExpansionTile — default tertutup)
-            ...result.rincianJalur.asMap().entries.map(
-              (MapEntry<int, EvaluasiJalur> entry) {
-                final EvaluasiJalur item = entry.value;
-                final bool isLast =
-                    entry.key == result.rincianJalur.length - 1;
-                final bool isBest =
-                    item.jalur == result.jalurTerbaik && item.memenuhiSyarat;
-                final Color itemFg = item.memenuhiSyarat
-                    ? _peluangForeground(context, item.tingkatPeluang)
-                    : theme.colorScheme.onSurfaceVariant;
-                final Color itemBg = item.memenuhiSyarat
-                    ? _peluangBackground(context, item.tingkatPeluang)
-                    : AppTheme.adaptiveElevated(context);
+            // 4 Expandable Cards terkelompok rapi dengan 1px divider halus
+            Container(
+              decoration: BoxDecoration(
+                color: AppTheme.adaptiveElevated(context)
+                    .withValues(alpha: AppTheme.isDark(context) ? 0.55 : 0.55),
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: List<Widget>.generate(
+                  result.rincianJalur.length * 2 - 1,
+                  (int idx) {
+                    if (idx.isOdd) {
+                      return Divider(
+                        height: 1,
+                        thickness: 1,
+                        indent: 12,
+                        endIndent: 12,
+                        color: AppTheme.adaptiveBorder(context),
+                      );
+                    }
+                    final EvaluasiJalur item = result.rincianJalur[idx ~/ 2];
+                    final bool isBest = item.jalur == result.jalurTerbaik &&
+                        item.memenuhiSyarat;
+                    final Color itemFg = item.memenuhiSyarat
+                        ? _peluangForeground(context, item.tingkatPeluang)
+                        : theme.colorScheme.onSurfaceVariant;
+                    final Color itemBg = item.memenuhiSyarat
+                        ? _peluangBackground(context, item.tingkatPeluang)
+                        : AppTheme.adaptiveElevated(context);
 
-                return Padding(
-                  padding: EdgeInsets.only(bottom: isLast ? 0 : 8),
-                  child: _ExpandablePathwayCard(
-                    tileKey: Key(
-                      'advisor_pathway_tile_${school.idSchool}_${item.jalur}',
-                    ),
-                    detailKey: Key(
-                      'advisor_pathway_detail_${school.idSchool}_${item.jalur}',
-                    ),
-                    item: item,
-                    isBest: isBest,
-                    accentColor: itemFg,
-                    badgeBackground: itemBg,
-                    requirementHint: _requirementHint(item.jalur),
-                  ),
-                );
-              },
+                    return _ExpandablePathwayCard(
+                      tileKey: Key(
+                        'advisor_pathway_tile_${school.idSchool}_${item.jalur}',
+                      ),
+                      detailKey: Key(
+                        'advisor_pathway_detail_${school.idSchool}_${item.jalur}',
+                      ),
+                      item: item,
+                      isBest: isBest,
+                      accentColor: itemFg,
+                      badgeBackground: itemBg,
+                      requirementHint: _requirementHint(item.jalur),
+                    );
+                  },
+                ),
+              ),
             ),
           ],
         ),
@@ -2221,21 +2254,10 @@ class _ExpandablePathwayCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
-    final Color tileSurface = AppTheme.adaptiveSubtleSurface(context);
     final double progress = (item.skor / 100.0).clamp(0.0, 1.0);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: tileSurface,
-        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-        border: Border.all(
-          color: isBest
-              ? accentColor.withValues(alpha: 0.45)
-              : colorScheme.outlineVariant,
-          width: isBest ? 1.25 : 1,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return Material(
+      type: MaterialType.transparency,
       child: ExpansionTile(
         key: tileKey,
         initiallyExpanded: false,
@@ -2245,8 +2267,12 @@ class _ExpandablePathwayCard extends StatelessWidget {
         minTileHeight: AppTheme.minTouchTargetSize,
         shape: const Border(),
         collapsedShape: const Border(),
-        backgroundColor: tileSurface,
-        collapsedBackgroundColor: tileSurface,
+        backgroundColor: isBest
+            ? accentColor.withValues(alpha: 0.04)
+            : Colors.transparent,
+        collapsedBackgroundColor: isBest
+            ? accentColor.withValues(alpha: 0.04)
+            : Colors.transparent,
         iconColor: colorScheme.onSurfaceVariant,
         collapsedIconColor: colorScheme.onSurfaceVariant,
         title: Column(

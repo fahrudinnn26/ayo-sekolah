@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
@@ -441,13 +442,19 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
         onOpenPortal: _handleOpenPortal,
       ),
       body: CustomScrollView(
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
         slivers: <Widget>[
-          // 1. Hero Header Foto Gedung + Tombol Kembali, Bookmark, & Komparasi
+          // 1. Hero Header Foto Gedung + Parallax & Zoom Halus saat ditarik
           SliverAppBar(
-            expandedHeight: 236,
+            expandedHeight: 260,
             pinned: true,
             stretch: true,
-            backgroundColor: AppTheme.primaryBlue,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            surfaceTintColor: Colors.transparent,
+            backgroundColor: theme.cardColor,
             leadingWidth: 56,
             leading: Padding(
               padding: const EdgeInsets.only(left: 8),
@@ -468,8 +475,9 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                 icon: isBookmarked
                     ? Icons.bookmark_rounded
                     : Icons.bookmark_border_rounded,
-                iconColor:
-                    isBookmarked ? AppTheme.primaryBlue : AppTheme.textPrimary,
+                iconColor: isBookmarked
+                    ? colorScheme.primary
+                    : colorScheme.onSurface,
                 onPressed: () => handleToggleSchoolBookmark(context, school),
               ),
               _HeroCircleIconButton(
@@ -480,13 +488,18 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                 icon: isCompared
                     ? Icons.compare_arrows_rounded
                     : Icons.add_chart_rounded,
-                iconColor:
-                    isCompared ? AppTheme.secondaryGreen : AppTheme.textPrimary,
+                iconColor: isCompared
+                    ? colorScheme.primary
+                    : colorScheme.onSurface,
                 onPressed: () => _handleToggleCompare(schoolProvider),
               ),
               const SizedBox(width: 6),
             ],
             flexibleSpace: FlexibleSpaceBar(
+              collapseMode: CollapseMode.parallax,
+              stretchModes: const <StretchMode>[
+                StretchMode.zoomBackground,
+              ],
               background: _SchoolHeroPhotoHeader(
                 school: school,
                 heroTag: widget.heroTag,
@@ -499,35 +512,42 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
             ),
           ),
 
-          // 2. Identitas Sekolah, Strip 3 Metrik Cepat, & 3 Segmented Tab
+          // 2. Identitas Sekolah, Strip 3 Metrik Cepat, & 4 Segmented Tab
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  // Lencana Jenjang / Status / Akreditasi / Kabupaten
+                  // Lencana Jenjang / Status / Akreditasi / Kabupaten (soft-tinted)
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
                     children: <Widget>[
                       _InfoPill(
                         label: school.jenjang,
-                        backgroundColor: _jenjangColor(school.jenjang),
-                        foregroundColor: Colors.white,
-                        fontWeight: FontWeight.w800,
+                        backgroundColor: _jenjangColor(school.jenjang)
+                            .withValues(alpha: AppTheme.isDark(context) ? 0.2 : 0.12),
+                        foregroundColor: AppTheme.isDark(context)
+                            ? (Color.lerp(
+                                  _jenjangColor(school.jenjang),
+                                  Colors.white,
+                                  0.35,
+                                ) ??
+                                _jenjangColor(school.jenjang))
+                            : _jenjangColor(school.jenjang),
+                        fontWeight: FontWeight.w700,
                       ),
                       _InfoPill(
                         label: school.status,
-                        backgroundColor:
-                            AppTheme.adaptiveSecondaryContainer(context),
-                        foregroundColor:
-                            AppTheme.adaptiveSecondaryText(context),
+                        backgroundColor: AppTheme.adaptiveElevated(context),
+                        foregroundColor: colorScheme.onSurfaceVariant,
                       ),
                       _InfoPill(
                         label: 'Akreditasi ${school.akreditasi}',
                         icon: Icons.verified_rounded,
-                        backgroundColor: AppTheme.adaptiveInfoBg(context),
+                        backgroundColor: AppTheme.adaptiveInfoBg(context)
+                            .withValues(alpha: AppTheme.isDark(context) ? 0.9 : 0.7),
                         foregroundColor: AppTheme.adaptiveInfo(context),
                       ),
                       _InfoPill(
@@ -538,18 +558,19 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
 
                   // Judul Sekolah
                   Text(
                     school.namaSekolah,
                     style: theme.textTheme.headlineSmall?.copyWith(
+                      fontSize: 21,
                       fontWeight: FontWeight.w800,
-                      letterSpacing: -0.3,
+                      letterSpacing: -0.5,
                       height: 1.22,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
 
                   // ZonasiBadge + acuan lokasi singkat + ringkasan bintang jika ada ulasan
                   Wrap(
@@ -684,16 +705,19 @@ class _HeroCircleIconButton extends StatelessWidget {
     required this.tooltip,
     required this.icon,
     required this.onPressed,
-    this.iconColor = AppTheme.textPrimary,
+    this.iconColor,
   });
 
   final String tooltip;
   final IconData icon;
   final VoidCallback onPressed;
-  final Color iconColor;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = AppTheme.isDark(context);
+    final Color resolvedColor =
+        iconColor ?? Theme.of(context).colorScheme.onSurface;
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,
@@ -703,22 +727,28 @@ class _HeroCircleIconButton extends StatelessWidget {
           AppTheme.minTouchTargetSize,
         ),
       ),
-      icon: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.92),
-          shape: BoxShape.circle,
-          boxShadow: const <BoxShadow>[
-            BoxShadow(
-              color: Color(0x280F172A),
-              blurRadius: 8,
-              offset: Offset(0, 2),
+      icon: ClipOval(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: isDark
+                  ? const Color(0xFF0A0E17).withValues(alpha: 0.72)
+                  : Colors.white.withValues(alpha: 0.88),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.14)
+                    : AppTheme.dividerColor.withValues(alpha: 0.85),
+                width: 0.9,
+              ),
             ),
-          ],
+            alignment: Alignment.center,
+            child: Icon(icon, size: 19, color: resolvedColor),
+          ),
         ),
-        alignment: Alignment.center,
-        child: Icon(icon, size: 20, color: iconColor),
       ),
     );
   }
@@ -1003,11 +1033,12 @@ class _MetricColumn extends StatelessWidget {
               value,
               maxLines: 1,
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 19,
                 fontWeight: FontWeight.w800,
                 color: valueColor,
                 letterSpacing: -0.4,
                 height: 1.15,
+                fontFeatures: AppTheme.tabularFigures,
               ),
             ),
           ),
@@ -1343,7 +1374,6 @@ class _OverviewAndMapTab extends StatelessWidget {
                   height: 175,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.dividerColor),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Stack(

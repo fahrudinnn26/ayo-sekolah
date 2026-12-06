@@ -785,6 +785,9 @@ class HomeScreenState extends State<HomeScreen> {
   }) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
+    final bool isDark = AppTheme.isDark(context);
+    final Color activeAccent =
+        isDark ? AppTheme.darkPrimaryEmerald : AppTheme.primaryEmeraldAccent;
     final List<Widget> filterChips = <Widget>[
       _RegionFilterChip(
         selectedKabupaten: provider.selectedKabupaten,
@@ -792,12 +795,6 @@ class HomeScreenState extends State<HomeScreen> {
         onTap: () => _showKabupatenFilterSheet(provider),
         onClear: () =>
             provider.selectKabupaten(SchoolProvider.filterSemuaLampung),
-      ),
-      Container(
-        width: 1,
-        height: 22,
-        margin: const EdgeInsets.symmetric(horizontal: 2),
-        color: colorScheme.outlineVariant,
       ),
       ...SchoolProvider.daftarFilterJenjang.map((String jenjang) {
         final bool isSelected = provider.selectedJenjang == jenjang;
@@ -807,35 +804,54 @@ class HomeScreenState extends State<HomeScreen> {
           showCheckmark: false,
           materialTapTargetSize: MaterialTapTargetSize.padded,
           backgroundColor: theme.cardColor,
-          selectedColor: colorScheme.primary,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          selectedColor: activeAccent,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           side: BorderSide(
             color:
-                isSelected ? colorScheme.primary : colorScheme.outlineVariant,
+                isSelected ? activeAccent : AppTheme.adaptiveBorder(context),
+            width: 1,
           ),
           labelStyle: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color: isSelected ? colorScheme.onPrimary : colorScheme.onSurface,
+            letterSpacing: -0.1,
+            color: isSelected
+                ? (isDark ? AppTheme.darkOnPrimary : Colors.white)
+                : colorScheme.onSurface,
           ),
           onSelected: (_) => provider.setJenjangFilter(jenjang),
         );
       }),
     ];
 
+    final OutlineInputBorder searchBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(
+        color: AppTheme.adaptiveBorder(context),
+        width: 1,
+      ),
+    );
+    final OutlineInputBorder searchFocusedBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(
+        color: activeAccent,
+        width: 1.4,
+      ),
+    );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // 1. Compact Location Bar (ikon lokasi, nama lokasi, dot GPS & Cloud, refresh GPS)
+        // 1. Compact Location Bar ramping menyatu
         _CompactLocationBar(
           provider: provider,
           onSelectLocation: () => _showLocationPickerSheet(provider),
           onRefreshGps: () => _handleRefreshGps(provider),
         ),
-        SizedBox(height: isMapMode ? 8 : 10),
+        SizedBox(height: isMapMode ? 10 : 12),
 
-        // 2 & 3. Baris Pencarian + Toggle Daftar | Peta + Strip Filter Wilayah
+        // 2 & 3. Search Bar modern + Sliding Segmented Pill Daftar | Peta + Strip Filter lega
         KeyedSubtree(
           key: widget.searchFilterTutorialKey,
           child: Column(
@@ -850,18 +866,26 @@ class HomeScreenState extends State<HomeScreen> {
                       controller: _searchController,
                       textInputAction: TextInputAction.search,
                       onChanged: provider.setSearchQuery,
-                      style: const TextStyle(fontSize: 13.5),
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: colorScheme.onSurface,
+                      ),
                       decoration: InputDecoration(
                         hintText: 'Cari sekolah / NPSN...',
+                        filled: true,
+                        fillColor: theme.cardColor,
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 13,
                         ),
+                        border: searchBorder,
+                        enabledBorder: searchBorder,
+                        focusedBorder: searchFocusedBorder,
                         prefixIcon: Icon(
                           Icons.search_rounded,
                           size: 20,
-                          color: colorScheme.primary,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                         prefixIconConstraints: const BoxConstraints(
                           minWidth: 40,
@@ -874,7 +898,11 @@ class HomeScreenState extends State<HomeScreen> {
                                   provider.setSearchQuery('');
                                 },
                                 tooltip: 'Hapus pencarian',
-                                icon: const Icon(Icons.close_rounded, size: 18),
+                                icon: Icon(
+                                  Icons.close_rounded,
+                                  size: 18,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
                               )
                             : null,
                       ),
@@ -891,7 +919,7 @@ class HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 10),
 
               // 3. Strip Horizontal Filter Wilayah (15 Kab/Kota) + Jenjang
               SizedBox(
@@ -900,7 +928,7 @@ class HomeScreenState extends State<HomeScreen> {
                   scrollDirection: Axis.horizontal,
                   itemCount: filterChips.length,
                   separatorBuilder: (BuildContext context, int index) =>
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                   itemBuilder: (BuildContext context, int index) {
                     return Center(child: filterChips[index]);
                   },
@@ -1068,22 +1096,74 @@ class HomeScreenState extends State<HomeScreen> {
 
     _syncMapCameraIfNeeded(provider, schools);
 
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final bool isDark = AppTheme.isDark(context);
+
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 62,
+        toolbarHeight: 68,
+        backgroundColor: theme.scaffoldBackgroundColor,
+        foregroundColor: colorScheme.onSurface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        shape: const Border(),
+        titleSpacing: 16,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Text('Ayo Sekolah'),
             Text(
-              'Sekolah Terdekat • ${provider.activeHeaderRegionLabel}',
-              key: const Key('home_header_region_subtitle'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
-                color: Colors.white70,
+              'Ayo Sekolah',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.6,
+                height: 1.15,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 2),
+            InkWell(
+              onTap: () => _showKabupatenFilterSheet(provider),
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      Icons.location_on_rounded,
+                      size: 13.5,
+                      color: isDark
+                          ? AppTheme.darkPrimaryEmerald
+                          : AppTheme.primaryEmeraldAccent,
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        'Sekolah Terdekat • ${provider.activeHeaderRegionLabel}',
+                        key: const Key('home_header_region_subtitle'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: -0.1,
+                          color: colorScheme.onSurfaceVariant,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 15,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -1097,20 +1177,14 @@ class HomeScreenState extends State<HomeScreen> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.28),
+                    color: AppTheme.adaptiveBorder(context),
                     width: 1,
                   ),
-                  boxShadow: const <BoxShadow>[
-                    BoxShadow(
-                      color: Color(0x30000000),
-                      blurRadius: 10,
-                      offset: Offset(0, 3),
-                    ),
-                  ],
                 ),
+                clipBehavior: Clip.antiAlias,
                 child: const AppLogoWidget(
-                  size: 42,
-                  borderRadiusFactor: 0.26,
+                  size: 40,
+                  borderRadiusFactor: 0.25,
                   showShadow: false,
                 ),
               ),
@@ -1137,24 +1211,24 @@ class HomeScreenState extends State<HomeScreen> {
                     onRefresh: () => _handleRefreshList(provider),
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
                       children: <Widget>[
                         // 1. Panel Kontrol Terpadu (Location Bar + Search/Toggle + Chips)
                         _buildUnifiedControlPanel(provider, isMapMode: false),
 
                         if (provider.isLoadingSchools &&
                             provider.allSchools.isNotEmpty) ...<Widget>[
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 8),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(999),
-                            child: const LinearProgressIndicator(
+                            child: LinearProgressIndicator(
                               minHeight: 3,
-                              color: AppTheme.primaryBlue,
-                              backgroundColor: AppTheme.primaryContainer,
+                              color: colorScheme.primary,
+                              backgroundColor: colorScheme.primaryContainer,
                             ),
                           ),
                         ],
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 14),
 
                         // 2. Baris Ringkas Jumlah Hasil & Urutan
                         Row(
@@ -1177,21 +1251,19 @@ class HomeScreenState extends State<HomeScreen> {
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelLarge
-                                      ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurface,
-                                      ),
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    fontSize: 13.5,
+                                    letterSpacing: -0.2,
+                                    color: colorScheme.onSurface,
+                                    fontFeatures: AppTheme.tabularFigures,
+                                  ),
                                 ),
                               ),
                             ),
                             Icon(
                               Icons.near_me_outlined,
                               size: 13,
-                              color: Theme.of(context).colorScheme.secondary,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -1199,12 +1271,12 @@ class HomeScreenState extends State<HomeScreen> {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: AppTheme.adaptiveSecondaryText(context),
+                                color: colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
 
                         // 3. Daftar Kartu Sekolah (transisi halus saat filter berubah)
                         AnimatedSize(
@@ -1384,13 +1456,20 @@ class _CompactLocationBar extends StatelessWidget {
         ? 'Data tersambung dan tersimpan otomatis'
         : 'Menggunakan data tersimpan di perangkat';
 
+    final bool isDark = AppTheme.isDark(context);
+    final Color iconTint = isDark
+        ? AppTheme.darkPrimaryEmerald
+        : AppTheme.primaryEmeraldAccent;
+
     return Container(
       key: const Key('home_compact_location_bar'),
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colorScheme.outlineVariant),
-        boxShadow: AppTheme.adaptiveCardShadow(context),
+        border: Border.all(
+          color: AppTheme.adaptiveBorder(context),
+          width: 1,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -1415,10 +1494,10 @@ class _CompactLocationBar extends StatelessWidget {
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: isGps
-                                ? AppTheme.adaptiveSecondaryContainer(context)
-                                : colorScheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(10),
+                            color: iconTint.withValues(
+                              alpha: isDark ? 0.14 : 0.10,
+                            ),
+                            borderRadius: BorderRadius.circular(9.5),
                           ),
                           alignment: Alignment.center,
                           child: Icon(
@@ -1428,9 +1507,7 @@ class _CompactLocationBar extends StatelessWidget {
                                     ? Icons.gps_fixed_rounded
                                     : Icons.place_rounded),
                             size: 17,
-                            color: isGps
-                                ? AppTheme.adaptiveSecondaryText(context)
-                                : colorScheme.primary,
+                            color: iconTint,
                           ),
                         ),
                         const SizedBox(width: 9),
@@ -1598,6 +1675,8 @@ class _StatusDotLabel extends StatelessWidget {
   }
 }
 
+/// Sliding Segmented Pill mulus untuk beralih antara mode **Daftar** dan **Peta**
+/// menggunakan `AnimatedAlign` + `Curves.easeOutCubic` (`240 ms`, tanpa `Timer`).
 class _ViewModeToggle extends StatelessWidget {
   const _ViewModeToggle({
     required this.selectedMode,
@@ -1611,73 +1690,154 @@ class _ViewModeToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
-    return SegmentedButton<HomeViewMode>(
+    final bool isDark = AppTheme.isDark(context);
+    final bool isList = selectedMode == HomeViewMode.list;
+    final bool disableAnimations =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final Duration duration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 240);
+    final Color activeText =
+        isDark ? AppTheme.darkPrimaryEmerald : AppTheme.primaryEmerald;
+    final Color inactiveText = colorScheme.onSurfaceVariant;
+
+    return Container(
       key: const Key('home_view_mode_toggle'),
-      showSelectedIcon: false,
-      style: ButtonStyle(
-        visualDensity: VisualDensity.compact,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        minimumSize: const WidgetStatePropertyAll<Size>(
-          Size(0, AppTheme.minTouchTargetSize),
+      width: 136,
+      height: AppTheme.minTouchTargetSize,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppTheme.adaptiveElevated(context),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: AppTheme.adaptiveBorder(context),
+          width: 1,
         ),
-        padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-          EdgeInsets.symmetric(horizontal: 9, vertical: 0),
-        ),
-        shape: WidgetStatePropertyAll<OutlinedBorder>(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+      ),
+      child: Stack(
+        children: <Widget>[
+          // Pil latar aktif yang meluncur mulus
+          Positioned.fill(
+            child: AnimatedAlign(
+              alignment: isList ? Alignment.centerLeft : Alignment.centerRight,
+              duration: duration,
+              curve: Curves.easeOutCubic,
+              child: FractionallySizedBox(
+                widthFactor: 0.5,
+                heightFactor: 1.0,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: theme.cardColor,
+                    borderRadius: BorderRadius.circular(11),
+                    border: isDark
+                        ? Border.all(
+                            color: AppTheme.darkBorderColor,
+                            width: 0.8,
+                          )
+                        : null,
+                    boxShadow: isDark
+                        ? const <BoxShadow>[]
+                        : const <BoxShadow>[
+                            BoxShadow(
+                              color: Color(0x0A0F172A),
+                              blurRadius: 6,
+                              offset: Offset(0, 1.5),
+                            ),
+                          ],
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-        side: WidgetStatePropertyAll<BorderSide>(
-          BorderSide(color: colorScheme.outlineVariant, width: 1.15),
-        ),
-        backgroundColor: WidgetStateProperty.resolveWith<Color>(
-          (Set<WidgetState> states) {
-            if (states.contains(WidgetState.selected)) {
-              return colorScheme.primary;
-            }
-            return theme.cardColor;
-          },
-        ),
-        foregroundColor: WidgetStateProperty.resolveWith<Color>(
-          (Set<WidgetState> states) {
-            if (states.contains(WidgetState.selected)) {
-              return colorScheme.onPrimary;
-            }
-            return colorScheme.onSurface;
-          },
-        ),
-        textStyle: const WidgetStatePropertyAll<TextStyle>(
-          TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: _SlidingSegmentItem(
+                  labelKey: const Key('home_view_mode_list'),
+                  icon: isList
+                      ? Icons.view_agenda_rounded
+                      : Icons.view_agenda_outlined,
+                  label: 'Daftar',
+                  selected: isList,
+                  color: isList ? activeText : inactiveText,
+                  duration: duration,
+                  onTap: () => onChanged(HomeViewMode.list),
+                ),
+              ),
+              Expanded(
+                child: _SlidingSegmentItem(
+                  labelKey: const Key('home_view_mode_map'),
+                  icon: isList ? Icons.map_outlined : Icons.map_rounded,
+                  label: 'Peta',
+                  selected: !isList,
+                  color: !isList ? activeText : inactiveText,
+                  duration: duration,
+                  onTap: () => onChanged(HomeViewMode.map),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SlidingSegmentItem extends StatelessWidget {
+  const _SlidingSegmentItem({
+    required this.labelKey,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.color,
+    required this.duration,
+    required this.onTap,
+  });
+
+  final Key labelKey;
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final Color color;
+  final Duration duration;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: 'Tampilan $label',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(icon, size: 14, color: color),
+                  const SizedBox(width: 3.5),
+                  AnimatedDefaultTextStyle(
+                    duration: duration,
+                    curve: Curves.easeOutCubic,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      letterSpacing: -0.1,
+                      color: color,
+                    ),
+                    child: Text(label, key: labelKey),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
-      segments: const <ButtonSegment<HomeViewMode>>[
-        ButtonSegment<HomeViewMode>(
-          value: HomeViewMode.list,
-          icon: Icon(Icons.view_agenda_outlined, size: 15),
-          label: Text(
-            'Daftar',
-            key: Key('home_view_mode_list'),
-          ),
-        ),
-        ButtonSegment<HomeViewMode>(
-          value: HomeViewMode.map,
-          icon: Icon(Icons.map_outlined, size: 15),
-          label: Text(
-            'Peta',
-            key: Key('home_view_mode_map'),
-          ),
-        ),
-      ],
-      selected: <HomeViewMode>{selectedMode},
-      onSelectionChanged: (Set<HomeViewMode> selection) {
-        if (selection.isNotEmpty) {
-          onChanged(selection.first);
-        }
-      },
     );
   }
 }

@@ -1,5 +1,7 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
-import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
+import 'package:ayo_sekolah/core/utils/haversine_calculator.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
@@ -9,10 +11,16 @@ import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// Kartu informasi sekolah modern & ringkas dengan foto gedung tajam di atas,
-/// lencana mengambang (Jenjang, Akreditasi, Kabupaten/Kota), tombol bookmark,
-/// alamat singkat + `ZonasiBadge`, metrik `Kuota` & `Passing Grade`, serta
-/// tombol kompak **Bandingkan**.
+/// Kartu informasi sekolah bergaya editorial (Airbnb / Traveloka):
+/// - **Foto besar 16:10** bersih dengan sudut membulat `18px`, maksimal **1 pil
+///   kaca transparan** (*frosted pill*) status jarak di pojok kiri atas dan
+///   tombol **Bookmark** bulat transparan di pojok kanan atas.
+/// - **Isi kartu lega (padding 15px)** dalam 3 baris tipografi tenang bebas
+///   tumpukan pil berwarna:
+///   1. Nama sekolah tegas + rating mini bersih (`★ 4.8 (N)`) bila ada ulasan.
+///   2. Satu baris metadata dipisah titik tengah (`SMA • Akreditasi A • Kota ...`).
+///   3. Jarak & total daya tampung (angka *tabular*), tombol **Bandingkan**
+///      ringkas, dan panah halus di kanan.
 class SchoolCard extends StatelessWidget {
   const SchoolCard({
     super.key,
@@ -33,22 +41,8 @@ class SchoolCard extends StatelessWidget {
   /// Callback opsional saat kartu ditekan tahan (mis. *Peek & Pop Blur*).
   final VoidCallback? onLongPress;
 
-  static const double photoBannerHeight = 148.0;
-
-  Color _jenjangBackgroundColor(String jenjang) {
-    switch (jenjang.toUpperCase()) {
-      case 'SD':
-        return const Color(0xFF0284C7);
-      case 'SMP':
-        return AppTheme.primaryBlue;
-      case 'SMA':
-        return AppTheme.secondaryGreen;
-      case 'SMK':
-        return const Color(0xFF6D28D9);
-      default:
-        return AppTheme.primaryBlue;
-    }
-  }
+  static const double cardRadius = 18.0;
+  static const double photoAspectRatio = 16 / 10;
 
   void _handleToggleCompare(BuildContext context) {
     final SchoolProvider provider = context.read<SchoolProvider>();
@@ -83,284 +77,270 @@ class SchoolCard extends StatelessWidget {
     final ({int count, double average}) ratingSummary =
         watchSchoolRatingSummary(context, school.idSchool);
     final bool hasPhoto = school.fotoUtama.trim().isNotEmpty;
-    final bool isPhotoVerified = school.isPhotoVerified ||
-        SchoolModel.isCloudinaryPhotoUrl(school.fotoUtama);
+    final String formattedDistance =
+        HaversineCalculator.formatJarak(jarakMeter);
+    final String metadataLine =
+        '${school.jenjang} • Akreditasi ${school.akreditasi} • ${school.kabupaten}';
 
-    final Color jenjangColor = _jenjangBackgroundColor(school.jenjang);
-    final String regionBadge = LampungRegions.shortLabel(school.kabupaten);
-    final String locationLine = school.kecamatan.trim().isNotEmpty
-        ? 'Kec. ${school.kecamatan}'
-        : school.alamatPosko;
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
-      elevation: isDark ? 0 : (isCompared ? 1.5 : 0.8),
-      shadowColor: AppTheme.cardShadowColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        side: BorderSide(
-          color: isCompared ? colorScheme.primary : colorScheme.outlineVariant,
-          width: isCompared ? 1.6 : 1,
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(cardRadius),
+        border: Border.all(
+          color: isCompared
+              ? colorScheme.primary
+              : AppTheme.adaptiveBorder(context),
+          width: isCompared ? 1.5 : 1,
         ),
+        boxShadow: isDark ? const <BoxShadow>[] : AppTheme.softCardShadow,
       ),
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            // 1. Foto Gedung + Gradient Halus + Lencana Ringkas + Bookmark
-            SizedBox(
-              height: photoBannerHeight,
-              width: double.infinity,
-              child: Stack(
-                fit: StackFit.expand,
-                children: <Widget>[
-                  SchoolPhotoView(
-                    imageUrl: school.fotoUtama,
-                    heroTag: heroTag,
-                    width: double.infinity,
-                    height: photoBannerHeight,
-                    fit: BoxFit.cover,
-                    showFallbackLabel: !hasPhoto,
-                  ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: hasPhoto
-                            ? <Color>[
-                                Colors.black.withValues(alpha: 0.22),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // 1. Foto Besar 16:10 Bersih (maks. 1 frosted pill + 1 bookmark)
+              AspectRatio(
+                aspectRatio: photoAspectRatio,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    SchoolPhotoView(
+                      imageUrl: school.fotoUtama,
+                      heroTag: heroTag,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.cover,
+                      showFallbackLabel: !hasPhoto,
+                    ),
+                    // Vignette sangat halus hanya di tepi atas agar pil kaca seimbang
+                    if (hasPhoto)
+                      IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: <Color>[
+                                Colors.black.withValues(alpha: 0.18),
                                 Colors.transparent,
-                                Colors.black.withValues(alpha: 0.62),
-                              ]
-                            : <Color>[
-                                Colors.black.withValues(alpha: 0.06),
-                                Colors.transparent,
-                                Colors.black.withValues(alpha: 0.14),
                               ],
-                        stops: const <double>[0.0, 0.48, 1.0],
-                      ),
-                    ),
-                  ),
-                  // Kiri atas: Jenjang & Akreditasi
-                  Positioned(
-                    top: 10,
-                    left: 12,
-                    right: 58,
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: <Widget>[
-                        _FloatingPill(
-                          label: school.jenjang,
-                          backgroundColor: jenjangColor,
-                          foregroundColor: Colors.white,
-                          fontWeight: FontWeight.w800,
-                        ),
-                        _FloatingPill(
-                          label: 'Akreditasi ${school.akreditasi}',
-                          icon: Icons.verified_rounded,
-                          backgroundColor: Colors.white.withValues(alpha: 0.94),
-                          foregroundColor: AppTheme.primaryDark,
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Kanan atas: Bookmark (touch target >= 48dp)
-                  Positioned(
-                    top: 4,
-                    right: 4,
-                    child: IconButton(
-                      key: Key('school_card_bookmark_${school.idSchool}'),
-                      onPressed: () =>
-                          handleToggleSchoolBookmark(context, school),
-                      tooltip: isBookmarked
-                          ? 'Hapus dari daftar simpan'
-                          : 'Simpan sekolah',
-                      icon: Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          shape: BoxShape.circle,
-                          boxShadow: const <BoxShadow>[
-                            BoxShadow(
-                              color: Color(0x240F172A),
-                              blurRadius: 6,
-                              offset: Offset(0, 2),
+                              stops: const <double>[0.0, 0.36],
                             ),
-                          ],
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          isBookmarked
-                              ? Icons.bookmark_rounded
-                              : Icons.bookmark_border_rounded,
-                          size: 19,
-                          color: isBookmarked
-                              ? AppTheme.primaryBlue
-                              : AppTheme.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ),
-                  // Bawah foto: Kabupaten/Kota (+ penanda terverifikasi)
-                  Positioned(
-                    left: 12,
-                    right: 12,
-                    bottom: 10,
-                    child: Row(
-                      children: <Widget>[
-                        Flexible(
-                          child: _FloatingPill(
-                            label: regionBadge,
-                            icon: Icons.location_on_rounded,
-                            backgroundColor:
-                                const Color(0xFF0F172A).withValues(alpha: 0.68),
-                            foregroundColor: Colors.white,
                           ),
                         ),
-                        if (isPhotoVerified) ...<Widget>[
-                          const SizedBox(width: 8),
-                          _FloatingPill(
-                            label: 'Terverifikasi',
-                            icon: Icons.verified_user_rounded,
-                            backgroundColor:
-                                AppTheme.statusAman.withValues(alpha: 0.92),
-                            foregroundColor: Colors.white,
+                      ),
+                    // Pojok kiri atas: 1 frosted pill status jarak
+                    Positioned(
+                      top: 12,
+                      left: 12,
+                      right: 60,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: ZonasiBadge(
+                          jarakMeter: jarakMeter,
+                          showDistance: false,
+                          compact: true,
+                          frosted: true,
+                        ),
+                      ),
+                    ),
+                    // Pojok kanan atas: Bookmark bulat kaca transparan (>= 48dp tap)
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: IconButton(
+                        key: Key('school_card_bookmark_${school.idSchool}'),
+                        onPressed: () =>
+                            handleToggleSchoolBookmark(context, school),
+                        tooltip: isBookmarked
+                            ? 'Hapus dari daftar simpan'
+                            : 'Simpan sekolah',
+                        icon: ClipOval(
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(0xFF0A0E17)
+                                        .withValues(alpha: 0.68)
+                                    : Colors.white.withValues(alpha: 0.86),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isDark
+                                      ? Colors.white.withValues(alpha: 0.14)
+                                      : Colors.white.withValues(alpha: 0.78),
+                                  width: 0.9,
+                                ),
+                              ),
+                              alignment: Alignment.center,
+                              child: Icon(
+                                isBookmarked
+                                    ? Icons.bookmark_rounded
+                                    : Icons.bookmark_border_rounded,
+                                size: 19,
+                                color: isBookmarked
+                                    ? colorScheme.primary
+                                    : colorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // 2. Isi Kartu Minimalis & Lega (3 baris editorial)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(15, 14, 15, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    // Baris 1: Nama Sekolah tegas + rating mini bersih di kanan
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            school.namaSekolah,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.3,
+                              color: colorScheme.onSurface,
+                              height: 1.24,
+                            ),
+                          ),
+                        ),
+                        if (ratingSummary.count > 0) ...<Widget>[
+                          const SizedBox(width: 10),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 1),
+                            child: _EditorialRatingSummary(
+                              key: Key(
+                                'school_card_rating_${school.idSchool}',
+                              ),
+                              average: ratingSummary.average,
+                              count: ratingSummary.count,
+                            ),
                           ),
                         ],
                       ],
                     ),
-                  ),
-                ],
-              ),
-            ),
+                    const SizedBox(height: 5),
 
-            // 2. Badan Kartu Ringkas & Visual
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    school.namaSekolah,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colorScheme.onSurface,
-                      height: 1.25,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-
-                  // 1 baris singkat alamat/kecamatan + ZonasiBadge jarak
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: <Widget>[
-                      Icon(
-                        Icons.place_outlined,
-                        size: 14,
+                    // Baris 2: 1 baris metadata bersih dipisah titik tengah
+                    Text(
+                      metadataLine,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
                         color: colorScheme.onSurfaceVariant,
+                        height: 1.35,
                       ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          locationLine,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 190),
-                        child: ZonasiBadge(
-                          jarakMeter: jarakMeter,
-                          compact: true,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  const Divider(height: 1),
-                  const SizedBox(height: 10),
+                    ),
+                    const SizedBox(height: 12),
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: AppTheme.adaptiveBorder(context)
+                          .withValues(alpha: isDark ? 0.85 : 0.75),
+                    ),
+                    const SizedBox(height: 10),
 
-                  // Baris metrik ringkas (Kuota, Passing Grade, + pill rating mini jika ada) + tombol Bandingkan
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: <Widget>[
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Row(
+                    // Baris 3: Jarak & daya tampung tabular + Bandingkan + panah halus
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
-                                Expanded(
-                                  child: _CompactMetricItem(
-                                    label: 'Kuota',
-                                    value: '${school.totalKuota}',
-                                    unit: 'kursi',
+                                Icon(
+                                  Icons.location_on_outlined,
+                                  size: 14.5,
+                                  color: colorScheme.primary,
+                                ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  formattedDistance,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: colorScheme.onSurface,
+                                    letterSpacing: -0.15,
+                                    fontFeatures: AppTheme.tabularFigures,
                                   ),
                                 ),
-                                Container(
-                                  width: 1,
-                                  height: 26,
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 10,
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
                                   ),
-                                  color: colorScheme.outlineVariant,
+                                  child: Text(
+                                    '•',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: colorScheme.outline,
+                                    ),
+                                  ),
                                 ),
-                                Expanded(
-                                  child: _CompactMetricItem(
-                                    label: 'Passing Grade',
-                                    value: school.passingGrade > 0
-                                        ? school.passingGrade.toStringAsFixed(1)
-                                        : '—',
+                                Text(
+                                  '${school.totalKuota} kursi',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: colorScheme.onSurfaceVariant,
+                                    letterSpacing: -0.1,
+                                    fontFeatures: AppTheme.tabularFigures,
                                   ),
                                 ),
                               ],
                             ),
-                            if (ratingSummary.count > 0) ...<Widget>[
-                              const SizedBox(height: 6),
-                              _CompactRatingPill(
-                                key: Key(
-                                  'school_card_rating_${school.idSchool}',
-                                ),
-                                average: ratingSummary.average,
-                                count: ratingSummary.count,
-                              ),
-                            ],
-                          ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      _CompareToggleButton(
-                        isCompared: isCompared,
-                        isLimitReached: isCompareFull && !isCompared,
-                        onPressed: () => _handleToggleCompare(context),
-                      ),
-                    ],
-                  ),
-                ],
+                        const SizedBox(width: 8),
+                        _CompareToggleButton(
+                          isCompared: isCompared,
+                          isLimitReached: isCompareFull && !isCompared,
+                          onPressed: () => _handleToggleCompare(context),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 18,
+                          color: colorScheme.onSurfaceVariant
+                              .withValues(alpha: 0.75),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _CompactRatingPill extends StatelessWidget {
-  const _CompactRatingPill({
+class _EditorialRatingSummary extends StatelessWidget {
+  const _EditorialRatingSummary({
     super.key,
     required this.average,
     required this.count,
@@ -371,167 +351,37 @@ class _CompactRatingPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isDark = AppTheme.isDark(context);
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final Color starColor = reviewStarColor(context);
-    final Color bgColor = isDark
-        ? AppTheme.darkHighlightAmber.withValues(alpha: 0.14)
-        : const Color(0xFFFFFBEB);
-    final Color borderColor = isDark
-        ? AppTheme.darkHighlightAmber.withValues(alpha: 0.34)
-        : const Color(0xFFFDE68A);
-    final Color valueColor =
-        isDark ? AppTheme.darkHighlightAmber : const Color(0xFF92400E);
-    final Color countColor = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Semantics(
       label:
           'Rating ${average.toStringAsFixed(1)} dari 5 berdasarkan $count ulasan',
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: borderColor, width: 0.9),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(Icons.star_rounded, size: 12.5, color: starColor),
-            const SizedBox(width: 3),
-            Text(
-              average.toStringAsFixed(1),
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: valueColor,
-                height: 1.15,
-              ),
-            ),
-            const SizedBox(width: 2.5),
-            Text(
-              '($count)',
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
-                color: countColor,
-                height: 1.15,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CompactMetricItem extends StatelessWidget {
-  const _CompactMetricItem({
-    required this.label,
-    required this.value,
-    this.unit,
-  });
-
-  final String label;
-  final String value;
-  final String? unit;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-            color: colorScheme.onSurfaceVariant,
-            height: 1.2,
-          ),
-        ),
-        const SizedBox(height: 2),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: colorScheme.onSurface,
-                  letterSpacing: -0.2,
-                  height: 1.15,
-                ),
-              ),
-              if (unit != null) ...<Widget>[
-                const SizedBox(width: 3),
-                Text(
-                  unit!,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w500,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _FloatingPill extends StatelessWidget {
-  const _FloatingPill({
-    required this.label,
-    required this.backgroundColor,
-    required this.foregroundColor,
-    this.icon,
-    this.fontWeight = FontWeight.w600,
-  });
-
-  final String label;
-  final Color backgroundColor;
-  final Color foregroundColor;
-  final IconData? icon;
-  final FontWeight fontWeight;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(8),
-      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          if (icon != null) ...<Widget>[
-            Icon(icon, size: 12, color: foregroundColor),
-            const SizedBox(width: 4),
-          ],
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: fontWeight,
-                color: foregroundColor,
-                height: 1.15,
-              ),
+          Icon(Icons.star_rounded, size: 15, color: starColor),
+          const SizedBox(width: 2.5),
+          Text(
+            average.toStringAsFixed(1),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: colorScheme.onSurface,
+              letterSpacing: -0.1,
+              height: 1.2,
+              fontFeatures: AppTheme.tabularFigures,
+            ),
+          ),
+          const SizedBox(width: 2.5),
+          Text(
+            '($count)',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: colorScheme.onSurfaceVariant,
+              height: 1.2,
+              fontFeatures: AppTheme.tabularFigures,
             ),
           ),
         ],
@@ -554,48 +404,59 @@ class _CompareToggleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final bool isDark = AppTheme.isDark(context);
+
     if (isCompared) {
       return FilledButton.icon(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: colorScheme.secondary,
-          foregroundColor: colorScheme.onSecondary,
-          minimumSize: const Size(
-            AppTheme.minTouchTargetSize,
-            AppTheme.minTouchTargetSize,
+          backgroundColor: isDark
+              ? AppTheme.darkPrimaryEmerald
+              : AppTheme.primaryEmeraldAccent,
+          foregroundColor: isDark ? AppTheme.darkOnPrimary : Colors.white,
+          elevation: 0,
+          visualDensity: VisualDensity.compact,
+          tapTargetSize: MaterialTapTargetSize.padded,
+          minimumSize: const Size(0, 34),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           textStyle: const TextStyle(
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
+            letterSpacing: -0.1,
           ),
         ),
-        icon: const Icon(Icons.check_rounded, size: 16),
+        icon: const Icon(Icons.check_rounded, size: 14),
         label: const Text('Dipilih'),
       );
     }
 
-    return OutlinedButton.icon(
+    return OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
-        foregroundColor:
-            isLimitReached ? colorScheme.onSurfaceVariant : colorScheme.primary,
+        foregroundColor: isLimitReached
+            ? colorScheme.onSurfaceVariant
+            : colorScheme.onSurface,
         side: BorderSide(
-          color: isLimitReached ? colorScheme.outline : colorScheme.primary,
-          width: 1.2,
+          color: AppTheme.adaptiveBorder(context),
+          width: 1,
         ),
-        minimumSize: const Size(
-          AppTheme.minTouchTargetSize,
-          AppTheme.minTouchTargetSize,
+        visualDensity: VisualDensity.compact,
+        tapTargetSize: MaterialTapTargetSize.padded,
+        minimumSize: const Size(0, 34),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(999),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         textStyle: const TextStyle(
-          fontSize: 13,
+          fontSize: 12,
           fontWeight: FontWeight.w600,
+          letterSpacing: -0.1,
         ),
       ),
-      icon: const Icon(Icons.compare_arrows_rounded, size: 16),
-      label: const Text('Bandingkan'),
+      child: const Text('Bandingkan'),
     );
   }
 }

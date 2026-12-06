@@ -477,22 +477,40 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
             ? 'Mode Admin • ${allDrafts.length} draf'
             : '${allDrafts.length} draf tersimpan');
 
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        foregroundColor: colorScheme.onSurface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        shape: Border(
+          bottom: BorderSide(color: AppTheme.adaptiveBorder(context), width: 1),
+        ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Text('Simulasi Daftar'),
+            Text(
+              'Simulasi Daftar',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.45,
+                color: colorScheme.onSurface,
+              ),
+            ),
             Text(
               appBarSubtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
-                color: Colors.white70,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
           ],
         ),
+        iconTheme: IconThemeData(color: colorScheme.onSurface),
         actions: <Widget>[
           IconButton(
             key: const Key('sandbox_help_button'),
@@ -547,7 +565,7 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
                     isAdminMode: isAdmin,
                   ),
                   if (parentChildren.isNotEmpty && authProvider != null) ...<Widget>[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
                     _SandboxChildFilterBar(
                       children: parentChildren,
                       activeChildId: activeChild?.id,
@@ -564,7 +582,7 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
                       onManage: () => showManageChildrenSheet(context),
                     ),
                   ],
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 18),
 
                   // 2. Konten Daftar Draf (Loading / Error / Empty / Data)
                   if (sandboxProvider.isLoading && allDrafts.isEmpty)
@@ -664,7 +682,7 @@ class TrackingSandboxScreenState extends State<TrackingSandboxScreen> {
                       final SchoolModel? school =
                           schoolProvider.getSchoolById(draft.idSchool);
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
+                        padding: const EdgeInsets.only(bottom: 16),
                         child: _DraftSandboxCard(
                           key: ValueKey<String>(draft.idRegistrasi),
                           draft: draft,
@@ -1002,7 +1020,6 @@ class _DraftSandboxCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
-    final Color subtleSurface = AppTheme.adaptiveSubtleSurface(context);
     final Color amanColor = AppTheme.adaptiveAman(context);
     final Color jalurColor = _jalurColor(draft.jalurPilihan);
     final List<String> requiredDocs =
@@ -1016,7 +1033,7 @@ class _DraftSandboxCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -1028,7 +1045,7 @@ class _DraftSandboxCard extends StatelessWidget {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: jalurColor.withValues(alpha: 0.12),
+                    color: jalurColor.withValues(alpha: 0.11),
                     borderRadius: BorderRadius.circular(11),
                   ),
                   alignment: Alignment.center,
@@ -1055,8 +1072,9 @@ class _DraftSandboxCard extends StatelessWidget {
                         'NISN: ${draft.nisn}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontSize: 12,
-                          color: AppTheme.textSecondary,
+                          color: colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w500,
+                          fontFeatures: AppTheme.tabularFigures,
                         ),
                       ),
                     ],
@@ -1069,11 +1087,8 @@ class _DraftSandboxCard extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: jalurColor.withValues(alpha: 0.12),
+                    color: jalurColor.withValues(alpha: 0.11),
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: jalurColor.withValues(alpha: 0.3),
-                    ),
                   ),
                   child: Text(
                     'Jalur ${draft.jalurPilihan}',
@@ -1086,15 +1101,15 @@ class _DraftSandboxCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
 
-            // Strip Ringkas Sekolah Tujuan, Jarak, & Nilai Rapor
+            // Strip Ringkas Sekolah Tujuan, Jarak, & Nilai Rapor (tanpa double border)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
               decoration: BoxDecoration(
-                color: subtleSurface,
+                color: AppTheme.adaptiveElevated(context)
+                    .withValues(alpha: AppTheme.isDark(context) ? 0.65 : 0.6),
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                border: Border.all(color: colorScheme.outlineVariant),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1204,16 +1219,15 @@ class _DraftSandboxCard extends StatelessWidget {
             ],
             const SizedBox(height: 10),
 
-            // Checklist Kesiapan Berkas Lipat (ExpansionTile)
+            // Checklist Kesiapan Berkas Lipat (ExpansionTile tanpa border ganda)
             Container(
               decoration: BoxDecoration(
-                color: subtleSurface,
+                color: allDocsChecked
+                    ? AppTheme.adaptiveAmanBg(context)
+                        .withValues(alpha: AppTheme.isDark(context) ? 0.45 : 0.4)
+                    : AppTheme.adaptiveElevated(context)
+                        .withValues(alpha: AppTheme.isDark(context) ? 0.6 : 0.55),
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                border: Border.all(
-                  color: allDocsChecked
-                      ? amanColor.withValues(alpha: 0.45)
-                      : colorScheme.outlineVariant,
-                ),
               ),
               clipBehavior: Clip.antiAlias,
               child: ExpansionTile(
@@ -1225,8 +1239,8 @@ class _DraftSandboxCard extends StatelessWidget {
                 childrenPadding: const EdgeInsets.only(bottom: 4),
                 shape: const Border(),
                 collapsedShape: const Border(),
-                backgroundColor: theme.cardColor,
-                collapsedBackgroundColor: subtleSurface,
+                backgroundColor: Colors.transparent,
+                collapsedBackgroundColor: Colors.transparent,
                 iconColor: colorScheme.onSurfaceVariant,
                 collapsedIconColor: colorScheme.onSurfaceVariant,
                 title: Row(

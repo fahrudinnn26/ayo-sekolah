@@ -125,8 +125,8 @@ void main() {
           findsOneWidget,
         );
         expect(find.byType(SchoolCard), findsWidgets);
-        expect(find.text('Kuota'), findsWidgets);
-        expect(find.text('Passing Grade'), findsWidgets);
+        expect(find.textContaining('kursi'), findsWidgets);
+        expect(find.textContaining('Akreditasi'), findsWidgets);
 
         // Pastikan target sentuh tombol minimal 48dp
         final Size gpsBtnSize = tester.getSize(

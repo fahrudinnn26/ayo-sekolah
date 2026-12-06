@@ -494,16 +494,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       key: const Key('settings_screen'),
       appBar: AppBar(
-        title: const Column(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        foregroundColor: colorScheme.onSurface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        shape: Border(
+          bottom: BorderSide(color: AppTheme.adaptiveBorder(context), width: 1),
+        ),
+        iconTheme: IconThemeData(color: colorScheme.onSurface),
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('Pengaturan'),
+            Text(
+              'Pengaturan',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.45,
+                color: colorScheme.onSurface,
+              ),
+            ),
             Text(
               'Tema, peta, akun & info',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
-                color: Colors.white70,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -913,8 +929,7 @@ class _SettingsGroupCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-        boxShadow: AppTheme.adaptiveCardShadow(context),
+        border: Border.all(color: AppTheme.adaptiveBorder(context), width: 1),
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -1026,11 +1041,10 @@ class _ThemeSegmentedControl extends StatelessWidget {
     final bool isDark = AppTheme.isDark(context);
 
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(3.5),
       decoration: BoxDecoration(
         color: AppTheme.adaptiveElevated(context),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(13),
       ),
       child: Row(
         children: _options.map((option) {
@@ -1149,15 +1163,17 @@ class _MapLayerOptionTile extends StatelessWidget {
       label: 'Tampilan peta ${layer.label}',
       child: Material(
         color: isSelected
-            ? colorScheme.primaryContainer.withValues(alpha: isDark ? 0.55 : 0.6)
-            : AppTheme.adaptiveSubtleSurface(context),
+            ? colorScheme.primaryContainer.withValues(alpha: isDark ? 0.48 : 0.52)
+            : AppTheme.adaptiveElevated(context)
+                .withValues(alpha: isDark ? 0.55 : 0.52),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color:
-                isSelected ? colorScheme.primary : colorScheme.outlineVariant,
-            width: isSelected ? 1.4 : 1,
-          ),
+          side: isSelected
+              ? BorderSide(
+                  color: colorScheme.primary.withValues(alpha: 0.55),
+                  width: 1.2,
+                )
+              : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

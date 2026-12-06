@@ -331,20 +331,36 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       key: const Key('profile_screen'),
       appBar: AppBar(
-        title: const Column(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        foregroundColor: colorScheme.onSurface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        shape: Border(
+          bottom: BorderSide(color: AppTheme.adaptiveBorder(context), width: 1),
+        ),
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('Profil'),
+            Text(
+              'Profil',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.45,
+                color: colorScheme.onSurface,
+              ),
+            ),
             Text(
               'Akun & sekolah disimpan',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
-                color: Colors.white70,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
           ],
         ),
+        iconTheme: IconThemeData(color: colorScheme.onSurface),
         actions: <Widget>[
           IconButton(
             key: const Key('profile_settings_appbar_button'),
@@ -355,7 +371,7 @@ class ProfileScreen extends StatelessWidget {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 36),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -408,21 +424,18 @@ class ProfileScreen extends StatelessWidget {
 
           // Ajakan masuk khusus Tamu
           if (user.isGuest) ...<Widget>[
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Container(
               key: const Key('profile_guest_cta_card'),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: isDark
-                      ? const <Color>[Color(0xFF0A2E24), Color(0xFF111827)]
-                      : const <Color>[Color(0xFFECFDF5), Color(0xFFD1FAE5)],
-                ),
+                color: isDark
+                    ? AppTheme.darkSurfaceCard
+                    : AppTheme.surfaceCard,
                 borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                 border: Border.all(
-                  color: colorScheme.primary.withValues(alpha: 0.30),
+                  color: colorScheme.primary.withValues(alpha: 0.28),
+                  width: 1,
                 ),
               ),
               child: Row(
@@ -478,7 +491,7 @@ class ProfileScreen extends StatelessWidget {
           // 1B. FITUR PROFIL SPESIFIK PER PERAN (SISWA / ORANG TUA / ADMIN)
           // ===================================================================
           if (user.isSiswa) ...<Widget>[
-            const SizedBox(height: 14),
+            const SizedBox(height: 20),
             const _ProfileSectionLabel(title: 'Data Akademik & Lokasi'),
             const SizedBox(height: 8),
             StaggeredFadeSlide(
@@ -489,7 +502,7 @@ class ProfileScreen extends StatelessWidget {
                 onEdit: () => showStudentAcademicProfileSheet(context),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             StaggeredFadeSlide(
               index: 1,
               verticalOffset: 12,
@@ -511,7 +524,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
           ] else if (user.isOrangTua) ...<Widget>[
-            const SizedBox(height: 14),
+            const SizedBox(height: 20),
             _ProfileSectionLabel(
               title: 'Daftar Anak',
               trailing: TextButton.icon(
@@ -570,7 +583,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
           ] else if (user.isAdmin) ...<Widget>[
-            const SizedBox(height: 14),
+            const SizedBox(height: 20),
             const _ProfileSectionLabel(title: 'Ringkasan Operasional'),
             const SizedBox(height: 6),
             StaggeredFadeSlide(
@@ -584,7 +597,7 @@ class ProfileScreen extends StatelessWidget {
             ),
           ],
 
-          SizedBox(height: user.isAdmin ? 14 : 22),
+          SizedBox(height: user.isAdmin ? 18 : 20),
 
           // ===================================================================
           // 2. BAGIAN AKSES CEPAT (GROUPED CARD)
@@ -595,21 +608,14 @@ class ProfileScreen extends StatelessWidget {
           if (user.isAdmin) ...<Widget>[
             Container(
               key: const Key('profile_admin_panel_card'),
-              margin: const EdgeInsets.only(bottom: 10),
+              margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: isDark
-                      ? const <Color>[Color(0xFF2B2009), Color(0xFF111827)]
-                      : const <Color>[Color(0xFFFFFBEB), Color(0xFFFFFFFF)],
-                ),
+                color: theme.cardColor,
                 borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                 border: Border.all(
-                  color: waspadaColor.withValues(alpha: 0.42),
-                  width: 1.2,
+                  color: waspadaColor.withValues(alpha: 0.36),
+                  width: 1,
                 ),
-                boxShadow: AppTheme.adaptiveCardShadow(context),
               ),
               clipBehavior: Clip.antiAlias,
               child: Material(
@@ -1033,57 +1039,17 @@ class _ProfileHeaderCard extends StatelessWidget {
     return Container(
       key: const Key('profile_header_card'),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? const <Color>[Color(0xFF0C2A21), Color(0xFF111827)]
-              : const <Color>[
-                  Color(0xFFECFDF5),
-                  Color(0xFFF8FAFC),
-                  Color(0xFFFFFFFF),
-                ],
-        ),
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(AppTheme.radiusXl),
         border: Border.all(
-          color: isDark
-              ? AppTheme.darkPrimaryEmerald.withValues(alpha: 0.28)
-              : AppTheme.primaryEmerald.withValues(alpha: 0.16),
+          color: AppTheme.adaptiveBorder(context),
+          width: 1,
         ),
-        boxShadow: isDark
-            ? const <BoxShadow>[]
-            : const <BoxShadow>[
-                BoxShadow(
-                  color: Color(0x12065F46),
-                  blurRadius: 16,
-                  offset: Offset(0, 6),
-                ),
-              ],
       ),
       clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: <Widget>[
-          // Aksen lingkaran dekoratif halus di pojok kanan atas
-          Positioned(
-            top: -36,
-            right: -28,
-            child: IgnorePointer(
-              child: Container(
-                width: 120,
-                height: 120,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: (isDark
-                          ? AppTheme.darkPrimaryEmerald
-                          : AppTheme.primaryEmerald)
-                      .withValues(alpha: isDark ? 0.08 : 0.05),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Row(
@@ -1227,8 +1193,6 @@ class _ProfileHeaderCard extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
     );
   }
 }
@@ -1842,8 +1806,7 @@ class _GroupedSurfaceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-        boxShadow: AppTheme.adaptiveCardShadow(context),
+        border: Border.all(color: AppTheme.adaptiveBorder(context), width: 1),
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -2483,11 +2446,11 @@ class _MiniProfileMetric extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.adaptiveSubtleSurface(context),
+        color: AppTheme.adaptiveElevated(context)
+            .withValues(alpha: AppTheme.isDark(context) ? 0.7 : 0.65),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
