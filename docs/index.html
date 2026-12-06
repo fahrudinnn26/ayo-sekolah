@@ -153,42 +153,107 @@
             <span class="hero__meta-sep" aria-hidden="true">&bull;</span>
             <span>Tanpa Iklan</span>
           </p>
+
+          <!-- Kartu QR Code Ringkas (klik -> modal QR proyektor layar penuh) -->
+          <aside class="hero-qr-card" aria-label="QR Code unduhan cepat Ayo Sekolah">
+            <button type="button" id="hero-qr-trigger" class="qr-frame" title="Klik untuk perbesar QR Code" aria-label="Perbesar QR Code unduhan v2.3.1">
+              <div id="hero-qr" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>
+            </button>
+            <div class="hero-qr-card__body">
+              <div class="hero-qr-card__top">
+                <p class="hero-qr-card__title">Pindai QR APK</p>
+                <span class="hero-qr-card__status" id="hero-qr-status">
+                  <span class="status-dot status-dot--amber" aria-hidden="true"></span>
+                  Mengecek rilis…
+                </span>
+              </div>
+              <p class="hero-qr-card__desc" id="hero-qr-desc">
+                Arahkan kamera HP Android untuk unduh v2.3.1.
+              </p>
+            </div>
+            <button type="button" id="open-qr-modal-btn" class="btn btn--soft btn--xs hero-qr-card__btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+              Perbesar QR
+            </button>
+          </aside>
         </div>
 
-        <!-- Showcase Kanan: Mockup Interaktif Android + Kartu QR Cepat -->
+        <!-- Showcase Kanan: Dual-Phone Showcase (Beranda Interaktif + Layar Splash Identitas) -->
         <div class="hero-showcase">
           <div class="phone-stage">
-            <div class="phone-frame" aria-label="Pratinjau interaktif antarmuka aplikasi Android Ayo Sekolah">
-              <div class="phone-notch" aria-hidden="true"></div>
-              <div class="phone-viewport">
-                <div class="phone-statusbar tabular">
-                  <span>09:41</span>
-                  <span style="display:inline-flex;align-items:center;gap:4px;">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm-6.36-5.64 1.41 1.41a7 7 0 0 1 9.9 0l1.41-1.41a9 9 0 0 0-12.72 0zm-2.83-2.83 1.42 1.42a11 11 0 0 1 15.54 0l1.42-1.42a13 13 0 0 0-18.38 0z"/></svg>
-                    98%
-                  </span>
+            <div class="dual-phone-stage">
+              <!-- HP Kedua (Pendamping, di belakang kanan): Layar Splash / Identitas Ayo Sekolah -->
+              <div class="phone-frame phone-frame--splash" aria-label="Tampilan layar splash aplikasi Android Ayo Sekolah">
+                <span class="phone-hw-btn phone-hw-btn--vol-up" aria-hidden="true"></span>
+                <span class="phone-hw-btn phone-hw-btn--vol-down" aria-hidden="true"></span>
+                <span class="phone-hw-btn phone-hw-btn--power" aria-hidden="true"></span>
+                <div class="phone-notch" aria-hidden="true"></div>
+                <div class="phone-viewport phone-viewport--splash">
+                  <div class="phone-statusbar phone-statusbar--splash tabular">
+                    <span>09:41</span>
+                    <span class="phone-statusbar__icons" aria-hidden="true">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm-5.66-5.02 1.38 1.38a6.2 6.2 0 0 1 8.56 0l1.38-1.38a8.15 8.15 0 0 0-11.32 0zm-2.8-2.8 1.38 1.38a10.1 10.1 0 0 1 14.16 0l1.38-1.38a12.05 12.05 0 0 0-16.92 0z"/></svg>
+                      <svg width="15" height="9" viewBox="0 0 26 14" fill="none"><rect x="1" y="1.5" width="21" height="11" rx="3" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.72"/><rect x="3.2" y="3.7" width="16.6" height="6.6" rx="1.4" fill="currentColor"/><path d="M24 5.2v3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.65"/></svg>
+                    </span>
+                  </div>
+
+                  <div class="phone-splash-body">
+                    <div class="phone-splash-glow" aria-hidden="true"></div>
+                    <div class="phone-splash-ring" aria-hidden="true"></div>
+                    <div class="phone-splash-icon">
+                      <img src="assets/app_icon.png" alt="Logo resmi Ayo Sekolah" width="72" height="72">
+                    </div>
+                    <div class="phone-splash-brand">
+                      <div class="phone-splash-title">Ayo Sekolah</div>
+                      <div class="phone-splash-sub">Provinsi Lampung</div>
+                    </div>
+                  </div>
+
+                  <div class="phone-splash-foot tabular" aria-hidden="true">
+                    <span>v2.3.1</span>
+                  </div>
+                  <div class="phone-home-indicator phone-home-indicator--splash" aria-hidden="true"></div>
                 </div>
+              </div>
 
-                <!-- Konten layar ponsel dirender dinamis oleh landing.js -->
-                <div id="phone-screen-body" class="phone-screen-body"></div>
+              <!-- HP Pertama (Utama, di depan kiri): Layar Beranda Interaktif -->
+              <div class="phone-frame phone-frame--primary" aria-label="Pratinjau interaktif antarmuka aplikasi Android Ayo Sekolah">
+                <span class="phone-hw-btn phone-hw-btn--vol-up" aria-hidden="true"></span>
+                <span class="phone-hw-btn phone-hw-btn--vol-down" aria-hidden="true"></span>
+                <span class="phone-hw-btn phone-hw-btn--power" aria-hidden="true"></span>
+                <div class="phone-notch" aria-hidden="true"></div>
+                <div class="phone-viewport">
+                  <div class="phone-statusbar tabular">
+                    <span>09:41</span>
+                    <span class="phone-statusbar__icons" aria-hidden="true">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm-5.66-5.02 1.38 1.38a6.2 6.2 0 0 1 8.56 0l1.38-1.38a8.15 8.15 0 0 0-11.32 0zm-2.8-2.8 1.38 1.38a10.1 10.1 0 0 1 14.16 0l1.38-1.38a12.05 12.05 0 0 0-16.92 0z"/></svg>
+                      <svg width="15" height="9" viewBox="0 0 26 14" fill="none"><rect x="1" y="1.5" width="21" height="11" rx="3" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.72"/><rect x="3.2" y="3.7" width="16.6" height="6.6" rx="1.4" fill="currentColor"/><path d="M24 5.2v3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.65"/></svg>
+                    </span>
+                  </div>
 
-                <div class="phone-bottomnav" id="phone-bottomnav" role="tablist" aria-label="Navigasi pratinjau ponsel">
-                  <button type="button" class="phone-nav-dot is-active" data-phone-tab="home" style="border:0;background:transparent;padding:2px;">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-                    Beranda
-                  </button>
-                  <button type="button" class="phone-nav-dot" data-phone-tab="advisor" style="border:0;background:transparent;padding:2px;">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                    Peluang
-                  </button>
-                  <button type="button" class="phone-nav-dot" data-phone-tab="detail" style="border:0;background:transparent;padding:2px;">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    Ulasan
-                  </button>
-                  <a href="#jelajah" class="phone-nav-dot" style="padding:2px;">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                    Peta
-                  </a>
+                  <!-- Konten layar ponsel dirender dinamis oleh landing.js -->
+                  <div id="phone-screen-body" class="phone-screen-body"></div>
+
+                  <div class="phone-bottomnav" id="phone-bottomnav" role="tablist" aria-label="Navigasi pratinjau ponsel">
+                    <button type="button" class="phone-nav-dot is-active" data-phone-tab="home" role="tab" aria-selected="true">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                      Beranda
+                    </button>
+                    <button type="button" class="phone-nav-dot" data-phone-tab="advisor" role="tab" aria-selected="false">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                      Peluang
+                    </button>
+                    <button type="button" class="phone-nav-dot" data-phone-tab="detail" role="tab" aria-selected="false">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                      Ulasan
+                    </button>
+                    <a href="#jelajah" class="phone-nav-dot">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                      Peta
+                    </a>
+                  </div>
+
+                  <div class="phone-home-indicator" aria-hidden="true"></div>
                 </div>
               </div>
             </div>
@@ -199,28 +264,6 @@
               <button type="button" class="phone-switch-btn" data-phone-tab="detail">Detail &amp; Ulasan</button>
             </div>
           </div>
-
-          <!-- Kartu QR Code Pindai Cepat (klik -> modal QR proyektor layar penuh) -->
-          <aside class="hero-qr-card" aria-label="QR Code unduhan cepat Ayo Sekolah">
-            <span class="pill pill--accent" style="font-size:10.5px;">v2.3.1-uas</span>
-            <button type="button" id="hero-qr-trigger" class="qr-frame" title="Klik untuk perbesar QR Code" aria-label="Perbesar QR Code unduhan v2.3.1">
-              <div id="hero-qr" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>
-            </button>
-            <div>
-              <p class="hero-qr-card__title">Pindai QR APK</p>
-              <p class="hero-qr-card__desc" id="hero-qr-desc">
-                Arahkan kamera HP Android untuk unduh v2.3.1.
-              </p>
-            </div>
-            <span class="hero-qr-card__status" id="hero-qr-status">
-              <span class="status-dot status-dot--amber" aria-hidden="true"></span>
-              Mengecek rilis…
-            </span>
-            <button type="button" id="open-qr-modal-btn" class="btn btn--soft btn--xs btn--full">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
-              Perbesar QR
-            </button>
-          </aside>
         </div>
       </div>
     </section>
@@ -815,10 +858,7 @@
   <div id="video-cinema-modal" class="cinema-backdrop" role="dialog" aria-modal="true" aria-labelledby="cinema-modal-title" hidden>
     <div class="cinema-dialog">
       <div class="cinema-header">
-        <div class="cinema-title-group">
-          <h2 id="cinema-modal-title" class="cinema-title">Cuplikan Ayo Sekolah v2.3.1</h2>
-          <span class="cinema-meta tabular">01:05 &middot; Full HD 1080p</span>
-        </div>
+        <h2 id="cinema-modal-title" class="cinema-title">Ayo Sekolah v2.3.1</h2>
         <button type="button" id="close-cinema-modal-btn" class="cinema-close" data-close-cinema-modal aria-label="Tutup video cuplikan">&times;</button>
       </div>
       <div class="cinema-frame">

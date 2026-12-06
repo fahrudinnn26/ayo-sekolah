@@ -60,6 +60,7 @@ import {
 const DEFAULT_HERO_PHOTOS = Object.freeze({
   sman2: 'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496580/ayo_sekolah/schools/jpmvqfufjtncliqwjnfy.webp',
   sman9: 'https://res.cloudinary.com/x4dvinpt/image/upload/v1796521952/ayo_sekolah/schools/rgpymsh02whzzd0octsq.jpg',
+  smpn1: 'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496582/ayo_sekolah/schools/bzcpu0iistpzqngfxd8s.webp',
 });
 
 const state = {
@@ -102,6 +103,7 @@ const markerBySchoolId = new Map();
 
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
+  initCleanNavigation();
   initScrollReveal();
   initNavbarEffects();
   initMobileNavigation();
@@ -133,6 +135,94 @@ function syncBodyScrollLock() {
     '.drawer-backdrop.is-open, .modal-backdrop.is-open, .lightbox-backdrop.is-open, .cinema-backdrop.is-open',
   );
   document.body.classList.toggle('modal-open', Boolean(anyOpen));
+}
+
+/* =========================================================================
+ * Pembersihan URL Browser & Gulir Halus Tanpa Hash (#...) / index.html
+ * ========================================================================= */
+
+function cleanBrowserUrl() {
+  if (
+    typeof window === 'undefined' ||
+    !window.history ||
+    typeof window.history.replaceState !== 'function'
+  ) {
+    return;
+  }
+  const { protocol, pathname, search, hash, href } = window.location;
+  if (protocol !== 'http:' && protocol !== 'https:') return;
+
+  const hasIndexHtml = /\/index\.html$/i.test(pathname);
+  const hasHash = Boolean(hash) || href.includes('#');
+  if (!hasIndexHtml && !hasHash) return;
+
+  const cleanPath = hasIndexHtml ? pathname.replace(/\/index\.html$/i, '/') : pathname;
+  try {
+    window.history.replaceState(null, '', `${cleanPath}${search}`);
+  } catch {
+    // Abaikan jika browser membatasi replaceState pada origin tertentu
+  }
+}
+
+function decodeHashTargetId(rawHash) {
+  const trimmed = String(rawHash || '').replace(/^#/, '').trim();
+  if (!trimmed) return '';
+  try {
+    return decodeURIComponent(trimmed);
+  } catch {
+    return trimmed;
+  }
+}
+
+function scrollToSectionId(sectionId) {
+  if (!sectionId) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return true;
+  }
+  const target = document.getElementById(sectionId);
+  if (!target) return false;
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return true;
+}
+
+function initCleanNavigation() {
+  const initialTargetId = decodeHashTargetId(window.location.hash);
+  if (initialTargetId) {
+    scrollToSectionId(initialTargetId);
+  }
+  cleanBrowserUrl();
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    const anchor = event.target.closest('a[href^="#"]');
+    if (!anchor || anchor.getAttribute('target') === '_blank') return;
+
+    const rawHref = anchor.getAttribute('href') || '';
+    if (!rawHref.startsWith('#')) return;
+
+    const targetId = decodeHashTargetId(rawHref);
+    if (!targetId) {
+      event.preventDefault();
+      scrollToSectionId('');
+      cleanBrowserUrl();
+      return;
+    }
+
+    if (scrollToSectionId(targetId)) {
+      event.preventDefault();
+      cleanBrowserUrl();
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    const targetId = decodeHashTargetId(window.location.hash);
+    if (targetId) scrollToSectionId(targetId);
+    cleanBrowserUrl();
+  });
 }
 
 /* =========================================================================
@@ -215,18 +305,27 @@ function renderPhoneScreen() {
   if (!body) return;
 
   document.querySelectorAll('[data-phone-tab]').forEach((b) => {
-    b.classList.toggle('is-active', b.getAttribute('data-phone-tab') === state.activePhoneTab);
+    const isActive = b.getAttribute('data-phone-tab') === state.activePhoneTab;
+    b.classList.toggle('is-active', isActive);
+    if (b.getAttribute('role') === 'tab') {
+      b.setAttribute('aria-selected', String(isActive));
+    }
   });
 
   // Ambil data nyata dari Firestore/fallback jika sudah termuat
   const primarySchool = state.schools.find((s) => s.idSchool === 'sch_sman2_bdl') || state.schools[0];
   const secondarySchool = state.schools.find((s) => s.idSchool === 'sch_sman9_bdl') || state.schools[1];
+  const tertiarySchool = state.schools.find((s) => s.idSchool === 'sch_smpn1_bdl') || state.schools[2];
 
   const photo1 = safeUrl(primarySchool?.fotoUtama) || DEFAULT_HERO_PHOTOS.sman2;
   const photo2 = safeUrl(secondarySchool?.fotoUtama) || DEFAULT_HERO_PHOTOS.sman9;
+  const photo3 = safeUrl(tertiarySchool?.fotoUtama) || DEFAULT_HERO_PHOTOS.smpn1;
   const name1 = primarySchool?.namaSekolah || 'SMAN 2 Bandar Lampung';
   const name2 = secondarySchool?.namaSekolah || 'SMAN 9 Bandar Lampung';
+  const name3 = tertiarySchool?.namaSekolah || 'SMPN 1 Bandar Lampung';
   const kuota1 = primarySchool?.totalKuota || 324;
+  const kuota2 = secondarySchool?.totalKuota || 300;
+  const kuota3 = tertiarySchool?.totalKuota || 288;
   const pg1 = primarySchool?.passingGrade ? formatDecimalId(primarySchool.passingGrade, 1) : '89,5';
   const stat1 = primarySchool ? state.reviewStatsBySchool.get(primarySchool.idSchool) : null;
   const rating1 = stat1 && stat1.count > 0 ? formatDecimalId(stat1.average, 1) : '4,9';
@@ -240,9 +339,9 @@ function renderPhoneScreen() {
   if (state.activePhoneTab === 'home') {
     body.innerHTML = `
       <div class="phone-header">
-        <div>
+        <div style="min-width:0;">
           <div class="phone-header__loc">
-            <span style="width:6px;height:6px;border-radius:50%;background:var(--accent-bright);"></span>
+            <span style="width:5.5px;height:5.5px;border-radius:50%;background:var(--accent-bright);flex-shrink:0;"></span>
             Rumah &bull; Bandar Lampung
           </div>
           <div class="phone-header__title">Sekolah Terdekat</div>
@@ -251,15 +350,15 @@ function renderPhoneScreen() {
       </div>
 
       <div class="phone-search-pill">
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        Cari sekolah negeri Lampung…
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Cari sekolah negeri Lampung…</span>
       </div>
 
-      <div style="display:flex;gap:5px;overflow:hidden;">
-        <span class="pill pill--accent" style="padding:2px 7px;font-size:8.5px;">Semua (24)</span>
-        <span class="pill" style="padding:2px 7px;font-size:8.5px;">SMA</span>
-        <span class="pill" style="padding:2px 7px;font-size:8.5px;">SMP</span>
-        <span class="pill" style="padding:2px 7px;font-size:8.5px;">SMK</span>
+      <div class="phone-chips-row">
+        <span class="phone-chip phone-chip--active">Semua (24)</span>
+        <span class="phone-chip">SMA</span>
+        <span class="phone-chip">SMP</span>
+        <span class="phone-chip">SMK</span>
       </div>
 
       <div class="phone-school-card">
@@ -270,8 +369,8 @@ function renderPhoneScreen() {
         <div class="phone-school-card__info">
           <div class="phone-school-card__name">${escapeHtml(name1)}</div>
           <div class="phone-school-card__meta tabular">
-            <span>SMA &middot; Akred. A &middot; ${formatNumberId(kuota1)} kursi</span>
-            <span style="color:var(--amber-star);font-weight:800;">★ ${escapeHtml(rating1)}</span>
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">SMA &middot; Akred. A &middot; ${formatNumberId(kuota1)} kursi</span>
+            <span style="color:var(--amber-star);font-weight:800;flex-shrink:0;">★ ${escapeHtml(rating1)}</span>
           </div>
         </div>
       </div>
@@ -279,53 +378,61 @@ function renderPhoneScreen() {
       <div class="phone-mini-row">
         <img src="${escapeHtml(photo2)}" alt="${escapeHtml(name2)}">
         <div style="min-width:0;flex:1;">
-          <div class="phone-school-card__name" style="font-size:10px;">${escapeHtml(name2)}</div>
-          <div style="font-size:8.5px;color:var(--text-muted);" class="tabular">1,12 km &middot; Cukup Dekat &middot; 300 kursi</div>
+          <div class="phone-school-card__name" style="font-size:9.2px;">${escapeHtml(name2)}</div>
+          <div class="phone-mini-row__sub tabular">1,12 km &middot; Cukup Dekat &middot; ${formatNumberId(kuota2)} kursi</div>
+        </div>
+      </div>
+
+      <div class="phone-mini-row phone-mini-row--extra">
+        <img src="${escapeHtml(photo3)}" alt="${escapeHtml(name3)}">
+        <div style="min-width:0;flex:1;">
+          <div class="phone-school-card__name" style="font-size:9.2px;">${escapeHtml(name3)}</div>
+          <div class="phone-mini-row__sub tabular">1,45 km &middot; Zona Inti &middot; ${formatNumberId(kuota3)} kursi</div>
         </div>
       </div>
     `;
   } else if (state.activePhoneTab === 'advisor') {
     body.innerHTML = `
       <div class="phone-header">
-        <div>
+        <div style="min-width:0;flex:1;">
           <div class="phone-header__loc">Cek Peluang Masuk</div>
-          <div class="phone-header__title">${escapeHtml(name1)}</div>
+          <div class="phone-header__title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(name1)}</div>
         </div>
-        <span class="pill pill--sky" style="font-size:8.5px;padding:2px 7px;">Rapor 89,8</span>
+        <span class="phone-chip" style="background:var(--sky-soft);border-color:var(--sky-border);color:var(--sky);flex-shrink:0;">Rapor 89,8</span>
       </div>
 
       <div class="phone-advisor-hero tabular">
-        <div>
-          <div style="font-size:8.5px;font-weight:750;text-transform:uppercase;color:var(--accent-ink);">Paling Cocok</div>
-          <div style="font-size:14px;font-weight:800;color:var(--text);margin-top:2px;">Jalur Zonasi</div>
-          <div style="font-size:9px;color:var(--text-secondary);margin-top:2px;">Jarak 520 m &bull; Peluang Tinggi</div>
+        <div style="min-width:0;">
+          <div style="font-size:7.6px;font-weight:750;text-transform:uppercase;color:var(--accent-ink);">Paling Cocok</div>
+          <div style="font-size:12.5px;font-weight:800;color:var(--text);margin-top:1px;">Jalur Zonasi</div>
+          <div style="font-size:8px;color:var(--text-secondary);margin-top:1px;">Jarak 520 m &bull; Peluang Tinggi</div>
         </div>
         <div class="phone-advisor-pct">91%</div>
       </div>
 
-      <div style="font-size:9.5px;font-weight:750;color:var(--text-muted);margin-top:2px;">Perkiraan 4 Jalur</div>
+      <div style="font-size:8.5px;font-weight:750;color:var(--text-muted);margin-top:2px;">Perkiraan 4 Jalur</div>
 
       <div class="phone-pathway-card tabular">
-        <div class="phone-pathway-top"><span>Zonasi (50% kuota)</span><span style="color:var(--accent-ink);">91%</span></div>
+        <div class="phone-pathway-top"><span>Zonasi (50%)</span><span style="color:var(--accent-ink);">91%</span></div>
         <div class="phone-track"><div class="phone-fill" style="width:91%;"></div></div>
       </div>
 
       <div class="phone-pathway-card tabular">
-        <div class="phone-pathway-top"><span>Prestasi (30% kuota)</span><span style="color:var(--sky);">86%</span></div>
+        <div class="phone-pathway-top"><span>Prestasi (30%)</span><span style="color:var(--sky);">86%</span></div>
         <div class="phone-track"><div class="phone-fill" style="width:86%;background:linear-gradient(90deg,#0284C7,#38BDF8);"></div></div>
       </div>
 
       <div class="phone-pathway-card tabular">
-        <div class="phone-pathway-top"><span>Afirmasi (~15% kuota)</span><span style="color:var(--amber);">79%</span></div>
+        <div class="phone-pathway-top"><span>Afirmasi (~15%)</span><span style="color:var(--amber);">79%</span></div>
         <div class="phone-track"><div class="phone-fill" style="width:79%;background:linear-gradient(90deg,#D97706,#FBBF24);"></div></div>
       </div>
 
       <div class="phone-pathway-card tabular">
-        <div class="phone-pathway-top"><span>Mutasi (~5% kuota)</span><span style="color:var(--violet);">73%</span></div>
+        <div class="phone-pathway-top"><span>Mutasi (~5%)</span><span style="color:var(--violet);">73%</span></div>
         <div class="phone-track"><div class="phone-fill" style="width:73%;background:linear-gradient(90deg,#7C3AED,#A78BFA);"></div></div>
       </div>
 
-      <div style="font-size:8px;color:var(--text-muted);text-align:center;">
+      <div style="font-size:7.4px;color:var(--text-muted);text-align:center;margin-top:auto;">
         Perkiraan latihan &bull; Bukan hasil resmi
       </div>
     `;
@@ -341,36 +448,36 @@ function renderPhoneScreen() {
 
     body.innerHTML = `
       <div class="phone-school-card">
-        <div class="phone-school-card__media" style="aspect-ratio:16/8.2;">
+        <div class="phone-school-card__media" style="aspect-ratio:16/8.6;">
           <img src="${escapeHtml(photo1)}" alt="${escapeHtml(name1)}">
           <span class="phone-school-card__badge">Foto Asli Terverifikasi</span>
         </div>
         <div class="phone-school-card__info">
           <div class="phone-school-card__name">${escapeHtml(name1)}</div>
-          <div style="font-size:8.5px;color:var(--text-muted);">NPSN ${escapeHtml(primarySchool?.npsn || '10807063')} &middot; Bandar Lampung</div>
+          <div class="phone-mini-row__sub">NPSN ${escapeHtml(primarySchool?.npsn || '10807063')} &middot; Bandar Lampung</div>
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;" class="tabular">
-        <div class="phone-pathway-card" style="padding:6px 4px;">
-          <span style="font-size:7.5px;color:var(--text-muted);">AKRED.</span>
-          <strong style="font-size:12px;">${escapeHtml(primarySchool?.akreditasi || 'A')}</strong>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center;" class="tabular">
+        <div class="phone-pathway-card" style="padding:5px 3px;">
+          <span style="font-size:6.8px;color:var(--text-muted);">AKRED.</span>
+          <strong style="font-size:11px;">${escapeHtml(primarySchool?.akreditasi || 'A')}</strong>
         </div>
-        <div class="phone-pathway-card" style="padding:6px 4px;">
-          <span style="font-size:7.5px;color:var(--text-muted);">P. GRADE</span>
-          <strong style="font-size:12px;">${escapeHtml(pg1)}</strong>
+        <div class="phone-pathway-card" style="padding:5px 3px;">
+          <span style="font-size:6.8px;color:var(--text-muted);">P. GRADE</span>
+          <strong style="font-size:11px;">${escapeHtml(pg1)}</strong>
         </div>
-        <div class="phone-pathway-card" style="padding:6px 4px;">
-          <span style="font-size:7.5px;color:var(--text-muted);">KUOTA</span>
-          <strong style="font-size:12px;">${formatNumberId(kuota1)}</strong>
+        <div class="phone-pathway-card" style="padding:5px 3px;">
+          <span style="font-size:6.8px;color:var(--text-muted);">KUOTA</span>
+          <strong style="font-size:11px;">${formatNumberId(kuota1)}</strong>
         </div>
       </div>
 
-      <div class="phone-pathway-card tabular" style="flex-direction:row;align-items:center;gap:10px;padding:9px 10px;">
-        <div style="text-align:center;min-width:44px;">
-          <div style="font-size:19px;font-weight:800;line-height:1;">${escapeHtml(rating1)}</div>
-          <div style="font-size:8px;color:var(--amber-star);">★★★★★</div>
-          <div style="font-size:7.5px;color:var(--text-muted);">${formatNumberId(revCount1)} ulasan</div>
+      <div class="phone-pathway-card tabular" style="flex-direction:row;align-items:center;gap:8px;padding:7px 9px;">
+        <div style="text-align:center;min-width:38px;">
+          <div style="font-size:16px;font-weight:800;line-height:1;">${escapeHtml(rating1)}</div>
+          <div style="font-size:7px;color:var(--amber-star);">★★★★★</div>
+          <div style="font-size:6.6px;color:var(--text-muted);">${formatNumberId(revCount1)} ulasan</div>
         </div>
         <div style="flex:1;display:flex;flex-direction:column;gap:3px;">
           <div class="phone-track"><div class="phone-fill" style="width:82%;background:#F59E0B;"></div></div>
@@ -379,13 +486,13 @@ function renderPhoneScreen() {
         </div>
       </div>
 
-      <div class="phone-pathway-card" style="padding:9px 10px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-          <span style="font-size:9.5px;font-weight:800;">${escapeHtml(revAuthor)}</span>
-          <span style="font-size:8.5px;color:var(--amber-star);">${'★'.repeat(revStars)}</span>
+      <div class="phone-pathway-card" style="padding:7px 9px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;">
+          <span style="font-size:8.6px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(revAuthor)}</span>
+          <span style="font-size:7.6px;color:var(--amber-star);flex-shrink:0;">${'★'.repeat(revStars)}</span>
         </div>
-        <div style="font-size:7.8px;color:var(--accent-ink);font-weight:700;">${escapeHtml(revStatus)} &middot; ${escapeHtml(revBadge)}</div>
-        <p style="margin:3px 0 0;font-size:8.6px;line-height:1.4;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">
+        <div style="font-size:7px;color:var(--accent-ink);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(revStatus)} &middot; ${escapeHtml(revBadge)}</div>
+        <p style="margin:2px 0 0;font-size:7.8px;line-height:1.38;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">
           "${escapeHtml(revText)}"
         </p>
       </div>

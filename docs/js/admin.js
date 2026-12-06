@@ -368,7 +368,7 @@ function watchAuthSession() {
     // Tolak sesi anonim (Tamu)
     if (user.isAnonymous) {
       state.authNotice =
-        '<strong>Akses khusus Operator.</strong> Sesi Tamu tidak dapat membuka Portal Web Admin. Silakan masuk menggunakan akun <strong>Admin / Operator Sekolah</strong> atau gunakan <a href="index.html#unduh" style="text-decoration:underline;font-weight:700;">aplikasi Android Ayo Sekolah</a>.';
+        '<strong>Akses khusus Operator.</strong> Sesi Tamu tidak dapat membuka Portal Web Admin. Silakan masuk menggunakan akun <strong>Admin / Operator Sekolah</strong> atau gunakan <a href="./#unduh" style="text-decoration:underline;font-weight:700;">aplikasi Android Ayo Sekolah</a>.';
       await safeSignOut();
       return;
     }
@@ -382,7 +382,7 @@ function watchAuthSession() {
       if (!data || role !== 'admin') {
         const detectedLabel = data ? labelForRole(role) : 'belum terdaftar sebagai Operator';
         state.authNotice =
-          `<strong>Akses ditolak (${escapeHtml(detectedLabel)}).</strong> Portal Web ini khusus untuk <strong>Admin / Operator Sekolah</strong>. Calon Siswa &amp; Orang Tua/Wali silakan gunakan <a href="index.html#unduh" style="text-decoration:underline;font-weight:700;">aplikasi Android Ayo Sekolah</a>.`;
+          `<strong>Akses ditolak (${escapeHtml(detectedLabel)}).</strong> Portal Web ini khusus untuk <strong>Admin / Operator Sekolah</strong>. Calon Siswa &amp; Orang Tua/Wali silakan gunakan <a href="./#unduh" style="text-decoration:underline;font-weight:700;">aplikasi Android Ayo Sekolah</a>.`;
         await safeSignOut();
         return;
       }
