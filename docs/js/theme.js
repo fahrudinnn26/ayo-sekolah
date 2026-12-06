@@ -41,6 +41,10 @@ export function applyTheme(theme, { persist = false } = {}) {
   const resolved = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', resolved);
   document.documentElement.style.colorScheme = resolved;
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', resolved === 'dark' ? '#000000' : '#059669');
+  }
 
   if (persist) {
     try {

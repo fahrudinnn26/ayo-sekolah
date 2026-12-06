@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal Admin — Ayo Sekolah Provinsi Lampung</title>
-  <meta name="description" content="Portal Web Admin khusus Operator Sekolah Ayo Sekolah untuk analitik PPDB, manajemen 24+ sekolah Lampung, validasi draf simulasi, data pengguna &amp; peran, serta moderasi ulasan.">
+  <meta name="description" content="Portal Admin operator sekolah Ayo Sekolah untuk kelola data 24 sekolah Lampung, verifikasi draf latihan PPDB, akun pengguna, dan moderasi ulasan.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#059669">
 
@@ -43,7 +43,7 @@
   <div id="admin-splash" class="admin-splash" aria-live="polite">
     <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" width="52" height="52" style="border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow-md);">
     <span class="spinner" style="color:var(--accent-bright);width:20px;height:20px;" aria-hidden="true"></span>
-    <span>Memverifikasi sesi Operator Sekolah…</span>
+    <span>Memeriksa sesi operator…</span>
   </div>
 
   <!-- =====================================================================
@@ -55,7 +55,7 @@
         <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" class="brand__logo" width="36" height="36">
         <span>
           Ayo Sekolah
-          <span class="brand__sub">Portal Operator &middot; v2.3.1</span>
+          <span class="brand__sub">Admin &middot; v2.3.1</span>
         </span>
       </a>
       <div class="nav-actions">
@@ -70,7 +70,7 @@
         </button>
         <a href="index.html" class="btn btn--secondary btn--sm">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-          Beranda Publik
+          Beranda
         </a>
       </div>
     </header>
@@ -79,35 +79,34 @@
       <!-- Panel Visual Kiri -->
       <section class="auth-visual" aria-label="Ringkasan kemampuan Portal Admin">
         <div>
-          <span class="pill" style="background:rgba(16,185,129,0.18);border-color:rgba(52,211,153,0.34);color:#6EE7B7;">
+          <span class="pill" style="background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.28);color:#6EE7B7;">
             <span class="status-dot" aria-hidden="true"></span>
-            Sinkron Real-Time Cloud Firestore
+            Terhubung ke Firestore
           </span>
         </div>
 
         <div>
           <h2 class="auth-visual__title">
-            Kendali penuh direktori sekolah &amp; simulasi PPDB se-Lampung.
+            Panel kerja operator sekolah se-Lampung.
           </h2>
           <p class="auth-visual__desc" style="margin-top:12px;">
-            Satu dashboard terpadu untuk mengelola profil 24 sekolah negeri, memetakan titik koordinat
-            gerbang, mengunggah galeri fasilitas Cloudinary, memvalidasi draf siswa, dan memantau
-            pengguna secara langsung bersama aplikasi Android v2.3.1.
+            Kelola profil 24 sekolah negeri, titik gerbang di peta, foto fasilitas, verifikasi draf latihan siswa,
+            dan ulasan pengguna. Perubahan langsung masuk ke aplikasi Android v2.3.1.
           </p>
         </div>
 
         <div class="auth-visual__metrics tabular">
           <div class="auth-vmetric">
             <div class="auth-vmetric__val">24</div>
-            <div class="auth-vmetric__label">Sekolah Terverifikasi</div>
+            <div class="auth-vmetric__label">Sekolah</div>
           </div>
           <div class="auth-vmetric">
             <div class="auth-vmetric__val">15</div>
-            <div class="auth-vmetric__label">Kabupaten / Kota</div>
+            <div class="auth-vmetric__label">Kab / Kota</div>
           </div>
           <div class="auth-vmetric">
             <div class="auth-vmetric__val">79+</div>
-            <div class="auth-vmetric__label">Foto Asli Fasilitas</div>
+            <div class="auth-vmetric__label">Foto Asli</div>
           </div>
         </div>
 
@@ -116,25 +115,25 @@
             <span class="auth-visual__check" aria-hidden="true">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
             </span>
-            Analitik interaktif Chart.js &amp; peta sebaran Leaflet OSM / Satelit
+            Grafik kuota dan peta sebaran sekolah
           </li>
           <li>
             <span class="auth-visual__check" aria-hidden="true">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
             </span>
-            Validasi draf PPDB 4 tahap dengan catatan operator instan ke HP
+            Verifikasi draf 4 tahap dan catatan ke HP siswa
           </li>
           <li>
             <span class="auth-visual__check" aria-hidden="true">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
             </span>
-            Direktori pengguna &amp; peran (Siswa, Multi-Anak Orang Tua, Admin)
+            Data akun siswa, orang tua, dan operator
           </li>
           <li>
             <span class="auth-visual__check" aria-hidden="true">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
             </span>
-            Ekspor laporan Excel (CSV UTF-8 BOM) &amp; sinkronisasi katalog aman
+            Ekspor CSV siap buka di Excel
           </li>
         </ul>
       </section>
@@ -145,14 +144,13 @@
           <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" width="46" height="46">
           <span class="pill pill--accent">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Khusus Admin
+            Akses Operator
           </span>
         </div>
 
-        <h1 id="auth-heading" class="auth-card__title">Masuk Portal Operator</h1>
+        <h1 id="auth-heading" class="auth-card__title">Masuk Portal Admin</h1>
         <p class="auth-card__desc">
-          Verifikasi ketat berbasis <code>role == 'admin'</code>. Gunakan akun Firebase
-          <strong>Operator Sekolah</strong> yang terdaftar untuk melanjutkan.
+          Khusus akun operator sekolah terdaftar (<code>role: admin</code>).
         </p>
 
         <div id="auth-alert" class="alert alert--danger hidden" role="alert" style="margin-bottom:16px;">
@@ -189,14 +187,14 @@
           </div>
 
           <button type="submit" id="login-submit-btn" class="btn btn--primary btn--shimmer btn--lg btn--full" style="margin-top:6px;">
-            Masuk sebagai Operator
+            Masuk
           </button>
         </form>
 
         <div class="auth-card__foot">
-          Calon siswa &amp; orang tua/wali silakan gunakan
-          <a href="index.html#unduh">aplikasi Android Ayo Sekolah</a> atau jelajahi
-          <a href="index.html#jelajah">peta sekolah publik</a>.
+          Bukan operator? Pakai
+          <a href="index.html#unduh">aplikasi Android</a> atau buka
+          <a href="index.html#jelajah">peta sekolah</a>.
         </div>
       </section>
     </main>
@@ -215,7 +213,7 @@
           <img src="assets/app_icon.png" alt="Logo Ayo Sekolah" class="brand__logo" width="34" height="34">
           <span>
             Ayo Sekolah
-            <span class="brand__sub">Web Admin v2.3.1</span>
+            <span class="brand__sub">Admin &middot; v2.3.1</span>
           </span>
         </a>
       </div>
@@ -229,17 +227,17 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
             </svg>
-            Ringkasan &amp; Analitik
+            Ringkasan
           </span>
         </button>
 
-        <div class="sidebar-label" style="margin-top:8px;">Manajemen Data</div>
+        <div class="sidebar-label" style="margin-top:8px;">Data</div>
         <button type="button" class="sidebar-btn" data-admin-tab="schools">
           <span class="sidebar-btn__left">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="m4 6 8-4 8 4"/><path d="m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2"/><path d="M14 22v-4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v4"/><path d="M18 5v17"/><path d="M6 5v17"/>
             </svg>
-            Kelola Sekolah
+            Data Sekolah
           </span>
           <span class="sidebar-count tabular" id="badge-count-schools">0</span>
         </button>
@@ -249,7 +247,7 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
             </svg>
-            Validasi Draf PPDB
+            Draf PPDB
           </span>
           <span class="sidebar-count tabular" id="badge-count-drafts">0</span>
         </button>
@@ -259,7 +257,7 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
             </svg>
-            Pengguna &amp; Peran
+            Pengguna
           </span>
           <span class="sidebar-count tabular" id="badge-count-users">0</span>
         </button>
@@ -269,18 +267,18 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
             </svg>
-            Moderasi Ulasan
+            Ulasan
           </span>
           <span class="sidebar-count tabular" id="badge-count-reviews">0</span>
         </button>
 
-        <div class="sidebar-label" style="margin-top:10px;">Tautan Cepat</div>
+        <div class="sidebar-label" style="margin-top:10px;">Lainnya</div>
         <a href="index.html" class="sidebar-btn" target="_blank" rel="noopener">
           <span class="sidebar-btn__left">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
             </svg>
-            Lihat Situs Publik
+            Buka Beranda
           </span>
           <span aria-hidden="true" style="font-size:12px;">&nearr;</span>
         </a>
@@ -325,21 +323,21 @@
             </svg>
           </button>
           <div style="min-width:0;">
-            <h1 id="admin-page-title" class="admin-topbar__title">Ringkasan &amp; Analitik</h1>
-            <span id="admin-page-subtitle" class="admin-topbar__sub">Pantau statistik real-time, grafik kuota, dan sebaran sekolah Lampung</span>
+            <h1 id="admin-page-title" class="admin-topbar__title">Ringkasan</h1>
+            <span id="admin-page-subtitle" class="admin-topbar__sub">Data sekolah, kuota jalur, peta sebaran, dan aktivitas terbaru</span>
           </div>
           <span class="pill pill--accent" id="admin-live-pill">
             <span class="status-dot" aria-hidden="true"></span>
-            Sinkron Langsung
+            Terhubung
           </span>
         </div>
 
         <div class="admin-topbar__right">
-          <button type="button" id="refresh-data-btn" class="btn btn--secondary btn--sm" title="Muat ulang seluruh data Firestore">
+          <button type="button" id="refresh-data-btn" class="btn btn--secondary btn--sm" title="Muat ulang data Firestore">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
             </svg>
-            Segarkan
+            Muat Ulang
           </button>
           <button type="button" class="btn btn--icon" data-theme-toggle aria-label="Ganti tampilan terang atau gelap" aria-pressed="false">
             <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -384,7 +382,7 @@
 
             <article class="kpi-card kpi-card--indigo">
               <div style="min-width:0;">
-                <div class="kpi-card__label">Draf Simulasi PPDB</div>
+                <div class="kpi-card__label">Draf Masuk</div>
                 <div class="kpi-card__val tabular" id="kpi-drafts">0</div>
                 <div class="kpi-card__sub tabular" id="kpi-drafts-sub">Memuat status tahapan…</div>
               </div>
@@ -395,7 +393,7 @@
 
             <article class="kpi-card kpi-card--amber">
               <div style="min-width:0;">
-                <div class="kpi-card__label">Pengguna &amp; Rating</div>
+                <div class="kpi-card__label">Akun &amp; Rating</div>
                 <div class="kpi-card__val tabular" id="kpi-users">0</div>
                 <div class="kpi-card__sub tabular" id="kpi-users-sub">
                   Rating <strong id="kpi-avg-rating">—</strong> &middot; <span id="kpi-reviews-count">0</span> ulasan
@@ -412,8 +410,8 @@
             <article class="chart-card">
               <div class="chart-card__head">
                 <div>
-                  <h2 class="chart-card__title" id="chart-jenjang-title">Sebaran Sekolah per Jenjang</h2>
-                  <p class="chart-card__sub" id="chart-jenjang-sub">Proporsi SD, SMP, SMA, dan SMK se-Lampung</p>
+                  <h2 class="chart-card__title" id="chart-jenjang-title">Sekolah per Jenjang</h2>
+                  <p class="chart-card__sub" id="chart-jenjang-sub">Jumlah SD, SMP, SMA, dan SMK</p>
                 </div>
                 <div class="chart-mode-pills" id="chart-jenjang-toggle" role="group" aria-label="Mode grafik jenjang">
                   <button type="button" class="chart-mode-btn is-active" data-jenjang-mode="count">Jumlah</button>
@@ -428,8 +426,8 @@
             <article class="chart-card">
               <div class="chart-card__head">
                 <div>
-                  <h2 class="chart-card__title" id="chart-quota-title">Komposisi Kuota 4 Jalur PPDB</h2>
-                  <p class="chart-card__sub" id="chart-quota-sub">Total kursi Zonasi, Prestasi, Afirmasi, &amp; Mutasi</p>
+                  <h2 class="chart-card__title" id="chart-quota-title">Kuota 4 Jalur</h2>
+                  <p class="chart-card__sub" id="chart-quota-sub">Total kursi Zonasi, Prestasi, Afirmasi, dan Mutasi</p>
                 </div>
                 <div class="chart-mode-pills" id="chart-quota-toggle" role="group" aria-label="Mode grafik kuota atau draf">
                   <button type="button" class="chart-mode-btn is-active" data-quota-mode="jalur">Kuota Jalur</button>
@@ -447,8 +445,8 @@
             <article class="chart-card">
               <div class="chart-card__head">
                 <div>
-                  <h2 class="chart-card__title">Peta Sebaran Sekolah Provinsi Lampung</h2>
-                  <p class="chart-card__sub">Klik pin untuk melihat foto, kuota, rating, atau langsung membuka drawer edit.</p>
+                  <h2 class="chart-card__title">Peta Sebaran Sekolah</h2>
+                  <p class="chart-card__sub">Klik pin untuk melihat ringkasan atau langsung edit.</p>
                 </div>
                 <div class="badge-group">
                   <span class="pill pill--jenjang-sd">SD</span>
@@ -475,7 +473,7 @@
               <div class="chart-card__head">
                 <div>
                   <h2 class="chart-card__title">Aktivitas Terbaru</h2>
-                  <p class="chart-card__sub">Draf PPDB &amp; ulasan terkini yang butuh pantauan</p>
+                  <p class="chart-card__sub">Draf dan ulasan terbaru yang masuk</p>
                 </div>
                 <div class="chart-mode-pills" id="activity-filter-pills" role="group" aria-label="Filter aktivitas">
                   <button type="button" class="chart-mode-btn is-active" data-activity-filter="all">Semua</button>
@@ -517,7 +515,7 @@
               <div class="panel__actions">
                 <button type="button" id="sync-schools-btn" class="btn btn--soft btn--sm" title="Sinkronkan 24 sekolah dasar dari schools-fallback.json ke Firestore">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-                  Sinkronkan 24 Sekolah
+                  Sinkron 24 Sekolah
                 </button>
                 <button type="button" id="export-schools-csv-btn" class="btn btn--secondary btn--sm" title="Unduh rekap sekolah dalam format CSV (Excel)">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -992,7 +990,7 @@
       <div class="drawer__header">
         <div>
           <h2 id="draft-drawer-title" class="modal__title">Verifikasi Draf PPDB</h2>
-          <p id="draft-drawer-subtitle" class="modal__subtitle">Perubahan langsung sinkron real-time ke aplikasi Android pendaftar.</p>
+          <p id="draft-drawer-subtitle" class="modal__subtitle">Status langsung tampil di aplikasi Android pendaftar.</p>
         </div>
         <button type="button" class="modal__close" data-close-draft-drawer aria-label="Tutup drawer verifikasi">&times;</button>
       </div>
@@ -1003,7 +1001,7 @@
 
         <!-- Visual Interactive 4-Stage Stepper -->
         <div class="field" style="margin-bottom:6px;">
-          <span class="field__label">Stepper Progres Interaktif (klik tahap untuk memindahkan)</span>
+          <span class="field__label">Tahap Draf (klik untuk pindah)</span>
         </div>
         <div id="df-visual-stepper" class="visual-stepper" role="group" aria-label="Tahap seleksi 1 sampai 4"></div>
 
@@ -1013,7 +1011,7 @@
         <!-- Pratinjau Kelengkapan Berkas -->
         <div class="form-section">
           <h3 class="form-section__title">
-            <span>Pratinjau Kelengkapan Berkas</span>
+            <span>Kelengkapan Berkas</span>
             <span class="pill tabular" id="df-checklist-badge">0/4 siap</span>
           </h3>
           <div id="df-checklist" class="checklist-grid"></div>
@@ -1027,7 +1025,7 @@
 
         <!-- Catatan Operator + Quick Templates -->
         <div class="field">
-          <label for="df-catatan" class="field__label">Catatan Operator (Sinkron ke HP)</label>
+          <label for="df-catatan" class="field__label">Catatan Operator</label>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;" id="df-quick-notes">
             <button type="button" class="btn btn--ghost btn--xs" style="border:1px solid var(--border);" data-quick-note="Data &amp; kelengkapan berkas simulasi sudah sesuai. Siap lanjut ke portal resmi PPDB.">Berkas sesuai</button>
             <button type="button" class="btn btn--ghost btn--xs" style="border:1px solid var(--border);" data-quick-note="Mohon periksa kembali kesesuaian KK / titik domisili dan nilai rapor sebelum finalisasi.">Perlu cek KK/Rapor</button>

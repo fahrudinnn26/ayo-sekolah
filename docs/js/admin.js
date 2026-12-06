@@ -155,24 +155,24 @@ let quotaChart = null;
 
 const TAB_META = Object.freeze({
   overview: {
-    title: 'Ringkasan & Analitik',
-    subtitle: 'Pantau statistik real-time, grafik kuota, dan sebaran sekolah Lampung',
+    title: 'Ringkasan',
+    subtitle: 'Data sekolah, kuota jalur, peta sebaran, dan aktivitas terbaru',
   },
   schools: {
-    title: 'Kelola Sekolah',
-    subtitle: 'CRUD 24+ sekolah negeri, koordinat gerbang, & dokumentasi Cloudinary',
+    title: 'Data Sekolah',
+    subtitle: 'Tambah, ubah, atur koordinat gerbang, dan unggah foto fasilitas',
   },
   drafts: {
-    title: 'Validasi Draf PPDB',
-    subtitle: 'Periksa berkas simulasi pendaftar & kirim catatan operator real-time',
+    title: 'Draf PPDB',
+    subtitle: 'Periksa berkas latihan pendaftar dan kirim catatan operator',
   },
   users: {
-    title: 'Pengguna & Peran',
-    subtitle: 'Pantau akun Calon Siswa, Orang Tua (multi-anak), dan Operator terdaftar',
+    title: 'Pengguna',
+    subtitle: 'Daftar akun siswa, orang tua, dan operator terdaftar',
   },
   reviews: {
-    title: 'Moderasi Ulasan',
-    subtitle: 'Tinjau rating bintang 5★–1★ dan moderasi komentar pengguna',
+    title: 'Ulasan',
+    subtitle: 'Pantau rating sekolah dan hapus komentar yang tidak sesuai',
   },
 });
 
@@ -475,7 +475,7 @@ function initLoginForm() {
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Masuk sebagai Operator';
+        submitBtn.textContent = 'Masuk';
       }
     }
   });
@@ -530,10 +530,10 @@ function setLiveBadge(ok) {
   if (!pill) return;
   if (ok) {
     pill.className = 'pill pill--accent';
-    pill.innerHTML = '<span class="status-dot" aria-hidden="true"></span>Sinkron Langsung';
+    pill.innerHTML = '<span class="status-dot" aria-hidden="true"></span>Terhubung';
   } else {
     pill.className = 'pill pill--amber';
-    pill.innerHTML = '<span class="status-dot status-dot--amber" aria-hidden="true"></span>Koneksi Terganggu';
+    pill.innerHTML = '<span class="status-dot status-dot--amber" aria-hidden="true"></span>Terputus';
   }
 }
 
@@ -686,7 +686,7 @@ async function manualRefreshData() {
     applySchools(schoolsSnap.docs.map((d) => normalizeSchool(d.data(), d.id)));
     onDataUpdated({ drafts: true, users: true, reviews: true });
     setLiveBadge(true);
-    showToast('Seluruh koleksi Firestore berhasil disegarkan.', 'success', 2400);
+    showToast('Data berhasil dimuat ulang.', 'success', 2400);
   } catch (err) {
     console.error('Refresh error:', err);
     setLiveBadge(false);
@@ -939,13 +939,13 @@ function initOverviewControls() {
     });
     setText(
       'chart-jenjang-title',
-      mode === 'count' ? 'Sebaran Sekolah per Jenjang' : 'Daya Tampung Kursi per Jenjang',
+      mode === 'count' ? 'Sekolah per Jenjang' : 'Kursi per Jenjang',
     );
     setText(
       'chart-jenjang-sub',
       mode === 'count'
-        ? 'Proporsi SD, SMP, SMA, dan SMK se-Lampung'
-        : 'Total kuota penerimaan pada setiap jenjang pendidikan',
+        ? 'Jumlah SD, SMP, SMA, dan SMK'
+        : 'Total daya tampung tiap jenjang',
     );
     renderJenjangChart();
   });
@@ -962,13 +962,13 @@ function initOverviewControls() {
     });
     setText(
       'chart-quota-title',
-      mode === 'jalur' ? 'Komposisi Kuota 4 Jalur PPDB' : 'Status Tahapan Draf PPDB',
+      mode === 'jalur' ? 'Kuota 4 Jalur' : 'Tahap Draf PPDB',
     );
     setText(
       'chart-quota-sub',
       mode === 'jalur'
-        ? 'Total kursi Zonasi, Prestasi, Afirmasi, & Mutasi se-Lampung'
-        : 'Distribusi draf simulasi pada Tahap 1 hingga Tahap 4',
+        ? 'Total kursi Zonasi, Prestasi, Afirmasi, dan Mutasi'
+        : 'Jumlah draf dari tahap 1 sampai 4',
     );
     renderQuotaChart();
   });
@@ -1010,12 +1010,12 @@ function getChartThemePalette() {
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
   return {
     isDark,
-    text: isDark ? '#CBD5E1' : '#334155',
-    muted: isDark ? '#94A3B8' : '#64748B',
-    grid: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(15, 23, 42, 0.07)',
-    surface: isDark ? '#161F30' : '#FFFFFF',
-    tooltipBg: isDark ? 'rgba(9, 13, 22, 0.94)' : 'rgba(15, 23, 42, 0.92)',
-    border: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.08)',
+    text: isDark ? '#A1A1AA' : '#3F3F46',
+    muted: '#71717A',
+    grid: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.07)',
+    surface: isDark ? '#0E0E10' : '#FFFFFF',
+    tooltipBg: isDark ? '#0E0E10' : '#18181B',
+    border: isDark ? '#242427' : 'rgba(0, 0, 0, 0.10)',
   };
 }
 
@@ -1090,15 +1090,17 @@ function renderJenjangChart() {
         },
         tooltip: {
           backgroundColor: palette.tooltipBg,
-          titleColor: '#F8FAFC',
-          bodyColor: '#E2E8F0',
+          borderColor: palette.border,
+          borderWidth: 1,
+          titleColor: '#FAFAFA',
+          bodyColor: '#D4D4D8',
           padding: 10,
           cornerRadius: 10,
           callbacks: {
             label: (ctx) => {
               const v = Number(ctx.raw || 0);
               return isQuota
-                ? ` ${formatNumberId(v)} kursi daya tampung`
+                ? ` ${formatNumberId(v)} kursi`
                 : ` ${formatNumberId(v)} sekolah`;
             },
           },
@@ -1137,7 +1139,7 @@ function renderQuotaChart() {
     : PPDB_JALUR.map((j) => state.schools.reduce((sum, s) => sum + Number(s.kuota[j] || 0), 0));
 
   const colors = isStages
-    ? ['#64748B', '#F59E0B', '#0EA5E9', '#10B981']
+    ? ['#71717A', '#F59E0B', '#0EA5E9', '#10B981']
     : ['#10B981', '#0EA5E9', '#F59E0B', '#8B5CF6'];
 
   const total = values.reduce((a, b) => a + b, 0);
@@ -1172,8 +1174,10 @@ function renderQuotaChart() {
         legend: { display: false },
         tooltip: {
           backgroundColor: palette.tooltipBg,
-          titleColor: '#F8FAFC',
-          bodyColor: '#E2E8F0',
+          borderColor: palette.border,
+          borderWidth: 1,
+          titleColor: '#FAFAFA',
+          bodyColor: '#D4D4D8',
           padding: 10,
           cornerRadius: 10,
           callbacks: {
@@ -1280,7 +1284,7 @@ function renderOverviewMapMarkers({ fit = false } = {}) {
             ${escapeHtml(shortKabupaten(s.kabupaten))} &middot; ${escapeHtml(ratingLine)}
           </p>
           <button type="button" class="btn btn--primary map-popup__btn" data-overview-edit="${escapeHtml(s.idSchool)}">
-            Edit Sekolah Ini
+            Edit Sekolah
           </button>
         </div>
       </div>
@@ -1350,7 +1354,7 @@ function renderActivityFeed() {
     container.innerHTML = `
       <div class="empty-state" style="padding:36px 14px;">
         <p class="empty-state__title">Belum ada aktivitas</p>
-        <p class="empty-state__desc">Draf simulasi PPDB &amp; ulasan pengguna yang masuk akan tampil otomatis di sini.</p>
+        <p class="empty-state__desc">Draf PPDB dan ulasan baru akan muncul di sini.</p>
       </div>
     `;
     return;
@@ -1472,18 +1476,18 @@ function initActionButtons() {
 
 function promptSyncFallbackSchools() {
   openConfirmModal({
-    title: 'Sinkronkan 24 Sekolah Lampung?',
+    title: 'Sinkronkan 24 Sekolah?',
     message:
-      'Fitur ini menyelaraskan katalog resmi 24 sekolah negeri se-Lampung (beserta 79 foto asli terverifikasi) dari berkas schools-fallback.json ke koleksi Firestore `schools`. Sekolah tambahan yang Anda buat sendiri tidak akan dihapus.',
-    confirmLabel: 'Mulai Sinkronisasi',
+      'Menyamakan data 24 sekolah negeri Lampung (termasuk 79 foto asli) dari schools-fallback.json ke Firestore. Sekolah tambahan yang Anda buat tidak akan dihapus.',
+    confirmLabel: 'Sinkronkan',
     busyText: 'Menyinkronkan…',
     variant: 'primary',
     extraHtml: `
       <label class="checkbox-row">
         <input type="checkbox" id="sync-overwrite-chk" checked>
         <span>
-          <strong style="color:var(--text);">Timpa penuh koordinat &amp; galeri resmi v2.3.1</strong><br>
-          <span>Jika dimatikan, hanya sekolah yang belum ada atau fotonya belum terverifikasi yang akan diperbarui.</span>
+          <strong style="color:var(--text);">Timpa koordinat &amp; foto bawaan v2.3.1</strong><br>
+          <span>Jika tidak dicentang, hanya sekolah baru atau yang belum punya foto terverifikasi yang diperbarui.</span>
         </span>
       </label>
     `,
@@ -1991,8 +1995,8 @@ function openSchoolFormDrawer(existingSchool) {
   setText(
     'school-drawer-subtitle',
     isEdit
-      ? `ID: ${existingSchool.idSchool} · Perubahan langsung sinkron ke Android.`
-      : 'Data akan disimpan langsung ke koleksi Cloud Firestore schools.',
+      ? `ID: ${existingSchool.idSchool} · Langsung tersinkron ke Android.`
+      : 'Data disimpan langsung ke Firestore (schools).',
   );
 
   setVal('sf-id', existingSchool?.idSchool || '');
@@ -2534,7 +2538,7 @@ function initDraftDrawer() {
 
       await updateDoc(doc(db, COLLECTIONS.registrations, id), payload);
       closeDraftDrawer();
-      showToast('Status & catatan verifikasi berhasil dikirim real-time.', 'success');
+      showToast('Status dan catatan verifikasi tersimpan.', 'success');
     } catch (err) {
       console.error('Gagal memvalidasi draf:', err);
       showToast(`Gagal menyimpan verifikasi: ${err.message || err.code}`, 'error');
@@ -3198,7 +3202,7 @@ function initAdminProfileDrawer() {
       state.adminProfile.photoUrl = photoUrl;
       renderAdminIdentity();
       closeAdminProfileDrawer();
-      showToast('Profil Admin diperbarui & tersinkron ke perangkat Android.', 'success');
+      showToast('Profil berhasil diperbarui.', 'success');
     } catch (err) {
       console.error('Gagal memperbarui profil admin:', err);
       showToast(`Gagal menyimpan profil: ${err.message || err.code}`, 'error');

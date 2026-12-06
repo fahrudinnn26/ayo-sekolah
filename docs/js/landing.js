@@ -241,7 +241,7 @@ function renderPhoneScreen() {
         <div>
           <div class="phone-header__loc">
             <span style="width:6px;height:6px;border-radius:50%;background:var(--accent-bright);"></span>
-            Rumah Tersimpan &bull; Bandar Lampung
+            Rumah &bull; Bandar Lampung
           </div>
           <div class="phone-header__title">Sekolah Terdekat</div>
         </div>
@@ -294,14 +294,14 @@ function renderPhoneScreen() {
 
       <div class="phone-advisor-hero tabular">
         <div>
-          <div style="font-size:8.5px;font-weight:750;text-transform:uppercase;color:var(--accent-ink);">Rekomendasi Terbaik</div>
+          <div style="font-size:8.5px;font-weight:750;text-transform:uppercase;color:var(--accent-ink);">Paling Cocok</div>
           <div style="font-size:14px;font-weight:800;color:var(--text);margin-top:2px;">Jalur Zonasi</div>
           <div style="font-size:9px;color:var(--text-secondary);margin-top:2px;">Jarak 520 m &bull; Peluang Tinggi</div>
         </div>
         <div class="phone-advisor-pct">91%</div>
       </div>
 
-      <div style="font-size:9.5px;font-weight:750;color:var(--text-muted);margin-top:2px;">Rincian Skor Kecocokan 4 Jalur</div>
+      <div style="font-size:9.5px;font-weight:750;color:var(--text-muted);margin-top:2px;">Perkiraan 4 Jalur</div>
 
       <div class="phone-pathway-card tabular">
         <div class="phone-pathway-top"><span>Zonasi (50% kuota)</span><span style="color:var(--accent-ink);">91%</span></div>
@@ -324,7 +324,7 @@ function renderPhoneScreen() {
       </div>
 
       <div style="font-size:8px;color:var(--text-muted);text-align:center;">
-        Estimasi edukatif &bull; Dikalibrasi realistis v2.3.1
+        Perkiraan latihan &bull; Bukan hasil resmi
       </div>
     `;
   } else {
@@ -334,7 +334,7 @@ function renderPhoneScreen() {
     const revBadge = latestRev
       ? (latestRev.authorRole === 'admin' ? 'Operator Terverifikasi' : `Lv. ${latestRev.authorLevel} · ${latestRev.authorBadgeTitle}`)
       : 'Lv. 3 · Pejuang PPDB';
-    const revText = latestRev?.komentar || 'Gedung terawat, laboratorium lengkap, dan informasi posko PPDB sangat jelas membantu orang tua.';
+    const revText = latestRev?.komentar || 'Gedung terawat, lab lengkap, dan info posko PPDB jelas.';
     const revStars = latestRev?.rating || 5;
 
     body.innerHTML = `
@@ -407,7 +407,7 @@ function renderQrInto(container, targetUrl, size) {
         text: safeTarget,
         width: size,
         height: size,
-        colorDark: '#0B1220',
+        colorDark: '#09090B',
         colorLight: '#FFFFFF',
         correctLevel: window.QRCode.CorrectLevel.M,
       });
@@ -444,7 +444,7 @@ function initQrPresentationModal() {
     if (caption) {
       caption.textContent =
         state.currentQrCaption ||
-        'Arahkan kamera ponsel Android ke layar untuk membuka tautan resmi Ayo Sekolah v2.3.1.';
+        'Arahkan kamera HP Android ke kode QR untuk mengunduh Ayo Sekolah v2.3.1.';
     }
     if (urlText) {
       urlText.textContent = state.currentQrUrl;
@@ -573,15 +573,15 @@ function setDataSourceBadge(mode) {
   if (!label || !dot) return;
 
   if (mode === 'firestore') {
-    label.textContent = 'Sinkron langsung Firestore';
+    label.textContent = 'Data langsung Firestore';
     dot.classList.remove('status-dot--amber');
     pill?.classList.add('pill--accent');
   } else if (mode === 'fallback') {
-    label.textContent = 'Mode cadangan statis (24 sekolah)';
+    label.textContent = 'Data lokal (24 sekolah)';
     dot.classList.add('status-dot--amber');
     pill?.classList.remove('pill--accent');
   } else {
-    label.textContent = 'Memuat data Firestore…';
+    label.textContent = 'Memuat data…';
     dot.classList.add('status-dot--amber');
   }
 }
@@ -996,7 +996,7 @@ function renderSchoolCards(schools) {
           <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
         </svg>
         <p class="empty-state__title">Sekolah tidak ditemukan</p>
-        <p class="empty-state__desc">Coba ubah kata kunci pencarian, kabupaten/kota, atau jenjang pendidikan.</p>
+        <p class="empty-state__desc">Coba ganti kata kunci, wilayah, atau jenjang.</p>
       </div>
     `;
     return;
@@ -1296,7 +1296,7 @@ function renderSchoolDetailDrawer(school, resetScroll = true) {
   } else {
     reviewsHtml = `
       <p class="field__hint" style="margin:0;">
-        Belum ada ulasan untuk sekolah ini. Anda dapat menulis ulasan melalui aplikasi Android Ayo Sekolah.
+        Belum ada ulasan. Tulis ulasan lewat aplikasi Android Ayo Sekolah.
       </p>
     `;
   }
@@ -1598,16 +1598,16 @@ function renderReleaseSection() {
       heroBtn.setAttribute('download', latestInfo.fileName);
     }
     if (heroLabel) {
-      heroLabel.textContent = `Unduh APK ${latest.version} (${cleanSize})`;
+      heroLabel.textContent = `Unduh APK (${latest.version} · ${cleanSize})`;
     }
     if (qrDesc) {
-      qrDesc.textContent = `Unduh langsung ${latestInfo.fileName} (${cleanSize}).`;
+      qrDesc.textContent = `${latestInfo.fileName} (${cleanSize}).`;
     }
     if (qrStatus) {
       qrStatus.innerHTML = '<span class="status-dot" aria-hidden="true"></span>APK siap unduh';
     }
-    state.currentQrPill = `${latest.tag} · ${cleanSize} · Unduh Langsung`;
-    state.currentQrCaption = `Pindai kode QR ini untuk langsung mengunduh berkas ${latestInfo.fileName} (${cleanSize}) dari GitHub Releases.`;
+    state.currentQrPill = `${latest.tag} · ${cleanSize}`;
+    state.currentQrCaption = `Pindai QR ini untuk mengunduh ${latestInfo.fileName} (${cleanSize}).`;
     renderHeroQr(latestInfo.url);
   } else {
     if (heroBtn) {
@@ -1615,18 +1615,18 @@ function renderReleaseSection() {
       heroBtn.removeAttribute('download');
     }
     if (heroLabel) {
-      heroLabel.textContent = `Unduh APK ${latest.version} (${cleanSize})`;
+      heroLabel.textContent = `Unduh APK (${latest.version})`;
     }
     if (qrDesc) {
-      qrDesc.textContent = `Buka halaman rilis resmi ${latest.tag} di GitHub.`;
+      qrDesc.textContent = `Buka halaman rilis ${latest.tag} di GitHub.`;
     }
     if (qrStatus) {
       qrStatus.innerHTML = state.githubFetchStatus === 'loading'
         ? '<span class="status-dot status-dot--amber" aria-hidden="true"></span>Mengecek rilis…'
-        : '<span class="status-dot" aria-hidden="true"></span>Tautan GitHub aman';
+        : '<span class="status-dot" aria-hidden="true"></span>Tautan GitHub';
     }
-    state.currentQrPill = `Tag ${latest.tag} · ${cleanSize}`;
-    state.currentQrCaption = `Pindai kode QR ini untuk membuka halaman tag rilis ${latest.tag} resmi di GitHub (anti-404).`;
+    state.currentQrPill = `${latest.tag} · ${cleanSize}`;
+    state.currentQrCaption = `Pindai QR ini untuk membuka halaman rilis ${latest.tag} di GitHub.`;
     renderHeroQr(latestInfo.tagPageUrl);
   }
 
@@ -1654,11 +1654,11 @@ function renderReleaseSection() {
 
   if (latestHint) {
     if (latestInfo.hasApk) {
-      latestHint.innerHTML = `Berkas resmi <code>${escapeHtml(latestInfo.fileName)}</code> (${escapeHtml(cleanSize)}) tersedia langsung dari GitHub Releases.`;
+      latestHint.innerHTML = `File <code>${escapeHtml(latestInfo.fileName)}</code> (${escapeHtml(cleanSize)}) siap diunduh dari GitHub Releases.`;
     } else if (state.githubFetchStatus === 'loading') {
-      latestHint.innerHTML = `Memeriksa ketersediaan berkas <code>${escapeHtml(latest.apkName)}</code> di GitHub Releases…`;
+      latestHint.innerHTML = `Mengecek file <code>${escapeHtml(latest.apkName)}</code> di GitHub Releases…`;
     } else {
-      latestHint.innerHTML = `Berkas <code>${escapeHtml(latest.apkName)}</code> belum dilampirkan pada GitHub Releases. Tombol diarahkan aman ke tag <code>${escapeHtml(latest.tag)}</code> agar bebas error 404.`;
+      latestHint.innerHTML = `File <code>${escapeHtml(latest.apkName)}</code> belum dilampirkan. Tombol diarahkan ke tag <code>${escapeHtml(latest.tag)}</code> di GitHub.`;
     }
   }
 
@@ -1667,12 +1667,12 @@ function renderReleaseSection() {
     if (state.githubFetchStatus === 'live') {
       const apkCount = RELEASE_CATALOG.filter((item) => resolveReleaseDownload(item).hasApk).length;
       apiStatusEl.innerHTML = apkCount > 0
-        ? `<span class="status-dot" aria-hidden="true"></span>Terhubung ke GitHub Releases (${apkCount} APK siap)`
-        : '<span class="status-dot" aria-hidden="true"></span>Terhubung ke GitHub Releases (menunggu unggahan APK)';
+        ? `<span class="status-dot" aria-hidden="true"></span>GitHub Releases (${apkCount} APK siap)`
+        : '<span class="status-dot" aria-hidden="true"></span>GitHub Releases terhubung';
     } else if (state.githubFetchStatus === 'empty') {
-      apiStatusEl.innerHTML = '<span class="status-dot" aria-hidden="true"></span>Terhubung ke GitHub · tautan aman ke tag rilis';
+      apiStatusEl.innerHTML = '<span class="status-dot" aria-hidden="true"></span>Tautan langsung ke tag GitHub';
     } else if (state.githubFetchStatus === 'error') {
-      apiStatusEl.innerHTML = '<span class="status-dot status-dot--amber" aria-hidden="true"></span>Menampilkan arsip lokal · tautan aman ke GitHub';
+      apiStatusEl.innerHTML = '<span class="status-dot status-dot--amber" aria-hidden="true"></span>Menampilkan arsip lokal';
     }
   }
 
@@ -1686,7 +1686,7 @@ function renderReleaseAccordion() {
   accordion.innerHTML = RELEASE_CATALOG.map((entry) => {
     const info = resolveReleaseDownload(entry);
     const isOpen = state.openAccordionTag === entry.tag;
-    const badgeLabel = entry.isLatest ? 'Versi Terbaru · Direkomendasikan' : entry.badge;
+    const badgeLabel = entry.isLatest ? 'Terbaru' : entry.badge;
     const pillClass = entry.isLatest ? 'pill pill--accent' : 'pill';
 
     const actionBtn = info.hasApk
@@ -1734,7 +1734,7 @@ function renderReleaseAccordion() {
               <div class="accordion-panel__actions">
                 ${actionBtn}
                 <span class="accordion-panel__file tabular">${fileNote}</span>
-                ${!entry.isLatest ? '<span class="accordion-panel__file">Disarankan memakai v2.3.1 untuk penggunaan harian.</span>' : ''}
+                ${!entry.isLatest ? '<span class="accordion-panel__file">Pakai v2.3.1 untuk fitur terbaru.</span>' : ''}
               </div>
             </div>
           </div>
