@@ -4,6 +4,7 @@ import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_photo_view.dart';
+import 'package:ayo_sekolah/presentation/widgets/school_reviews_tab.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -75,6 +76,8 @@ class SchoolCard extends StatelessWidget {
       (SchoolProvider provider) => provider.isCompareFull,
     );
     final bool isBookmarked = watchIsSchoolBookmarked(context, school.idSchool);
+    final ({int count, double average}) ratingSummary =
+        watchSchoolRatingSummary(context, school.idSchool);
     final bool hasPhoto = school.fotoUtama.trim().isNotEmpty;
     final bool isPhotoVerified = school.isPhotoVerified ||
         SchoolModel.isCloudinaryPhotoUrl(school.fotoUtama);
@@ -284,34 +287,52 @@ class SchoolCard extends StatelessWidget {
                   const Divider(height: 1),
                   const SizedBox(height: 10),
 
-                  // 1 baris metrik ringkas (Kuota & Passing Grade) + tombol Bandingkan
+                  // Baris metrik ringkas (Kuota, Passing Grade, + pill rating mini jika ada) + tombol Bandingkan
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
                       Expanded(
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            Expanded(
-                              child: _CompactMetricItem(
-                                label: 'Kuota',
-                                value: '${school.totalKuota}',
-                                unit: 'kursi',
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: _CompactMetricItem(
+                                    label: 'Kuota',
+                                    value: '${school.totalKuota}',
+                                    unit: 'kursi',
+                                  ),
+                                ),
+                                Container(
+                                  width: 1,
+                                  height: 26,
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
+                                  color: colorScheme.outlineVariant,
+                                ),
+                                Expanded(
+                                  child: _CompactMetricItem(
+                                    label: 'Passing Grade',
+                                    value: school.passingGrade > 0
+                                        ? school.passingGrade.toStringAsFixed(1)
+                                        : '—',
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (ratingSummary.count > 0) ...<Widget>[
+                              const SizedBox(height: 6),
+                              _CompactRatingPill(
+                                key: Key(
+                                  'school_card_rating_${school.idSchool}',
+                                ),
+                                average: ratingSummary.average,
+                                count: ratingSummary.count,
                               ),
-                            ),
-                            Container(
-                              width: 1,
-                              height: 26,
-                              margin: const EdgeInsets.symmetric(horizontal: 10),
-                              color: colorScheme.outlineVariant,
-                            ),
-                            Expanded(
-                              child: _CompactMetricItem(
-                                label: 'Passing Grade',
-                                value: school.passingGrade > 0
-                                    ? school.passingGrade.toStringAsFixed(1)
-                                    : '—',
-                              ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
@@ -324,6 +345,71 @@ class SchoolCard extends StatelessWidget {
                     ],
                   ),
                 ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CompactRatingPill extends StatelessWidget {
+  const _CompactRatingPill({
+    super.key,
+    required this.average,
+    required this.count,
+  });
+
+  final double average;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isDark = AppTheme.isDark(context);
+    final Color starColor = reviewStarColor(context);
+    final Color bgColor = isDark
+        ? AppTheme.darkHighlightAmber.withValues(alpha: 0.14)
+        : const Color(0xFFFFFBEB);
+    final Color borderColor = isDark
+        ? AppTheme.darkHighlightAmber.withValues(alpha: 0.34)
+        : const Color(0xFFFDE68A);
+    final Color valueColor =
+        isDark ? AppTheme.darkHighlightAmber : const Color(0xFF92400E);
+    final Color countColor = Theme.of(context).colorScheme.onSurfaceVariant;
+
+    return Semantics(
+      label:
+          'Rating ${average.toStringAsFixed(1)} dari 5 berdasarkan $count ulasan',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: borderColor, width: 0.9),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(Icons.star_rounded, size: 12.5, color: starColor),
+            const SizedBox(width: 3),
+            Text(
+              average.toStringAsFixed(1),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                color: valueColor,
+                height: 1.15,
+              ),
+            ),
+            const SizedBox(width: 2.5),
+            Text(
+              '($count)',
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+                color: countColor,
+                height: 1.15,
               ),
             ),
           ],

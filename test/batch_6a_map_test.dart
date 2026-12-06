@@ -599,7 +599,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Ringkasan & Peta'), findsOneWidget);
+      expect(find.text('Ringkasan'), findsOneWidget);
       expect(
         find.byKey(const Key('school_detail_location_map_card')),
         findsOneWidget,

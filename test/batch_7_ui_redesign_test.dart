@@ -216,10 +216,11 @@ void main() {
           greaterThanOrEqualTo(48.0),
         );
 
-        // Tab 1 aktif secara default: Ringkasan & Peta
-        expect(find.text('Ringkasan & Peta'), findsOneWidget);
-        expect(find.text('Kuota Jalur'), findsOneWidget);
-        expect(find.text('Foto & Fasilitas'), findsOneWidget);
+        // Tab 1 aktif secara default: Ringkasan (4 tab: Ringkasan, Kuota, Fasilitas, Ulasan)
+        expect(find.text('Ringkasan'), findsOneWidget);
+        expect(find.text('Kuota'), findsOneWidget);
+        expect(find.text('Fasilitas'), findsOneWidget);
+        expect(find.text('Ulasan'), findsOneWidget);
         expect(
           find.byKey(const Key('detail_tab_content_ringkasan')),
           findsOneWidget,

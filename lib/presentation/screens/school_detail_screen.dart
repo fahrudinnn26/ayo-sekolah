@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ayo_sekolah/core/constants/app_theme.dart';
 import 'package:ayo_sekolah/core/constants/lampung_regions.dart';
 import 'package:ayo_sekolah/core/constants/map_tile_constants.dart';
@@ -7,12 +9,14 @@ import 'package:ayo_sekolah/data/models/registration_draft_model.dart';
 import 'package:ayo_sekolah/data/models/school_model.dart';
 import 'package:ayo_sekolah/data/services/external_launcher_service.dart';
 import 'package:ayo_sekolah/logic/providers/connectivity_provider.dart';
+import 'package:ayo_sekolah/logic/providers/review_provider.dart';
 import 'package:ayo_sekolah/logic/providers/school_provider.dart';
 import 'package:ayo_sekolah/presentation/screens/photo_gallery_viewer.dart';
 import 'package:ayo_sekolah/presentation/screens/tracking_sandbox_screen.dart';
 import 'package:ayo_sekolah/presentation/widgets/bookmark_action_helper.dart';
 import 'package:ayo_sekolah/presentation/widgets/offline_banner.dart';
 import 'package:ayo_sekolah/presentation/widgets/school_photo_view.dart';
+import 'package:ayo_sekolah/presentation/widgets/school_reviews_tab.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_badge.dart';
 import 'package:ayo_sekolah/presentation/widgets/zonasi_map_widget.dart';
 import 'package:flutter/services.dart';
@@ -25,9 +29,9 @@ import 'package:provider/provider.dart';
 ///
 /// Menampilkan *hero header* foto gedung sekolah (ketuk ke [PhotoGalleryViewer]),
 /// identitas & `ZonasiBadge`, **Strip 3 Metrik Cepat** (`Jarak`, `Passing Grade`,
-/// `Total Kuota`), **3 Tab Ringkas** (*Ringkasan & Peta*, *Kuota Jalur*,
-/// *Dokumentasi & Fasilitas*), serta **Sticky Bottom Action Bar**
-/// (`Simulasi Daftar`, `Chat WA` aman, dan `Portal PPDB`).
+/// `Total Kuota`), **4 Tab Ringkas** (*Ringkasan*, *Kuota*, *Fasilitas*,
+/// *Ulasan*), serta **Sticky Bottom Action Bar** (`Simulasi Daftar`, `Chat WA`
+/// aman, dan `Portal PPDB`).
 class SchoolDetailScreen extends StatefulWidget {
   const SchoolDetailScreen({
     super.key,
@@ -64,6 +68,22 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
   bool _isLaunchingWa = false;
   bool _isLaunchingPortal = false;
   bool _isLaunchingDirections = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        final ReviewProvider reviewProvider = context.read<ReviewProvider>();
+        if (!reviewProvider.hasLoadedOnce && !reviewProvider.isLoading) {
+          unawaited(reviewProvider.loadReviews());
+        }
+      } on ProviderNotFoundException {
+        // Aman bila SchoolDetailScreen diuji terpisah tanpa ReviewProvider.
+      }
+    });
+  }
 
   bool _readIsOnline(BuildContext context) {
     try {
@@ -403,6 +423,8 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
         HaversineCalculator.formatJarak(distanceMeters);
     final bool isCompared = schoolProvider.isSchoolCompared(school.idSchool);
     final bool isBookmarked = watchIsSchoolBookmarked(context, school.idSchool);
+    final ({int count, double average}) ratingSummary =
+        watchSchoolRatingSummary(context, school.idSchool);
     final bool isPhotoVerified = school.isPhotoVerified ||
         SchoolModel.isCloudinaryPhotoUrl(school.fotoUtama);
     final List<FacilityDocModel> galleryPhotos =
@@ -529,7 +551,7 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                   ),
                   const SizedBox(height: 8),
 
-                  // ZonasiBadge + acuan lokasi singkat
+                  // ZonasiBadge + acuan lokasi singkat + ringkasan bintang jika ada ulasan
                   Wrap(
                     spacing: 8,
                     runSpacing: 6,
@@ -542,6 +564,18 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.w500,
                           ),
+                        ),
+                      if (ratingSummary.count > 0)
+                        _DetailHeaderRatingPill(
+                          key: const Key('school_detail_header_rating_badge'),
+                          average: ratingSummary.average,
+                          count: ratingSummary.count,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            if (_selectedTabIndex != 3) {
+                              setState(() => _selectedTabIndex = 3);
+                            }
+                          },
                         ),
                     ],
                   ),
@@ -558,9 +592,10 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // 3 Segmented Tab Ringkas
+                  // 4 Segmented Tab Ringkas (Ringkasan | Kuota | Fasilitas | Ulasan)
                   _DetailSegmentedTabBar(
                     selectedIndex: _selectedTabIndex,
+                    reviewCount: ratingSummary.count,
                     onChanged: (int index) {
                       if (_selectedTabIndex == index) return;
                       setState(() => _selectedTabIndex = index);
@@ -573,51 +608,54 @@ class _SchoolDetailScreenState extends State<SchoolDetailScreen> {
                     duration: const Duration(milliseconds: 180),
                     switchInCurve: Curves.easeOut,
                     switchOutCurve: Curves.easeIn,
-                    child: _selectedTabIndex == 0
-                        ? _OverviewAndMapTab(
-                            key: const Key('detail_tab_content_ringkasan'),
-                            school: school,
-                            userLat: schoolProvider.currentLocation.latitude,
-                            userLng: schoolProvider.currentLocation.longitude,
-                            locationLabel: schoolProvider.locationLabel,
-                            distanceMeters: distanceMeters,
-                            formattedDistance: formattedDistance,
-                            activeMapLayer:
-                                _selectedMapLayer ?? defaultMapLayer,
-                            onMapLayerChanged: (MapLayerType layer) {
-                              setState(() => _selectedMapLayer = layer);
-                            },
-                            enableNetworkTiles: widget.enableNetworkTiles,
-                            isLaunchingDirections: _isLaunchingDirections,
-                            onOpenWebsite: _handleOpenWebsite,
-                            onExpandMap: () => _openFullScreenMap(
-                              schoolProvider,
-                              distanceMeters,
-                            ),
-                            onOpenDirections: _handleOpenDirections,
-                          )
-                        : (_selectedTabIndex == 1
-                            ? _QuotaAllocationTab(
-                                key: const Key('detail_tab_content_kuota'),
-                                school: school,
-                              )
-                            : _DocumentationAndFacilitiesTab(
-                                key: const Key(
-                                  'detail_tab_content_dokumentasi',
-                                ),
-                                school: school,
-                                onTapFacility: (FacilityDocModel doc) {
-                                  final int index =
-                                      PhotoGalleryViewer.resolveInitialIndex(
-                                    galleryPhotos,
-                                    doc,
-                                  );
-                                  _openGalleryViewer(
-                                    galleryPhotos,
-                                    initialIndex: index,
-                                  );
-                                },
-                              )),
+                    child: switch (_selectedTabIndex) {
+                      0 => _OverviewAndMapTab(
+                          key: const Key('detail_tab_content_ringkasan'),
+                          school: school,
+                          userLat: schoolProvider.currentLocation.latitude,
+                          userLng: schoolProvider.currentLocation.longitude,
+                          locationLabel: schoolProvider.locationLabel,
+                          distanceMeters: distanceMeters,
+                          formattedDistance: formattedDistance,
+                          activeMapLayer: _selectedMapLayer ?? defaultMapLayer,
+                          onMapLayerChanged: (MapLayerType layer) {
+                            setState(() => _selectedMapLayer = layer);
+                          },
+                          enableNetworkTiles: widget.enableNetworkTiles,
+                          isLaunchingDirections: _isLaunchingDirections,
+                          onOpenWebsite: _handleOpenWebsite,
+                          onExpandMap: () => _openFullScreenMap(
+                            schoolProvider,
+                            distanceMeters,
+                          ),
+                          onOpenDirections: _handleOpenDirections,
+                        ),
+                      1 => _QuotaAllocationTab(
+                          key: const Key('detail_tab_content_kuota'),
+                          school: school,
+                        ),
+                      2 => _DocumentationAndFacilitiesTab(
+                          key: const Key(
+                            'detail_tab_content_dokumentasi',
+                          ),
+                          school: school,
+                          onTapFacility: (FacilityDocModel doc) {
+                            final int index =
+                                PhotoGalleryViewer.resolveInitialIndex(
+                              galleryPhotos,
+                              doc,
+                            );
+                            _openGalleryViewer(
+                              galleryPhotos,
+                              initialIndex: index,
+                            );
+                          },
+                        ),
+                      _ => SchoolReviewsTab(
+                          key: const Key('detail_tab_content_ulasan'),
+                          school: school,
+                        ),
+                    },
                   ),
                   const SizedBox(height: 16),
 
@@ -991,21 +1029,89 @@ class _MetricColumn extends StatelessWidget {
   }
 }
 
-/// 3 Segmented Tab ringkas untuk konten halaman Detail Profil Sekolah.
+class _DetailHeaderRatingPill extends StatelessWidget {
+  const _DetailHeaderRatingPill({
+    super.key,
+    required this.average,
+    required this.count,
+    required this.onTap,
+  });
+
+  final double average;
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isDark = AppTheme.isDark(context);
+    final Color starColor = reviewStarColor(context);
+    final Color bgColor = isDark
+        ? AppTheme.darkHighlightAmber.withValues(alpha: 0.16)
+        : const Color(0xFFFFFBEB);
+    final Color borderColor = isDark
+        ? AppTheme.darkHighlightAmber.withValues(alpha: 0.36)
+        : const Color(0xFFFDE68A);
+    final Color textColor =
+        isDark ? AppTheme.darkHighlightAmber : const Color(0xFF92400E);
+
+    return Material(
+      color: bgColor,
+      shape: StadiumBorder(side: BorderSide(color: borderColor, width: 0.9)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8.5, vertical: 3.5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(Icons.star_rounded, size: 13.5, color: starColor),
+              const SizedBox(width: 3),
+              Text(
+                average.toStringAsFixed(1),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                  color: textColor,
+                  height: 1.15,
+                ),
+              ),
+              const SizedBox(width: 3),
+              Text(
+                '($count ulasan)',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  height: 1.15,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 4 Segmented Tab ringkas untuk konten halaman Detail Profil Sekolah.
 class _DetailSegmentedTabBar extends StatelessWidget {
   const _DetailSegmentedTabBar({
     required this.selectedIndex,
     required this.onChanged,
+    this.reviewCount = 0,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onChanged;
+  final int reviewCount;
 
   static const List<({Key key, String label})> _tabs =
       <({Key key, String label})>[
-    (key: Key('detail_tab_ringkasan'), label: 'Ringkasan & Peta'),
-    (key: Key('detail_tab_kuota'), label: 'Kuota Jalur'),
-    (key: Key('detail_tab_dokumentasi'), label: 'Foto & Fasilitas'),
+    (key: Key('detail_tab_ringkasan'), label: 'Ringkasan'),
+    (key: Key('detail_tab_kuota'), label: 'Kuota'),
+    (key: Key('detail_tab_dokumentasi'), label: 'Fasilitas'),
+    (key: Key('detail_tab_ulasan'), label: 'Ulasan'),
   ];
 
   @override
@@ -1024,12 +1130,15 @@ class _DetailSegmentedTabBar extends StatelessWidget {
         children: List<Widget>.generate(_tabs.length, (int index) {
           final ({Key key, String label}) tab = _tabs[index];
           final bool isSelected = selectedIndex == index;
+          final bool showReviewCount = index == 3 && reviewCount > 0;
 
           return Expanded(
             child: Semantics(
               selected: isSelected,
               button: true,
-              label: tab.label,
+              label: showReviewCount
+                  ? '${tab.label} ($reviewCount)'
+                  : tab.label,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
                 curve: Curves.easeOut,
@@ -1059,24 +1168,58 @@ class _DetailSegmentedTabBar extends StatelessWidget {
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
+                          horizontal: 4,
                           vertical: 6,
                         ),
                         child: Center(
-                          child: Text(
-                            tab.label,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              height: 1.18,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w600,
-                              color: isSelected
-                                  ? colorScheme.primary
-                                  : colorScheme.onSurfaceVariant,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Text(
+                                  tab.label,
+                                  maxLines: 1,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    height: 1.18,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w700
+                                        : FontWeight.w600,
+                                    color: isSelected
+                                        ? colorScheme.primary
+                                        : colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                                if (showReviewCount) ...<Widget>[
+                                  const SizedBox(width: 3),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4.5,
+                                      vertical: 1,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? colorScheme.primaryContainer
+                                          : colorScheme.outlineVariant
+                                              .withValues(alpha: 0.7),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      reviewCount > 99 ? '99+' : '$reviewCount',
+                                      style: TextStyle(
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: isSelected
+                                            ? colorScheme.onPrimaryContainer
+                                            : colorScheme.onSurfaceVariant,
+                                        height: 1.1,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
                         ),
