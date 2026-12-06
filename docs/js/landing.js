@@ -106,6 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initNavbarEffects();
   initMobileNavigation();
   initPhoneShowcase();
+  initShowreel();
   initQrPresentationModal();
   initStatRibbonObserver();
   populateKabupatenSelect();
@@ -124,11 +125,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // Muat data live secara paralel
   loadInitialData();
   fetchGitHubReleases();
+  document.documentElement.setAttribute('data-landing-ready', 'true');
 });
 
 function syncBodyScrollLock() {
   const anyOpen = document.querySelector(
-    '.drawer-backdrop.is-open, .modal-backdrop.is-open, .lightbox-backdrop.is-open',
+    '.drawer-backdrop.is-open, .modal-backdrop.is-open, .lightbox-backdrop.is-open, .cinema-backdrop.is-open',
   );
   document.body.classList.toggle('modal-open', Boolean(anyOpen));
 }
@@ -389,6 +391,154 @@ function renderPhoneScreen() {
       </div>
     `;
   }
+}
+
+/* =========================================================================
+ * Video Showreel (Auto-play Bisu via IntersectionObserver + Cinema Modal)
+ * ========================================================================= */
+
+function initShowreel() {
+  const stage = document.getElementById('showreel-stage');
+  const previewVideo = document.getElementById('showreel-preview-video');
+  const previewStateLabel = document.getElementById('showreel-preview-state');
+  const heroWatchBtn = document.getElementById('hero-watch-video-btn');
+  const openBtn = document.getElementById('open-cinema-modal-btn');
+  const modal = document.getElementById('video-cinema-modal');
+  const cinemaVideo = document.getElementById('showreel-cinema-video');
+  const closeBtn = document.getElementById('close-cinema-modal-btn');
+
+  if (!modal || !cinemaVideo) return;
+
+  const prefersReduced = () =>
+    Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  let previewInView = false;
+  let cinemaOpen = false;
+  let lastTriggerEl = null;
+
+  const syncPreviewPlayback = () => {
+    if (!previewVideo) return;
+    if (previewInView && !cinemaOpen && !document.hidden && !prefersReduced()) {
+      previewVideo.muted = true;
+      const playPromise = previewVideo.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            if (previewStateLabel) previewStateLabel.textContent = 'Pratinjau bisu';
+          })
+          .catch(() => {
+            if (previewStateLabel) previewStateLabel.textContent = 'Siap diputar';
+          });
+      }
+    } else if (!previewVideo.paused) {
+      previewVideo.pause();
+    }
+  };
+
+  if (previewVideo && typeof IntersectionObserver === 'function') {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        previewInView = entries.some((entry) => entry.isIntersecting);
+        syncPreviewPlayback();
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(previewVideo);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && previewVideo && !previewVideo.paused) {
+      previewVideo.pause();
+    } else {
+      syncPreviewPlayback();
+    }
+  });
+
+  const openCinema = (triggerEl = null) => {
+    if (cinemaOpen) return;
+    cinemaOpen = true;
+    lastTriggerEl = triggerEl || document.activeElement;
+
+    if (previewVideo && !previewVideo.paused) {
+      previewVideo.pause();
+    }
+
+    modal.hidden = false;
+    window.requestAnimationFrame(() => {
+      modal.classList.add('is-open');
+      syncBodyScrollLock();
+      closeBtn?.focus({ preventScroll: true });
+    });
+
+    try {
+      cinemaVideo.muted = false;
+      cinemaVideo.volume = 1;
+      if (cinemaVideo.ended) cinemaVideo.currentTime = 0;
+      const playPromise = cinemaVideo.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Jika kebijakan autoplay bersuara diblokir, pengguna dapat klik play di kontrol video
+        });
+      }
+    } catch {
+      // Abaikan error media non-fatal
+    }
+  };
+
+  const closeCinema = () => {
+    if (!cinemaOpen && modal.hidden) return;
+    cinemaOpen = false;
+
+    // Hentikan & bisukan video seketika agar audio tidak pernah bocor
+    try {
+      cinemaVideo.pause();
+      cinemaVideo.muted = true;
+    } catch {
+      // Abaikan
+    }
+
+    modal.classList.remove('is-open');
+    syncBodyScrollLock();
+
+    window.setTimeout(() => {
+      if (!cinemaOpen && !modal.classList.contains('is-open')) {
+        modal.hidden = true;
+      }
+    }, 230);
+
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+      lastTriggerEl.focus({ preventScroll: true });
+    }
+    lastTriggerEl = null;
+
+    syncPreviewPlayback();
+  };
+
+  heroWatchBtn?.addEventListener('click', () => openCinema(heroWatchBtn));
+  openBtn?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    openCinema(openBtn);
+  });
+
+  stage?.addEventListener('click', () => openCinema(stage));
+  stage?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openCinema(stage);
+    }
+  });
+
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal || event.target.closest('[data-close-cinema-modal]')) {
+      closeCinema();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !modal.hidden) {
+      closeCinema();
+    }
+  });
 }
 
 /* =========================================================================
@@ -1092,7 +1242,12 @@ function initDetailDrawer() {
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !backdrop.hidden && document.getElementById('photo-lightbox')?.hidden) {
+    if (
+      event.key === 'Escape' &&
+      !backdrop.hidden &&
+      document.getElementById('photo-lightbox')?.hidden &&
+      document.getElementById('video-cinema-modal')?.hidden
+    ) {
       closeSchoolDetailDrawer();
     }
   });

@@ -963,6 +963,7 @@ export function initScrollReveal(root = document) {
   }
 
   if (!sharedRevealObserver) {
+    document.documentElement.classList.add('js-reveal');
     sharedRevealObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
