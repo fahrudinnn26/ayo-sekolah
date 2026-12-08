@@ -156,8 +156,26 @@ document.addEventListener('DOMContentLoaded', () => {
   // Muat data live secara paralel
   loadInitialData();
   fetchGitHubReleases();
+  registerServiceWorker();
   document.documentElement.setAttribute('data-landing-ready', 'true');
 });
+
+function registerServiceWorker() {
+  if (
+    typeof window === 'undefined' ||
+    !('serviceWorker' in navigator) ||
+    (window.location.protocol !== 'https:' &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1')
+  ) {
+    return;
+  }
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {
+      // Abaikan jika browser/mode privat membatasi Service Worker
+    });
+  });
+}
 
 function syncBodyScrollLock() {
   const anyOpen = document.querySelector(
@@ -2150,11 +2168,8 @@ function initCommandPalette() {
   };
 
   const buildEntries = (rawQuery) => {
-    const tokens = String(rawQuery || '')
-      .trim()
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean);
+    const trimmedQuery = String(rawQuery || '').trim().toLowerCase();
+    const tokens = trimmedQuery.split(/\s+/).filter(Boolean);
 
     const orderedSchools =
       state.homeLocation && state.distanceBySchoolId.size > 0
@@ -2165,12 +2180,37 @@ function initCommandPalette() {
           })
         : state.schools;
 
-    const matchedSchools = orderedSchools.filter((school) => {
-      if (tokens.length === 0) return true;
-      const hay = `${school.namaSekolah} ${school.npsn} ${school.jenjang} ${school.kabupaten} ${school.kecamatan} ${school.alamatPosko}`.toLowerCase();
-      return tokens.every((tok) => hay.includes(tok));
-    });
+    const scoredSchools = [];
+    for (let idx = 0; idx < orderedSchools.length; idx += 1) {
+      const school = orderedSchools[idx];
+      if (tokens.length === 0) {
+        scoredSchools.push({ school, score: 0, idx });
+        continue;
+      }
+      const nameLower = school.namaSekolah.toLowerCase();
+      const npsnLower = school.npsn.toLowerCase();
+      const jenjangLower = school.jenjang.toLowerCase();
+      const regionLower = `${school.kabupaten} ${school.kecamatan}`.toLowerCase();
+      const hay = `${nameLower} ${npsnLower} ${jenjangLower} ${regionLower} ${school.alamatPosko.toLowerCase()}`;
 
+      if (!tokens.every((tok) => hay.includes(tok))) continue;
+
+      let score = 50;
+      if (nameLower.startsWith(trimmedQuery)) score += 1000;
+      else if (nameLower.includes(trimmedQuery)) score += 650;
+      else if (tokens.every((tok) => nameLower.includes(tok))) score += 420;
+      if (npsnLower.includes(trimmedQuery)) score += 360;
+      if (regionLower.includes(trimmedQuery)) score += 240;
+      if (jenjangLower === trimmedQuery) score += 180;
+
+      scoredSchools.push({ school, score, idx });
+    }
+
+    if (tokens.length > 0) {
+      scoredSchools.sort((a, b) => (b.score !== a.score ? b.score - a.score : a.idx - b.idx));
+    }
+
+    const matchedSchools = scoredSchools.map((item) => item.school);
     const visibleSchools = tokens.length === 0 ? matchedSchools.slice(0, 6) : matchedSchools;
     const schoolEntries = visibleSchools.map((school) => {
       const dist = state.distanceBySchoolId.get(school.idSchool);
@@ -2325,10 +2365,14 @@ function initCommandPalette() {
     renderPaletteList();
 
     modal.hidden = false;
+    void modal.offsetWidth;
+    modal.classList.add('is-open');
+    syncBodyScrollLock();
+    input.focus({ preventScroll: true });
     window.requestAnimationFrame(() => {
-      modal.classList.add('is-open');
-      syncBodyScrollLock();
-      input.focus({ preventScroll: true });
+      if (isOpen && document.activeElement !== input) {
+        input.focus({ preventScroll: true });
+      }
     });
   };
 

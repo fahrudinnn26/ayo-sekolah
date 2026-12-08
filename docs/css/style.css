@@ -1257,13 +1257,14 @@ html.js-reveal [data-reveal].is-revealed {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 180ms var(--ease-out), visibility 180ms var(--ease-out);
+  transition: opacity 180ms var(--ease-out), visibility 0s linear 180ms;
 }
 
 .cmd-backdrop.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
+  transition: opacity 180ms var(--ease-out), visibility 0s linear 0s;
 }
 
 .cmd-dialog {
@@ -3568,21 +3569,21 @@ html.js-reveal [data-reveal].is-revealed {
 }
 
 /* Distance Pill on School Card & Popup */
-.frosted-pill--safe {
+.frosted-pill.frosted-pill--safe {
   background: rgba(5, 150, 105, 0.88);
   border-color: rgba(167, 243, 208, 0.35);
   color: #FFFFFF;
 }
 
-.frosted-pill--warn {
+.frosted-pill.frosted-pill--warn {
   background: rgba(180, 83, 9, 0.88);
   border-color: rgba(253, 230, 138, 0.35);
   color: #FFFFFF;
 }
 
-.frosted-pill--risk {
+.frosted-pill.frosted-pill--risk {
   background: rgba(14, 14, 16, 0.84);
-  border-color: rgba(255, 255, 255, 0.20);
+  border-color: rgba(255, 255, 255, 0.22);
   color: #E4E4E7;
 }
 
@@ -7539,7 +7540,7 @@ button.admin-profile-mini:hover .admin-profile-mini__edit {
   .advisor-distance-box { width: 100%; justify-content: space-between; }
   .advisor-hero__main { flex-direction: column; align-items: flex-start; gap: 10px; }
   .advisor-hero__score-box { text-align: left; padding-left: 0; border-left: 0; border-top: 1px solid var(--accent-soft-border); padding-top: 10px; width: 100%; display: flex; align-items: baseline; gap: 8px; }
-  .advisor-scale-marks { padding-right: 0; }
+  .advisor-scale-marks { padding-right: 100px; }
   .map-bottom-actions { bottom: 20px; left: 10px; }
   .cmd-backdrop { padding: 14px 12px; }
   .cmd-dialog { max-height: calc(100vh - 28px); border-radius: 15px; }

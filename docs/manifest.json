@@ -1,0 +1,21 @@
+{
+  "name": "Ayo Sekolah",
+  "short_name": "Ayo Sekolah",
+  "description": "Peta zonasi 3 layer, 79+ foto asli fasilitas, dan kalkulator cek peluang 4 jalur PPDB untuk 24 sekolah negeri di 15 kabupaten/kota Provinsi Lampung.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#059669",
+  "background_color": "#000000",
+  "lang": "id",
+  "categories": ["education", "utilities"],
+  "icons": [
+    {
+      "src": "assets/app_icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
