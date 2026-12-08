@@ -571,7 +571,7 @@
               <h3 class="bento-card__title">Portal Web Admin</h3>
               <p class="bento-card__desc">
                 Kelola data sekolah, unggah foto fasilitas, periksa draf latihan siswa, moderasi ulasan,
-                dan unduh rekap CSV untuk Excel.
+                serta unduh rekap CSV atau cetak laporan PDF A4.
               </p>
             </div>
             <div class="bento-card__foot">
@@ -759,6 +759,16 @@
                 </svg>
                 QR Proyektor
               </button>
+              <button type="button" id="share-site-btn" class="btn btn--secondary btn--lg" data-share-site aria-label="Bagikan tautan website Ayo Sekolah">
+                <svg class="share-icon-default" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                </svg>
+                <svg class="share-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5"/>
+                </svg>
+                <span data-share-label>Bagikan Situs</span>
+              </button>
               <a id="all-releases-link" href="https://github.com/fahrudinnn26/ayo-sekolah/releases" target="_blank" rel="noopener" class="btn btn--secondary btn--lg">
                 Semua Rilis
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -811,9 +821,143 @@
     </section>
 
     <!-- ===================================================================
-         7. PROFIL PENGEMBANG
+         7. FAQ RINGKAS (PERTANYAAN UMUM)
          =================================================================== -->
-    <section id="pengembang" class="section section--surface">
+    <section id="faq" class="section section--surface">
+      <div class="container">
+        <div class="faq-layout">
+          <div class="faq-intro" data-reveal>
+            <div class="eyebrow">Pertanyaan Umum</div>
+            <h2 class="section-title">Hal yang sering ditanyakan</h2>
+            <p class="section-desc">
+              Jawaban singkat seputar fungsi aplikasi, keamanan pemasangan APK, akses offline, dan dukungan perangkat.
+            </p>
+          </div>
+
+          <div class="faq-list" id="faq-accordion" data-reveal data-reveal-delay="1">
+            <article class="faq-item">
+              <h3 class="faq-item__heading">
+                <button type="button" class="faq-trigger" id="faq-trigger-1" aria-expanded="false" aria-controls="faq-panel-1">
+                  <span class="faq-trigger__text">Apakah Ayo Sekolah ini portal PPDB resmi pemerintah?</span>
+                  <span class="faq-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                      <line x1="12" y1="5" x2="12" y2="19"/>
+                      <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                  </span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-1" role="region" aria-labelledby="faq-trigger-1">
+                <div class="faq-panel__clip">
+                  <div class="faq-panel__inner">
+                    <p>
+                      Bukan. Ayo Sekolah adalah aplikasi direktori dan latihan simulasi mandiri untuk membantu orang tua dan siswa menyiapkan pilihan sekolah serta kelengkapan berkas sebelum mendaftar di portal PPDB resmi Dinas Pendidikan (tautan portal resmi tersedia di tiap halaman sekolah).
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <h3 class="faq-item__heading">
+                <button type="button" class="faq-trigger" id="faq-trigger-2" aria-expanded="false" aria-controls="faq-panel-2">
+                  <span class="faq-trigger__text">Kenapa HP Android memunculkan peringatan saat memasang APK?</span>
+                  <span class="faq-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                      <line x1="12" y1="5" x2="12" y2="19"/>
+                      <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                  </span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-2" role="region" aria-labelledby="faq-trigger-2">
+                <div class="faq-panel__clip">
+                  <div class="faq-panel__inner">
+                    <p>
+                      Peringatan standar Android muncul karena file diunduh langsung dari GitHub Releases (di luar Google Play Store). Berkas <code>AyoSekolah-v2.3.1-UAS.apk</code> aman dipasang, bebas iklan, dan keasliannya bisa dicocokkan menggunakan kode <code>SHA-256</code> yang tertera di bagian Unduh.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <h3 class="faq-item__heading">
+                <button type="button" class="faq-trigger" id="faq-trigger-3" aria-expanded="false" aria-controls="faq-panel-3">
+                  <span class="faq-trigger__text">Apakah aplikasi bisa dipakai saat sinyal internet putus?</span>
+                  <span class="faq-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                      <line x1="12" y1="5" x2="12" y2="19"/>
+                      <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                  </span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-3" role="region" aria-labelledby="faq-trigger-3">
+                <div class="faq-panel__clip">
+                  <div class="faq-panel__inner">
+                    <p>
+                      Data sekolah dan draf simulasi yang sudah pernah dibuka tetap dapat dibaca tanpa internet berkat cache offline Cloud Firestore. Koneksi internet hanya diperlukan saat memuat peta, melihat foto baru, atau menyinkronkan data ke server.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <h3 class="faq-item__heading">
+                <button type="button" class="faq-trigger" id="faq-trigger-4" aria-expanded="false" aria-controls="faq-panel-4">
+                  <span class="faq-trigger__text">Apakah pengguna iPhone atau laptop tetap bisa memakai Ayo Sekolah?</span>
+                  <span class="faq-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                      <line x1="12" y1="5" x2="12" y2="19"/>
+                      <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                  </span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-4" role="region" aria-labelledby="faq-trigger-4">
+                <div class="faq-panel__clip">
+                  <div class="faq-panel__inner">
+                    <p>
+                      Melalui website ini, pengguna iPhone maupun laptop bisa langsung menjelajahi peta dan 79+ foto asli 24 sekolah se-Lampung serta memasangnya ke layar utama (Add to Home Screen / PWA). Fitur radar GPS zonasi, komparasi 2 sekolah, profil multi-anak, dan simulasi berkas saat ini khusus untuk aplikasi Android 5.0+.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <h3 class="faq-item__heading">
+                <button type="button" class="faq-trigger" id="faq-trigger-5" aria-expanded="false" aria-controls="faq-panel-5">
+                  <span class="faq-trigger__text">Apakah aplikasi ini gratis dan wajib daftar akun?</span>
+                  <span class="faq-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                      <line x1="12" y1="5" x2="12" y2="19"/>
+                      <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                  </span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-5" role="region" aria-labelledby="faq-trigger-5">
+                <div class="faq-panel__clip">
+                  <div class="faq-panel__inner">
+                    <p>
+                      100% gratis dan tanpa iklan. Anda bisa langsung masuk sebagai <strong>Tamu</strong> untuk melihat dan membandingkan sekolah, atau membuat akun gratis jika ingin menyimpan titik lokasi rumah, profil anak, draf latihan PPDB, dan menulis ulasan.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         8. PROFIL PENGEMBANG
+         =================================================================== -->
+    <section id="pengembang" class="section">
       <div class="container">
         <div class="section-head" data-reveal>
           <div class="eyebrow">Pengembang</div>
@@ -895,6 +1039,7 @@
           <a href="#fitur">Fitur</a>
           <a href="#jelajah">Peta Sekolah</a>
           <a href="#unduh">Unduh</a>
+          <a href="#faq">FAQ</a>
           <a href="#pengembang">Pengembang</a>
           <a href="admin.html">Portal Admin</a>
         </div>

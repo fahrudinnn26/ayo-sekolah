@@ -65,6 +65,12 @@ const DEFAULT_HERO_PHOTOS = Object.freeze({
   smpn1: 'https://res.cloudinary.com/x4dvinpt/image/upload/v1796496582/ayo_sekolah/schools/bzcpu0iistpzqngfxd8s.webp',
 });
 
+const SITE_SHARE_DATA = Object.freeze({
+  title: 'Ayo Sekolah — Info Sekolah Negeri & Simulasi PPDB Lampung',
+  text: 'Cek peta 24 sekolah negeri se-Lampung, 79+ foto asli fasilitas, dan unduh aplikasi Android Ayo Sekolah v2.3.1.',
+  url: 'https://fahrudinnn26.github.io/ayo-sekolah/',
+});
+
 const state = {
   schools: [],
   reviews: [],
@@ -120,6 +126,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initDetailDrawer();
   initLightbox();
   initPublicMap();
+  initFaqAccordion();
+  initShareSiteButtons();
   initCommandPalette();
 
   // Render QR Code & katalog rilis statis seketika (anti-blank)
@@ -1428,6 +1436,8 @@ const CMD_ACTION_ICONS = Object.freeze({
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
   qr:
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/></svg>',
+  share:
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
   theme:
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
   admin:
@@ -1503,6 +1513,19 @@ function initCommandPalette() {
         run: () => {
           closePalette({ restoreFocus: false });
           if (typeof openQrModalFn === 'function') openQrModalFn();
+        },
+      },
+      {
+        id: 'action-share',
+        type: 'action',
+        iconKey: 'share',
+        title: 'Bagikan Situs',
+        subtitle: 'Bagikan atau salin tautan website Ayo Sekolah Lampung',
+        meta: 'Bagikan',
+        keywords: 'bagikan share salin tautan link situs whatsapp url copy',
+        run: () => {
+          closePalette({ restoreFocus: false });
+          shareSite(document.getElementById('share-site-btn'));
         },
       },
       {
@@ -2579,5 +2602,132 @@ function bindShaCopyButton() {
   }
   btn?.addEventListener('click', () => {
     copyToClipboard(latest.sha256, 'Hash SHA-256 v2.3.1 berhasil disalin.');
+  });
+}
+
+/* =========================================================================
+ * Accordion FAQ Ringkas (Pertanyaan Umum)
+ * ========================================================================= */
+
+function initFaqAccordion() {
+  const container = document.getElementById('faq-accordion');
+  if (!container) return;
+
+  const items = Array.from(container.querySelectorAll('.faq-item'));
+  items.forEach((item) => {
+    const trigger = item.querySelector('.faq-trigger');
+    if (!trigger) return;
+
+    trigger.addEventListener('click', () => {
+      const willOpen = !item.classList.contains('is-open');
+
+      items.forEach((other) => {
+        other.classList.remove('is-open');
+        other.querySelector('.faq-trigger')?.setAttribute('aria-expanded', 'false');
+      });
+
+      if (willOpen) {
+        item.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+}
+
+/* =========================================================================
+ * Bagikan Situs (Web Share API + Fallback Salin Tautan 2 Detik)
+ * ========================================================================= */
+
+let shareFeedbackTimer = null;
+
+async function copyTextWithFallback(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Lanjut ke fallback textarea
+    }
+  }
+
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-9999px';
+    textarea.style.left = '-9999px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    textarea.remove();
+    return Boolean(ok);
+  } catch {
+    return false;
+  }
+}
+
+function showShareCopiedFeedback(btnEl) {
+  showToast('Tautan disalin!', 'success', 2000);
+
+  if (!btnEl) return;
+  const labelEl = btnEl.querySelector('[data-share-label]');
+  if (shareFeedbackTimer) {
+    window.clearTimeout(shareFeedbackTimer);
+    shareFeedbackTimer = null;
+  }
+
+  btnEl.classList.add('is-copied');
+  if (labelEl) labelEl.textContent = 'Tautan disalin!';
+
+  shareFeedbackTimer = window.setTimeout(() => {
+    btnEl.classList.remove('is-copied');
+    if (labelEl) labelEl.textContent = 'Bagikan Situs';
+    shareFeedbackTimer = null;
+  }, 2000);
+}
+
+async function shareSite(triggerBtn = null) {
+  const payload = {
+    title: SITE_SHARE_DATA.title,
+    text: SITE_SHARE_DATA.text,
+    url: SITE_SHARE_DATA.url,
+  };
+
+  const supportsNativeShare =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.share === 'function' &&
+    (typeof navigator.canShare !== 'function' || navigator.canShare(payload));
+
+  if (supportsNativeShare) {
+    try {
+      await navigator.share(payload);
+      return true;
+    } catch (error) {
+      if (error && error.name === 'AbortError') {
+        return false;
+      }
+      // Jika Web Share ditolak oleh lingkungan desktop, lanjut ke fallback salin tautan
+    }
+  }
+
+  const copied = await copyTextWithFallback(SITE_SHARE_DATA.url);
+  if (copied) {
+    showShareCopiedFeedback(triggerBtn);
+    return true;
+  }
+
+  showToast('Tidak dapat menyalin tautan pada browser ini.', 'error', 2600);
+  return false;
+}
+
+function initShareSiteButtons() {
+  document.querySelectorAll('[data-share-site]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      shareSite(btn);
+    });
   });
 }

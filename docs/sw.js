@@ -8,7 +8,7 @@
  *   agar data sekolah, ulasan, dan autentikasi selalu live.
  */
 
-const CACHE_NAME = 'ayo-sekolah-static-v2.3.1-r2';
+const CACHE_NAME = 'ayo-sekolah-static-v2.3.1-r3';
 
 const PRECACHE_ASSETS = [
   './',
