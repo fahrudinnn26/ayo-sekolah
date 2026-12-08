@@ -34,6 +34,7 @@ import {
 
 import {
   animateCountUp,
+  applyTheme,
   buildGoogleMapsDirectionsUrl,
   copyToClipboard,
   escapeHtml,
@@ -119,6 +120,8 @@ let homeMarker = null;
 let homeCircleInner = null;
 let homeCircleOuter = null;
 const markerBySchoolId = new Map();
+let openShowreelCinemaFn = null;
+let openQrModalFn = null;
 
 /* =========================================================================
  * Inisialisasi
@@ -141,6 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initPublicMap();
   initRadarControls();
   initLiveAdvisor();
+  initCommandPalette();
 
   // Render QR Code & katalog rilis statis seketika (anti-blank)
   const initialLatestTagUrl = buildGitHubTagUrl(GITHUB_CONFIG.latestTag, state.resolvedRepoSlug);
@@ -157,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function syncBodyScrollLock() {
   const anyOpen = document.querySelector(
-    '.drawer-backdrop.is-open, .modal-backdrop.is-open, .lightbox-backdrop.is-open, .cinema-backdrop.is-open',
+    '.drawer-backdrop.is-open, .modal-backdrop.is-open, .lightbox-backdrop.is-open, .cinema-backdrop.is-open, .cmd-backdrop.is-open',
   );
   document.body.classList.toggle('modal-open', Boolean(anyOpen));
 }
@@ -646,6 +650,7 @@ function initShowreel() {
     syncPreviewPlayback();
   };
 
+  openShowreelCinemaFn = openCinema;
   heroWatchBtn?.addEventListener('click', () => openCinema(heroWatchBtn));
   openBtn?.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -667,7 +672,11 @@ function initShowreel() {
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !modal.hidden) {
+    if (
+      event.key === 'Escape' &&
+      !modal.hidden &&
+      document.getElementById('cmd-palette-modal')?.hidden
+    ) {
       closeCinema();
     }
   });
@@ -750,6 +759,7 @@ function initQrPresentationModal() {
     }, 240);
   };
 
+  openQrModalFn = open;
   document.getElementById('hero-qr-trigger')?.addEventListener('click', open);
   document.getElementById('open-qr-modal-btn')?.addEventListener('click', open);
   document.getElementById('latest-qr-btn')?.addEventListener('click', open);
@@ -765,7 +775,14 @@ function initQrPresentationModal() {
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && modal && !modal.hidden) close();
+    if (
+      event.key === 'Escape' &&
+      modal &&
+      !modal.hidden &&
+      document.getElementById('cmd-palette-modal')?.hidden
+    ) {
+      close();
+    }
   });
 }
 
@@ -961,6 +978,9 @@ function applySchoolsData(schools, sourceMode) {
   renderExplorer({ fitMap: !state.homeLocation });
   populateAdvisorSchoolSelect();
   renderLiveAdvisor({ animate: false });
+  if (!document.getElementById('cmd-palette-modal')?.hidden) {
+    document.getElementById('cmd-palette-input')?.dispatchEvent(new Event('input'));
+  }
 
   if (state.activeSchoolId) {
     const current = state.schools.find((s) => s.idSchool === state.activeSchoolId);
@@ -1946,6 +1966,490 @@ function jumpToAdvisorForSchool(schoolId) {
   cleanBrowserUrl();
 }
 
+function jumpToSchoolOnMapAndDetail(school) {
+  if (!school) return;
+
+  // Pastikan sekolah tidak tersembunyi oleh filter aktif agar pin & kartu terlihat
+  const currentlyVisible = getFilteredSchools().some((s) => s.idSchool === school.idSchool);
+  if (!currentlyVisible) {
+    state.filters = { search: '', kabupaten: '', jenjang: '' };
+    const searchInput = document.getElementById('school-search');
+    const kabSelect = document.getElementById('kabupaten-filter');
+    if (searchInput) searchInput.value = '';
+    if (kabSelect) kabSelect.value = '';
+    document.querySelectorAll('#jenjang-chips [data-jenjang]').forEach((item) => {
+      item.classList.toggle('is-active', (item.getAttribute('data-jenjang') || '') === '');
+    });
+    renderExplorer({ fitMap: false });
+  }
+
+  if (state.mobileView !== 'map') {
+    document.querySelector('#mobile-view-toggle [data-view="map"]')?.click();
+  }
+
+  scrollToSectionId('jelajah');
+  cleanBrowserUrl();
+
+  if (
+    mapInstance &&
+    Number.isFinite(school.latitude) &&
+    Number.isFinite(school.longitude) &&
+    (school.latitude !== 0 || school.longitude !== 0)
+  ) {
+    mapInstance.setView([school.latitude, school.longitude], 15, { animate: true });
+    const marker = markerBySchoolId.get(school.idSchool);
+    if (marker && typeof marker.openPopup === 'function') {
+      marker.openPopup();
+    }
+  }
+
+  highlightSchoolCard(school.idSchool);
+  openSchoolDetailDrawer(school);
+}
+
+/* =========================================================================
+ * Command Palette (Ctrl + K / Cmd + K ala Spotlight)
+ * ========================================================================= */
+
+const CMD_ACTION_ICONS = Object.freeze({
+  video:
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.86-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>',
+  download:
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  qr:
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/></svg>',
+  advisor:
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+  theme:
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+  admin:
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+});
+
+function initCommandPalette() {
+  const modal = document.getElementById('cmd-palette-modal');
+  const input = document.getElementById('cmd-palette-input');
+  const listEl = document.getElementById('cmd-palette-list');
+  const countEl = document.getElementById('cmd-palette-count');
+  const triggerBtn = document.getElementById('open-cmd-palette-btn');
+  const triggerKbd = document.getElementById('cmd-trigger-kbd');
+  if (!modal || !input || !listEl) return;
+
+  const isMac = /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform || navigator.userAgent || '');
+  if (triggerKbd) {
+    triggerKbd.textContent = isMac ? '⌘ K' : 'Ctrl K';
+  }
+
+  let isOpen = false;
+  let activeIndex = 0;
+  let renderedEntries = [];
+  let lastTriggerEl = null;
+
+  const getQuickActions = () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return [
+      {
+        id: 'action-video',
+        type: 'action',
+        iconKey: 'video',
+        title: 'Putar Cuplikan Video (1:05)',
+        subtitle: 'Tonton pratinjau aplikasi Ayo Sekolah v2.3.1 bersuara',
+        meta: 'Video',
+        keywords: 'putar cuplikan video showreel 1:05 tonton demo suara',
+        run: () => {
+          closePalette({ restoreFocus: false });
+          if (typeof openShowreelCinemaFn === 'function') {
+            openShowreelCinemaFn(triggerBtn);
+          } else {
+            scrollToSectionId('cuplikan');
+          }
+        },
+      },
+      {
+        id: 'action-download',
+        type: 'action',
+        iconKey: 'download',
+        title: 'Unduh APK v2.3.1',
+        subtitle: 'Pasang aplikasi Android gratis tanpa iklan (62,9 MB)',
+        meta: 'APK',
+        keywords: 'unduh download apk v2.3.1 android rilis github install',
+        run: () => {
+          closePalette({ restoreFocus: false });
+          const heroBtn = document.getElementById('hero-download-btn');
+          if (heroBtn && heroBtn.hasAttribute('download')) {
+            heroBtn.click();
+          } else {
+            scrollToSectionId('unduh');
+            cleanBrowserUrl();
+          }
+        },
+      },
+      {
+        id: 'action-qr',
+        type: 'action',
+        iconKey: 'qr',
+        title: 'Perbesar QR Code',
+        subtitle: 'Tampilkan kode QR besar untuk dipindai kamera HP',
+        meta: 'QR',
+        keywords: 'perbesar qr code pindai scan proyektor',
+        run: () => {
+          closePalette({ restoreFocus: false });
+          if (typeof openQrModalFn === 'function') openQrModalFn();
+        },
+      },
+      {
+        id: 'action-advisor',
+        type: 'action',
+        iconKey: 'advisor',
+        title: 'Coba Cek Peluang 4 Jalur',
+        subtitle: 'Hitung skor Zonasi, Prestasi, Afirmasi & Mutasi secara langsung',
+        meta: 'Kalkulator',
+        keywords: 'coba cek peluang 4 jalur zonasi prestasi afirmasi mutasi rapor kalkulator simulasi',
+        run: () => {
+          closePalette({ restoreFocus: false });
+          scrollToSectionId('cek-peluang');
+          cleanBrowserUrl();
+          window.setTimeout(() => {
+            document.getElementById('advisor-school-select')?.focus({ preventScroll: true });
+          }, 260);
+        },
+      },
+      {
+        id: 'action-theme',
+        type: 'action',
+        iconKey: 'theme',
+        title: 'Ganti Tema Terang/Gelap',
+        subtitle: isDark ? 'Beralih ke tampilan Terang (Light Mode)' : 'Beralih ke tampilan Gelap True Black',
+        meta: isDark ? 'Terang' : 'Gelap',
+        keywords: 'ganti tema terang gelap dark mode light mode true black',
+        run: () => {
+          const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          applyTheme(next, { persist: true });
+          closePalette({ restoreFocus: true });
+          showToast(
+            next === 'dark' ? 'Tampilan Gelap True Black diaktifkan.' : 'Tampilan Terang diaktifkan.',
+            'info',
+            2200,
+          );
+        },
+      },
+      {
+        id: 'action-admin',
+        type: 'action',
+        iconKey: 'admin',
+        title: 'Buka Portal Web Admin',
+        subtitle: 'Masuk panel operator sekolah, draf latihan & moderasi ulasan',
+        meta: 'Admin',
+        keywords: 'buka portal web admin operator login dashboard',
+        run: () => {
+          closePalette({ restoreFocus: false });
+          window.location.href = 'admin.html';
+        },
+      },
+    ];
+  };
+
+  const buildEntries = (rawQuery) => {
+    const tokens = String(rawQuery || '')
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    const orderedSchools =
+      state.homeLocation && state.distanceBySchoolId.size > 0
+        ? [...state.schools].sort((a, b) => {
+            const da = state.distanceBySchoolId.get(a.idSchool)?.meters ?? Number.POSITIVE_INFINITY;
+            const db = state.distanceBySchoolId.get(b.idSchool)?.meters ?? Number.POSITIVE_INFINITY;
+            return da - db;
+          })
+        : state.schools;
+
+    const matchedSchools = orderedSchools.filter((school) => {
+      if (tokens.length === 0) return true;
+      const hay = `${school.namaSekolah} ${school.npsn} ${school.jenjang} ${school.kabupaten} ${school.kecamatan} ${school.alamatPosko}`.toLowerCase();
+      return tokens.every((tok) => hay.includes(tok));
+    });
+
+    const visibleSchools = tokens.length === 0 ? matchedSchools.slice(0, 6) : matchedSchools;
+    const schoolEntries = visibleSchools.map((school) => {
+      const dist = state.distanceBySchoolId.get(school.idSchool);
+      const subParts = [
+        shortKabupaten(school.kabupaten),
+        school.kecamatan ? `Kec. ${school.kecamatan}` : '',
+        school.npsn ? `NPSN ${school.npsn}` : '',
+      ].filter(Boolean);
+
+      return {
+        id: `school-${school.idSchool}`,
+        type: 'school',
+        school,
+        jenjang: String(school.jenjang || 'SMA').toLowerCase(),
+        title: school.namaSekolah,
+        subtitle: subParts.join(' · '),
+        meta: dist ? `${dist.formatted}` : `${formatNumberId(school.totalKuota)} kursi`,
+        run: () => {
+          closePalette({ restoreFocus: false });
+          jumpToSchoolOnMapAndDetail(school);
+        },
+      };
+    });
+
+    const quickActions = getQuickActions().filter((act) => {
+      if (tokens.length === 0) return true;
+      const hay = `${act.title} ${act.subtitle} ${act.keywords}`.toLowerCase();
+      return tokens.every((tok) => hay.includes(tok));
+    });
+
+    return {
+      schoolEntries,
+      totalMatchedSchools: matchedSchools.length,
+      actionEntries: quickActions,
+      hasQuery: tokens.length > 0,
+    };
+  };
+
+  const renderPaletteList = () => {
+    const { schoolEntries, totalMatchedSchools, actionEntries, hasQuery } = buildEntries(input.value);
+    renderedEntries = [...schoolEntries, ...actionEntries];
+    activeIndex = renderedEntries.length > 0 ? Math.min(activeIndex, renderedEntries.length - 1) : -1;
+    if (activeIndex < 0 && renderedEntries.length > 0) activeIndex = 0;
+
+    if (renderedEntries.length === 0) {
+      listEl.innerHTML = `
+        <div class="cmd-empty">
+          <strong>Tidak ada hasil untuk "${escapeHtml(input.value.trim())}"</strong>
+          Coba nama sekolah lain (mis. SMAN 2, SMPN 1, Kotabumi, NPSN) atau kata kunci aksi cepat.
+        </div>
+      `;
+      if (countEl) countEl.textContent = '0 hasil';
+      return;
+    }
+
+    let html = '';
+    let idxCounter = 0;
+
+    if (schoolEntries.length > 0) {
+      const headerRight = hasQuery
+        ? `${totalMatchedSchools} cocok`
+        : `${state.schools.length || 24} sekolah · ketik untuk cari semua`;
+      html += `<div class="cmd-group-label"><span>Sekolah Negeri</span><span class="tabular">${escapeHtml(headerRight)}</span></div>`;
+      for (const entry of schoolEntries) {
+        const idx = idxCounter++;
+        const isActive = idx === activeIndex;
+        html += `
+          <button
+            type="button"
+            class="cmd-item ${isActive ? 'is-active' : ''}"
+            role="option"
+            aria-selected="${isActive}"
+            data-cmd-idx="${idx}"
+          >
+            <span class="cmd-item__left">
+              <span class="cmd-item__icon cmd-item__icon--${escapeHtml(entry.jenjang)}">${escapeHtml(entry.school.jenjang)}</span>
+              <span class="cmd-item__text">
+                <span class="cmd-item__title">${escapeHtml(entry.title)}</span>
+                <span class="cmd-item__sub">${escapeHtml(entry.subtitle)}</span>
+              </span>
+            </span>
+            <span class="cmd-item__right tabular">
+              <span class="cmd-item__meta">${escapeHtml(entry.meta)}</span>
+              <span class="cmd-item__enter" aria-hidden="true">&crarr;</span>
+            </span>
+          </button>
+        `;
+      }
+    }
+
+    if (actionEntries.length > 0) {
+      html += '<div class="cmd-group-label"><span>Aksi Cepat</span><span>Pintasan</span></div>';
+      for (const entry of actionEntries) {
+        const idx = idxCounter++;
+        const isActive = idx === activeIndex;
+        html += `
+          <button
+            type="button"
+            class="cmd-item ${isActive ? 'is-active' : ''}"
+            role="option"
+            aria-selected="${isActive}"
+            data-cmd-idx="${idx}"
+          >
+            <span class="cmd-item__left">
+              <span class="cmd-item__icon cmd-item__icon--action">${CMD_ACTION_ICONS[entry.iconKey] || ''}</span>
+              <span class="cmd-item__text">
+                <span class="cmd-item__title">${escapeHtml(entry.title)}</span>
+                <span class="cmd-item__sub">${escapeHtml(entry.subtitle)}</span>
+              </span>
+            </span>
+            <span class="cmd-item__right">
+              <span class="cmd-item__meta">${escapeHtml(entry.meta)}</span>
+              <span class="cmd-item__enter" aria-hidden="true">&crarr;</span>
+            </span>
+          </button>
+        `;
+      }
+    }
+
+    listEl.innerHTML = html;
+
+    if (countEl) {
+      countEl.textContent = hasQuery
+        ? `${renderedEntries.length} hasil ditemukan`
+        : `${state.schools.length || 24} sekolah · 6 aksi cepat`;
+    }
+  };
+
+  const syncActiveHighlight = () => {
+    const items = listEl.querySelectorAll('.cmd-item');
+    items.forEach((el, idx) => {
+      const active = idx === activeIndex;
+      el.classList.toggle('is-active', active);
+      el.setAttribute('aria-selected', String(active));
+      if (active) el.scrollIntoView({ block: 'nearest' });
+    });
+  };
+
+  const executeActive = () => {
+    const entry = renderedEntries[activeIndex];
+    if (entry && typeof entry.run === 'function') {
+      entry.run();
+    }
+  };
+
+  const openPalette = (triggerEl = null) => {
+    if (isOpen) return;
+    isOpen = true;
+    lastTriggerEl = triggerEl || document.activeElement;
+    input.value = '';
+    activeIndex = 0;
+    renderPaletteList();
+
+    modal.hidden = false;
+    window.requestAnimationFrame(() => {
+      modal.classList.add('is-open');
+      syncBodyScrollLock();
+      input.focus({ preventScroll: true });
+    });
+  };
+
+  const closePalette = ({ restoreFocus = true } = {}) => {
+    if (!isOpen && modal.hidden) return;
+    isOpen = false;
+    modal.classList.remove('is-open');
+    syncBodyScrollLock();
+
+    window.setTimeout(() => {
+      if (!isOpen && !modal.classList.contains('is-open')) {
+        modal.hidden = true;
+      }
+    }, 190);
+
+    if (
+      restoreFocus &&
+      lastTriggerEl &&
+      lastTriggerEl.isConnected &&
+      typeof lastTriggerEl.focus === 'function'
+    ) {
+      lastTriggerEl.focus({ preventScroll: true });
+    }
+    lastTriggerEl = null;
+  };
+
+  triggerBtn?.addEventListener('click', () => openPalette(triggerBtn));
+
+  input.addEventListener('input', () => {
+    activeIndex = 0;
+    renderPaletteList();
+  });
+
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (renderedEntries.length === 0) return;
+      activeIndex = (activeIndex + 1) % renderedEntries.length;
+      syncActiveHighlight();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (renderedEntries.length === 0) return;
+      activeIndex = (activeIndex - 1 + renderedEntries.length) % renderedEntries.length;
+      syncActiveHighlight();
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      executeActive();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      closePalette({ restoreFocus: true });
+    }
+  });
+
+  listEl.addEventListener('click', (event) => {
+    const item = event.target.closest('.cmd-item[data-cmd-idx]');
+    if (!item) return;
+    const idx = Number.parseInt(item.getAttribute('data-cmd-idx') || '-1', 10);
+    if (idx >= 0 && renderedEntries[idx]) {
+      activeIndex = idx;
+      executeActive();
+    }
+  });
+
+  listEl.addEventListener('mousemove', (event) => {
+    const item = event.target.closest('.cmd-item[data-cmd-idx]');
+    if (!item) return;
+    const idx = Number.parseInt(item.getAttribute('data-cmd-idx') || '-1', 10);
+    if (idx >= 0 && idx !== activeIndex) {
+      activeIndex = idx;
+      syncActiveHighlight();
+    }
+  });
+
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal || event.target.closest('[data-close-cmd-palette]')) {
+      closePalette({ restoreFocus: true });
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const isCmdK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
+    if (isCmdK) {
+      event.preventDefault();
+      if (isOpen) closePalette({ restoreFocus: true });
+      else openPalette(document.activeElement);
+      return;
+    }
+
+    if (event.key === 'Escape' && isOpen) {
+      event.preventDefault();
+      closePalette({ restoreFocus: true });
+      return;
+    }
+
+    if (
+      event.key === '/' &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      !isOpen
+    ) {
+      const activeEl = document.activeElement;
+      const tag = activeEl?.tagName || '';
+      const isTyping =
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        Boolean(activeEl?.isContentEditable);
+      const otherOverlayOpen = Boolean(
+        document.querySelector(
+          '.drawer-backdrop.is-open, .modal-backdrop.is-open, .lightbox-backdrop.is-open, .cinema-backdrop.is-open',
+        ),
+      );
+      if (!isTyping && !otherOverlayOpen) {
+        event.preventDefault();
+        openPalette(activeEl);
+      }
+    }
+  });
+}
+
 /* =========================================================================
  * Slide-Over Drawer Detail Sekolah + Lightbox Galeri Foto Asli
  * ========================================================================= */
@@ -1965,7 +2469,8 @@ function initDetailDrawer() {
       event.key === 'Escape' &&
       !backdrop.hidden &&
       document.getElementById('photo-lightbox')?.hidden &&
-      document.getElementById('video-cinema-modal')?.hidden
+      document.getElementById('video-cinema-modal')?.hidden &&
+      document.getElementById('cmd-palette-modal')?.hidden
     ) {
       closeSchoolDetailDrawer();
     }
