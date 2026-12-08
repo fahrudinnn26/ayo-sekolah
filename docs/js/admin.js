@@ -212,7 +212,12 @@ document.addEventListener('DOMContentLoaded', () => {
     window.requestAnimationFrame(updateSidebarIndicator);
   });
 
+  window.addEventListener('beforeprint', () => {
+    populatePrintReport();
+  });
+
   watchAuthSession();
+  document.documentElement.setAttribute('data-admin-ready', 'true');
 });
 
 function populateRegionSelects() {
@@ -733,6 +738,7 @@ function onDataUpdated({ schools = false, drafts = false, users = false, reviews
   if (drafts) renderDraftsTable();
   if (users || drafts || reviews) renderUsersTable();
   if (reviews || schools) renderReviewsList();
+  populatePrintReport();
 }
 
 function syncReviewSchoolFilter() {
@@ -890,6 +896,7 @@ function activateTab(tab, { animate = true } = {}) {
       quotaChart?.resize();
     }, 100);
   }
+  populatePrintReport();
 }
 
 function initSidebarAndTabs() {
@@ -1467,11 +1474,267 @@ function setUserRoleFilter(role) {
 }
 
 function initActionButtons() {
+  document.querySelectorAll('[data-print-report]').forEach((btn) => {
+    btn.addEventListener('click', triggerPrintReport);
+  });
   document.getElementById('sync-schools-btn')?.addEventListener('click', promptSyncFallbackSchools);
   document.getElementById('export-schools-csv-btn')?.addEventListener('click', exportSchoolsCsv);
   document.getElementById('export-drafts-csv-btn')?.addEventListener('click', exportDraftsCsv);
   document.getElementById('export-users-csv-btn')?.addEventListener('click', exportUsersCsv);
   document.getElementById('export-reviews-csv-btn')?.addEventListener('click', exportReviewsCsv);
+}
+
+/* =========================================================================
+ * Cetak Rekap Laporan A4 (PDF) — Hemat Tinta & Adaptif Sesuai Tab Aktif
+ * ========================================================================= */
+
+function formatPrintTimestamp(date = new Date()) {
+  try {
+    const formatted = new Intl.DateTimeFormat('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(date);
+    return `${formatted} WIB`;
+  } catch {
+    return formatDateTimeId(date);
+  }
+}
+
+function getActivePrintScopeInfo() {
+  switch (state.activeTab) {
+    case 'schools': {
+      const filtered = getFilteredSchools();
+      const parts = [];
+      if (state.filters.schoolKab) parts.push(shortKabupaten(state.filters.schoolKab));
+      if (state.filters.schoolJenjang) parts.push(`Jenjang ${state.filters.schoolJenjang}`);
+      if (state.filters.schoolSearch) parts.push(`Cari "${state.filters.schoolSearch}"`);
+      return {
+        scope: `Laporan: Data Sekolah Negeri (${formatNumberId(filtered.length)} dari ${formatNumberId(state.schools.length)} sekolah)`,
+        filter: parts.length > 0 ? parts.join(' · ') : 'Semua wilayah & jenjang',
+      };
+    }
+    case 'drafts': {
+      const filtered = getFilteredDrafts();
+      const parts = [];
+      if (state.filters.draftStage) {
+        const st = getStageInfo(Number(state.filters.draftStage));
+        parts.push(`Tahap ${st.value} (${st.operatorLabel})`);
+      }
+      if (state.filters.draftSearch) parts.push(`Cari "${state.filters.draftSearch}"`);
+      return {
+        scope: `Laporan: Validasi Draf Simulasi PPDB (${formatNumberId(filtered.length)} dari ${formatNumberId(state.drafts.length)} draf)`,
+        filter: parts.length > 0 ? parts.join(' · ') : 'Semua tahap (1–4)',
+      };
+    }
+    case 'users': {
+      const filtered = getFilteredUsers();
+      const parts = [];
+      if (state.filters.userRole) parts.push(`Peran ${labelForRole(state.filters.userRole)}`);
+      if (state.filters.userSearch) parts.push(`Cari "${state.filters.userSearch}"`);
+      return {
+        scope: `Laporan: Pengguna & Peran (${formatNumberId(filtered.length)} dari ${formatNumberId(state.users.length)} akun)`,
+        filter: parts.length > 0 ? parts.join(' · ') : 'Semua peran pengguna',
+      };
+    }
+    case 'reviews': {
+      const filtered = getFilteredReviews();
+      const parts = [];
+      if (state.filters.reviewSchool) {
+        const sName = state.schoolById.get(state.filters.reviewSchool)?.namaSekolah || state.filters.reviewSchool;
+        parts.push(sName);
+      }
+      if (state.filters.reviewRating) parts.push(`Rating ${state.filters.reviewRating}★`);
+      if (state.filters.reviewSearch) parts.push(`Cari "${state.filters.reviewSearch}"`);
+      return {
+        scope: `Laporan: Moderasi Ulasan Sekolah (${formatNumberId(filtered.length)} dari ${formatNumberId(state.reviews.length)} ulasan)`,
+        filter: parts.length > 0 ? parts.join(' · ') : 'Semua sekolah & rating',
+      };
+    }
+    default:
+      return {
+        scope: 'Laporan: Ringkasan Statistik & Rekap Sekolah Negeri',
+        filter: 'Seluruh Provinsi Lampung (15 Kab/Kota)',
+      };
+  }
+}
+
+function renderOverviewPrintTables() {
+  const jenjangTbody = document.getElementById('print-overview-jenjang-tbody');
+  if (jenjangTbody) {
+    let sumCount = 0;
+    let sumZ = 0;
+    let sumP = 0;
+    let sumA = 0;
+    let sumM = 0;
+    let sumTotal = 0;
+
+    const rowsHtml = JENJANG_OPTIONS.map((jenjang) => {
+      const group = state.schools.filter((s) => s.jenjang.toUpperCase() === jenjang);
+      const cnt = group.length;
+      const z = group.reduce((acc, s) => acc + Number(s.kuota.Zonasi || 0), 0);
+      const p = group.reduce((acc, s) => acc + Number(s.kuota.Prestasi || 0), 0);
+      const a = group.reduce((acc, s) => acc + Number(s.kuota.Afirmasi || 0), 0);
+      const m = group.reduce((acc, s) => acc + Number(s.kuota.Mutasi || 0), 0);
+      const tot = group.reduce((acc, s) => acc + Number(s.totalKuota || 0), 0);
+      sumCount += cnt;
+      sumZ += z;
+      sumP += p;
+      sumA += a;
+      sumM += m;
+      sumTotal += tot;
+
+      return `
+        <tr>
+          <td><strong>${escapeHtml(jenjang)}</strong></td>
+          <td>${formatNumberId(cnt)}</td>
+          <td>${formatNumberId(z)}</td>
+          <td>${formatNumberId(p)}</td>
+          <td>${formatNumberId(a)}</td>
+          <td>${formatNumberId(m)}</td>
+          <td><strong>${formatNumberId(tot)}</strong></td>
+        </tr>
+      `;
+    }).join('');
+
+    jenjangTbody.innerHTML = `${rowsHtml}
+      <tr class="print-table__total-row">
+        <td>Total</td>
+        <td>${formatNumberId(sumCount)}</td>
+        <td>${formatNumberId(sumZ)}</td>
+        <td>${formatNumberId(sumP)}</td>
+        <td>${formatNumberId(sumA)}</td>
+        <td>${formatNumberId(sumM)}</td>
+        <td>${formatNumberId(sumTotal)}</td>
+      </tr>
+    `;
+  }
+
+  const stagesTbody = document.getElementById('print-overview-stages-tbody');
+  if (stagesTbody) {
+    const totalDrafts = state.drafts.length;
+    const rowsHtml = PPDB_STAGES.map((st) => {
+      const cnt = state.drafts.filter((d) => d.statusSeleksi === st.value).length;
+      const pct = totalDrafts > 0 ? `${Math.round((cnt / totalDrafts) * 100)}%` : '0%';
+      return `
+        <tr>
+          <td><strong>Tahap ${st.value}</strong></td>
+          <td>${escapeHtml(st.operatorLabel)}</td>
+          <td>${formatNumberId(cnt)}</td>
+          <td>${pct}</td>
+        </tr>
+      `;
+    }).join('');
+
+    stagesTbody.innerHTML = `${rowsHtml}
+      <tr class="print-table__total-row">
+        <td colspan="2">Total Draf Masuk</td>
+        <td>${formatNumberId(totalDrafts)}</td>
+        <td>${totalDrafts > 0 ? '100%' : '0%'}</td>
+      </tr>
+    `;
+  }
+
+  const schoolsTbody = document.getElementById('print-overview-schools-tbody');
+  if (schoolsTbody) {
+    if (state.schools.length === 0) {
+      schoolsTbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Belum ada data sekolah.</td></tr>';
+    } else {
+      schoolsTbody.innerHTML = state.schools.map((s, idx) => {
+        const rev = state.reviewStatsBySchool.get(s.idSchool);
+        const ratingLabel = rev && rev.count > 0
+          ? `${formatDecimalId(rev.average, 1)} (${rev.count})`
+          : '—';
+        return `
+          <tr>
+            <td class="tabular">${idx + 1}</td>
+            <td><strong>${escapeHtml(s.namaSekolah)}</strong></td>
+            <td class="mono tabular">${escapeHtml(s.npsn || '—')}</td>
+            <td>${escapeHtml(s.jenjang)}</td>
+            <td>${escapeHtml(s.akreditasi || '—')}</td>
+            <td>${escapeHtml(shortKabupaten(s.kabupaten))}</td>
+            <td class="tabular">${formatNumberId(s.totalKuota)}</td>
+            <td class="tabular">${escapeHtml(ratingLabel)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+}
+
+function renderReviewsPrintTable(filteredList = getFilteredReviews()) {
+  const tbody = document.getElementById('admin-reviews-print-tbody');
+  if (!tbody) return;
+
+  if (filteredList.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Belum ada ulasan sekolah yang sesuai filter.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filteredList.map((rev, idx) => {
+    const schoolName = state.schoolById.get(rev.idSchool)?.namaSekolah || rev.idSchool || '—';
+    const roleMeta = rev.authorRole === 'admin'
+      ? 'Operator Terverifikasi'
+      : `Lv. ${rev.authorLevel} · ${rev.reviewerStatus}`;
+    return `
+      <tr>
+        <td class="tabular">${idx + 1}</td>
+        <td><strong>${escapeHtml(schoolName)}</strong></td>
+        <td>
+          <div class="table-primary">${escapeHtml(rev.authorName)}</div>
+          <div class="table-sub">${escapeHtml(roleMeta)}</div>
+        </td>
+        <td class="tabular">${rev.rating}/5</td>
+        <td>${escapeHtml(rev.komentar)}</td>
+        <td class="tabular">${escapeHtml(formatDateTimeId(rev.updatedAt))}${rev.isEdited ? ' (diedit)' : ''}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function populatePrintReport() {
+  const scopeInfo = getActivePrintScopeInfo();
+  const operatorLabel = state.adminProfile
+    ? `${state.adminProfile.nama}${state.adminProfile.email ? ` (${state.adminProfile.email})` : ''}`
+    : 'Operator Sekolah';
+
+  setText('print-report-scope', scopeInfo.scope);
+  setText('print-report-date', formatPrintTimestamp(new Date()));
+  setText('print-report-operator', operatorLabel);
+  setText('print-report-filter', scopeInfo.filter);
+
+  const totalSchools = state.schools.length;
+  const uniqueRegions = new Set(state.schools.map((s) => s.kabupaten.toLowerCase()).filter(Boolean)).size;
+  const totalSeats = state.schools.reduce((sum, s) => sum + s.totalKuota, 0);
+  const verifiedSchools = state.schools.filter((s) => s.isPhotoVerified).length;
+  const totalDrafts = state.drafts.length;
+  const doneDrafts = state.drafts.filter((d) => d.statusSeleksi === 4).length;
+  const totalUsers = state.users.length;
+  const totalReviews = state.reviews.length;
+  const avgRating = totalReviews > 0
+    ? formatDecimalId(state.reviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews, 1)
+    : '—';
+
+  setText('print-stat-schools', `${formatNumberId(totalSchools)} sekolah`);
+  setText('print-stat-schools-sub', `${formatNumberId(uniqueRegions)} Kab/Kota Lampung`);
+  setText('print-stat-seats', `${formatNumberId(totalSeats)} kursi`);
+  setText('print-stat-seats-sub', `${formatNumberId(verifiedSchools)}/${formatNumberId(totalSchools)} foto terverifikasi`);
+  setText('print-stat-drafts', `${formatNumberId(totalDrafts)} draf`);
+  setText('print-stat-drafts-sub', `${formatNumberId(doneDrafts)} terverifikasi selesai`);
+  setText('print-stat-users', `${formatNumberId(totalUsers)} akun`);
+  setText('print-stat-reviews-sub', `${formatNumberId(totalReviews)} ulasan · rating ${avgRating}`);
+
+  renderOverviewPrintTables();
+  renderReviewsPrintTable();
+}
+
+function triggerPrintReport() {
+  populatePrintReport();
+  if (typeof window.print === 'function') {
+    window.print();
+  }
 }
 
 function promptSyncFallbackSchools() {
@@ -1743,7 +2006,7 @@ function renderSchoolsTable() {
           ${verifiedBadge}
           <div class="table-sub tabular" style="margin-top:4px;">${formatNumberId(photoCount)} foto galeri</div>
         </td>
-        <td style="text-align:right;" class="cell-nowrap">
+        <td style="text-align:right;" class="cell-nowrap no-print">
           <div class="table-actions">
             <button type="button" class="btn btn--secondary btn--xs" data-edit-school="${escapeHtml(s.idSchool)}">Edit</button>
             <button type="button" class="btn btn--danger-soft btn--xs" data-delete-school="${escapeHtml(s.idSchool)}">Hapus</button>
@@ -2458,7 +2721,7 @@ function renderDraftsTable() {
           </span>
         </td>
         <td>${noteHtml}</td>
-        <td style="text-align:right;" class="cell-nowrap">
+        <td style="text-align:right;" class="cell-nowrap no-print">
           <div class="table-actions">
             <button type="button" class="btn btn--soft btn--xs" data-verify-draft="${escapeHtml(d.idRegistrasi)}">Verifikasi</button>
             <button type="button" class="btn btn--danger-soft btn--xs" data-delete-draft="${escapeHtml(d.idRegistrasi)}">Hapus</button>
@@ -2837,7 +3100,7 @@ function renderUsersTable() {
           <div class="table-primary">${formatNumberId(u.bookmarks.length)} sekolah</div>
           <div class="table-sub">${counts.draftCount} draf &middot; ${counts.reviewCount} ulasan</div>
         </td>
-        <td style="text-align:right;" class="cell-nowrap">
+        <td style="text-align:right;" class="cell-nowrap no-print">
           <button type="button" class="btn btn--secondary btn--xs" data-open-user-btn="${escapeHtml(u.uid)}">
             Detail
           </button>
@@ -3282,6 +3545,7 @@ function renderReviewsList() {
 
   const filtered = getFilteredReviews();
   setText('admin-reviews-summary', `${formatNumberId(filtered.length)} / ${formatNumberId(state.reviews.length)} ulasan`);
+  renderReviewsPrintTable(filtered);
 
   if (filtered.length === 0) {
     container.innerHTML = `
