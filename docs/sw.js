@@ -8,14 +8,13 @@
  *   agar data sekolah, ulasan, dan autentikasi selalu live.
  */
 
-const CACHE_NAME = 'ayo-sekolah-static-v2.3.1';
+const CACHE_NAME = 'ayo-sekolah-static-v2.3.1-r2';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './css/style.css',
   './js/theme.js',
-  './js/advisor.js',
   './js/landing.js',
   './js/firebase-config.js',
   './data/schools-fallback.json',

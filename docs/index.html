@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ayo Sekolah — Info Sekolah Negeri &amp; Simulasi PPDB Lampung</title>
-  <meta name="description" content="Cari 24 sekolah negeri di 15 kabupaten/kota Lampung, cek jarak zonasi di peta, lihat 79+ foto asli fasilitas, hitung peluang masuk, dan unduh APK Android v2.3.1.">
+  <meta name="description" content="Direktori 24 sekolah negeri di 15 kabupaten/kota Lampung dengan 79+ foto asli fasilitas, kuota 4 jalur, ulasan, dan aplikasi Android Ayo Sekolah v2.3.1 untuk radar zonasi GPS &amp; cek peluang PPDB.">
   <meta name="theme-color" content="#059669">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -15,15 +15,15 @@
   <meta property="og:site_name" content="Ayo Sekolah">
   <meta property="og:locale" content="id_ID">
   <meta property="og:url" content="https://fahrudinnn26.github.io/ayo-sekolah/">
-  <meta property="og:title" content="Ayo Sekolah — Peta Zonasi &amp; Cek Peluang 4 Jalur PPDB Lampung">
-  <meta property="og:description" content="Peta Zonasi, 79+ Foto Asli &amp; Cek Peluang 4 Jalur PPDB Provinsi Lampung untuk 24 sekolah negeri di 15 kabupaten/kota. Gratis di browser &amp; Android v2.3.1.">
+  <meta property="og:title" content="Ayo Sekolah — Direktori 24 Sekolah Negeri &amp; Aplikasi PPDB Lampung">
+  <meta property="og:description" content="Peta direktori 24 sekolah negeri di 15 kabupaten/kota Lampung, 79+ foto asli fasilitas &amp; kuota 4 jalur. Unduh Android v2.3.1 untuk radar zonasi GPS dan cek peluang PPDB.">
   <meta property="og:image" content="https://fahrudinnn26.github.io/ayo-sekolah/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ayo Sekolah — Peta Zonasi, 79+ Foto Asli &amp; Cek Peluang 4 Jalur PPDB Provinsi Lampung">
+  <meta property="og:image:alt" content="Ayo Sekolah — Direktori 24 Sekolah Negeri, 79+ Foto Asli &amp; Aplikasi PPDB Provinsi Lampung">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Ayo Sekolah — Peta Zonasi &amp; Cek Peluang 4 Jalur PPDB Lampung">
-  <meta name="twitter:description" content="Peta Zonasi, 79+ Foto Asli &amp; Cek Peluang 4 Jalur PPDB Provinsi Lampung untuk 24 sekolah negeri di 15 kabupaten/kota.">
+  <meta name="twitter:title" content="Ayo Sekolah — Direktori 24 Sekolah Negeri &amp; Aplikasi PPDB Lampung">
+  <meta name="twitter:description" content="Peta direktori 24 sekolah negeri di 15 kabupaten/kota Lampung, 79+ foto asli fasilitas &amp; kuota 4 jalur. Unduh Android v2.3.1 untuk radar zonasi GPS dan cek peluang PPDB.">
   <meta name="twitter:image" content="https://fahrudinnn26.github.io/ayo-sekolah/assets/og-image.png">
 
   <link rel="manifest" href="manifest.json">
@@ -629,39 +629,6 @@
           </button>
         </div>
 
-        <!-- Bar Radar Zonasi: Lokasi GPS / Klik Peta untuk Pin Rumah -->
-        <div class="radar-bar" id="radar-home-bar" data-reveal>
-          <div class="radar-bar__left">
-            <button type="button" id="btn-use-gps" class="btn btn--primary btn--sm">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="3"/>
-                <path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/>
-                <circle cx="12" cy="12" r="8" stroke-opacity="0.4"/>
-              </svg>
-              <span id="btn-use-gps-label">Pakai Lokasi Saya (GPS)</span>
-            </button>
-            <p class="radar-bar__status" id="radar-home-status">
-              Atau <strong>klik titik mana saja di peta</strong> untuk pasang pin rumah &amp; ukur jarak zonasi.
-            </p>
-          </div>
-
-          <div class="radar-bar__right">
-            <div class="radar-legend" aria-label="Legenda radius zonasi">
-              <span class="radar-legend-chip radar-legend-chip--safe">
-                <span class="radar-dot radar-dot--safe" aria-hidden="true"></span>
-                800 m &middot; Sangat Dekat
-              </span>
-              <span class="radar-legend-chip radar-legend-chip--warn">
-                <span class="radar-dot radar-dot--warn" aria-hidden="true"></span>
-                1.500 m &middot; Cukup Dekat
-              </span>
-            </div>
-            <button type="button" id="btn-clear-home" class="btn btn--ghost btn--xs hidden" title="Hapus pin titik rumah dari peta">
-              Hapus Pin
-            </button>
-          </div>
-        </div>
-
         <div class="explorer-meta">
           <div class="explorer-count tabular" id="explorer-count">
             Memuat daftar sekolah…
@@ -681,22 +648,13 @@
               <button type="button" class="map-layer-btn" data-layer="street" aria-pressed="false">Peta Bersih</button>
               <button type="button" class="map-layer-btn" data-layer="satellite" aria-pressed="false">Satelit</button>
             </div>
-            <div id="public-map" class="map-canvas" aria-label="Peta interaktif lokasi sekolah dan radar zonasi di Provinsi Lampung"></div>
-            <div class="map-bottom-actions">
-              <button type="button" id="recenter-map-btn" class="map-recenter-btn" title="Tampilkan semua pin sekolah yang terfilter">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/>
-                </svg>
-                Atur Ulang Peta
-              </button>
-              <button type="button" id="focus-home-btn" class="map-recenter-btn map-recenter-btn--accent hidden" title="Arahkan kamera ke titik rumah dan lingkaran zonasi">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                  <polyline points="9 22 9 12 15 12 15 22"/>
-                </svg>
-                Fokus Rumah
-              </button>
-            </div>
+            <div id="public-map" class="map-canvas" aria-label="Peta direktori lokasi 24 sekolah negeri di Provinsi Lampung"></div>
+            <button type="button" id="recenter-map-btn" class="map-recenter-btn" title="Tampilkan semua pin sekolah yang terfilter">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/>
+              </svg>
+              Atur Ulang Peta
+            </button>
           </div>
 
           <div class="school-list" id="school-list" aria-live="polite">
@@ -705,232 +663,39 @@
           </div>
         </div>
 
-        <!-- ===============================================================
-             KALKULATOR LIVE: CEK PELUANG 4 JALUR PPDB (100% SINKRON v2.3.1)
-             =============================================================== -->
-        <div id="cek-peluang" class="advisor-panel" data-reveal>
-          <div class="advisor-panel__head">
-            <div>
-              <div class="badge-group" style="margin-bottom:10px;flex-wrap:wrap;">
-                <span class="pill pill--accent">
-                  <span class="status-dot" aria-hidden="true"></span>
-                  Kalkulator Live di Browser
-                </span>
-                <span class="pill">Rumus sinkron Android v2.3.1</span>
-              </div>
-              <h3 class="advisor-panel__title">Cek Peluang 4 Jalur PPDB</h3>
-              <p class="advisor-panel__desc">
-                Pilih sekolah tujuan, geser nilai rapor, dan sesuaikan syarat khusus. Jarak otomatis mengikuti pin rumah Anda di peta.
-              </p>
+        <!-- Banner Ajakan Minimalis: Fitur Inti Eksklusif di Aplikasi Android v2.3.1 -->
+        <aside id="android-app-cta" class="app-cta-banner" data-reveal aria-label="Fitur inti eksklusif di aplikasi Android Ayo Sekolah">
+          <div class="app-cta-banner__copy">
+            <div class="app-cta-banner__badge">
+              <span class="pill pill--accent">
+                <span class="status-dot" aria-hidden="true"></span>
+                Eksklusif di Aplikasi Android
+              </span>
             </div>
-
-            <div class="advisor-distance-box tabular" id="advisor-distance-box">
-              <div class="advisor-distance-box__meta">
-                <span class="advisor-distance-box__label" id="advisor-distance-source">Acuan Tanjung Karang Pusat</span>
-                <strong class="advisor-distance-box__val" id="advisor-distance-val">1,28 km &middot; Cukup Dekat</strong>
-              </div>
-              <button type="button" id="advisor-jump-map-btn" class="btn btn--soft btn--xs">
-                Atur di Peta
-              </button>
-            </div>
+            <h3 class="app-cta-banner__title">
+              Ingin hitung jarak zonasi dari rumah dan peluang 4 jalur?
+            </h3>
+            <p class="app-cta-banner__desc">
+              Gunakan aplikasi Android Ayo Sekolah untuk radar GPS 800 m / 1,5 km, komparasi 2 sekolah, profil multi-anak, dan simulasi berkas PPDB.
+            </p>
           </div>
-
-          <div class="advisor-grid">
-            <!-- Panel Input Simulasi -->
-            <div class="advisor-controls">
-              <div class="field">
-                <label for="advisor-school-select" class="field__label">Sekolah Tujuan</label>
-                <select id="advisor-school-select" class="select" aria-label="Pilih sekolah tujuan untuk simulasi peluang">
-                  <option value="">Memuat 24 sekolah…</option>
-                </select>
-                <p class="field__hint tabular" id="advisor-school-meta">
-                  Pilih salah satu dari 24 sekolah negeri di 15 kab/kota Lampung.
-                </p>
-              </div>
-
-              <div class="advisor-rapor-card" id="advisor-rapor-card">
-                <div class="advisor-rapor-head">
-                  <label for="advisor-rapor-input" class="field__label">Rata-rata Nilai Rapor</label>
-                  <span class="pill pill--sky tabular" id="advisor-pg-badge">Acuan: 89,5</span>
-                </div>
-
-                <div class="advisor-range-row">
-                  <input
-                    type="range"
-                    id="advisor-rapor-slider"
-                    class="advisor-slider"
-                    min="0"
-                    max="100"
-                    step="0.5"
-                    value="88.5"
-                    aria-label="Geser nilai rata-rata rapor dari 0 sampai 100"
-                  >
-                  <div class="advisor-number-wrap">
-                    <input
-                      type="number"
-                      id="advisor-rapor-input"
-                      class="input advisor-number-input tabular"
-                      min="0"
-                      max="100"
-                      step="0.5"
-                      value="88.5"
-                      inputmode="decimal"
-                      aria-label="Ketik rata-rata nilai rapor"
-                    >
-                  </div>
-                </div>
-
-                <div class="advisor-scale-marks tabular" aria-hidden="true">
-                  <span>0</span>
-                  <span>25</span>
-                  <span>50</span>
-                  <span>75</span>
-                  <span>100</span>
-                </div>
-
-                <p class="advisor-sd-note" id="advisor-sd-note" hidden>
-                  Jenjang SD tidak memakai nilai rapor dan tidak membuka jalur Prestasi. Penilaian berfokus pada jarak rumah (Zonasi), Afirmasi, dan Mutasi.
-                </p>
-              </div>
-
-              <div class="advisor-switch-list" role="group" aria-label="Syarat jalur khusus PPDB">
-                <label class="advisor-switch-card" for="advisor-afirmasi-toggle">
-                  <span class="advisor-switch-copy">
-                    <span class="advisor-switch-title">Syarat Afirmasi (KIP / PKH / DTKS)</span>
-                    <span class="advisor-switch-sub">Kartu bantuan resmi masih aktif (~15% kuota)</span>
-                  </span>
-                  <span class="switch-control">
-                    <input type="checkbox" id="advisor-afirmasi-toggle">
-                    <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-                  </span>
-                </label>
-
-                <label class="advisor-switch-card" for="advisor-mutasi-toggle">
-                  <span class="advisor-switch-copy">
-                    <span class="advisor-switch-title">Syarat Mutasi (Pindah Tugas)</span>
-                    <span class="advisor-switch-sub">Surat pindah tugas resmi orang tua/wali (~5% kuota)</span>
-                  </span>
-                  <span class="switch-control">
-                    <input type="checkbox" id="advisor-mutasi-toggle">
-                    <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-                  </span>
-                </label>
-              </div>
-            </div>
-
-            <!-- Panel Hasil Skor 4 Jalur Real-Time -->
-            <div class="advisor-results" aria-live="polite">
-              <div class="advisor-hero" id="advisor-hero-card">
-                <div class="advisor-hero__top">
-                  <div class="badge-group" style="flex-wrap:wrap;">
-                    <span class="pill pill--accent">Rekomendasi Paling Cocok</span>
-                    <span class="pill" id="advisor-best-level">Peluang Tinggi</span>
-                  </div>
-                  <span class="advisor-hero__school" id="advisor-best-school-name">SMAN 2 Bandar Lampung</span>
-                </div>
-                <div class="advisor-hero__main">
-                  <div style="min-width:0;">
-                    <h4 class="advisor-hero__title" id="advisor-best-jalur">Jalur Zonasi</h4>
-                    <p class="advisor-hero__reason" id="advisor-best-reason">
-                      Memuat hasil simulasi 4 jalur PPDB…
-                    </p>
-                  </div>
-                  <div class="advisor-hero__score-box tabular">
-                    <div class="advisor-hero__score" id="advisor-best-score">0%</div>
-                    <span class="advisor-hero__score-label">Skor kecocokan</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="advisor-pathways" id="advisor-pathways-list">
-                <div class="advisor-pathway" data-advisor-jalur="Zonasi">
-                  <div class="advisor-pathway__head">
-                    <div class="advisor-pathway__title-row">
-                      <span class="advisor-pathway__dot advisor-pathway__dot--zonasi" aria-hidden="true"></span>
-                      <span class="advisor-pathway__name">Jalur Zonasi</span>
-                      <span class="advisor-pathway__best-tag" data-best-tag hidden>Paling Cocok</span>
-                      <span class="advisor-pathway__quota tabular" data-quota>0 kursi</span>
-                    </div>
-                    <div class="advisor-pathway__score-row tabular">
-                      <span class="advisor-pathway__tier" data-tier>—</span>
-                      <strong class="advisor-pathway__pct" data-pct>0%</strong>
-                    </div>
-                  </div>
-                  <div class="advisor-bar__track">
-                    <div class="advisor-bar__fill advisor-bar__fill--zonasi" data-bar style="width:0%;"></div>
-                  </div>
-                  <p class="advisor-pathway__reason" data-reason>Menghitung jarak zonasi…</p>
-                </div>
-
-                <div class="advisor-pathway" data-advisor-jalur="Prestasi">
-                  <div class="advisor-pathway__head">
-                    <div class="advisor-pathway__title-row">
-                      <span class="advisor-pathway__dot advisor-pathway__dot--prestasi" aria-hidden="true"></span>
-                      <span class="advisor-pathway__name">Jalur Prestasi</span>
-                      <span class="advisor-pathway__best-tag" data-best-tag hidden>Paling Cocok</span>
-                      <span class="advisor-pathway__quota tabular" data-quota>0 kursi</span>
-                    </div>
-                    <div class="advisor-pathway__score-row tabular">
-                      <span class="advisor-pathway__tier" data-tier>—</span>
-                      <strong class="advisor-pathway__pct" data-pct>0%</strong>
-                    </div>
-                  </div>
-                  <div class="advisor-bar__track">
-                    <div class="advisor-bar__fill advisor-bar__fill--prestasi" data-bar style="width:0%;"></div>
-                  </div>
-                  <p class="advisor-pathway__reason" data-reason>Menghitung nilai rapor…</p>
-                </div>
-
-                <div class="advisor-pathway" data-advisor-jalur="Afirmasi">
-                  <div class="advisor-pathway__head">
-                    <div class="advisor-pathway__title-row">
-                      <span class="advisor-pathway__dot advisor-pathway__dot--afirmasi" aria-hidden="true"></span>
-                      <span class="advisor-pathway__name">Jalur Afirmasi</span>
-                      <span class="advisor-pathway__best-tag" data-best-tag hidden>Paling Cocok</span>
-                      <span class="advisor-pathway__quota tabular" data-quota>0 kursi</span>
-                    </div>
-                    <div class="advisor-pathway__score-row tabular">
-                      <span class="advisor-pathway__tier" data-tier>—</span>
-                      <strong class="advisor-pathway__pct" data-pct>0%</strong>
-                    </div>
-                  </div>
-                  <div class="advisor-bar__track">
-                    <div class="advisor-bar__fill advisor-bar__fill--afirmasi" data-bar style="width:0%;"></div>
-                  </div>
-                  <p class="advisor-pathway__reason" data-reason>Perlu kartu bantuan resmi aktif (KIP/PKH/DTKS).</p>
-                </div>
-
-                <div class="advisor-pathway" data-advisor-jalur="Mutasi">
-                  <div class="advisor-pathway__head">
-                    <div class="advisor-pathway__title-row">
-                      <span class="advisor-pathway__dot advisor-pathway__dot--mutasi" aria-hidden="true"></span>
-                      <span class="advisor-pathway__name">Jalur Mutasi</span>
-                      <span class="advisor-pathway__best-tag" data-best-tag hidden>Paling Cocok</span>
-                      <span class="advisor-pathway__quota tabular" data-quota>0 kursi</span>
-                    </div>
-                    <div class="advisor-pathway__score-row tabular">
-                      <span class="advisor-pathway__tier" data-tier>—</span>
-                      <strong class="advisor-pathway__pct" data-pct>0%</strong>
-                    </div>
-                  </div>
-                  <div class="advisor-bar__track">
-                    <div class="advisor-bar__fill advisor-bar__fill--mutasi" data-bar style="width:0%;"></div>
-                  </div>
-                  <p class="advisor-pathway__reason" data-reason>Perlu surat pindah tugas resmi orang tua/wali.</p>
-                </div>
-              </div>
-
-              <p class="advisor-disclaimer">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
-                </svg>
-                <span>
-                  Hasil ini merupakan simulasi mandiri berdasarkan jarak garis lurus, nilai rapor, dan kuota kursi — bukan hasil seleksi resmi PPDB.
-                </span>
-              </p>
-            </div>
+          <div class="app-cta-banner__actions">
+            <a id="cta-download-btn" href="#unduh" class="btn btn--primary btn--shimmer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span id="cta-download-label">Unduh Aplikasi Android (v2.3.1)</span>
+            </a>
+            <button type="button" id="cta-qr-btn" class="btn btn--soft">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/>
+              </svg>
+              Pindai QR
+            </button>
           </div>
-        </div>
+        </aside>
       </div>
     </section>
 

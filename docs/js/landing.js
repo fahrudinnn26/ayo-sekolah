@@ -55,15 +55,6 @@ import {
   showToast,
 } from './theme.js';
 
-import {
-  DEFAULT_HOME_FALLBACK,
-  ZONASI_LIMITS,
-  evaluasiPeluang4Jalur,
-  evaluasiStatusZonasi,
-  formatJarak,
-  hitungJarakMeter,
-} from './advisor.js';
-
 /* =========================================================================
  * State Aplikasi Publik
  * ========================================================================= */
@@ -100,25 +91,12 @@ const state = {
   githubReleasesByTag: new Map(),
   githubFetchStatus: 'loading', // 'live' | 'empty' | 'error'
   openAccordionTag: GITHUB_CONFIG.latestTag,
-  homeLocation: null, // { lat, lng, label, source: 'gps' | 'map' }
-  distanceBySchoolId: new Map(),
-  advisor: {
-    schoolId: 'sch_sman2_bdl',
-    userPickedSchool: false,
-    rataRataRapor: 88.5,
-    isAfirmasi: false,
-    isMutasi: false,
-  },
 };
 
 let mapInstance = null;
 let tileLayers = {};
 let activeTileLayer = null;
 let markersLayer = null;
-let homeRadarLayer = null;
-let homeMarker = null;
-let homeCircleInner = null;
-let homeCircleOuter = null;
 const markerBySchoolId = new Map();
 let openShowreelCinemaFn = null;
 let openQrModalFn = null;
@@ -142,8 +120,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initDetailDrawer();
   initLightbox();
   initPublicMap();
-  initRadarControls();
-  initLiveAdvisor();
   initCommandPalette();
 
   // Render QR Code & katalog rilis statis seketika (anti-blank)
@@ -780,6 +756,7 @@ function initQrPresentationModal() {
   openQrModalFn = open;
   document.getElementById('hero-qr-trigger')?.addEventListener('click', open);
   document.getElementById('open-qr-modal-btn')?.addEventListener('click', open);
+  document.getElementById('cta-qr-btn')?.addEventListener('click', open);
   document.getElementById('latest-qr-btn')?.addEventListener('click', open);
 
   document.getElementById('copy-qr-url-btn')?.addEventListener('click', () => {
@@ -990,12 +967,9 @@ function applySchoolsData(schools, sourceMode) {
   });
 
   setDataSourceBadge(sourceMode);
-  recomputeSchoolDistances();
   if (state.statsVisible) updateRibbonStats();
   renderPhoneScreen();
-  renderExplorer({ fitMap: !state.homeLocation });
-  populateAdvisorSchoolSelect();
-  renderLiveAdvisor({ animate: false });
+  renderExplorer({ fitMap: true });
   if (!document.getElementById('cmd-palette-modal')?.hidden) {
     document.getElementById('cmd-palette-input')?.dispatchEvent(new Event('input'));
   }
@@ -1059,28 +1033,7 @@ function initPublicMap() {
     zoomControl: true,
   });
 
-  mapInstance.on('click', (event) => {
-    mapInstance.scrollWheelZoom.enable();
-    const targetEl = event.originalEvent?.target;
-    if (
-      targetEl &&
-      typeof targetEl.closest === 'function' &&
-      (targetEl.closest('.leaflet-popup') || targetEl.closest('.leaflet-control'))
-    ) {
-      return;
-    }
-    if (event.latlng) {
-      setHomeLocation(
-        {
-          lat: event.latlng.lat,
-          lng: event.latlng.lng,
-          label: 'Pin pilihan di peta',
-          source: 'map',
-        },
-        { panToRadius: false, announce: false },
-      );
-    }
-  });
+  mapInstance.on('click', () => mapInstance.scrollWheelZoom.enable());
   mapEl.addEventListener('mouseleave', () => mapInstance.scrollWheelZoom.disable());
 
   tileLayers = {};
@@ -1093,7 +1046,6 @@ function initPublicMap() {
 
   activeTileLayer = tileLayers.osm;
   activeTileLayer.addTo(mapInstance);
-  homeRadarLayer = window.L.layerGroup().addTo(mapInstance);
   markersLayer = window.L.layerGroup().addTo(mapInstance);
 
   document.getElementById('public-map-layers')?.addEventListener('click', (event) => {
@@ -1116,272 +1068,15 @@ function initPublicMap() {
 
   mapEl.addEventListener('click', (event) => {
     const detailBtn = event.target.closest('[data-popup-school-id]');
-    if (detailBtn) {
-      const id = detailBtn.getAttribute('data-popup-school-id');
-      const school = state.schools.find((s) => s.idSchool === id);
-      if (school) openSchoolDetailDrawer(school);
-      return;
-    }
-    const advisorBtn = event.target.closest('[data-popup-advisor-id]');
-    if (advisorBtn) {
-      const id = advisorBtn.getAttribute('data-popup-advisor-id');
-      if (id) jumpToAdvisorForSchool(id);
-    }
+    if (!detailBtn) return;
+    const id = detailBtn.getAttribute('data-popup-school-id');
+    const school = state.schools.find((s) => s.idSchool === id);
+    if (school) openSchoolDetailDrawer(school);
   });
 
   document.getElementById('recenter-map-btn')?.addEventListener('click', () => {
     fitMapToSchools(getFilteredSchools());
   });
-
-  document.getElementById('focus-home-btn')?.addEventListener('click', () => {
-    focusMapOnHomeRadius();
-  });
-}
-
-/* =========================================================================
- * Radar Zonasi Interaktif (GPS + Klik Peta + Pin Draggable + Radius 800m/1500m)
- * ========================================================================= */
-
-function initRadarControls() {
-  const gpsBtn = document.getElementById('btn-use-gps');
-  const gpsLabel = document.getElementById('btn-use-gps-label');
-  const clearBtn = document.getElementById('btn-clear-home');
-
-  gpsBtn?.addEventListener('click', () => {
-    if (!('geolocation' in navigator) || typeof navigator.geolocation.getCurrentPosition !== 'function') {
-      setRadarStatusMessage(
-        'Browser ini tidak mendukung GPS. Klik langsung titik rumah Anda di peta untuk mengukur jarak.',
-        'warn',
-      );
-      showToast('GPS tidak tersedia di browser ini. Klik peta untuk meletakkan pin rumah.', 'warning');
-      return;
-    }
-
-    gpsBtn.disabled = true;
-    if (gpsLabel) gpsLabel.textContent = 'Mencari lokasi GPS…';
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        gpsBtn.disabled = false;
-        if (gpsLabel) gpsLabel.textContent = 'Pakai Lokasi Saya (GPS)';
-        const { latitude, longitude } = position.coords;
-        setHomeLocation(
-          {
-            lat: latitude,
-            lng: longitude,
-            label: 'Lokasi GPS Anda',
-            source: 'gps',
-          },
-          { panToRadius: true, announce: true },
-        );
-      },
-      (error) => {
-        gpsBtn.disabled = false;
-        if (gpsLabel) gpsLabel.textContent = 'Pakai Lokasi Saya (GPS)';
-        let friendlyMsg = 'Izin lokasi ditolak. Klik langsung titik rumah Anda di peta untuk mengukur jarak.';
-        if (error && error.code === 2) {
-          friendlyMsg = 'Sinyal lokasi tidak tersedia. Klik langsung titik rumah Anda di peta.';
-        } else if (error && error.code === 3) {
-          friendlyMsg = 'Pencarian GPS melewati batas waktu. Klik langsung titik rumah Anda di peta.';
-        }
-        setRadarStatusMessage(friendlyMsg, 'warn');
-        showToast(friendlyMsg, 'warning', 4500);
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
-    );
-  });
-
-  clearBtn?.addEventListener('click', () => {
-    clearHomeLocation();
-  });
-}
-
-function setRadarStatusMessage(htmlOrText, mode = 'default', isHtml = false) {
-  const statusEl = document.getElementById('radar-home-status');
-  if (!statusEl) return;
-  statusEl.classList.remove('is-active', 'is-warn');
-  if (mode === 'active') statusEl.classList.add('is-active');
-  else if (mode === 'warn') statusEl.classList.add('is-warn');
-  if (isHtml) statusEl.innerHTML = htmlOrText;
-  else statusEl.textContent = htmlOrText;
-}
-
-function recomputeSchoolDistances() {
-  state.distanceBySchoolId.clear();
-  if (!state.homeLocation) return;
-
-  const { lat, lng } = state.homeLocation;
-  for (const school of state.schools) {
-    if (!Number.isFinite(school.latitude) || !Number.isFinite(school.longitude)) continue;
-    if (school.latitude === 0 && school.longitude === 0) continue;
-    const meters = hitungJarakMeter(lat, lng, school.latitude, school.longitude);
-    state.distanceBySchoolId.set(school.idSchool, {
-      meters,
-      formatted: formatJarak(meters),
-      status: evaluasiStatusZonasi(meters),
-    });
-  }
-}
-
-function renderHomeRadarOnMap() {
-  if (!mapInstance || !homeRadarLayer || typeof window.L === 'undefined') return;
-  homeRadarLayer.clearLayers();
-  homeMarker = null;
-  homeCircleInner = null;
-  homeCircleOuter = null;
-
-  if (!state.homeLocation) return;
-  const latLng = [state.homeLocation.lat, state.homeLocation.lng];
-
-  // Lingkaran luar 1.500 m (Amber — Cukup Dekat)
-  homeCircleOuter = window.L.circle(latLng, {
-    radius: ZONASI_LIMITS.waspadaMeter,
-    color: '#F59E0B',
-    weight: 1.8,
-    dashArray: '6 5',
-    fillColor: '#F59E0B',
-    fillOpacity: 0.08,
-    interactive: false,
-  }).addTo(homeRadarLayer);
-
-  // Lingkaran dalam 800 m (Deep Emerald — Sangat Dekat)
-  homeCircleInner = window.L.circle(latLng, {
-    radius: ZONASI_LIMITS.sangatAmanMeter,
-    color: '#10B981',
-    weight: 2,
-    dashArray: '6 5',
-    fillColor: '#10B981',
-    fillOpacity: 0.14,
-    interactive: false,
-  }).addTo(homeRadarLayer);
-
-  const homeIcon = window.L.divIcon({
-    className: '',
-    html: `
-      <div class="home-pin-wrap" title="Titik Rumah (geser untuk memindahkan)">
-        <span class="home-pin-label">Titik Rumah</span>
-        <span class="home-pin-pulse"></span>
-        <span class="home-pin-core">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-            <polyline points="9 22 9 12 15 12 15 22"/>
-          </svg>
-        </span>
-      </div>
-    `,
-    iconSize: [40, 40],
-    iconAnchor: [20, 20],
-  });
-
-  homeMarker = window.L.marker(latLng, {
-    icon: homeIcon,
-    draggable: true,
-    zIndexOffset: 900,
-  }).addTo(homeRadarLayer);
-
-  homeMarker.on('drag', (evt) => {
-    const pos = evt.target.getLatLng();
-    homeCircleInner?.setLatLng(pos);
-    homeCircleOuter?.setLatLng(pos);
-  });
-
-  homeMarker.on('dragend', (evt) => {
-    const pos = evt.target.getLatLng();
-    setHomeLocation(
-      {
-        lat: pos.lat,
-        lng: pos.lng,
-        label: 'Pin rumah digeser',
-        source: 'map',
-      },
-      { panToRadius: false, announce: false, skipRadarRedraw: true },
-    );
-  });
-}
-
-function focusMapOnHomeRadius() {
-  if (!mapInstance || !state.homeLocation) return;
-  if (homeCircleOuter && typeof homeCircleOuter.getBounds === 'function') {
-    mapInstance.fitBounds(homeCircleOuter.getBounds(), { padding: [36, 36], maxZoom: 15, animate: true });
-  } else {
-    mapInstance.setView([state.homeLocation.lat, state.homeLocation.lng], 14, { animate: true });
-  }
-}
-
-function setHomeLocation(loc, { panToRadius = false, announce = false, skipRadarRedraw = false } = {}) {
-  const lat = Number(loc?.lat);
-  const lng = Number(loc?.lng);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-
-  state.homeLocation = {
-    lat,
-    lng,
-    label: loc.label || 'Pin rumah',
-    source: loc.source === 'gps' ? 'gps' : 'map',
-  };
-
-  if (!skipRadarRedraw) {
-    renderHomeRadarOnMap();
-  }
-  recomputeSchoolDistances();
-
-  // Jika pengguna belum memilih sekolah tertentu di kalkulator, arahkan ke sekolah terdekat
-  if (!state.advisor.userPickedSchool && state.schools.length > 0) {
-    const nearest = [...state.schools].sort((a, b) => {
-      const da = state.distanceBySchoolId.get(a.idSchool)?.meters ?? Number.POSITIVE_INFINITY;
-      const db = state.distanceBySchoolId.get(b.idSchool)?.meters ?? Number.POSITIVE_INFINITY;
-      return da - db;
-    })[0];
-    if (nearest) state.advisor.schoolId = nearest.idSchool;
-  }
-
-  const coordShort = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-  setRadarStatusMessage(
-    `${escapeHtml(state.homeLocation.label)} (<span class="mono tabular">${escapeHtml(coordShort)}</span>) aktif &middot; Geser pin untuk pindah.`,
-    'active',
-    true,
-  );
-  document.getElementById('btn-clear-home')?.classList.remove('hidden');
-  document.getElementById('focus-home-btn')?.classList.remove('hidden');
-
-  renderExplorer({ fitMap: false });
-  populateAdvisorSchoolSelect();
-  renderLiveAdvisor({ animate: true });
-
-  if (state.activeSchoolId) {
-    const current = state.schools.find((s) => s.idSchool === state.activeSchoolId);
-    if (current) renderSchoolDetailDrawer(current, false);
-  }
-
-  if (panToRadius) {
-    focusMapOnHomeRadius();
-  }
-  if (announce) {
-    showToast('Titik rumah dipasang. Daftar sekolah diurutkan dari yang paling dekat.', 'success', 3200);
-  }
-}
-
-function clearHomeLocation() {
-  state.homeLocation = null;
-  state.distanceBySchoolId.clear();
-  renderHomeRadarOnMap();
-
-  setRadarStatusMessage(
-    'Atau <strong>klik titik mana saja di peta</strong> untuk pasang pin rumah &amp; ukur jarak zonasi.',
-    'default',
-    true,
-  );
-  document.getElementById('btn-clear-home')?.classList.add('hidden');
-  document.getElementById('focus-home-btn')?.classList.add('hidden');
-
-  renderExplorer({ fitMap: false });
-  populateAdvisorSchoolSelect();
-  renderLiveAdvisor({ animate: true });
-
-  if (state.activeSchoolId) {
-    const current = state.schools.find((s) => s.idSchool === state.activeSchoolId);
-    if (current) renderSchoolDetailDrawer(current, false);
-  }
 }
 
 function renderMapMarkers(schools, { fitMap = false } = {}) {
@@ -1408,31 +1103,19 @@ function renderMapMarkers(schools, { fitMap = false } = {}) {
     const ratingText = stat && stat.count > 0
       ? ` · ★ ${formatDecimalId(stat.average, 1)} (${stat.count})`
       : '';
-    const distInfo = state.distanceBySchoolId.get(school.idSchool);
-    const distBadgeHtml = distInfo
-      ? `<div class="map-popup__dist map-popup__dist--${escapeHtml(distInfo.status.tone)} tabular">
-           ${escapeHtml(distInfo.formatted)} &middot; ${escapeHtml(distInfo.status.label)}
-         </div>`
-      : '';
 
     const popupHtml = `
       <div class="map-popup">
         ${photo ? `<img class="map-popup__img" src="${escapeHtml(photo)}" alt="${escapeHtml(school.namaSekolah)}" loading="lazy">` : ''}
         <div class="map-popup__body">
-          ${distBadgeHtml}
           <h4 class="map-popup__title">${escapeHtml(school.namaSekolah)}</h4>
           <p class="map-popup__meta tabular">
             ${escapeHtml(school.jenjang)} &middot; Akreditasi ${escapeHtml(school.akreditasi)}${ratingText}<br>
             ${escapeHtml(shortKabupaten(school.kabupaten))} &middot; ${formatNumberId(school.totalKuota)} kursi
           </p>
-          <div class="map-popup__actions">
-            <button type="button" class="btn btn--secondary map-popup__btn" data-popup-advisor-id="${escapeHtml(school.idSchool)}">
-              Cek Peluang
-            </button>
-            <button type="button" class="btn btn--primary map-popup__btn" data-popup-school-id="${escapeHtml(school.idSchool)}">
-              Detail
-            </button>
-          </div>
+          <button type="button" class="btn btn--primary map-popup__btn" data-popup-school-id="${escapeHtml(school.idSchool)}">
+            Lihat Detail
+          </button>
         </div>
       </div>
     `;
@@ -1569,7 +1252,7 @@ function getFilteredSchools() {
   const kab = state.filters.kabupaten.toLowerCase();
   const jenjang = state.filters.jenjang.toUpperCase();
 
-  const filtered = state.schools.filter((school) => {
+  return state.schools.filter((school) => {
     if (kab && school.kabupaten.toLowerCase() !== kab) return false;
     if (jenjang && school.jenjang.toUpperCase() !== jenjang) return false;
     if (q) {
@@ -1578,17 +1261,6 @@ function getFilteredSchools() {
     }
     return true;
   });
-
-  if (state.homeLocation && state.distanceBySchoolId.size > 0) {
-    return [...filtered].sort((a, b) => {
-      const da = state.distanceBySchoolId.get(a.idSchool)?.meters ?? Number.POSITIVE_INFINITY;
-      const db = state.distanceBySchoolId.get(b.idSchool)?.meters ?? Number.POSITIVE_INFINITY;
-      if (da !== db) return da - db;
-      return a.namaSekolah.localeCompare(b.namaSekolah, 'id');
-    });
-  }
-
-  return filtered;
 }
 
 function renderExplorer({ fitMap = false } = {}) {
@@ -1605,8 +1277,7 @@ function renderExplorer({ fitMap = false } = {}) {
     const regionPart = state.filters.kabupaten
       ? ` di <strong>${escapeHtml(shortKabupaten(state.filters.kabupaten))}</strong>`
       : ' di Provinsi Lampung';
-    const sortPart = state.homeLocation ? ' &middot; <strong>diurutkan dari terdekat</strong>' : '';
-    countEl.innerHTML = `Menampilkan <strong>${formatNumberId(filtered.length)}</strong> dari ${formatNumberId(total)} sekolah${regionPart}${sortPart}`;
+    countEl.innerHTML = `Menampilkan <strong>${formatNumberId(filtered.length)}</strong> dari ${formatNumberId(total)} sekolah${regionPart}`;
   }
 
   renderSchoolCards(filtered);
@@ -1649,12 +1320,6 @@ function renderSchoolCards(schools) {
     const photoCount = school.galeriFasilitas.length;
     const kuotaLabel = `${formatNumberId(school.totalKuota)} kursi`;
     const photoInfo = photoCount > 0 ? ` · ${photoCount} foto` : '';
-    const distInfo = state.distanceBySchoolId.get(school.idSchool);
-    const distPillHtml = distInfo
-      ? `<span class="frosted-pill frosted-pill--right frosted-pill--${escapeHtml(distInfo.status.tone)} tabular">
-           ${escapeHtml(distInfo.formatted)} &middot; ${escapeHtml(distInfo.status.label)}
-         </span>`
-      : '';
 
     return `
       <article class="school-card" data-school-id="${escapeHtml(school.idSchool)}" tabindex="0" role="button" aria-label="Buka detail ${escapeHtml(school.namaSekolah)}">
@@ -1668,7 +1333,6 @@ function renderSchoolCards(schools) {
                  </div>`
           }
           <span class="frosted-pill">${escapeHtml(school.jenjang)} &middot; Akred. ${escapeHtml(school.akreditasi)}</span>
-          ${distPillHtml}
         </div>
         <div class="school-card__body">
           <div class="school-card__row1">
@@ -1678,14 +1342,9 @@ function renderSchoolCards(schools) {
           <div class="school-card__row2">${escapeHtml(metaParts.join(' · '))}</div>
           <div class="school-card__row3 tabular">
             <span>Kuota <strong>${escapeHtml(kuotaLabel)}</strong>${escapeHtml(photoInfo)}</span>
-            <span class="school-card__actions">
-              <button type="button" class="school-card__advisor-btn" data-check-advisor-id="${escapeHtml(school.idSchool)}">
-                Cek Peluang
-              </button>
-              <span class="school-card__link">
-                Detail
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-              </span>
+            <span class="school-card__link">
+              Detail
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </span>
           </div>
         </div>
@@ -1699,18 +1358,8 @@ function renderSchoolCards(schools) {
       const found = state.schools.find((s) => s.idSchool === id);
       if (found) openSchoolDetailDrawer(found);
     };
-    card.addEventListener('click', (event) => {
-      const advisorBtn = event.target.closest('[data-check-advisor-id]');
-      if (advisorBtn) {
-        event.stopPropagation();
-        const schoolId = advisorBtn.getAttribute('data-check-advisor-id');
-        if (schoolId) jumpToAdvisorForSchool(schoolId);
-        return;
-      }
-      open();
-    });
+    card.addEventListener('click', open);
     card.addEventListener('keydown', (event) => {
-      if (event.target.closest('button')) return;
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         open();
@@ -1725,263 +1374,6 @@ function renderSchoolCards(schools) {
       marker?.getElement()?.querySelector('.school-pin')?.classList.remove('is-active');
     });
   });
-}
-
-/* =========================================================================
- * Kalkulator Live "Cek Peluang 4 Jalur PPDB" (100% Sinkron Android v2.3.1)
- * ========================================================================= */
-
-function initLiveAdvisor() {
-  const schoolSelect = document.getElementById('advisor-school-select');
-  const slider = document.getElementById('advisor-rapor-slider');
-  const numInput = document.getElementById('advisor-rapor-input');
-  const afirmasiToggle = document.getElementById('advisor-afirmasi-toggle');
-  const mutasiToggle = document.getElementById('advisor-mutasi-toggle');
-  const jumpMapBtn = document.getElementById('advisor-jump-map-btn');
-
-  schoolSelect?.addEventListener('change', (event) => {
-    const nextId = event.target.value;
-    if (!nextId) return;
-    state.advisor.schoolId = nextId;
-    state.advisor.userPickedSchool = true;
-    renderLiveAdvisor({ animate: true });
-  });
-
-  const syncRaporValue = (rawVal, { syncInput = true, syncSlider = true } = {}) => {
-    const normalized = String(rawVal).trim().replace(',', '.');
-    const parsed = Number.parseFloat(normalized);
-    if (!Number.isFinite(parsed)) return;
-    const clamped = Math.min(100, Math.max(0, Math.round(parsed * 2) / 2));
-    state.advisor.rataRataRapor = clamped;
-    if (syncSlider && slider) slider.value = String(clamped);
-    if (syncInput && numInput) numInput.value = clamped.toFixed(1);
-    renderLiveAdvisor({ animate: true });
-  };
-
-  slider?.addEventListener('input', (event) => {
-    syncRaporValue(event.target.value, { syncInput: true, syncSlider: false });
-  });
-
-  numInput?.addEventListener('input', (event) => {
-    syncRaporValue(event.target.value, { syncInput: false, syncSlider: true });
-  });
-
-  numInput?.addEventListener('blur', () => {
-    if (numInput) numInput.value = state.advisor.rataRataRapor.toFixed(1);
-  });
-
-  afirmasiToggle?.addEventListener('change', (event) => {
-    state.advisor.isAfirmasi = Boolean(event.target.checked);
-    renderLiveAdvisor({ animate: true });
-  });
-
-  mutasiToggle?.addEventListener('change', (event) => {
-    state.advisor.isMutasi = Boolean(event.target.checked);
-    renderLiveAdvisor({ animate: true });
-  });
-
-  jumpMapBtn?.addEventListener('click', () => {
-    scrollToSectionId('jelajah');
-    cleanBrowserUrl();
-    if (state.mobileView !== 'map') {
-      document.querySelector('#mobile-view-toggle [data-view="map"]')?.click();
-    }
-    if (state.homeLocation) {
-      focusMapOnHomeRadius();
-    } else {
-      showToast('Klik titik rumah Anda di peta atau tekan tombol Pakai Lokasi Saya (GPS).', 'info', 3400);
-    }
-  });
-}
-
-function populateAdvisorSchoolSelect() {
-  const select = document.getElementById('advisor-school-select');
-  if (!select || state.schools.length === 0) return;
-
-  const schoolsOrdered = state.homeLocation && state.distanceBySchoolId.size > 0
-    ? [...state.schools].sort((a, b) => {
-        const da = state.distanceBySchoolId.get(a.idSchool)?.meters ?? Number.POSITIVE_INFINITY;
-        const db = state.distanceBySchoolId.get(b.idSchool)?.meters ?? Number.POSITIVE_INFINITY;
-        return da - db;
-      })
-    : state.schools;
-
-  const hasCurrent = schoolsOrdered.some((s) => s.idSchool === state.advisor.schoolId);
-  if (!hasCurrent) {
-    state.advisor.schoolId =
-      schoolsOrdered.find((s) => s.idSchool === 'sch_sman2_bdl')?.idSchool ||
-      schoolsOrdered[0].idSchool;
-  }
-
-  const frag = document.createDocumentFragment();
-  for (const school of schoolsOrdered) {
-    const opt = document.createElement('option');
-    opt.value = school.idSchool;
-    const dist = state.distanceBySchoolId.get(school.idSchool);
-    const suffix = dist
-      ? ` — ${dist.formatted} (${dist.status.label})`
-      : ` (${school.jenjang} · ${shortKabupaten(school.kabupaten)})`;
-    opt.textContent = `${school.namaSekolah}${suffix}`;
-    frag.appendChild(opt);
-  }
-
-  select.innerHTML = '';
-  select.appendChild(frag);
-  select.value = state.advisor.schoolId;
-}
-
-function getAdvisorDistanceMetersForSchool(school) {
-  if (!school) return 0;
-  if (state.homeLocation) {
-    const cached = state.distanceBySchoolId.get(school.idSchool);
-    if (cached) return cached.meters;
-    return hitungJarakMeter(
-      state.homeLocation.lat,
-      state.homeLocation.lng,
-      school.latitude,
-      school.longitude,
-    );
-  }
-  return hitungJarakMeter(
-    DEFAULT_HOME_FALLBACK.lat,
-    DEFAULT_HOME_FALLBACK.lng,
-    school.latitude,
-    school.longitude,
-  );
-}
-
-function renderLiveAdvisor({ animate = true } = {}) {
-  const school =
-    state.schools.find((s) => s.idSchool === state.advisor.schoolId) || state.schools[0];
-  if (!school) return;
-
-  const jarakMeter = getAdvisorDistanceMetersForSchool(school);
-  const result = evaluasiPeluang4Jalur({
-    sekolah: school,
-    jarakMeter,
-    rataRataRapor: state.advisor.rataRataRapor,
-    memilikiDokumenAfirmasi: state.advisor.isAfirmasi,
-    memilikiSuratMutasi: state.advisor.isMutasi,
-  });
-
-  // Update metadata sekolah & status non-nilai jenjang SD
-  const metaEl = document.getElementById('advisor-school-meta');
-  const pgBadgeEl = document.getElementById('advisor-pg-badge');
-  const raporCard = document.getElementById('advisor-rapor-card');
-  const sdNoteEl = document.getElementById('advisor-sd-note');
-  const pgLabel = school.passingGrade > 0 ? formatDecimalId(school.passingGrade, 1) : 'Non-nilai';
-
-  if (metaEl) {
-    metaEl.textContent =
-      `${school.jenjang} ${school.status} · Akreditasi ${school.akreditasi} · ` +
-      `${shortKabupaten(school.kabupaten)} · Total ${formatNumberId(school.totalKuota)} kursi`;
-  }
-  if (pgBadgeEl) {
-    pgBadgeEl.textContent = result.isNonNilai ? 'Non-nilai (SD)' : `Passing grade: ${pgLabel}`;
-    pgBadgeEl.className = result.isNonNilai ? 'pill pill--amber tabular' : 'pill pill--sky tabular';
-  }
-  raporCard?.classList.toggle('is-non-nilai', result.isNonNilai);
-  if (sdNoteEl) sdNoteEl.hidden = !result.isNonNilai;
-
-  // Update kotak jarak
-  const distSourceEl = document.getElementById('advisor-distance-source');
-  const distValEl = document.getElementById('advisor-distance-val');
-  const jumpMapBtn = document.getElementById('advisor-jump-map-btn');
-  if (distSourceEl) {
-    distSourceEl.textContent = state.homeLocation
-      ? `${state.homeLocation.label} (Haversine)`
-      : DEFAULT_HOME_FALLBACK.label;
-  }
-  if (distValEl) {
-    distValEl.textContent = `${formatJarak(jarakMeter)} · ${result.statusZonasi.label}`;
-    distValEl.classList.remove('is-safe', 'is-warn');
-    if (result.statusZonasi.tone === 'safe') distValEl.classList.add('is-safe');
-    else if (result.statusZonasi.tone === 'warn') distValEl.classList.add('is-warn');
-  }
-  if (jumpMapBtn) {
-    jumpMapBtn.textContent = state.homeLocation ? 'Lihat di Peta' : 'Atur di Peta';
-  }
-
-  // Update kartu Rekomendasi Terbaik
-  const bestSchoolEl = document.getElementById('advisor-best-school-name');
-  const bestJalurEl = document.getElementById('advisor-best-jalur');
-  const bestReasonEl = document.getElementById('advisor-best-reason');
-  const bestScoreEl = document.getElementById('advisor-best-score');
-  const bestLevelEl = document.getElementById('advisor-best-level');
-
-  if (bestSchoolEl) bestSchoolEl.textContent = school.namaSekolah;
-  if (bestJalurEl) bestJalurEl.textContent = `Jalur ${result.jalurTerbaik}`;
-  if (bestReasonEl) bestReasonEl.textContent = result.alasan;
-  if (bestLevelEl) {
-    bestLevelEl.textContent = `Peluang ${result.tingkatPeluang.label}`;
-    bestLevelEl.className =
-      result.tingkatPeluang.tone === 'safe'
-        ? 'pill pill--accent'
-        : result.tingkatPeluang.tone === 'warn'
-          ? 'pill pill--amber'
-          : 'pill pill--danger';
-  }
-  if (bestScoreEl) {
-    animateCountUp(bestScoreEl, Math.round(result.skorTerbaik), {
-      duration: animate ? 260 : 0,
-      decimals: 0,
-      suffix: '%',
-    });
-  }
-
-  // Update 4 baris jalur in-place (mempertahankan transisi CSS progress bar yang mulus)
-  result.rincianJalur.forEach((ev, index) => {
-    const row = document.querySelector(`[data-advisor-jalur="${ev.jalur}"]`);
-    if (!row) return;
-
-    const isBest = index === 0 && ev.memenuhiSyarat;
-    const roundedPct = Math.round(ev.skor);
-
-    row.style.order = String(index);
-    row.classList.toggle('is-best', isBest);
-    row.classList.toggle('is-ineligible', !ev.memenuhiSyarat);
-
-    const bestTag = row.querySelector('[data-best-tag]');
-    const quotaEl = row.querySelector('[data-quota]');
-    const tierEl = row.querySelector('[data-tier]');
-    const pctEl = row.querySelector('[data-pct]');
-    const barEl = row.querySelector('[data-bar]');
-    const reasonEl = row.querySelector('[data-reason]');
-
-    if (bestTag) bestTag.hidden = !isBest;
-    if (quotaEl) quotaEl.textContent = `${formatNumberId(ev.kuotaJalur)} kursi`;
-    if (tierEl) {
-      tierEl.textContent = ev.memenuhiSyarat ? ev.tingkatPeluang.label : 'Belum memenuhi';
-      tierEl.className = `advisor-pathway__tier ${
-        ev.memenuhiSyarat ? `is-${ev.tingkatPeluang.tone}` : ''
-      }`;
-    }
-    if (pctEl) {
-      animateCountUp(pctEl, roundedPct, {
-        duration: animate ? 260 : 0,
-        decimals: 0,
-        suffix: '%',
-      });
-    }
-    if (barEl) {
-      barEl.style.width = `${Math.max(0, Math.min(100, roundedPct))}%`;
-    }
-    if (reasonEl) {
-      reasonEl.textContent = ev.alasan;
-    }
-  });
-}
-
-function jumpToAdvisorForSchool(schoolId) {
-  const school = state.schools.find((s) => s.idSchool === schoolId);
-  if (!school) return;
-  state.advisor.schoolId = school.idSchool;
-  state.advisor.userPickedSchool = true;
-  const select = document.getElementById('advisor-school-select');
-  if (select) select.value = school.idSchool;
-  renderLiveAdvisor({ animate: true });
-  scrollToSectionId('cek-peluang');
-  cleanBrowserUrl();
 }
 
 function jumpToSchoolOnMapAndDetail(school) {
@@ -2036,8 +1428,6 @@ const CMD_ACTION_ICONS = Object.freeze({
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
   qr:
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/></svg>',
-  advisor:
-    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
   theme:
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
   admin:
@@ -2116,23 +1506,6 @@ function initCommandPalette() {
         },
       },
       {
-        id: 'action-advisor',
-        type: 'action',
-        iconKey: 'advisor',
-        title: 'Coba Cek Peluang 4 Jalur',
-        subtitle: 'Hitung skor Zonasi, Prestasi, Afirmasi & Mutasi secara langsung',
-        meta: 'Kalkulator',
-        keywords: 'coba cek peluang 4 jalur zonasi prestasi afirmasi mutasi rapor kalkulator simulasi',
-        run: () => {
-          closePalette({ restoreFocus: false });
-          scrollToSectionId('cek-peluang');
-          cleanBrowserUrl();
-          window.setTimeout(() => {
-            document.getElementById('advisor-school-select')?.focus({ preventScroll: true });
-          }, 260);
-        },
-      },
-      {
         id: 'action-theme',
         type: 'action',
         iconKey: 'theme',
@@ -2171,14 +1544,7 @@ function initCommandPalette() {
     const trimmedQuery = String(rawQuery || '').trim().toLowerCase();
     const tokens = trimmedQuery.split(/\s+/).filter(Boolean);
 
-    const orderedSchools =
-      state.homeLocation && state.distanceBySchoolId.size > 0
-        ? [...state.schools].sort((a, b) => {
-            const da = state.distanceBySchoolId.get(a.idSchool)?.meters ?? Number.POSITIVE_INFINITY;
-            const db = state.distanceBySchoolId.get(b.idSchool)?.meters ?? Number.POSITIVE_INFINITY;
-            return da - db;
-          })
-        : state.schools;
+    const orderedSchools = state.schools;
 
     const scoredSchools = [];
     for (let idx = 0; idx < orderedSchools.length; idx += 1) {
@@ -2213,7 +1579,6 @@ function initCommandPalette() {
     const matchedSchools = scoredSchools.map((item) => item.school);
     const visibleSchools = tokens.length === 0 ? matchedSchools.slice(0, 6) : matchedSchools;
     const schoolEntries = visibleSchools.map((school) => {
-      const dist = state.distanceBySchoolId.get(school.idSchool);
       const subParts = [
         shortKabupaten(school.kabupaten),
         school.kecamatan ? `Kec. ${school.kecamatan}` : '',
@@ -2227,7 +1592,7 @@ function initCommandPalette() {
         jenjang: String(school.jenjang || 'SMA').toLowerCase(),
         title: school.namaSekolah,
         subtitle: subParts.join(' · '),
-        meta: dist ? `${dist.formatted}` : `${formatNumberId(school.totalKuota)} kursi`,
+        meta: `${formatNumberId(school.totalKuota)} kursi`,
         run: () => {
           closePalette({ restoreFocus: false });
           jumpToSchoolOnMapAndDetail(school);
@@ -2335,7 +1700,7 @@ function initCommandPalette() {
     if (countEl) {
       countEl.textContent = hasQuery
         ? `${renderedEntries.length} hasil ditemukan`
-        : `${state.schools.length || 24} sekolah · 6 aksi cepat`;
+        : `${state.schools.length || 24} sekolah · ${actionEntries.length} aksi cepat`;
     }
   };
 
@@ -2582,24 +1947,12 @@ function renderSchoolDetailDrawer(school, resetScroll = true) {
   const footerEl = document.getElementById('detail-drawer-footer');
   if (!titleEl || !subtitleEl || !bodyEl || !footerEl) return;
 
-  const distInfo = state.distanceBySchoolId.get(school.idSchool);
-  const distPillDrawerHtml = distInfo
-    ? `<span class="pill ${
-        distInfo.status.tone === 'safe'
-          ? 'pill--accent'
-          : distInfo.status.tone === 'warn'
-            ? 'pill--amber'
-            : ''
-      } tabular">${escapeHtml(distInfo.formatted)} &middot; ${escapeHtml(distInfo.status.label)}</span>`
-    : '';
-
   titleEl.textContent = school.namaSekolah;
   subtitleEl.innerHTML = `
     <span class="badge-group" style="margin-top:4px;flex-wrap:wrap;">
       <span class="${jenjangPillClass(school.jenjang)}">${escapeHtml(school.jenjang)} ${escapeHtml(school.status)}</span>
       ${school.npsn ? `<span class="pill mono tabular">NPSN ${escapeHtml(school.npsn)}</span>` : ''}
       <span class="pill">${escapeHtml(shortKabupaten(school.kabupaten))}</span>
-      ${distPillDrawerHtml}
     </span>
   `;
 
@@ -2836,9 +2189,6 @@ function renderSchoolDetailDrawer(school, resetScroll = true) {
   const portalUrl = safeUrl(school.urlPortalPpdb);
   footerEl.innerHTML = `
     <button type="button" class="btn btn--ghost btn--sm" data-close-detail-drawer>Tutup</button>
-    <button type="button" class="btn btn--soft btn--sm" id="drawer-check-advisor-btn">
-      Cek Peluang 4 Jalur
-    </button>
     ${
       portalUrl
         ? `<a href="${escapeHtml(portalUrl)}" target="_blank" rel="noopener" class="btn btn--secondary btn--sm">Portal PPDB &nearr;</a>`
@@ -2851,11 +2201,6 @@ function renderSchoolDetailDrawer(school, resetScroll = true) {
       Rute Maps
     </a>
   `;
-
-  document.getElementById('drawer-check-advisor-btn')?.addEventListener('click', () => {
-    closeSchoolDetailDrawer();
-    jumpToAdvisorForSchool(school.idSchool);
-  });
 }
 
 function initLightbox() {
@@ -3032,6 +2377,8 @@ function renderReleaseSection() {
 
   const heroBtn = document.getElementById('hero-download-btn');
   const heroLabel = document.getElementById('hero-download-label');
+  const ctaBtn = document.getElementById('cta-download-btn');
+  const ctaLabel = document.getElementById('cta-download-label');
   const qrDesc = document.getElementById('hero-qr-desc');
   const qrStatus = document.getElementById('hero-qr-status');
 
@@ -3042,6 +2389,13 @@ function renderReleaseSection() {
     }
     if (heroLabel) {
       heroLabel.textContent = `Unduh APK (${latest.version} · ${cleanSize})`;
+    }
+    if (ctaBtn) {
+      ctaBtn.href = latestInfo.url;
+      ctaBtn.setAttribute('download', latestInfo.fileName);
+    }
+    if (ctaLabel) {
+      ctaLabel.textContent = `Unduh Aplikasi Android (${latest.version})`;
     }
     if (qrDesc) {
       qrDesc.textContent = `${latestInfo.fileName} (${cleanSize}).`;
@@ -3059,6 +2413,13 @@ function renderReleaseSection() {
     }
     if (heroLabel) {
       heroLabel.textContent = `Unduh APK (${latest.version})`;
+    }
+    if (ctaBtn) {
+      ctaBtn.href = '#unduh';
+      ctaBtn.removeAttribute('download');
+    }
+    if (ctaLabel) {
+      ctaLabel.textContent = `Unduh Aplikasi Android (${latest.version})`;
     }
     if (qrDesc) {
       qrDesc.textContent = `Buka halaman rilis ${latest.tag} di GitHub.`;
